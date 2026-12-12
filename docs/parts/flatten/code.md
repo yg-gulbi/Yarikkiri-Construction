@@ -172,6 +172,7 @@ python3 -m pytest -q src/paving_flatten/test
 - 첫 시험은 `sweep_z [18.2]`다. 자갈 윗면(16.2)보다 2 mm 위라 닿지 않고, 동작만 확인한다(사용자 결정 "안전하게 직접적으로 안닿게").
 - 안전: `floor_z + floor_margin`(6.2 + 2.0 = 8.2)보다 낮거나 `start_z`(21.2)보다 높은 z는 로봇을 움직이기 전에 거부한다. drag_probe도 같은 바닥 검사를 한 번 더 한다.
 - 4단계 깊이 시험은 `-p action:=probe`로 실행한다(기존 `drag_args`).
+- sweep은 drag_probe에 `pause_between:=false`를 넘겨, 줄 사이 Enter 없이 다음 높이로 바로 넘어간다. probe는 기존처럼 줄마다 Enter를 기다린다(자갈 다시 펴기).
 - 확인: z가 범위를 벗어나면 거부하는 것만 오프라인으로 확인했다(`logs/flatten/tests/*_sweep_reject_check.log`). 가상 로봇은 힘 값이 0이라 sweep 구간은 실기에서 처음 확인한다.
 
 ```bash

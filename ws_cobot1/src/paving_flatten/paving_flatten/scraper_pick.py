@@ -94,7 +94,7 @@ def main(args=None):
             sys.exit(2)
         depths = [round(p["start_z"] - z, 3) for z in zs]
         p["drag_args"] = (f'-p floor_z:={p["floor_z"]} -p floor_margin:={p["floor_margin"]} -p length_mm:={p["sweep_len"]} '
-                          f'-p max_depth_mm:={max(depths) + 0.01:.2f} -p depths:="{depths}" -p test_id:=EXP-F06-SWEEP '
+                          f'-p max_depth_mm:={max(depths) + 0.01:.2f} -p depths:="{depths}" -p test_id:=EXP-F06-SWEEP -p pause_between:=false '
                           f'-p labels:="[{", ".join(f"sweep_z{z:g}" for z in zs)}]"')
     log = RunLog(os.path.expanduser(p["log_root"]), "scr", mode, "EXP-F06-SCR", " ".join(sys.argv), {**p, "robot_id": ROBOT_ID})
     out = node.get_logger()

@@ -82,6 +82,7 @@ def main(args=None):
     depths = [float(v) for v in p('depths', [0.0, 2.0, 4.0, 6.0, 4.0]).value]
     # 줄마다 자갈 배치 이름표 (5단계: 'air', 'left', 'right' 등). 주면 depths 와 개수가 같아야 한다
     labels = [str(v) for v in p('labels', ['']).value if str(v)]
+    pause_between = bool(p('pause_between', True).value)   # False: 줄 사이 Enter 없이 바로 다음 줄 (sweep)
     length = float(p('length_mm', 150.0).value)
     v_drag = float(p('vel_drag', 10.0).value)
     v_z = float(p('vel_z', 2.0).value)
@@ -103,7 +104,7 @@ def main(args=None):
     if labels and len(labels) != len(depths):
         print(f'[drag] 잘못된 설정: labels {len(labels)}개 ≠ depths {len(depths)}개')
         return
-    conf = dict(depths=depths, labels=labels, length_mm=length, vel_drag=v_drag, vel_z=v_z, vel_move=v_move, lift_mm=lift,
+    conf = dict(depths=depths, labels=labels, pause_between=pause_between, length_mm=length, vel_drag=v_drag, vel_z=v_z, vel_move=v_move, lift_mm=lift,
                 force_max_n=fmax, max_depth_mm=max_depth, x_end_min=x_end_min, floor_z=floor_z, floor_margin=floor_margin, skip_mm=skip, tare_s=tare_s,
                 force_sign=cfg['force']['sign'], tcp_offset_y=cfg['plate']['tcp_offset_y'],
                 scraper='현재 스크래퍼 (테이프 고정, k≈0.6 N/mm)', environment='real (로봇이 움직임)')
@@ -217,7 +218,9 @@ def main(args=None):
                    f"y_c {stt.get('y_c')} · 당긴 뒤 기준값 변화 Fx {drift[0]:+.2f} Fz {drift[2]:+.2f}")
             print(msg)
             log.event('INFO', msg)
-            if k < len(depths):
+            if k < len(depths) and not pause_between:
+                log.event('INFO', f'no pause, stroke {k + 1} next')
+            elif k < len(depths):
                 nxt = f', 자갈 배치 {labels[k]}' if labels else ''
                 input(f'[drag] 자갈을 평평하게 편 뒤 Enter (다음 깊이 {depths[k]:.1f} mm{nxt}) ')
                 log.event('INFO', f'user ready for stroke {k + 1}')
