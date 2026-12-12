@@ -132,12 +132,13 @@ python3 -m pytest -q src/paving_flatten/test
 
 - 실행: `ros2 run paving_flatten scraper_pick`. 기존 집기 반복 시험은 `-p mode:=test`로 실행한다. 첫 실기에서는 `-p run_drag:=false -p return_scraper:=false`를 붙인다.
 - 순서:
-  1. TCP를 FLAT PLATE, 툴 무게를 GripperDA_v1로 선택한다.
+  1. TCP를 FLAT PLATE, 툴 무게를 Tool Weight로 선택한다.
   2. 빈 그리퍼로 150 mm/s로 거치대 위까지 간다.
   3. 10 mm/s로 7.5까지 내려가 다문다. 툴 무게를 Sk Weight로 바꾼다.
   4. 77.5로 올린 뒤 60 mm/s로 시작점 (620, −118.9) 위로 간다. 21.2까지 내려가고, 마지막 30 mm는 10 mm/s로 간다.
   5. drag_probe를 실행한다.
-  6. 거치대에 반납하고, 툴 무게를 GripperDA_v1로 되돌린다.
+  6. 거치대에 반납하고, 툴 무게를 Tool Weight로 되돌린다.
+- 정정 (2026-12-12 실기): 처음에는 빈 그리퍼 툴 무게를 `GripperDA_v1`로 넣었다. 그런데 이것은 팀 공용 TCP 이름이라 `set_tool`이 −1로 거부했다(로그 `20261212_163855`, `164014_scr_flatten`). 빈 그리퍼 툴 무게는 `Tool Weight`다. ROS 서비스로 `Sk Weight`를 선택하는 것은 실기에서 성공했다.
 - 로그: `logs/flatten/<시각>_scr_<mode>/`
 - 가상 로봇(2026-12-12)으로 찾은 제약과 대응:
 

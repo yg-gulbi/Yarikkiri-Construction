@@ -4,7 +4,8 @@
 
 이동은 전부 직선(movel)이고 위치 사이는 수직 올림 → (제자리 자세 맞춤) → 수평 → 수직 내림. 대각선으로 내려가지 않고, 회전은 travel_z 에서 제자리로만 한다.
 좌표는 TCP "FLAT PLATE"(날 끝, 플랜지에서 453.5 mm) 기준이다. 시작할 때 코드가 TCP 를 FLAT PLATE 로 설정한다.
-툴 무게: 스크래퍼를 안 쥐었을 때 "GripperDA_v1", 쥔 뒤 "Sk Weight" (팀 공용 이름은 선택만 하고 값은 바꾸지 않음).
+툴 무게: 스크래퍼를 안 쥐었을 때 "Tool Weight", 쥔 뒤 "Sk Weight" (팀 공용 이름은 선택만 하고 값은 바꾸지 않음).
+"GripperDA_v1"은 툴 무게가 아니라 팀 공용 TCP(RG2 손가락 끝)다 (2026-12-12 실기: set_tool 로는 거부됨).
 
 집는 위치 (TP, BASE, 2026-12-12, 스크래퍼를 잡은 자세, FLAT PLATE 기준):
   X 509.96 Y -226.99 Z 7.50 / A 171.80 B 179.02 C 172.32
@@ -12,11 +13,11 @@
   관절 각도로 계산한 FLAT PLATE 위치 512.4, -226.7, 7.7 과 맞음 → 기록 당시 TCP 는 FLAT PLATE.
 
 mode:=flatten 순서:
-  1. TCP FLAT PLATE, 툴 무게 GripperDA_v1 → 수직 올림 → 집는 위치 위 → 벌림 → 접근 높이 → 내려가 다묾
+  1. TCP FLAT PLATE, 툴 무게 Tool Weight → 수직 올림 → 집는 위치 위 → 벌림 → 접근 높이 → 내려가 다묾
   2. 툴 무게 Sk Weight → 들어 올림 → travel_z(80) → 시작점(620, −118.9) 위 → 시작점(start_z) 까지 수직 내림
   3. action:=sweep(기본): sweep_z 의 절대 높이마다 x 를 sweep_len 만큼 당김 (drag_probe 로 힘 감시·기록, 15 N 넘으면 정지)
      action:=probe: drag_probe 를 drag_args 그대로 실행 (4단계 깊이 시험, 줄 사이 Enter 는 이 터미널에서)
-  4. return_scraper 이면: 수직 올림 → 집는 위치 위 → 내려놓음 → 벌림 → 접근 높이 → 툴 무게 GripperDA_v1
+  4. return_scraper 이면: 수직 올림 → 집는 위치 위 → 내려놓음 → 벌림 → 접근 높이 → 툴 무게 Tool Weight
 
 실행 (실물, ws_dsr·ws_cobot1 source 후):
   ros2 run paving_flatten scraper_pick
@@ -60,7 +61,7 @@ PARAMS = {
     "open_do": 3,            # 벌리는 디지털 출력 번호 (DO3: TP 에 설정한 벌림 폭)
     "repeat": 3,             # (test) 집기 → 들어 올림 → 내려놓기 반복 횟수
     "tcp_name": "FLAT PLATE",
-    "tool_empty": "GripperDA_v1",   # 스크래퍼 안 쥠
+    "tool_empty": "Tool Weight",    # 스크래퍼 안 쥠 (팀 공용 툴 무게)
     "tool_held": "Sk Weight",       # 스크래퍼 쥠
     "start_x": 620.0, "start_y": -118.9,   # 평탄화 시작점 (오른쪽 인도 가운데, 작업맵 fa1ed6b 기준). x 659 위로는 z 37 까지만 가능해 수직 접근 불가
     "start_z": 21.2,         # 자갈 윗면(스터드 6.2 + 10) + 5 mm
@@ -183,7 +184,11 @@ def main(args=None):
         setf, getf = (set_tcp, get_tcp) if kind == "tcp" else (set_tool, get_tool)
         if set_robot_mode(0) != 0:
             raise RuntimeError("수동 모드 전환 실패")
-        ok = setf(name) == 0 and getf() == name
+        rc_set = setf(name)
+        now = getf()
+        ok = rc_set == 0 and now == name
+        if not ok:
+            say("WARN", f"{kind} 선택: set 결과 {rc_set}, 다시 읽은 이름 {now!r}, 원한 이름 {name!r}")
         if set_robot_mode(1) != 0 or get_robot_mode() != 1:
             raise RuntimeError("자동 모드로 되돌리기 실패 — 펜던트에서 자동 모드 확인")
         wait(p["mode_settle"])   # 자동 모드로 돌린 직후 보낸 movel 은 success 로 돌아와도 실행되지 않았다 (가상 로봇 2026-12-12)
