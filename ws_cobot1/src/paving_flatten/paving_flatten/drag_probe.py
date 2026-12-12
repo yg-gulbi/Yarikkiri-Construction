@@ -1,0 +1,241 @@
+"""4단계 EXP-F06-08: 한 줄 당기기 — 깊이별 저항 R, 신호/잡음, 반복성, 튐, 날 밀림. 로봇을 움직인다.
+
+준비: 날 끝선을 Y(인도 폭)로, 인도 폭 가운데·먼 쪽 끝(x ≈ 640), 자갈 윗면 1 mm 위에 두고 실행한다.
+깊이마다 (자세는 시작 자세 그대로):
+  1초 기준값 → 수직으로 depth 만큼 내려감 → −X 로 length 당김 → 수직으로 시작 + lift 까지 올라감
+  → 공중에서 시작점 위로 → 시작 높이로 내려감 → 1초 기준값 다시 (날 밀림) → "자갈을 편 뒤 Enter"
+멈춤: 힘 > force_max_n 이면 QSTOP 후 위로 뺌. 시작보다 max_depth_mm 넘게 내려가지 않음.
+
+ros2 run paving_flatten drag_probe
+ros2 run paving_flatten drag_probe --ros-args -p depths:="[0.0, 2.0, 4.0, 6.0, 4.0]" -p length_mm:=150.0
+"""
+import os
+import statistics as st
+import sys
+import time
+
+import rclpy
+
+from paving_flatten import core
+from paving_flatten.run_log import RunLog
+
+FT = ['fx', 'fy', 'fz', 'mx', 'my', 'mz']
+POSE = ['x', 'y', 'z', 'rx', 'ry', 'rz']
+
+
+def stroke_stats(samples, skip_mm, min_fx):
+    """samples: [{'x','R','M','gap'}] (당기는 동안). 시작 skip_mm 은 들어가는 구간이라 뺀다."""
+    if not samples:
+        return {'n': 0}
+    x0 = samples[0]['x']
+    s = [p for p in samples if abs(p['x'] - x0) >= skip_mm and not p.get('gap')]
+    if len(s) < 5:
+        return {'n': len(s)}
+    R = [p['R'] for p in s]
+    mean = st.mean(R)
+    out = {'n': len(s), 'R_mean': mean, 'R_std': st.pstdev(R), 'R_max': max(R),
+           'R_p95': sorted(R)[int(0.95 * (len(R) - 1))], 'peak_ratio': max(R) / mean if mean > 0.05 else None}
+    M = st.mean(p['M'] for p in s)
+    out['y_c'] = core.y_centroid(mean, M, min_fx)
+    return out
+
+
+def analyze(strokes):
+    """strokes: [{'depth', 'stats'}] → 신호/잡음, 기울기 a, r², 반복성."""
+    res = {}
+    air = [s for s in strokes if s['depth'] == 0 and s['stats'].get('R_std') is not None]
+    noise = air[0]['stats']['R_std'] if air else None
+    res['air_std'] = noise
+    by = {}
+    for s in strokes:
+        if s['depth'] > 0 and s['stats'].get('R_mean') is not None:
+            by.setdefault(s['depth'], []).append(s['stats']['R_mean'])
+    d2 = by.get(2.0)
+    res['snr_2mm'] = (d2[0] / noise) if d2 and noise else None
+    pts = [(d, v[0]) for d, v in sorted(by.items())]
+    if len(pts) >= 2:
+        xs, ys = zip(*pts)
+        mx, my = st.mean(xs), st.mean(ys)
+        sxx = sum((x - mx) ** 2 for x in xs)
+        a = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sxx
+        b = my - a * mx
+        ss_res = sum((y - (a * x + b)) ** 2 for x, y in zip(xs, ys))
+        ss_tot = sum((y - my) ** 2 for y in ys)
+        res.update(gain_n_per_mm=a, intercept_n=b, r2=1 - ss_res / ss_tot if ss_tot > 0 else None)
+    rep = [(d, v) for d, v in by.items() if len(v) >= 2]
+    if rep:
+        d, v = rep[0]
+        res['repeat'] = {'depth': d, 'values': v, 'diff_ratio': abs(v[1] - v[0]) / max(abs(v[0]), 1e-9)}
+    res['pass'] = {
+        'snr_ge_5': res.get('snr_2mm') is not None and res['snr_2mm'] >= 5,
+        'r2_ge_0.8': res.get('r2') is not None and res['r2'] >= 0.8,
+        'repeat_le_20pct': 'repeat' in res and res['repeat']['diff_ratio'] <= 0.2,
+    }
+    return res
+
+
+def main(args=None):
+    rclpy.init(args=args)
+    from rclpy.node import Node
+    pn = Node('flatten_drag_probe')
+    p = pn.declare_parameter
+    depths = [float(v) for v in p('depths', [0.0, 2.0, 4.0, 6.0, 4.0]).value]
+    length = float(p('length_mm', 150.0).value)
+    v_drag = float(p('vel_drag', 10.0).value)
+    v_z = float(p('vel_z', 2.0).value)
+    v_move = float(p('vel_move', 30.0).value)
+    lift = float(p('lift_mm', 10.0).value)
+    fmax = float(p('force_max_n', 15.0).value)
+    max_depth = float(p('max_depth_mm', 8.0).value)
+    x_end_min = float(p('x_end_min', 490.0).value)
+    floor_z = float(p('floor_z', -1000.0).value)       # 스터드 윗면 z (절대). 주면 그 위 floor_margin 까지만 내려감
+    floor_margin = float(p('floor_margin', 1.0).value)
+    skip = float(p('skip_mm', 20.0).value)
+    tare_s = float(p('tare_s', 1.0).value)
+    test_id = p('test_id', 'EXP-F06-08').value
+    log_root = os.path.expanduser(p('log_root', '~/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten').value)
+    cfg = core.load_config(p('config', '').value or None)
+    if any(d < 0 or d > max_depth for d in depths) or length <= 0 or length > 250 or fmax > 30:
+        print(f'[drag] 잘못된 설정: 깊이 0~{max_depth}, 길이 0~250, 힘 한계 ≤ 30')
+        return
+    conf = dict(depths=depths, length_mm=length, vel_drag=v_drag, vel_z=v_z, vel_move=v_move, lift_mm=lift,
+                force_max_n=fmax, max_depth_mm=max_depth, x_end_min=x_end_min, floor_z=floor_z, floor_margin=floor_margin, skip_mm=skip, tare_s=tare_s,
+                force_sign=cfg['force']['sign'], tcp_offset_y=cfg['plate']['tcp_offset_y'],
+                scraper='현재 스크래퍼 (테이프 고정, k≈0.6 N/mm)', environment='real (로봇이 움직임)')
+    log = RunLog(log_root, 's04', 'drag', test_id, ' '.join(sys.argv), conf)
+    log.open_samples(['t', 'stroke', 'depth', 'phase', *[f'tcp_{a}' for a in POSE], *[f'ext_{a}' for a in FT],
+                      'R', 'M', 'y_c', 'gap', *[f'{k}{i}' for k in ('q', 'qd', 'tq') for i in range(1, 7)]])
+    print(f'[drag] 로그 폴더: {log.dir}')
+    from paving_flatten.robot import RealRobot
+    r = RealRobot(cfg['srv_prefix'])
+    t0 = time.monotonic()
+    strokes, result, start = [], 'error', None
+    min_fx = cfg['force']['resist_threshold_n']
+
+    def rec(k, depth, phase, base):
+        pose, ext = r.read()
+        if pose is None:
+            return None
+        R, M = core.resistance(cfg, ext, base, -1)
+        yc = core.y_centroid(R, M, min_fx)
+        log.add([round(time.monotonic() - t0, 4), k, depth, phase, *[round(v, 3) for v in pose],
+                 *[round(v, 4) for v in ext], round(R, 4), round(M, 5), '' if yc is None else round(yc, 2), 0,
+                 *[round(v, 4) for v in getattr(r, 'last_joint', [])]])
+        return pose, ext, R, M
+
+    def tare(k, depth, phase):
+        acc, n = [0.0] * 6, 0
+        end = time.monotonic() + tare_s
+        while time.monotonic() < end:
+            s = rec(k, depth, phase, [0.0] * 6)
+            if s:
+                acc = [a + e for a, e in zip(acc, s[1])]
+                n += 1
+        if n == 0:
+            raise RuntimeError('read_data_rt 응답 없음')
+        return [a / n for a in acc]
+
+    def move(target, vel, k, depth, phase, base, collect=None):
+        r.move_line(target, vel, 50.0, wait=False)
+        t_prev, dts = None, []
+        while r.is_moving():
+            s = rec(k, depth, phase, base)
+            now = time.monotonic()
+            if s is None:
+                if collect:
+                    collect[-1]['gap'] = True
+                continue
+            ok, mag = core.check_force(cfg, s[1], base)
+            if not ok or mag > fmax:
+                r.stop(1)
+                raise RuntimeError(f'힘 {mag:.1f} N > {fmax} N — 정지 ({phase})')
+            if collect is not None:
+                gap = False
+                if t_prev is not None:
+                    dts.append(now - t_prev)
+                    gap = dts[-1] > 2.5 * sorted(dts)[len(dts) // 2]
+                collect.append({'x': s[0][0], 'R': s[2], 'M': s[3], 'gap': gap})
+            t_prev = now
+
+    try:
+        cfg['force']['limit_n'] = fmax
+        missing = r.wait()
+        if missing:
+            raise RuntimeError(f'서비스 없음: {missing}')
+        start = r.get_pose()
+        log.set_info(start_pose=start)
+        x_end = start[0] - length
+        if x_end < x_end_min:
+            raise RuntimeError(f'당기는 끝 x={x_end:.1f} < {x_end_min} (인도 밖). 시작 x 를 확인')
+        if floor_z > -999 and start[2] - max(depths) < floor_z + floor_margin:
+            raise RuntimeError(f'가장 깊은 높이 z={start[2] - max(depths):.2f} < 스터드 {floor_z} + {floor_margin}. '
+                               f'깊이를 {start[2] - floor_z - floor_margin:.1f} mm 이하로')
+        print(f'[drag] 시작 {[round(v, 1) for v in start]} → 끝 x {x_end:.1f}, 깊이 {depths} mm, 속도 {v_drag} mm/s')
+        for i in range(5, 0, -1):
+            print(f'[drag] {i}초 뒤 시작 (Ctrl+C 취소)')
+            time.sleep(1.0)
+        for k, d in enumerate(depths, 1):
+            base = tare(k, d, 'base')
+            low = list(start)
+            low[2] = start[2] - d
+            if d > 0:
+                move(low, v_z, k, d, 'descend', base)
+            end = list(low)
+            end[0] = x_end
+            samples = []
+            move(end, v_drag, k, d, 'drag', base, samples)
+            up = list(end)
+            up[2] = start[2] + lift
+            move(up, v_z * 2, k, d, 'lift', base)
+            over = list(start)
+            over[2] = start[2] + lift
+            move(over, v_move, k, d, 'return', base)
+            move(list(start), v_z * 2, k, d, 'settle', base)
+            after = tare(k, d, 'after')
+            drift = [a - b for a, b in zip(after, base)]
+            stt = stroke_stats(samples, skip, min_fx)
+            strokes.append({'stroke': k, 'depth': d, 'stats': stt, 'drift_after': drift,
+                            'gaps': sum(1 for s_ in samples if s_.get('gap'))})
+            msg = (f"[drag] {k}/{len(depths)} 깊이 {d:.1f} mm: R 평균 {stt.get('R_mean', float('nan')):.2f} N "
+                   f"σ {stt.get('R_std', float('nan')):.2f} 최대 {stt.get('R_max', float('nan')):.2f} "
+                   f"y_c {stt.get('y_c')} · 당긴 뒤 기준값 변화 Fx {drift[0]:+.2f} Fz {drift[2]:+.2f}")
+            print(msg)
+            log.event('INFO', msg)
+            if k < len(depths):
+                input(f'[drag] 자갈을 평평하게 편 뒤 Enter (다음 깊이 {depths[k]:.1f} mm) ')
+                log.event('INFO', f'user ready for stroke {k + 1}')
+        result = 'ok'
+    except KeyboardInterrupt:
+        result = 'user_stop'
+        r.stop(1)
+    except Exception as e:  # noqa: BLE001
+        result = f'error: {e}'
+        log.event('ERROR', str(e))
+        print(f'[drag] 오류: {e}')
+        try:
+            r.stop(1)
+            if start is not None and '힘' in str(e):
+                pose = r.get_pose()
+                up = list(pose)
+                up[2] = start[2] + lift
+                time.sleep(0.5)
+                r.move_line(up, v_z * 2, 50.0, wait=True)
+                print('[drag] 위로 뺐습니다.')
+        except Exception:  # noqa: BLE001
+            pass
+    finally:
+        summary = {'strokes': strokes, 'analysis': analyze(strokes) if strokes else {}}
+        log.finish(result, summary)
+        a = summary['analysis']
+        if a:
+            print(f"[drag] 공중 σ {a.get('air_std')} · 2 mm 신호/잡음 {a.get('snr_2mm')} · 기울기 a {a.get('gain_n_per_mm')} N/mm "
+                  f"· r² {a.get('r2')} · 반복 {a.get('repeat')}")
+            print(f"[drag] 판정 {a.get('pass')}")
+        print(f'[drag] 결과={result} 로그: {log.dir}')
+        r.close()
+        pn.destroy_node()
+        rclpy.try_shutdown()
+
+
+if __name__ == '__main__':
+    main()

@@ -1,0 +1,106 @@
+"""실기 어댑터: dsr_controller2 서비스를 직접 부른다 (DSR_ROBOT2 를 쓰지 않음).
+
+미검증: 아직 실기에서 한 번도 돌리지 않았다. 첫 실기는 4단계 절차(docs/parts/flatten/steps/04_*.md)로 한다.
+  - move_line 은 sync_type=1(ASYNC) 으로 보내고 check_motion 으로 끝을 본다 (동기 호출은 다른 서비스를 막는다)
+  - 정지는 motion/move_stop (stop_mode 2 = SSTOP, 1 = QSTOP)
+  - 자세·힘은 realtime/read_data_rt 한 번으로 actual_tcp_position + external_tcp_force (베이스 좌표, 1단계 확인)
+"""
+import time
+
+import rclpy
+from rclpy.node import Node
+from dsr_msgs2.srv import (CheckMotion, GetCurrentTcp, GetCurrentTool, MoveLine, MoveStop, ReadDataRt,
+                           SetCurrentTcp, SetCurrentTool)
+
+
+class ServiceError(RuntimeError):
+    pass
+
+
+class RealRobot:
+    def __init__(self, prefix='/dsr01/dsr_controller2', timeout=0.5):
+        self.node = Node('flatten_robot_client')   # 이 노드만 이 객체 안에서 돌린다 (다른 실행기와 섞지 않음)
+        self.timeout = timeout
+        mk = self.node.create_client
+        self.cli = {
+            'move_line': mk(MoveLine, f'{prefix}/motion/move_line'),
+            'check_motion': mk(CheckMotion, f'{prefix}/motion/check_motion'),
+            'move_stop': mk(MoveStop, f'{prefix}/motion/move_stop'),
+            'rt': mk(ReadDataRt, f'{prefix}/realtime/read_data_rt'),
+            'get_tool': mk(GetCurrentTool, f'{prefix}/tool/get_current_tool'),
+            'set_tool': mk(SetCurrentTool, f'{prefix}/tool/set_current_tool'),
+            'get_tcp': mk(GetCurrentTcp, f'{prefix}/tcp/get_current_tcp'),
+            'set_tcp': mk(SetCurrentTcp, f'{prefix}/tcp/set_current_tcp'),
+        }
+        self.fails = 0
+
+    def now(self):
+        return time.monotonic()
+
+    def wait(self, sec=5.0):
+        return [c.srv_name for c in self.cli.values() if not c.wait_for_service(timeout_sec=sec)]
+
+    def _call(self, name, req, timeout=None):
+        fut = self.cli[name].call_async(req)
+        rclpy.spin_until_future_complete(self.node, fut, timeout_sec=timeout or self.timeout)
+        if not fut.done() or fut.result() is None:
+            fut.cancel()
+            self.fails += 1
+            return None
+        return fut.result()
+
+    def get_tool(self):
+        r = self._call('get_tool', GetCurrentTool.Request(), 2.0)
+        return r.info if r and r.success else None
+
+    def get_tcp(self):
+        r = self._call('get_tcp', GetCurrentTcp.Request(), 2.0)
+        return r.info if r and r.success else None
+
+    def set_tool(self, name):
+        r = self._call('set_tool', SetCurrentTool.Request(name=name), 2.0)
+        return bool(r and r.success)
+
+    def set_tcp(self, name):
+        r = self._call('set_tcp', SetCurrentTcp.Request(name=name), 2.0)
+        return bool(r and r.success)
+
+    def read(self):
+        """(자세 6, ext_tcp_force 6). 응답이 없으면 (None, None)."""
+        r = self._call('rt', ReadDataRt.Request())
+        if r is None:
+            return None, None
+        d = r.data
+        self.last_joint = [float(v) for v in (*d.actual_joint_position, *d.actual_joint_velocity, *d.external_joint_torque)]
+        return [float(v) for v in r.data.actual_tcp_position], [float(v) for v in r.data.external_tcp_force]
+
+    def get_pose(self):
+        for _ in range(3):
+            p, _ = self.read()
+            if p is not None:
+                return p
+        raise ServiceError('read_data_rt 응답 없음')
+
+    def move_line(self, pos, vel, acc, wait=True):
+        req = MoveLine.Request(pos=[float(v) for v in pos], vel=[float(vel), 30.0], acc=[float(acc), 60.0],
+                               ref=0, mode=0, sync_type=1)
+        r = self._call('move_line', req, 2.0)
+        if not (r and r.success):
+            raise ServiceError('move_line 실패')
+        if wait:
+            while self.is_moving():
+                pass
+        return True
+
+    def is_moving(self):
+        r = self._call('check_motion', CheckMotion.Request(), 1.0)
+        if r is None:
+            return True     # 모르면 움직이는 중으로 본다
+        return r.status != 0
+
+    def stop(self, mode=2):
+        r = self._call('move_stop', MoveStop.Request(stop_mode=int(mode)), 1.0)
+        return bool(r and r.success)
+
+    def close(self):
+        self.node.destroy_node()

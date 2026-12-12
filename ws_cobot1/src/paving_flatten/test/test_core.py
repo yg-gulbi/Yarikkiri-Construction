@@ -1,0 +1,186 @@
+import copy
+import os
+
+from paving_flatten import core, runner, sim
+
+CFG = core.load_config(os.path.join(os.path.dirname(__file__), '..', 'config', 'flatten.yaml'))
+
+
+class NullLog:
+    def event(self, level, msg):
+        pass
+
+    def add(self, row):
+        pass
+
+
+def cfg(**z):
+    c = copy.deepcopy(CFG)
+    c['z'].update(z)
+    return c
+
+
+def test_validate_real_needs_measured():
+    c = cfg()
+    assert core.validate(c, real=False) == []
+    errs = core.validate(c, real=True)
+    assert any('area.measured' in e for e in errs) and any('plate.measured' in e for e in errs)
+
+
+def test_edge_push_measurement_20261212():
+    # 3단계 실측: base +X 로 날 모서리를 밂. A(+Y) ext Fx +6.48, Mz −0.121 / B(−Y) +6.89, +0.155
+    c = cfg()
+    c['plate']['tcp_offset_y'] = 0.0
+    yA = core.y_centroid(*core.resistance(c, [6.483, 0, 0, 0, 0, -0.121], [0] * 6, direction=-1), 0.3)
+    yB = core.y_centroid(*core.resistance(c, [6.894, 0, 0, 0, 0, 0.155], [0] * 6, direction=-1), 0.3)
+    assert yA > 15 and yB < -15                # +X 로 미는 힘 = 당길 때 자갈이 주는 힘과 같은 방향 → R > 0
+
+
+def test_y_centroid_sign_and_guard():
+    # 저항이 왼쪽(+Y) 20 mm 에 있으면: Mz = −y·Fx = −0.02·Fx → y_c = +20
+    assert abs(core.y_centroid(10.0, -0.2, 0.3) - 20.0) < 1e-9
+    assert core.y_centroid(0.1, -0.2, 0.3) is None
+    assert core.left_share(None, 75) == 0.5
+    assert core.left_share(1e6, 75) == 1.0
+
+
+def test_resistance_direction_and_tcp_offset():
+    c = cfg()
+    c['plate']['tcp_offset_y'] = 0.0
+    c['force']['sign'] = -1                 # 반작용 부호 설정일 때의 계산 확인
+    tare = [0.0] * 6
+    ext = [-5.0, 0, 0, 0, 0, 0.1]          # 반작용 부호 → 가해진 Fx = +5, Mz = −0.1
+    R, M = core.resistance(c, ext, tare, -1)
+    assert R == 5.0 and abs(M + 0.1) < 1e-12
+    R2, M2 = core.resistance(c, [5.0, 0, 0, 0, 0, -0.1], tare, +1)    # 밀 때는 부호가 뒤집힘
+    assert R2 == 5.0 and abs(M2 + 0.1) < 1e-12
+    c['plate']['tcp_offset_y'] = 10.0       # TCP 가 10 mm 왼쪽으로 잘못 잡힘 → Mz + 0.01·Fx
+    _, M3 = core.resistance(c, ext, tare, -1)
+    assert abs(M3 - (-0.1 + 0.05)) < 1e-12
+
+
+def test_bin_stroke_drops_gaps():
+    edges = [0, 10, 20]
+    s = [{'x': 5, 'fx': 1.0, 'mz': 0.0}, {'x': 6, 'fx': 100.0, 'mz': 0.0, 'gap': True}, {'x': 15, 'fx': 2.0, 'mz': -0.02}]
+    b = core.bin_stroke(s, edges, 0.3)
+    assert b[0]['fx'] == 1.0 and b[0]['n'] == 1
+    assert abs(b[1]['y_c'] - 10.0) < 1e-9
+
+
+def test_estimate_map_uses_onset_level():
+    c = cfg(floor=0.0)
+    a = c['force']['drag_gain_n_per_mm']
+    none = {'n': 0, 'fx': None, 'mz': None, 'y_c': None}
+    hi = {'z': 12.0, 'bins': [dict(none, row=r) for r in range(4)]}
+    hi['bins'][1] = {'row': 1, 'n': 5, 'fx': 2 * a, 'mz': 0.0, 'y_c': 0.0}             # 줄1: h = 12 + 2
+    lo = {'z': 10.0, 'bins': [{'row': r, 'n': 5, 'fx': 1 * a, 'mz': 0.0, 'y_c': 0.0} for r in range(4)]}
+    lo['bins'][1] = {'row': 1, 'n': 5, 'fx': 9 * a, 'mz': 0.0, 'y_c': 0.0}             # 깎인 뒤 값 → 무시해야 함
+    m = core.estimate_map([lo, hi], c)
+    assert abs(m['rows'][1]['h'] - 14.0) < 1e-9
+    assert abs(m['rows'][0]['h'] - 11.0) < 1e-9
+
+
+def test_plan_moves_toward_deficit_and_blocks_without_push():
+    c = cfg(floor=0.0)
+
+    def mk(hs):
+        return {'rows': [{'row': i, 'h': h, 'h_left': h, 'h_right': h, 'status': 'ok'} for i, h in enumerate(hs)]}
+    p = core.plan_moves(mk([6, 10, 14, 10]), c)          # 줄2 남음 → 줄0 (−X 쪽) 으로 당김
+    st = [m for m in p['moves'] if m['type'] == 'strike']
+    assert st and st[0]['row'] == 2 and st[0]['to_row'] == 0 and st[0]['x_from'] > st[0]['x_to']
+    p = core.plan_moves(mk([14, 10, 10, 6]), c)          # 모자란 줄이 먼 쪽 → 당기기만으로는 못 함
+    assert p['moves'] == [] and p['blocked_rows'] == [0]
+    c['plan']['allow_push'] = True
+    p = core.plan_moves(mk([14, 10, 10, 6]), c)
+    assert p['moves'][0]['x_to'] > p['moves'][0]['x_from']
+
+
+def test_plan_lateral_sign():
+    c = cfg(floor=0.0)
+    m = {'rows': [{'row': 0, 'h': 10, 'h_left': 14, 'h_right': 6, 'status': 'ok'}] +
+         [{'row': i, 'h': 10, 'h_left': 10, 'h_right': 10, 'status': 'ok'} for i in (1, 2, 3)]}
+    mv = core.plan_moves(m, c)['moves'][0]
+    assert mv['type'] == 'lateral' and mv['to'] == 'right' and mv['yaw'] < 0     # −yaw → −Y(오른쪽)
+
+
+def test_z_lower_limit_refuses():
+    c = cfg(floor=50.0)
+    r = runner.Runner(sim.SimRobot(c, bumps=[], noise=False), c, NullLog())
+    try:
+        r.stroke(500, 480, 51.0)
+    except runner.SafetyStop as e:
+        assert 'Z 하한' in str(e)
+    else:
+        raise AssertionError('하한 아래 명령이 통과함')
+
+
+def test_sim_flat_field_resistance_matches_gain():
+    c = cfg(floor=50.0)
+    rb = sim.SimRobot(c, bumps=[], noise=False, carry_gain=0.0)
+    rec = runner.Runner(rb, c, NullLog()).stroke(520, 500, 58.0)     # 깊이 2 mm
+    fx = [b['fx'] for b in rec['bins'] if b['fx'] is not None]
+    assert all(abs(f - 2 * c['force']['drag_gain_n_per_mm']) < 0.1 for f in fx)
+
+
+def test_sim_y_centroid_sees_left_heavy():
+    c = cfg(floor=50.0)
+    yc = core.plate_center_y(c)
+    rb = sim.SimRobot(c, bumps=[(510, yc + 25, 6, 15)], layer=6.0, noise=False, carry_gain=0.0)
+    rec = runner.Runner(rb, c, NullLog()).stroke(560, 460, 57.0)
+    ys = [b['y_c'] for b in rec['bins'] if b['y_c'] is not None]
+    assert ys and max(ys) > 10                                         # 왼쪽(+Y) 이 무거움
+
+
+def test_sim_floor_touch_and_auto_runs():
+    c = cfg()
+    rb = sim.SimRobot(c, seed=1)
+    r = runner.Runner(rb, c, NullLog())
+    z = r.floor_touch(*runner.touch_point(c), rb.floor + 40, rb.floor - 10)
+    assert abs(z - rb.floor) < 0.5
+    assert r.auto(truth_fn=rb.truth) in ('done', 'stuck', 'max_iter', 'short')
+
+
+def test_transit_goes_up_first_and_turns_only_at_safe_height():
+    c = cfg(floor=50.0)
+    rb = sim.SimRobot(c, bumps=[], noise=False)
+    rb.pose[:3] = [300.0, -136.3, 60.0]                # 영역 밖, 벽(75)보다 낮은 곳에서 시작
+    path = []
+    orig = rb.move_line
+
+    def rec(pos, vel, acc, wait=True):
+        path.append((rb.get_pose(), list(pos)))
+        return orig(pos, vel, acc, wait)
+    rb.move_line = rec
+    runner.Runner(rb, c, NullLog()).stroke(560, 500, 58.0, yaw=20.0)
+    z_safe = 50.0 + c['z']['safe_offset']
+    first_from, first_to = path[0]
+    assert first_to[:2] == first_from[:2] and first_to[2] == z_safe       # 처음엔 수직 상승만
+    for frm, to in path:
+        if abs(to[3] - frm[3]) > 1e-6:                                    # 자세가 바뀌는 이동은
+            assert min(frm[2], to[2]) >= z_safe - 1e-6                    # 안전 높이에서만
+        if abs(to[0] - frm[0]) + abs(to[1] - frm[1]) > 1e-6 and min(frm[2], to[2]) < z_safe - 1e-6:
+            assert min(frm[2], to[2]) >= 50.0 + c['z']['floor_margin'] - 1e-6   # 낮은 수평 이동은 당기기·후퇴뿐
+            assert c['area']['x_min'] <= to[0] <= c['area']['x_max']           # 인도 안에서만
+
+
+def test_fit_stiffness():
+    from paving_flatten.stiffness_probe import fit_stiffness
+    pts = [{'travel': 0.5 * i, 'force': max(0.0, 2.0 * (0.5 * i - 1.0)) + 0.02} for i in range(1, 11)]   # 1 mm 에서 닿고 2 N/mm
+    f = fit_stiffness(pts, 0.5)
+    assert f['contact'] and abs(f['contact_travel_mm'] - 1.5) < 1e-9
+    assert abs(f['k_n_per_mm'] - 2.0) < 1e-6 and abs(f['deflection_at_3n_mm'] - 1.5) < 1e-6
+    assert fit_stiffness([{'travel': 1, 'force': 0.1}], 0.5) == {'contact': False}
+
+
+def test_drag_analysis():
+    from paving_flatten.drag_probe import analyze, stroke_stats
+    import random
+    rng = random.Random(0)
+
+    def mk(depth, gain=0.8, sd=0.05):
+        return [{'x': 640 - i * 0.3, 'R': gain * depth + rng.gauss(0, sd), 'M': 0.0} for i in range(500)]
+    strokes = [{'depth': d, 'stats': stroke_stats(mk(d), 20.0, 0.3)} for d in (0.0, 2.0, 4.0, 6.0, 4.0)]
+    a = analyze(strokes)
+    assert abs(a['gain_n_per_mm'] - 0.8) < 0.02 and a['r2'] > 0.99
+    assert a['snr_2mm'] > 20 and all(a['pass'].values())
+    assert strokes[1]['stats']['n'] < 500                      # 시작 20 mm 는 뺌

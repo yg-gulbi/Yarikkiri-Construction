@@ -1,0 +1,55 @@
+# 평탄화 설정. 단위: mm, deg, N, s. 좌표: 로봇 베이스(+X 정면, +Y 왼쪽, +Z 위)
+# measured: false 인 값은 실측 전 가정값이다. 실기(backend: real)에서는 measured 가 false 면 실행을 거부한다.
+
+srv_prefix: /dsr01/dsr_controller2
+
+area:                      # 오른쪽 인도 안쪽 (작업맵 CAD W07~W10, 사진 판독값)
+  x_min: 362.1             # 로봇 쪽 끝
+  x_max: 666.9             # 먼 쪽 끝
+  y_min: -176.5
+  y_max: -96.2
+  rows: 4                  # 진행 방향 칸 수 (블록 75 mm × 4줄)
+  cols: 2                  # 좌우 구역 수 (회전 모멘트로 판단)
+  end_margin: 5.0          # 양 끝 벽에서 띄우는 거리
+  measured: false
+
+plate:
+  width: 75.0              # 스크래퍼 폭 (D-05)
+  orientation: [0.0, 180.0, 0.0]   # 당길 때 툴 자세 rx ry rz (티칭 후 갱신)
+  tool_name: "Sk Weight"   # 펜던트 툴 무게 이름 (3단계, 2026-12-12 등록)
+  tcp_name: "FLAT PLATE"   # 펜던트 TCP 이름 (3단계, 2026-12-12 등록, 띄어쓰기 확인 필요)
+  tcp_offset_y: -1.5       # 판 중심의 TCP 기준 Y 위치 (3단계 EXP-F06-04, 2026-12-12: 가운데 −1.1, 모서리 중점 −1.9)
+  measured: false
+
+force:
+  sign: 1                  # 가해진 힘 = sign × 읽은 ext_tcp_force. 2026-12-12 확정: +X 밀기 → Fx +, 아래로 누르기 → Fz −9.4 (같은 부호)
+  limit_n: 30.0            # 힘 한계 (SR-P04 시안). |F| 가 넘으면 즉시 정지·후퇴
+  floor_contact_n: 5.0     # 바닥 접촉 판정 (위로 받치는 힘)
+  resist_threshold_n: 0.3  # 칸 저항이 이보다 커야 '자갈에 닿음'으로 본다
+  drag_gain_n_per_mm: 0.8  # 깊이 1 mm 당 저항 (모의 기본값, 4단계 실측으로 갱신)
+
+z:
+  floor: null              # 바닥 높이. floor 동작으로 접촉해 잰다
+  floor_margin: 3.0        # 스크래퍼 하한 = floor + floor_margin
+  approach: 40.0           # 바닥 위 접근 높이 (인도 안에서만 씀, wall_height + 10 이상이어야 함)
+  wall_height: 25.0        # 인도 레고 벽 높이 (바닥 위, 2026-12-12 사용자)
+  safe_offset: 80.0        # 안전 이동 높이 (바닥 위). 이 높이에서는 아무것도 안 걸림 (2026-12-12 사용자)
+  air_offset: 20.0         # 공중 기준선 높이 (바닥 위)
+  scan_levels: [14.0, 12.0, 10.0, 8.0, 6.0, 4.0]   # 높이 지도용 당기기 높이 (바닥 위)
+  probe_len: 20.0          # 높이 지도용 짧은 당기기 길이 (줄 가운데)
+  min_thickness: 4.0       # 목표 높이가 바닥 + 이 값보다 낮으면 '모래 부족'
+
+motion:
+  vel_move: 50.0           # 공중 이동 속도
+  vel_descend: 5.0         # 하강 속도
+  vel_drag: 10.0           # 당기기 속도
+  vel_touch: 2.0           # 바닥 찾기 속도
+  acc: 100.0
+  tare_s: 1.0              # 당기기 직전 정지 기준값 시간
+
+plan:
+  tol_mm: 3.0              # 평탄도 허용값 (알갱이 6 mm 의 절반)
+  max_iter: 5
+  yaw_deg: 30.0            # 좌우로 보낼 때 스크래퍼를 비트는 각도
+  max_moves: 4             # 한 번에 실행할 최대 동작 수
+  allow_push: false        # +X 로 밀기 허용 (스크래퍼가 밀 때 휘는지 확인 전에는 false)
