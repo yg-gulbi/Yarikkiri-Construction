@@ -143,7 +143,7 @@ def test_sim_floor_touch_and_auto_runs():
 def test_transit_goes_up_first_and_turns_only_at_safe_height():
     c = cfg(floor=50.0)
     rb = sim.SimRobot(c, bumps=[], noise=False)
-    rb.pose[:3] = [300.0, -136.3, 60.0]                # 영역 밖, 벽(75)보다 낮은 곳에서 시작
+    rb.pose[:3] = [300.0, -118.9, 60.0]                # 영역 밖, 벽(75)보다 낮은 곳에서 시작
     path = []
     orig = rb.move_line
 

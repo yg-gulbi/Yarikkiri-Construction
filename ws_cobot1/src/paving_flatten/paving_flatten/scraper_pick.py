@@ -13,7 +13,7 @@
 
 mode:=flatten 순서:
   1. TCP FLAT PLATE, 툴 무게 GripperDA_v1 → 수직 올림 → 집는 위치 위 → 벌림 → 접근 높이 → 내려가 다묾
-  2. 툴 무게 Sk Weight → 들어 올림 → travel_z(80) → 시작점(620, −136) 위 → 시작점(start_z) 까지 수직 내림
+  2. 툴 무게 Sk Weight → 들어 올림 → travel_z(80) → 시작점(620, −118.9) 위 → 시작점(start_z) 까지 수직 내림
   3. drag_probe 실행 (drag_args 그대로 전달, 줄 사이 Enter 는 이 터미널에서)
   4. return_scraper 이면: 수직 올림 → 집는 위치 위 → 내려놓음 → 벌림 → 접근 높이 → 툴 무게 GripperDA_v1
 
@@ -61,7 +61,7 @@ PARAMS = {
     "tcp_name": "FLAT PLATE",
     "tool_empty": "GripperDA_v1",   # 스크래퍼 안 쥠
     "tool_held": "Sk Weight",       # 스크래퍼 쥠
-    "start_x": 620.0, "start_y": -136.0,   # 평탄화 시작점 (오른쪽 인도 가운데). x 659 위로는 z 37 까지만 가능해 수직 접근 불가
+    "start_x": 620.0, "start_y": -118.9,   # 평탄화 시작점 (오른쪽 인도 가운데, 작업맵 fa1ed6b 기준). x 659 위로는 z 37 까지만 가능해 수직 접근 불가
     "start_z": 21.2,         # 자갈 윗면(스터드 6.2 + 10) + 5 mm
     "start_slow_dz": 30.0,   # 시작점 위 이 높이부터 down_vel 로 내려감
     "drag_args": '-p floor_z:=6.2 -p length_mm:=100.0 -p depths:="[0.0, 6.0, 8.0, 6.0, 8.0, 6.0, 8.0]"',

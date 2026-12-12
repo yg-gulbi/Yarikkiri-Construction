@@ -135,7 +135,7 @@ python3 -m pytest -q src/paving_flatten/test
   1. TCP를 FLAT PLATE, 툴 무게를 GripperDA_v1로 선택한다.
   2. 빈 그리퍼로 150 mm/s로 거치대 위까지 간다.
   3. 10 mm/s로 7.5까지 내려가 다문다. 툴 무게를 Sk Weight로 바꾼다.
-  4. 77.5로 올린 뒤 60 mm/s로 시작점 (620, −136) 위로 간다. 21.2까지 내려가고, 마지막 30 mm는 10 mm/s로 간다.
+  4. 77.5로 올린 뒤 60 mm/s로 시작점 (620, −118.9) 위로 간다. 21.2까지 내려가고, 마지막 30 mm는 10 mm/s로 간다.
   5. drag_probe를 실행한다.
   6. 거치대에 반납하고, 툴 무게를 GripperDA_v1로 되돌린다.
 - 로그: `logs/flatten/<시각>_scr_<mode>/`
