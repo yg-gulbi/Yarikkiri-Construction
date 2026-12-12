@@ -65,7 +65,7 @@ PARAMS = {
     "tool_empty": "Tool Weight",    # 스크래퍼 안 쥠 (팀 공용 툴 무게)
     "tool_held": "Sk Weight",       # 스크래퍼 쥠
     "start_x": 620.0, "start_y": -121.5,   # 평탄화 시작점. 맵 가운데 −118.9 에서 날 +Y 면이 왼쪽 블록에 닿아 −2.6 (실기 2026-12-12). x 659 위로는 z 37 까지만 가능해 수직 접근 불가
-    "start_z": 21.2,         # 자갈 윗면(스터드 6.2 + 10) + 5 mm
+    "start_z": 21.2,         # 계획 자갈 윗면(스터드 6.2 + 10) + 5 mm. 실측 윗면은 약 12 → 공중 약 9 mm
     "start_slow_dz": 30.0,   # 시작점 위 이 높이부터 down_vel 로 내려감
     "action": "sweep",       # sweep | probe | surface (자갈 윗면 높이 재기, surface_probe)
     "surface_args": '-p xs:="[610.0, 590.0, 545.0, 525.0]"',
@@ -75,7 +75,8 @@ PARAMS = {
     "sweep_end_x": 520.0,    # sweep 끝 x (당기는 길이 = 시작 x − 끝 x)
     "floor_z": 6.2,          # 스터드 윗면 z
     "floor_margin": 2.0,     # sweep 은 floor_z + floor_margin (8.2) 아래로 내려가지 않음
-    "drag_args": '-p floor_z:=6.2 -p length_mm:=100.0 -p depths:="[0.0, 6.0, 8.0, 6.0, 8.0, 6.0, 8.0]"',
+    # 4단계 깊이 시험: 실측 자갈 윗면 z ≈ 11.3~12.7 (surface_probe 2026-12-12) 기준. 깊이 10.2/11.2 → z 11.0/10.0 (윗면 1~2 mm 아래)
+    "drag_args": '-p floor_z:=6.2 -p max_depth_mm:=11.3 -p length_mm:=100.0 -p depths:="[0.0, 10.2, 11.2, 10.2, 11.2, 10.2, 11.2]"',
     "pause_at_start": True,  # 시작점에서 멈추고 Enter 를 기다림 (날 양옆 벽 틈 확인, Ctrl+C 면 중단)
     "run_drag": True,        # False 면 시작점에 두고 drag_probe 없이 반납 단계로
     "return_scraper": True,
