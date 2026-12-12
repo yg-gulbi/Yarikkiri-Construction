@@ -3,7 +3,7 @@
 
 점마다:
   1. 시작 높이(z_top)에서 1초 정지 값(기준)을 잡는다.
-  2. vel(1 mm/s)로 내려가며 계속 읽는다. 처음 air_mm(2 mm)은 공중이라 이 구간 평균을 움직이는 중 기준으로 쓴다.
+  2. vel(1 mm/s)로 내려가며 계속 읽는다. 출발 0.5 mm 뒤 air_mm(2 mm)은 공중이라 이 구간 평균을 움직이는 중 기준으로 쓴다.
   3. 그 기준 대비 ΔFz 가 thr_n 이상으로 n_hit 샘플 연속이면 그 첫 샘플 z 를 '닿은 높이'로 본다.
   4. ΔFz ≥ stop_n 이거나 z 가 floor_z + floor_margin 에 닿으면 멈추고 z_top 으로 올라간다.
   5. z_top 높이로 다음 x 로 수평 이동.
@@ -45,6 +45,8 @@ def main(args=None):
     xs = [float(v) for v in p('xs', [610.0, 590.0, 545.0, 525.0]).value]
     vel = float(p('vel', 1.0).value)
     air_mm = float(p('air_mm', 2.0).value)
+    air_skip = float(p('air_skip_mm', 0.5).value)   # 출발 직후 가속 구간은 기준에서 뺀다 (실기 172924: x 590 공중 σ 0.48)
+    n_stop = int(p('n_stop', 3).value)              # stop_n 도 연속 샘플로 판단 (실기 172924: x 545 한 샘플 −2.3 N 으로 멈춤)
     thr = float(p('thr_n', 0.5).value)
     n_hit = int(p('n_hit', 5).value)
     stop_n = float(p('stop_n', 2.0).value)
@@ -116,7 +118,8 @@ def main(args=None):
             base = still(k, xc)
             fz0 = base[2]
             r.move_line([xc, start[1], z_low, *start[3:]], vel, 10.0, wait=False)
-            zs, fzs, bfz, why = [], [], [], 'floor'
+            zs, fzs, bfz, why, over = [], [], [], 'floor', 0
+            in_air = lambda z: z_top - air_mm - air_skip < z <= z_top - air_skip  # noqa: E731
             while r.is_moving():
                 s = rec(k, xc, 'down', fz0)
                 if s is None:
@@ -130,21 +133,23 @@ def main(args=None):
                     r.stop(1)
                     why = f'force {mag:.1f}'
                     break
-                air = [f for z, f in zip(zs, fzs) if z > z_top - air_mm]
-                if len(air) < 3 or pose[2] > z_top - air_mm:
+                air = [f for z, f in zip(zs, fzs) if in_air(z)]
+                if len(air) < 3 or pose[2] > z_top - air_mm - air_skip:
                     continue
                 ref = st.mean(air)
-                if abs(ext[2] - ref) >= stop_n:
+                over = over + 1 if abs(ext[2] - ref) >= stop_n else 0
+                if over >= n_stop:
                     r.stop(1)
                     why = 'stop_n'
                     break
             time.sleep(0.3)
-            air = [f for z, f in zip(zs, fzs) if z > z_top - air_mm] or [fz0]
+            air = [f for z, f in zip(zs, fzs) if in_air(z)] or [fz0]
             ref = st.mean(air)
             dfz = [f - ref for f in fzs]
-            zc = find_contact(zs, dfz, thr, n_hit)
+            below = [i for i, z in enumerate(zs) if z <= z_top - air_mm - air_skip]   # 기준 구간 아래에서만 닿음 판정
+            zc = find_contact([zs[i] for i in below], [dfz[i] for i in below], thr, n_hit)
             bz = [b for b in bfz if b is not None]
-            air_b = [b for z, b in zip(zs, bfz) if b is not None and z > z_top - air_mm]
+            air_b = [b for z, b in zip(zs, bfz) if b is not None and in_air(z)]
             pt = {'point': k, 'x': xc, 'z_contact': zc, 'above_floor_mm': None if zc is None else zc - floor_z,
                   'stop_reason': why, 'z_min': min(zs) if zs else None, 'dfz_max': max(dfz, key=abs) if dfz else None,
                   'air_fz_sd': st.pstdev(air) if len(air) > 1 else None,
