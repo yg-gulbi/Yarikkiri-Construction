@@ -478,11 +478,67 @@ def e12():
     return save(fig, 'e12_air_sweep.png'), {'z_min': min(z), 'z_max': max(z)}
 
 
+def _q3_step(rs, thr=3.0, n=3, win=20):
+    """Fx 가 직전 win 샘플 중앙값보다 thr N 이상 n 샘플 연속 높아지는 첫 지점 (x<600)"""
+    fx = [float(r['ext_fx']) for r in rs]
+    for i in range(win, len(rs) - n):
+        if float(rs[i]['tcp_x']) >= 600:
+            continue
+        ref = st.median(fx[i - win:i])
+        if all(fx[i + m] - ref > thr for m in range(n)):
+            return i, ref
+    return None, None
+
+
+def e13():
+    """A 신호 Fx 계단: x 가 아니라 관절3 각도에 묶여 있는지 (q 가 기록된 모든 당기기)"""
+    import glob
+    fig, ax = plt.subplots(1, 2, figsize=(9.5, 3.6), sharey=True)
+    pts = []
+    for d in sorted(glob.glob(os.path.join(LOGS, '2026121*_s04_drag'))):
+        f = os.path.join(d, 'samples.csv')
+        if not os.path.exists(f):
+            continue
+        rows = list(csv.DictReader(open(f, encoding='utf-8')))
+        if not rows or 'q3' not in rows[0]:
+            continue
+        for k in sorted({r['stroke'] for r in rows}, key=int):
+            rs = [r for r in rows if r['stroke'] == k and r['phase'] == 'drag']
+            if len(rs) < 40:
+                continue
+            i, ref = _q3_step(rs)
+            if i is None:
+                continue
+            z = float(rs[0]['tcp_z'])
+            pts.append({'run': os.path.basename(d)[:15], 'stroke': int(k), 'z': z, 'x': float(rs[i]['tcp_x']),
+                        'q2': float(rs[i]['q2']), 'q3': float(rs[i]['q3']), 'q5': float(rs[i]['q5']),
+                        'dfx': float(rs[i]['ext_fx']) - ref})
+            c = C1 if z >= 15 else C2
+            sel = rs[max(0, i - 60):i + 60]
+            dfx = [float(r['ext_fx']) - ref for r in sel]
+            ax[0].plot([float(r['tcp_x']) for r in sel], dfx, color=c, lw=0.8, alpha=0.6)
+            ax[1].plot([float(r['q3']) for r in sel], dfx, color=c, lw=0.8, alpha=0.6)
+    xs = [p['x'] for p in pts]
+    qs = [p['q3'] for p in pts]
+    ax[0].invert_xaxis()
+    ax[0].set_xlabel('tcp x (mm), 오른쪽으로 당김')
+    ax[1].set_xlabel('관절3 각도 q3 (°)')
+    ax[0].set_ylabel('A Fx − 계단 직전 (N)')
+    ax[0].set_title(f'x 기준: 계단 위치 {min(xs):.1f}~{max(xs):.1f} mm로 퍼짐')
+    ax[1].set_title(f'q3 기준: {min(qs):.2f}~{max(qs):.2f}°에 모임')
+    ax[0].plot([], [], color=C1, label='z ≥ 15 (공중·얕음)')
+    ax[0].plot([], [], color=C2, label='z < 15 (자갈 안)')
+    ax[0].legend(frameon=False, fontsize=8)
+    fig.suptitle(f'당기기 {len(pts)}줄 (12-12 오전~오후, 시작 x 597~660, z 8~21)', fontsize=10)
+    return save(fig, 'e13_fx_step_q3.png'), {'n': len(pts), 'x': [min(xs), max(xs)], 'q3': [min(qs), max(qs)],
+                                              'q3_sd': st.pstdev(qs), 'x_sd': st.pstdev(xs), 'points': pts}
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     log = RunLog(LOGS, 'evid', 'fig', 'EVIDENCE', ' '.join(sys.argv), {'out': OUT}, repo=ROOT)
     out, result = {}, 'ok'
-    for fn in (e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12):
+    for fn in (e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12, e13):
         try:
             name, data = fn()
             out[fn.__name__] = {'file': name, 'data': data}
