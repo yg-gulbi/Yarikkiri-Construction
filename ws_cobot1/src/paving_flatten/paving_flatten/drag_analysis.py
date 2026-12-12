@@ -36,10 +36,11 @@ def _wrench_b(row, tcp_mm):
     return None
 
 
-def analyze_rows(rows, cfg, bin_mm=5.0, skip_mm=20.0, end_skip_mm=10.0, min_fx=0.5, tcp_mm=453.5, labels=None,
+def analyze_rows(rows, cfg, bin_mm=5.0, skip_mm=20.0, end_skip_mm=10.0, min_fx=0.2, tcp_mm=453.5, labels=None,
                  length_mm=None):
     """rows: samples.csv 의 dict 행. cfg: core.resistance 용 {'force':{'sign'}, 'plate':{'tcp_offset_y'}}.
-    labels: 줄 순서대로 자갈 배치 이름표 (있으면 이름표별 y_c 를 묶는다, 5단계)."""
+    labels: 줄 순서대로 자갈 배치 이름표 (있으면 이름표별 y_c 를 묶는다, 5단계).
+    min_fx: 줄 평균 R 이 이보다 작으면 y_c 를 내지 않는다. 0.2 N: 실측 a = 0.20 N/mm 에서 절반 배치 2 mm ≈ 0.35 N 이라 0.5 는 너무 높다."""
     sig = {'A': lambda r: [_f(r[f'ext_{a}']) for a in FT], 'B': lambda r: _wrench_b(r, tcp_mm)}
     strokes = {}
     for r in rows:
