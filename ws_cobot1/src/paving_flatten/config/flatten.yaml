@@ -27,7 +27,7 @@ force:
   limit_n: 30.0            # 힘 한계 (SR-P04 시안). |F| 가 넘으면 즉시 정지·후퇴
   floor_contact_n: 5.0     # 바닥 접촉 판정 (위로 받치는 힘)
   resist_threshold_n: 0.3  # 칸 저항이 이보다 커야 '자갈에 닿음'으로 본다
-  drag_gain_n_per_mm: 0.8  # 깊이 1 mm 당 저항 (모의 기본값, 4단계 실측으로 갱신)
+  drag_gain_n_per_mm: 0.20 # 깊이 1 mm 당 저항. 4단계 8차 실측 (신호 A, 1·2 mm, 각 3줄, ±0.03, 2026-12-12)
 
 z:
   floor: null              # 바닥 높이. floor 동작으로 접촉해 잰다

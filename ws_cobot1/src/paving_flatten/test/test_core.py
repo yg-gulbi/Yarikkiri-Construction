@@ -69,6 +69,7 @@ def test_bin_stroke_drops_gaps():
 
 def test_estimate_map_uses_onset_level():
     c = cfg(floor=0.0)
+    c['force']['drag_gain_n_per_mm'] = 0.8   # 지도 계산 논리 시험: 모의 모델 값으로 고정 (실측 0.20 에서는 1 mm = 0.2 N < 임계 0.3 N, 7단계에서 재설계)
     a = c['force']['drag_gain_n_per_mm']
     none = {'n': 0, 'fx': None, 'mz': None, 'y_c': None}
     hi = {'z': 12.0, 'bins': [dict(none, row=r) for r in range(4)]}
@@ -124,6 +125,7 @@ def test_sim_flat_field_resistance_matches_gain():
 
 def test_sim_y_centroid_sees_left_heavy():
     c = cfg(floor=50.0)
+    c['force']['drag_gain_n_per_mm'] = 0.8   # 모의 모델 값으로 고정 (실측 0.20 이면 이 둔덕 저항이 임계 아래)
     yc = core.plate_center_y(c)
     rb = sim.SimRobot(c, bumps=[(510, yc + 25, 6, 15)], layer=6.0, noise=False, carry_gain=0.0)
     rec = runner.Runner(rb, c, NullLog()).stroke(560, 460, 57.0)
