@@ -345,11 +345,144 @@ def e9():
     return save(fig, 'e9_x565_step_ab.png'), res
 
 
+def _stroke_profile(rows, k, get, bin_mm=10.0, x0=None, skip=20.0, end_skip=10.0, length=None):
+    """줄 k: 출발 전 정지 값을 뺀 (R=Fx 부호 맞춤, Fz) 의 x 칸 평균."""
+    s = [r for r in rows if r['stroke'] == str(k)]
+    base = [r for r in s if r['phase'] == 'base']
+    drag = [r for r in s if r['phase'] == 'drag']
+    t = [st.mean(get(r)[i] for r in base) for i in range(6)]
+    xs0 = st.mean(float(r['tcp_x']) for r in base) if x0 is None else x0
+    xs1 = xs0 - length if length else float(drag[-1]['tcp_x'])
+    b = {}
+    for r in drag:
+        x = float(r['tcp_x'])
+        if abs(x - xs0) < skip or abs(x - xs1) < end_skip:
+            continue
+        w = get(r)
+        b.setdefault(int(x // bin_mm * bin_mm + bin_mm / 2), []).append((w[0] - t[0], w[2] - t[2]))
+    return {x: (st.mean(v[0] for v in vv), st.mean(v[1] for v in vv)) for x, vv in b.items()}
+
+
+# ---------- E10 깊이 시험 (실측 윗면 기준, 깊이마다 3줄) ----------
+def e10():
+    run = '20261212_174230_s04_drag'
+    an = drag_analysis.analyze_dir(os.path.join(LOGS, run))
+    fig, ax = plt.subplots(1, 2, figsize=(9.5, 3.8), gridspec_kw={'width_ratios': [2, 3]})
+    res = {}
+    for j, (name, c, mk) in enumerate((('A', C1, 'o'), ('B', C2, 's'))):
+        per = an['signals'][name]['strokes']
+        for d, xpos in ((10.2, 0), (11.2, 1)):
+            v = [p_['R_mean'] for p_ in per.values() if p_['depth'] == d]
+            xx = [xpos + (j - 0.5) * 0.3 + (i - 1) * 0.05 for i in range(len(v))]
+            ax[0].scatter(xx, v, color=c, marker=mk, s=36, zorder=3,
+                          label=('A 컨트롤러' if name == 'A' else 'B 관절 토크') if d == 10.2 else None)
+            ax[0].hlines(st.mean(v), xpos + (j - 0.5) * 0.3 - 0.1, xpos + (j - 0.5) * 0.3 + 0.1, color=c, lw=2)
+            res[f'{name}_{d}'] = v
+    ax[0].set_xticks([0, 1], ['z 11.0\n(윗면 약 1 mm 아래)', 'z 10.0\n(약 2 mm 아래)'])
+    ax[0].axhline(0, color='#555', lw=0.8)
+    ax[0].set_ylabel('저항 − 공중 줄 (N)')
+    gA = an['signals']['A']
+    ax[0].set_title(f"줄별 저항 (가로선 = 평균) · A 기울기 {gA['gain_n_per_mm']:+.2f}±{gA['gain_se']:.2f} N/mm")
+    ax[0].legend(frameon=False, fontsize=8, loc='upper left')
+    rows, _, info = load(run)
+    length = info['config'].get('length_mm')
+    get = lambda r: [float(r[f'ext_{a}']) for a in drag_analysis.FT]  # noqa: E731
+    air = _stroke_profile(rows, 1, get, bin_mm=5.0, length=length)
+    lo, hi = drag_analysis.BOUNDARY
+    for k in range(2, 8):
+        pr = _stroke_profile(rows, k, get, bin_mm=5.0, length=length)
+        xs = sorted(x for x in pr if x in air)
+        d = an['strokes'][k]['depth']
+        ys = [float('nan') if lo <= x < hi else pr[x][0] - air[x][0] for x in xs]   # 계단 구간은 선을 끊는다
+        ax[1].plot(xs, ys, color=C1 if d == 10.2 else C3, marker='o', ms=3, lw=1.2,
+                   label=('z 11.0' if d == 10.2 else 'z 10.0') if k in (2, 3) else None)
+    ax[1].axvspan(lo, hi, color=SHADE, zorder=0)
+    ax[1].invert_xaxis()
+    ax[1].axhline(0, color='#555', lw=0.8)
+    ax[1].set_xlabel('tcp x (mm), 오른쪽으로 당김 · 회색 = 계단 구간 제외')
+    ax[1].set_ylabel('A 저항 − 공중 (N)')
+    ax[1].set_title('A 신호, 5 mm 칸별 저항 (6줄) · 공중 줄 샘플이 x 536~603 만 있어 그 구간만')
+    ax[1].legend(frameon=False, fontsize=8)
+    return save(fig, 'e10_depth_test.png'), res
+
+
+# ---------- E11 자갈 윗면 찍기 (surface_probe) ----------
+def e11():
+    run = '20261212_172924_s04_surf'
+    d = os.path.join(LOGS, run)
+    with open(os.path.join(d, 'samples.csv'), encoding='utf-8') as f:
+        rows = list(csv.DictReader(f))
+    summ = json.load(open(os.path.join(d, 'summary.json'), encoding='utf-8'))
+    fig, axs = plt.subplots(1, 4, figsize=(10, 3.6), sharey=True)
+    res = {}
+    for ax, pt, c in zip(axs, summ['points'], (C1, C2, C3, C4)):
+        k = str(pt['point'])
+        dn = [r for r in rows if r['point'] == k and r['phase'] == 'down']
+        z = [float(r['tcp_z']) for r in dn]
+        fa = [float(r['ext_fz']) for r in dn]
+        fb = [float(r['jw_fz']) for r in dn]
+        zt = 21.2
+        ia = [i for i, zz in enumerate(z) if zt - 2.5 < zz <= zt - 0.5]
+        ra, rb = st.mean(fa[i] for i in ia), st.mean(fb[i] for i in ia)
+        ax.plot([v - ra for v in fa], z, color=c, lw=1.2, label='A Fz')
+        ax.plot([v - rb for v in fb], z, color='#555', lw=0.9, ls='--', label='B Fz')
+        idx = [i for i, zz in enumerate(z) if zz <= zt - 2.5]
+        from paving_flatten.surface_probe import find_contact
+        zc = find_contact([z[i] for i in idx], [fa[i] - ra for i in idx], 0.5, 5)
+        res[k] = {'x': pt['x'], 'z_contact_recomputed': zc, 'z_contact_logged': pt['z_contact']}
+        ax.axvline(0.5, color=GRAY, ls=':', lw=1)
+        gaps = [(z[i], z[i + 1]) for i in range(len(z) - 1) if z[i] - z[i + 1] > 0.5 and z[i + 1] < zt - 2.5]
+        for g0, g1 in gaps:   # 응답 끊김으로 샘플이 없는 높이
+            ax.axhspan(g1, g0, color='#ececec', zorder=0)
+            ax.text(-0.9, (g0 + g1) / 2, f'샘플 없음\n{g0:.1f}~{g1:.1f}', fontsize=7, va='center', color='#555')
+        res[k + '_gaps'] = gaps
+        ax.axhspan(6.2, 7.2, color='#f6d5d5', zorder=0)
+        if zc is not None:
+            ax.axhline(zc, color=c, ls='--', lw=1)
+            ax.text(2.4, zc + 0.3, f'z {zc:.1f}\n(스터드 위 {zc - 6.2:.1f})', fontsize=8, ha='right')
+        else:
+            ax.text(2.4, 15, '판정 없음\n(잡음 1샘플로\nz 18.2 에서 멈춤)', fontsize=8, ha='right')
+        ax.set_title(f"x {pt['x']:.0f}", fontsize=10)
+        ax.set_xlabel('ΔFz (N)')
+        ax.set_xlim(-1, 2.6)
+    axs[0].set_ylabel('날 높이 z (mm) · 빨간 띠 = 스터드~바닥 한계')
+    axs[0].set_ylim(6, 22)
+    axs[0].legend(frameon=False, fontsize=8, loc='upper right')
+    fig.suptitle('내려가며 Fz 변화 (점선 0.5 N = 닿음 판정, 개선한 판정으로 재계산)', fontsize=11)
+    return save(fig, 'e11_surface_probe.png'), res
+
+
+# ---------- E12 공중 sweep x 655 → 520 ----------
+def e12():
+    run = '20261212_171228_s04_drag'
+    rows, _, info = load(run)
+    length = info['config'].get('length_mm')
+    ga = lambda r: [float(r[f'ext_{a}']) for a in drag_analysis.FT]  # noqa: E731
+    gb = lambda r: drag_analysis._wrench_b(r, 453.5)  # noqa: E731
+    pa = _stroke_profile(rows, 1, ga, bin_mm=5.0, skip=0.0, end_skip=0.0, length=length)
+    pb = _stroke_profile(rows, 1, gb, bin_mm=5.0, skip=0.0, end_skip=0.0, length=length)
+    fig, ax = plt.subplots(1, 2, figsize=(9.5, 3.4), sharex=True)
+    xs = sorted(pa)
+    for j, lab in ((0, 'Fx'), (1, 'Fz')):
+        ax[j].plot(xs, [pa[x][j] for x in xs], color=C1, marker='o', ms=2.5, lw=1.2, label='A 컨트롤러')
+        ax[j].plot(xs, [pb[x][j] for x in xs if x in pb], color=C2, marker='s', ms=2.5, lw=1.2, label='B 관절 토크')
+        ax[j].axvspan(*drag_analysis.BOUNDARY, color=SHADE, zorder=0)
+        ax[j].axhline(0, color='#555', lw=0.8)
+        ax[j].set_ylabel(f'{lab} − 출발 전 (N)')
+        ax[j].set_xlabel('tcp x (mm), 오른쪽으로 당김')
+    ax[0].invert_xaxis()
+    z = [float(r['tcp_z']) for r in rows if r['phase'] == 'drag']
+    ax[0].set_title(f'공중 sweep Fx (z {min(z):.2f}~{max(z):.2f}, 자갈 위 약 2 mm)')
+    ax[1].set_title('Fz — 두 신호에 함께 나타나는 국소 증가 없음')
+    ax[0].legend(frameon=False, fontsize=8)
+    return save(fig, 'e12_air_sweep.png'), {'z_min': min(z), 'z_max': max(z)}
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     log = RunLog(LOGS, 'evid', 'fig', 'EVIDENCE', ' '.join(sys.argv), {'out': OUT}, repo=ROOT)
     out, result = {}, 'ok'
-    for fn in (e1, e2, e3, e4, e5, e6, e7, e8, e9):
+    for fn in (e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12):
         try:
             name, data = fn()
             out[fn.__name__] = {'file': name, 'data': data}
