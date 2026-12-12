@@ -16,7 +16,7 @@ import time
 
 import rclpy
 
-from paving_flatten import core
+from paving_flatten import core, drag_analysis
 from paving_flatten.run_log import RunLog
 
 FT = ['fx', 'fy', 'fz', 'mx', 'my', 'mz']
@@ -80,6 +80,8 @@ def main(args=None):
     pn = Node('flatten_drag_probe')
     p = pn.declare_parameter
     depths = [float(v) for v in p('depths', [0.0, 2.0, 4.0, 6.0, 4.0]).value]
+    # 줄마다 자갈 배치 이름표 (5단계: 'air', 'left', 'right' 등). 주면 depths 와 개수가 같아야 한다
+    labels = [str(v) for v in p('labels', ['']).value if str(v)]
     length = float(p('length_mm', 150.0).value)
     v_drag = float(p('vel_drag', 10.0).value)
     v_z = float(p('vel_z', 2.0).value)
@@ -98,7 +100,10 @@ def main(args=None):
     if any(d < 0 or d > max_depth for d in depths) or length <= 0 or length > 250 or fmax > 30:
         print(f'[drag] 잘못된 설정: 깊이 0~{max_depth}, 길이 0~250, 힘 한계 ≤ 30')
         return
-    conf = dict(depths=depths, length_mm=length, vel_drag=v_drag, vel_z=v_z, vel_move=v_move, lift_mm=lift,
+    if labels and len(labels) != len(depths):
+        print(f'[drag] 잘못된 설정: labels {len(labels)}개 ≠ depths {len(depths)}개')
+        return
+    conf = dict(depths=depths, labels=labels, length_mm=length, vel_drag=v_drag, vel_z=v_z, vel_move=v_move, lift_mm=lift,
                 force_max_n=fmax, max_depth_mm=max_depth, x_end_min=x_end_min, floor_z=floor_z, floor_margin=floor_margin, skip_mm=skip, tare_s=tare_s,
                 force_sign=cfg['force']['sign'], tcp_offset_y=cfg['plate']['tcp_offset_y'],
                 scraper='현재 스크래퍼 (테이프 고정, k≈0.6 N/mm)', environment='real (로봇이 움직임)')
@@ -205,7 +210,7 @@ def main(args=None):
             after = tare(k, d, 'after')
             drift = [a - b for a, b in zip(after, base)]
             stt = stroke_stats(samples, skip, min_fx)
-            strokes.append({'stroke': k, 'depth': d, 'stats': stt, 'drift_after': drift,
+            strokes.append({'stroke': k, 'depth': d, 'label': labels[k - 1] if labels else '', 'stats': stt, 'drift_after': drift,
                             'gaps': sum(1 for s_ in samples if s_.get('gap'))})
             msg = (f"[drag] {k}/{len(depths)} 깊이 {d:.1f} mm: R 평균 {stt.get('R_mean', float('nan')):.2f} N "
                    f"σ {stt.get('R_std', float('nan')):.2f} 최대 {stt.get('R_max', float('nan')):.2f} "
@@ -213,7 +218,8 @@ def main(args=None):
             print(msg)
             log.event('INFO', msg)
             if k < len(depths):
-                input(f'[drag] 자갈을 평평하게 편 뒤 Enter (다음 깊이 {depths[k]:.1f} mm) ')
+                nxt = f', 자갈 배치 {labels[k]}' if labels else ''
+                input(f'[drag] 자갈을 평평하게 편 뒤 Enter (다음 깊이 {depths[k]:.1f} mm{nxt}) ')
                 log.event('INFO', f'user ready for stroke {k + 1}')
         result = 'ok'
     except KeyboardInterrupt:
@@ -242,6 +248,11 @@ def main(args=None):
             print(f"[drag] 공중 σ {a.get('air_std')} · 2 mm 신호/잡음 {a.get('snr_2mm')} · 기울기 a {a.get('gain_n_per_mm')} N/mm "
                   f"· r² {a.get('r2')} · 반복 {a.get('repeat')}")
             print(f"[drag] 판정 {a.get('pass')}")
+            try:   # 공중 기준선 칸별 빼기 + A/B 비교 → analysis.json
+                for ln in drag_analysis.summary_lines(drag_analysis.analyze_dir(log.dir, tcp_mm=cfg['plate']['tcp_length_mm'])):
+                    print(f'[drag] {ln}')
+            except Exception as e:  # noqa: BLE001
+                print(f'[drag] 기준선 분석 실패: {e}')
         print(f'[drag] 결과={result} 로그: {log.dir}')
         r.close()
         pn.destroy_node()

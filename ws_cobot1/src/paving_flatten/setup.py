@@ -28,6 +28,7 @@ setup(
             'stiffness_probe = paving_flatten.stiffness_probe:main',
             'drag_probe = paving_flatten.drag_probe:main',
             'scraper_pick = paving_flatten.scraper_pick:main',
+            'drag_analyze = paving_flatten.drag_analysis:main',
         ],
     },
 )

@@ -196,3 +196,55 @@ def test_joint_wrench_matches_controller_below_x565():
         assert abs(a - b) < 0.3
     for a, b in zip(w[3:], ext[3:]):
         assert abs(a - b) < 0.3
+
+
+def test_drag_analysis_removes_air_baseline_and_boundary():
+    # 공중 2줄 + 자갈 1줄 합성. A 는 x≥560 에서 +4 N 계단, 자갈 줄은 모든 x 에서 +1 N, Mz 는 y_c=+20 mm 가 되게.
+    from paving_flatten import drag_analysis
+
+    def stroke(k, depth, add_fx, add_mz):
+        rows = []
+        for i in range(5):
+            rows.append({'stroke': k, 'phase': 'base', 'depth': depth, 'tcp_x': 660.0, 'tcp_z': 16.0,
+                         **{f'ext_{a}': 0.0 for a in drag_analysis.FT}, **{f'jw_{a}': 0.0 for a in drag_analysis.FT}})
+        for i in range(301):
+            x = 660.0 - i * 0.5
+            step = 4.0 if x >= 560 else 0.0
+            v = {'fx': add_fx, 'fy': 0.0, 'fz': 0.0, 'mx': 0.0, 'my': 0.0, 'mz': add_mz}
+            rows.append({'stroke': k, 'phase': 'drag', 'depth': depth, 'tcp_x': x, 'tcp_z': 16.0 - depth,
+                         **{f'ext_{a}': v[a] + (step if a == 'fx' else 0.0) for a in drag_analysis.FT},
+                         **{f'jw_{a}': v[a] for a in drag_analysis.FT}})
+        return rows
+
+    rows = stroke(1, 0.0, 0.0, 0.0) + stroke(2, 0.0, 0.0, 0.0) + stroke(3, 8.0, 1.0, -0.02)
+    cfg = {'force': {'sign': 1}, 'plate': {'tcp_offset_y': 0.0}}
+    res = drag_analysis.analyze_rows(rows, cfg)
+    for name in ('A', 'B'):
+        s = res['signals'][name]
+        assert abs(s['air_repeat_sd']) < 1e-9
+        assert abs(s['strokes'][3]['R_mean'] - 1.0) < 1e-6
+        assert abs(s['strokes'][3]['y_c'] - 20.0) < 1e-3
+    assert res['signals']['A']['strokes'][3]['n_bins'] < res['signals']['B']['strokes'][3]['n_bins']
+
+
+def test_drag_analysis_groups_y_c_by_label():
+    # 왼쪽(+Y) 배치는 y_c +20, 오른쪽은 −20 이 되도록 Mz 를 준 합성 줄
+    from paving_flatten import drag_analysis
+
+    def stroke(k, add_fx, add_mz):
+        rows = [{'stroke': k, 'phase': 'base', 'depth': 0.0 if add_fx == 0 else 8.0, 'tcp_x': 660.0, 'tcp_z': 16.0,
+                 **{f'ext_{a}': 0.0 for a in drag_analysis.FT}, **{f'jw_{a}': 0.0 for a in drag_analysis.FT}}] * 3
+        for i in range(201):
+            v = {'fx': add_fx, 'fy': 0.0, 'fz': 0.0, 'mx': 0.0, 'my': 0.0, 'mz': add_mz}
+            rows.append({'stroke': k, 'phase': 'drag', 'depth': 0.0 if add_fx == 0 else 8.0, 'tcp_x': 620.0 - i * 0.5,
+                         'tcp_z': 10.0, **{f'ext_{a}': v[a] for a in drag_analysis.FT},
+                         **{f'jw_{a}': v[a] for a in drag_analysis.FT}})
+        return rows
+
+    rows = stroke(1, 0.0, 0.0) + stroke(2, 1.0, -0.02) + stroke(3, 1.0, -0.02) + stroke(4, 1.0, 0.02)
+    res = drag_analysis.analyze_rows(rows, {'force': {'sign': 1}, 'plate': {'tcp_offset_y': 0.0}},
+                                     labels=['air', 'left', 'left', 'right'])
+    g = res['signals']['B']['y_c_by_label']
+    assert g['left']['n'] == 2 and abs(g['left']['mean'] - 20.0) < 1e-3
+    assert g['right']['n'] == 1 and abs(g['right']['mean'] + 20.0) < 1e-3
+    assert 'air' not in g

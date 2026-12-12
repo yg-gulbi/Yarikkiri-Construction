@@ -150,3 +150,18 @@ python3 -m pytest -q src/paving_flatten/test
 | 가상 로봇의 `read_data_rt`는 0을 준다 | drag_probe는 가상 로봇에서 시험할 수 없다 |
 
 - 가상 로봇 실행: 먼저 `ros2 launch dsr_bringup2 dsr_bringup2_rviz.launch.py name:=dsr_sim mode:=virtual model:=m0609 gui:=true`를 띄운다. 그다음 `DSR_ROBOT_ID=dsr_sim ros2 run paving_flatten scraper_pick --ros-args -p run_drag:=false`를 실행한다. 로그는 `logs/flatten/sim/`에 남는다.
+
+## drag_analysis (공중 기준선 빼기 + A/B 비교, 2026-12-12)
+
+- drag_probe가 끝날 때 자동으로 실행되어 로그 폴더에 `analysis.json`을 쓰고 요약을 출력한다. 기존 로그는 `ros2 run paving_flatten drag_analyze <폴더> [...]`로 다시 분석한다.
+- 계산 방법:
+  1. 줄마다 출발 직전 정지 값을 뺀다.
+  2. 당기는 동안의 샘플을 x 5 mm 칸으로 평균한다. 시작 20 mm(진입 구간)와 끝 10 mm(감속 구간)는 뺀다.
+  3. 깊이 0 줄들의 칸 평균을 공중 기준선으로 삼고, 자갈 줄에서 칸마다 뺀다.
+- 신호: A는 컨트롤러 `ext_*` 값이다. x 555~575 칸은 계단 때문에 뺀다. B는 관절 토크로 계산한 `jw_*` 값이다(없으면 q·tq로 계산한다).
+- 출력:
+  - 공중 반복 σ: 전체, x<555, x≥575로 나눠 낸다.
+  - 줄별 R 평균·표준오차·y_c, 깊이별 평균, 깊이 기울기(N/mm)를 낸다.
+- 기울기 유의 판정은 깊이 2개 이상에 반복 줄이 있을 때만 낸다. 그렇지 않으면 "판정 보류"로 표시한다. 깊이마다 줄이 1개뿐이면 자갈을 다시 펼 때의 흩어짐(약 ±0.5 N)이 잔차에 들어가지 않아 표준오차가 작게 나오기 때문이다.
+- 단위시험 `test_drag_analysis_removes_air_baseline_and_boundary`: 합성 데이터(A에 +4 N 계단, 자갈 +1 N, y_c 20 mm)에서 두 신호 모두 R 1.0 N, y_c 20 mm를 돌려주는지 확인한다.
+- 이름표(5단계): drag_probe에 `-p labels:="[air, left, ...]"`를 주면(depths와 개수가 같아야 함) run.json·summary.json에 줄마다 남는다. drag_analysis는 이름표별 y_c 평균·σ(`y_c_by_label`)를 낸다. 단위시험 `test_drag_analysis_groups_y_c_by_label`.

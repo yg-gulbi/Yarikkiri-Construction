@@ -20,6 +20,7 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'img')
 sys.path.insert(0, os.path.join(ROOT, 'ws_cobot1', 'src', 'paving_flatten'))
 from paving_flatten.run_log import RunLog  # noqa: E402
 from paving_flatten.stiffness_probe import fit_stiffness  # noqa: E402
+from paving_flatten import core, drag_analysis  # noqa: E402
 
 for f in ('/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc',):
     if os.path.exists(f):
@@ -260,11 +261,95 @@ def e8():
     return save(fig, 'e8_sim_map.png'), {}
 
 
+# ---------- E9 x 565 계단: 신호 A(컨트롤러) vs B(관절 토크 계산) ----------
+def e9():
+    fig, axs = plt.subplots(2, 2, figsize=(9.5, 6.4))
+    lo, hi = drag_analysis.BOUNDARY
+    rows, _, _ = load('20261212_123715_s04_drag')
+    res = {}
+    # (a) 공중 두 줄 Fx: 출발 전 정지 값 기준
+    ax = axs[0][0]
+    for k, ls in ((1, '-'), (2, '--')):
+        s = [r for r in rows if r['stroke'] == str(k)]
+        base = [r for r in s if r['phase'] == 'base']
+        drag = [r for r in s if r['phase'] == 'drag']
+        x = [float(r['tcp_x']) for r in drag]
+        a0 = st.mean(float(r['ext_fx']) for r in base)
+        b0 = st.mean(drag_analysis._wrench_b(r, 453.5)[0] for r in base)
+        ax.plot(x, [float(r['ext_fx']) - a0 for r in drag], color=C1, ls=ls, lw=1.1, label=f'A 컨트롤러, 줄 {k}')
+        ax.plot(x, [drag_analysis._wrench_b(r, 453.5)[0] - b0 for r in drag], color=C2, ls=ls, lw=1.1,
+                label=f'B 관절 토크, 줄 {k}')
+    ax.axvspan(lo, hi, color=SHADE, zorder=0)
+    ax.invert_xaxis()
+    ax.set_xlabel('tcp x (mm), 오른쪽으로 당김 · 회색 = A 제외 구간')
+    ax.set_ylabel('Fx − 출발 전 값 (N)')
+    ax.set_title('123715 공중 두 줄 Fx')
+    ax.set_ylim(-4.5, 12.5)
+    ax.legend(frameon=False, fontsize=7, ncol=2, loc='upper center')
+    # (b) A 의 Mx·My: x≥565 에서 고정
+    ax = axs[0][1]
+    s = [r for r in rows if r['stroke'] == '1' and r['phase'] == 'drag']
+    x = [float(r['tcp_x']) for r in s]
+    for key, c, name in (('ext_mx', C1, 'A Mx'), ('ext_my', C3, 'A My')):
+        ax.plot(x, [float(r[key]) for r in s], color=c, lw=1.1, label=name)
+        hi_v = [float(r[key]) for r in s if float(r['tcp_x']) >= hi]
+        lo_v = [float(r[key]) for r in s if float(r['tcp_x']) < lo]
+        res[f'{key}_sd_x_hi'] = st.pstdev(hi_v)
+        res[f'{key}_sd_x_lo'] = st.pstdev(lo_v) if len(lo_v) > 1 else None
+    ax.axvspan(lo, hi, color=SHADE, zorder=0)
+    ax.invert_xaxis()
+    ax.set_xlabel('tcp x (mm)')
+    ax.set_ylabel('모멘트 (N·m)')
+    ax.set_title(f"A 모멘트 표준편차: x≥{hi:.0f} Mx {res['ext_mx_sd_x_hi']:.3f} · My {res['ext_my_sd_x_hi']:.3f}")
+    ax.legend(frameon=False, fontsize=8)
+    # (c) 위치별 정지 기준 Fx (손 밀기 전 2~5 s)
+    ax = axs[1][0]
+    cases = [('20261212_115855_s01_press', 'x 654.7 (1)'), ('20261212_120018_s01_press', 'x 654.7 (2)'),
+             ('20261212_120227_s01_press', 'x 542.5')]
+    va, vb = [], []
+    for run, _ in cases:
+        rr, _, _ = load(run)
+        b = [r for r in rr if 2.0 <= float(r['t_rel']) < 5.0]
+        va.append(st.mean(float(r['ext_tcp_fx']) for r in b))
+        vb.append(st.mean(core.joint_wrench([float(r[f'q_j{i}']) for i in range(1, 7)],
+                                            [float(r[f'tq_external_joint_j{i}']) for i in range(1, 7)], 453.5)[0]
+                          for r in b))
+    w = 0.36
+    ax.bar([i - w / 2 for i in range(3)], va, width=w - 0.03, color=C1, label='A 컨트롤러')
+    ax.bar([i + w / 2 for i in range(3)], vb, width=w - 0.03, color=C2, label='B 관절 토크')
+    for i, (a_, b_) in enumerate(zip(va, vb)):
+        a_t, b_t = (f'{v:+.1f}' if abs(v) >= 0.05 else '0.0' for v in (a_, b_))
+        ax.text(i - w / 2, a_, a_t, ha='center', va='bottom' if a_ >= 0 else 'top', fontsize=8)
+        ax.text(i + w / 2, b_, b_t, ha='center', va='bottom' if b_ >= 0 else 'top', fontsize=8)
+    ax.set_xticks(range(3), [c[1] for c in cases])
+    ax.axhline(0, color='#555', lw=0.8)
+    ax.set_ylabel('정지 Fx (N)')
+    ax.set_title('정지 상태 Fx 기준값 (손 밀기 전)')
+    ax.legend(frameon=False, fontsize=8)
+    res['press_static_fx'] = {c[1]: {'A': a_, 'B': b_} for c, a_, b_ in zip(cases, va, vb)}
+    # (d) 7차 깊이별 저항 (공중 기준선 뺌, A 는 경계 제외)
+    ax = axs[1][1]
+    an = drag_analysis.analyze_dir(os.path.join(LOGS, '20261212_125945_s04_drag'))
+    for name, c, mk in (('A', C1, 'o'), ('B', C2, 's')):
+        per = sorted(an['signals'][name]['strokes'].values(), key=lambda v: v['z'], reverse=True)
+        zs = [v['z'] for v in per]
+        ax.errorbar(zs, [v['R_mean'] for v in per], yerr=[v['R_se'] for v in per], color=c, marker=mk, ms=6,
+                    capsize=3, label=f"{'A 컨트롤러' if name == 'A' else 'B 관절 토크'} "
+                                     f"({an['signals'][name]['gain_n_per_mm']:+.2f} N/mm)")
+        res[f'7th_{name}'] = [(v['z'], v['R_mean'], v['R_se']) for v in per]
+    ax.invert_xaxis()
+    ax.set_xlabel('날 높이 z (mm), 오른쪽일수록 깊음 · 오차 막대 = 칸 표준오차')
+    ax.set_ylabel('저항 − 공중 (N)')
+    ax.set_title('125945 깊이별 저항 (깊이마다 1줄)')
+    ax.legend(frameon=False, fontsize=8)
+    return save(fig, 'e9_x565_step_ab.png'), res
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     log = RunLog(LOGS, 'evid', 'fig', 'EVIDENCE', ' '.join(sys.argv), {'out': OUT}, repo=ROOT)
     out, result = {}, 'ok'
-    for fn in (e1, e2, e3, e4, e5, e6, e7, e8):
+    for fn in (e1, e2, e3, e4, e5, e6, e7, e8, e9):
         try:
             name, data = fn()
             out[fn.__name__] = {'file': name, 'data': data}
