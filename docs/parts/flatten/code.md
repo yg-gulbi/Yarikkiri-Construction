@@ -180,3 +180,18 @@ python3 -m pytest -q src/paving_flatten/test
 ros2 run paving_flatten scraper_pick                                   # 집기 → sweep z 18.2 → 반납
 ros2 run paving_flatten scraper_pick --ros-args -p sweep_z:="[18.2, 16.2, 14.2]"   # 나중: 단계로 낮추기
 ```
+
+### scraper_pick 실기 1차 (2026-12-12, `logs/flatten/20261212_165747_scr_flatten`, `run_drag:=false`)
+
+- 결과: 통과(result=ok). 진행 순서는 다음과 같다.
+  1. TCP는 FLAT PLATE, 툴 무게는 Tool Weight로 선택한다.
+  2. 집고, 툴 무게를 Sk Weight로 바꾼다.
+  3. 시작점 (620, −118.9, 21.2)에 도착한다.
+  4. 사용자가 확인한다.
+  5. 반납하고, 툴 무게를 Tool Weight로 되돌린다.
+- 이동은 모두 1 mm 도착 확인을 통과했고, 다시 보낸 이동은 없었다. 사용자 평가: "집고 넣는거는 너무 좋아".
+- 그전 실행:
+  - `163625`: bringup 없음.
+  - `163855`·`164014`·`165252`: 빈 그리퍼 툴 무게 이름 오류(`GripperDA_v1`은 TCP).
+  - `165708`: 사용자 중단.
+- 남은 문제: 시작점 x 620이 인도 먼 쪽 끝보다 약 25 mm 앞이라(사용자 관찰), 끝부분을 쓸지 못한다. x 620은 z 80에서 수직으로 내려갈 수 있는 한계로 정한 값이다(D-11). 개선안은 z 21.2에서 x 655까지 수평 이동한 뒤 sweep을 시작하는 것이다(사용자 결정 대기).
