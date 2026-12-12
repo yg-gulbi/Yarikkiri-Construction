@@ -14,7 +14,8 @@
 mode:=flatten 순서:
   1. TCP FLAT PLATE, 툴 무게 GripperDA_v1 → 수직 올림 → 집는 위치 위 → 벌림 → 접근 높이 → 내려가 다묾
   2. 툴 무게 Sk Weight → 들어 올림 → travel_z(80) → 시작점(620, −118.9) 위 → 시작점(start_z) 까지 수직 내림
-  3. drag_probe 실행 (drag_args 그대로 전달, 줄 사이 Enter 는 이 터미널에서)
+  3. action:=sweep(기본): sweep_z 의 절대 높이마다 x 를 sweep_len 만큼 당김 (drag_probe 로 힘 감시·기록, 15 N 넘으면 정지)
+     action:=probe: drag_probe 를 drag_args 그대로 실행 (4단계 깊이 시험, 줄 사이 Enter 는 이 터미널에서)
   4. return_scraper 이면: 수직 올림 → 집는 위치 위 → 내려놓음 → 벌림 → 접근 높이 → 툴 무게 GripperDA_v1
 
 실행 (실물, ws_dsr·ws_cobot1 source 후):
@@ -64,6 +65,11 @@ PARAMS = {
     "start_x": 620.0, "start_y": -118.9,   # 평탄화 시작점 (오른쪽 인도 가운데, 작업맵 fa1ed6b 기준). x 659 위로는 z 37 까지만 가능해 수직 접근 불가
     "start_z": 21.2,         # 자갈 윗면(스터드 6.2 + 10) + 5 mm
     "start_slow_dz": 30.0,   # 시작점 위 이 높이부터 down_vel 로 내려감
+    "action": "sweep",       # sweep | probe
+    "sweep_z": [18.2],       # sweep 마다 날 높이 (절대 z). 18.2 = 자갈 윗면(16.2) 2 mm 위, 닿지 않음 (2026-12-12 사용자)
+    "sweep_len": 100.0,      # 당기는 길이 mm (x 620 → 520)
+    "floor_z": 6.2,          # 스터드 윗면 z
+    "floor_margin": 2.0,     # sweep 은 floor_z + floor_margin (8.2) 아래로 내려가지 않음
     "drag_args": '-p floor_z:=6.2 -p length_mm:=100.0 -p depths:="[0.0, 6.0, 8.0, 6.0, 8.0, 6.0, 8.0]"',
     "run_drag": True,        # False 면 시작점에 두고 drag_probe 없이 반납 단계로
     "return_scraper": True,
@@ -77,6 +83,18 @@ def main(args=None):
     DR_init.__dsr__node = node
     p = {k: node.declare_parameter(k, v).value for k, v in PARAMS.items()}
     mode = p["mode"]
+    if mode == "flatten" and p["run_drag"] and p["action"] == "sweep":
+        zs = [float(v) for v in p["sweep_z"]]
+        z_lo = p["floor_z"] + p["floor_margin"]
+        bad = [z for z in zs if z < z_lo or z > p["start_z"]]
+        if not zs or bad:   # 로봇을 움직이기 전에 거부
+            print(f"[scr] sweep_z {bad or zs} 거부: {z_lo:.1f} ≤ z ≤ start_z {p['start_z']:.1f} 이어야 함")
+            rclpy.shutdown()
+            sys.exit(2)
+        depths = [round(p["start_z"] - z, 3) for z in zs]
+        p["drag_args"] = (f'-p floor_z:={p["floor_z"]} -p floor_margin:={p["floor_margin"]} -p length_mm:={p["sweep_len"]} '
+                          f'-p max_depth_mm:={max(depths) + 0.01:.2f} -p depths:="{depths}" -p test_id:=EXP-F06-SWEEP '
+                          f'-p labels:="[{", ".join(f"sweep_z{z:g}" for z in zs)}]"')
     log = RunLog(os.path.expanduser(p["log_root"]), "scr", mode, "EXP-F06-SCR", " ".join(sys.argv), {**p, "robot_id": ROBOT_ID})
     out = node.get_logger()
 
@@ -227,7 +245,7 @@ def main(args=None):
         drag = "skip"
         if p["run_drag"]:
             cmd = ["ros2", "run", "paving_flatten", "drag_probe", "--ros-args", *shlex.split(p["drag_args"])]
-            say("INFO", f"4. drag_probe 실행: {' '.join(cmd)}")
+            say("INFO", f"4. {p['action']} (drag_probe) 실행: {' '.join(cmd)}")
             rc = subprocess.run(cmd).returncode   # 줄 사이 Enter 는 이 터미널에서 받는다
             drag = f"rc={rc}"
             say("INFO" if rc == 0 else "WARN", f"drag_probe 끝 ({drag}). 결과는 drag_probe 로그 폴더 확인")

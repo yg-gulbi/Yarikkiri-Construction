@@ -165,3 +165,16 @@ python3 -m pytest -q src/paving_flatten/test
 - 기울기 유의 판정은 깊이 2개 이상에 반복 줄이 있을 때만 낸다. 그렇지 않으면 "판정 보류"로 표시한다. 깊이마다 줄이 1개뿐이면 자갈을 다시 펼 때의 흩어짐(약 ±0.5 N)이 잔차에 들어가지 않아 표준오차가 작게 나오기 때문이다.
 - 단위시험 `test_drag_analysis_removes_air_baseline_and_boundary`: 합성 데이터(A에 +4 N 계단, 자갈 +1 N, y_c 20 mm)에서 두 신호 모두 R 1.0 N, y_c 20 mm를 돌려주는지 확인한다.
 - 이름표(5단계): drag_probe에 `-p labels:="[air, left, ...]"`를 주면(depths와 개수가 같아야 함) run.json·summary.json에 줄마다 남는다. drag_analysis는 이름표별 y_c 평균·σ(`y_c_by_label`)를 낸다. 단위시험 `test_drag_analysis_groups_y_c_by_label`.
+
+## scraper_pick sweep (평탄화 첫 동작, 2026-12-12)
+
+- `action:=sweep`(기본)으로 실행하면 시작점(620, −118.9)에서 `sweep_z`의 절대 높이마다 x를 `sweep_len`(100 mm)만큼 당긴다. 당기기는 drag_probe가 한다. 그래서 힘 15 N 정지·후퇴, 툴·TCP 확인, 샘플 기록, `analysis.json` 생성이 그대로 적용된다.
+- 첫 시험은 `sweep_z [18.2]`다. 자갈 윗면(16.2)보다 2 mm 위라 닿지 않고, 동작만 확인한다(사용자 결정 "안전하게 직접적으로 안닿게").
+- 안전: `floor_z + floor_margin`(6.2 + 2.0 = 8.2)보다 낮거나 `start_z`(21.2)보다 높은 z는 로봇을 움직이기 전에 거부한다. drag_probe도 같은 바닥 검사를 한 번 더 한다.
+- 4단계 깊이 시험은 `-p action:=probe`로 실행한다(기존 `drag_args`).
+- 확인: z가 범위를 벗어나면 거부하는 것만 오프라인으로 확인했다(`logs/flatten/tests/*_sweep_reject_check.log`). 가상 로봇은 힘 값이 0이라 sweep 구간은 실기에서 처음 확인한다.
+
+```bash
+ros2 run paving_flatten scraper_pick                                   # 집기 → sweep z 18.2 → 반납
+ros2 run paving_flatten scraper_pick --ros-args -p sweep_z:="[18.2, 16.2, 14.2]"   # 나중: 단계로 낮추기
+```
