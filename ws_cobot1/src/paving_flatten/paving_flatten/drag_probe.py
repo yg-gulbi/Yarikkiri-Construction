@@ -95,6 +95,7 @@ def main(args=None):
     floor_margin = float(p('floor_margin', 1.0).value)
     skip = float(p('skip_mm', 20.0).value)
     tare_s = float(p('tare_s', 1.0).value)
+    tare_wait_s = float(p('tare_wait_s', 5.0).value)   # 응답이 끊겨도 기준값을 위해 더 기다리는 시간
     test_id = p('test_id', 'EXP-F06-08').value
     log_root = os.path.expanduser(p('log_root', '~/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten').value)
     cfg = core.load_config(p('config', '').value or None)
@@ -137,15 +138,22 @@ def main(args=None):
         return pose, ext, R, M
 
     def tare(k, depth, phase):
+        # read_data_rt 가 1~3 s 응답하지 않을 때가 있다 (실기 172140·173701: 줄 끝 기준값 잡기에서 1 s 동안 0개 → 중단).
+        # tare_s 동안 샘플을 모으되, 하나도 없으면 최대 tare_wait_s 까지 더 기다린다.
         acc, n = [0.0] * 6, 0
-        end = time.monotonic() + tare_s
-        while time.monotonic() < end:
+        t_start = time.monotonic()
+        while True:
+            el = time.monotonic() - t_start
+            if (el >= tare_s and n >= 5) or el >= tare_s + tare_wait_s:
+                break
             s = rec(k, depth, phase, [0.0] * 6)
             if s:
                 acc = [a + e for a, e in zip(acc, s[1])]
                 n += 1
         if n == 0:
-            raise RuntimeError('read_data_rt 응답 없음')
+            raise RuntimeError(f'read_data_rt 응답 없음 ({tare_s + tare_wait_s:.0f} s)')
+        if el > tare_s + 0.5:
+            log.event('WARN', f'stroke {k} {phase}: 기준값 {n}개 모으는 데 {el:.1f} s (응답 지연)')
         return [a / n for a in acc]
 
     def move(target, vel, k, depth, phase, base, collect=None):
