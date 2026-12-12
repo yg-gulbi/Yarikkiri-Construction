@@ -71,6 +71,7 @@ PARAMS = {
     "floor_z": 6.2,          # 스터드 윗면 z
     "floor_margin": 2.0,     # sweep 은 floor_z + floor_margin (8.2) 아래로 내려가지 않음
     "drag_args": '-p floor_z:=6.2 -p length_mm:=100.0 -p depths:="[0.0, 6.0, 8.0, 6.0, 8.0, 6.0, 8.0]"',
+    "pause_at_start": True,  # 시작점에서 멈추고 Enter 를 기다림 (날 양옆 벽 틈 확인, Ctrl+C 면 중단)
     "run_drag": True,        # False 면 시작점에 두고 drag_probe 없이 반납 단계로
     "return_scraper": True,
     "log_root": "~/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten",
@@ -241,6 +242,9 @@ def main(args=None):
         line([x, y, z_lift, *r], p["down_vel"], "2. 집고 들어 올림")
         transit(p["start_x"], p["start_y"], p["start_z"], p["down_vel"], p["start_slow_dz"])
         say("INFO", "3. 평탄화 시작점 도착")
+        if p["pause_at_start"]:
+            input("[scr] 날 양옆 벽 틈(각 약 2.5 mm)과 높이 확인 후 Enter (Ctrl+C 중단) ")
+            say("INFO", "사용자 시작점 확인")
 
         drag = "skip"
         if p["run_drag"]:
