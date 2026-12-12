@@ -1,0 +1,196 @@
+"""자갈 윗면 높이 재기 (2026-12-12): 날을 쥔 상태에서, 지금 위치의 y·z(자갈 위)에서 시작해 x 점마다
+수직으로 천천히 내려가며 Fz 가 늘어나는 높이를 자갈 윗면으로 기록한다.
+
+점마다:
+  1. 시작 높이(z_top)에서 1초 정지 값(기준)을 잡는다.
+  2. vel(1 mm/s)로 내려가며 계속 읽는다. 처음 air_mm(2 mm)은 공중이라 이 구간 평균을 움직이는 중 기준으로 쓴다.
+  3. 그 기준 대비 ΔFz 가 thr_n 이상으로 n_hit 샘플 연속이면 그 첫 샘플 z 를 '닿은 높이'로 본다.
+  4. ΔFz ≥ stop_n 이거나 z 가 floor_z + floor_margin 에 닿으면 멈추고 z_top 으로 올라간다.
+  5. z_top 높이로 다음 x 로 수평 이동.
+신호: 컨트롤러 Fz(ext_fz)로 판정하고, 관절 토크로 계산한 Fz(jw_fz)도 같이 기록한다.
+안전: 힘 크기가 force_max_n(10 N)을 넘으면 즉시 정지·위로. 시작 전에 툴 'Sk Weight', TCP 'FLAT PLATE' 확인.
+
+ros2 run paving_flatten surface_probe --ros-args -p xs:="[610.0, 590.0, 545.0, 525.0]"
+로그: logs/flatten/<시각>_s04_surf/ (samples.csv, summary.json, events.log)
+"""
+import os
+import statistics as st
+import sys
+import time
+
+import rclpy
+from rclpy.node import Node
+
+from paving_flatten import core
+from paving_flatten.run_log import RunLog
+
+FT = ['fx', 'fy', 'fz', 'mx', 'my', 'mz']
+POSE = ['x', 'y', 'z', 'rx', 'ry', 'rz']
+
+
+def find_contact(zs, dfz, thr, n_hit):
+    """|ΔFz| 가 thr 이상으로 n_hit 개 연속인 첫 샘플의 z. 없으면 None (부호는 실기에서 +로 나왔지만 절댓값으로 본다)."""
+    run = 0
+    for i, v in enumerate(dfz):
+        run = run + 1 if abs(v) >= thr else 0
+        if run >= n_hit:
+            return zs[i - n_hit + 1]
+    return None
+
+
+def main(args=None):
+    rclpy.init(args=args)
+    pn = Node('flatten_surface_probe')
+    p = pn.declare_parameter
+    xs = [float(v) for v in p('xs', [610.0, 590.0, 545.0, 525.0]).value]
+    vel = float(p('vel', 1.0).value)
+    air_mm = float(p('air_mm', 2.0).value)
+    thr = float(p('thr_n', 0.5).value)
+    n_hit = int(p('n_hit', 5).value)
+    stop_n = float(p('stop_n', 2.0).value)
+    fmax = float(p('force_max_n', 10.0).value)
+    floor_z = float(p('floor_z', 6.2).value)
+    floor_margin = float(p('floor_margin', 1.0).value)
+    v_move = float(p('vel_move', 20.0).value)
+    log_root = os.path.expanduser(p('log_root', '~/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten').value)
+    cfg = core.load_config(p('config', '').value or None)
+    conf = dict(xs=xs, vel=vel, air_mm=air_mm, thr_n=thr, n_hit=n_hit, stop_n=stop_n, force_max_n=fmax,
+                floor_z=floor_z, floor_margin=floor_margin, vel_move=v_move)
+    log = RunLog(log_root, 's04', 'surf', 'EXP-F06-SURF', ' '.join(sys.argv), conf)
+    log.open_samples(['t', 'point', 'x_cmd', 'phase', *[f'tcp_{a}' for a in POSE], *[f'ext_{a}' for a in FT],
+                      'jw_fz', 'dfz'])
+    print(f'[surf] 로그 폴더: {log.dir}')
+    from paving_flatten.robot import RealRobot
+    r = RealRobot(cfg['srv_prefix'])
+    t0 = time.monotonic()
+    points, result = [], 'error'
+
+    def jw_fz():
+        j = getattr(r, 'last_joint', None)
+        return core.joint_wrench(j[:6], j[12:18], cfg['plate']['tcp_length_mm'])[2] if j else None
+
+    def rec(k, xc, phase, fz0):
+        pose, ext = r.read()
+        if pose is None:
+            return None
+        b = jw_fz()
+        dfz = ext[2] - fz0
+        log.add([round(time.monotonic() - t0, 4), k, xc, phase, *[round(v, 3) for v in pose],
+                 *[round(v, 4) for v in ext], '' if b is None else round(b, 4), round(dfz, 4)])
+        return pose, ext, b
+
+    def still(k, xc, sec=1.0):
+        vals, misses = [], 0
+        end = time.monotonic() + sec
+        while time.monotonic() < end:
+            s = rec(k, xc, 'base', 0.0)
+            if s is None:
+                misses += 1
+                continue
+            vals.append(s[1])
+        if not vals:
+            raise RuntimeError('read_data_rt 응답 없음')
+        return [st.mean(v[i] for v in vals) for i in range(6)]
+
+    try:
+        missing = r.wait()
+        if missing:
+            raise RuntimeError(f'서비스 없음: {missing}')
+        bad = r.check_tool_tcp(cfg['plate']['tool_name'], cfg['plate']['tcp_name'])
+        if bad:
+            raise RuntimeError(bad)
+        start = r.get_pose()
+        log.set_info(start_pose=start)
+        z_top, z_low = start[2], floor_z + floor_margin
+        if z_top - air_mm <= z_low:
+            raise RuntimeError(f'시작 z {z_top:.1f} 이 너무 낮음 (바닥 한계 {z_low:.1f} + 공중 {air_mm} mm 보다 높아야 함)')
+        if any(x < 490 or x > 660 for x in xs):
+            raise RuntimeError(f'x 점 {xs} 은 490~660 안이어야 함')
+        print(f'[surf] 시작 {[round(v, 1) for v in start]}, 점 x {xs}, {vel} mm/s 로 z {z_low:.1f} 까지')
+        for i in range(3, 0, -1):
+            print(f'[surf] {i}초 뒤 시작 (Ctrl+C 취소)')
+            time.sleep(1.0)
+        for k, xc in enumerate(xs, 1):
+            top = [xc, start[1], z_top, *start[3:]]
+            r.move_line(top, v_move, 40.0, wait=True)
+            base = still(k, xc)
+            fz0 = base[2]
+            r.move_line([xc, start[1], z_low, *start[3:]], vel, 10.0, wait=False)
+            zs, fzs, bfz, why = [], [], [], 'floor'
+            while r.is_moving():
+                s = rec(k, xc, 'down', fz0)
+                if s is None:
+                    continue
+                pose, ext, b = s
+                mag = (sum((e - t) ** 2 for e, t in zip(ext[:3], base[:3]))) ** 0.5
+                zs.append(pose[2])
+                fzs.append(ext[2])
+                bfz.append(b)
+                if mag > fmax:
+                    r.stop(1)
+                    why = f'force {mag:.1f}'
+                    break
+                air = [f for z, f in zip(zs, fzs) if z > z_top - air_mm]
+                if len(air) < 3 or pose[2] > z_top - air_mm:
+                    continue
+                ref = st.mean(air)
+                if abs(ext[2] - ref) >= stop_n:
+                    r.stop(1)
+                    why = 'stop_n'
+                    break
+            time.sleep(0.3)
+            air = [f for z, f in zip(zs, fzs) if z > z_top - air_mm] or [fz0]
+            ref = st.mean(air)
+            dfz = [f - ref for f in fzs]
+            zc = find_contact(zs, dfz, thr, n_hit)
+            bz = [b for b in bfz if b is not None]
+            air_b = [b for z, b in zip(zs, bfz) if b is not None and z > z_top - air_mm]
+            pt = {'point': k, 'x': xc, 'z_contact': zc, 'above_floor_mm': None if zc is None else zc - floor_z,
+                  'stop_reason': why, 'z_min': min(zs) if zs else None, 'dfz_max': max(dfz, key=abs) if dfz else None,
+                  'air_fz_sd': st.pstdev(air) if len(air) > 1 else None,
+                  'jw_dfz_max': (max(bz) - st.mean(air_b)) if bz and air_b else None}
+            points.append(pt)
+            msg = (f"[surf] {k}/{len(xs)} x {xc:.0f}: 닿은 z {'없음' if zc is None else f'{zc:.2f}'}"
+                   f"{'' if zc is None else f' (스터드 위 {zc - floor_z:.1f} mm)'} · 멈춘 이유 {why}, 최저 z {pt['z_min']:.2f}, "
+                   f"ΔFz 최대 {pt['dfz_max']:.2f} N, 공중 Fz σ {pt['air_fz_sd'] or 0:.3f}")
+            print(msg)
+            log.event('INFO', msg)
+            r.move_line(top, max(vel * 5, 5.0), 20.0, wait=True)
+            if why.startswith('force'):
+                raise RuntimeError(f'힘 한계 정지 ({why} N) — 남은 점 생략')
+        r.move_line([start[0], start[1], z_top, *start[3:]], v_move, 40.0, wait=True)
+        result = 'ok'
+    except KeyboardInterrupt:
+        result = 'user_stop'
+        try:
+            r.stop(1)
+        except Exception:  # noqa: BLE001
+            pass
+    except Exception as e:  # noqa: BLE001
+        result = f'error: {e}'
+        print(f'[surf] 오류: {e}')
+        try:
+            r.stop(1)
+            pose = r.get_pose()
+            time.sleep(0.5)
+            r.move_line([pose[0], pose[1], max(pose[2], start[2]), *pose[3:]], 5.0, 20.0, wait=True)
+        except Exception:  # noqa: BLE001
+            pass
+    finally:
+        zc = [pt['z_contact'] for pt in points if pt['z_contact'] is not None]
+        summary = {'points': points, 'z_contact_mean': st.mean(zc) if zc else None,
+                   'z_contact_range': (min(zc), max(zc)) if zc else None}
+        log.finish(result, summary)
+        if zc:
+            print(f"[surf] 닿은 높이 평균 z {summary['z_contact_mean']:.2f} (스터드 위 {summary['z_contact_mean'] - floor_z:.1f} mm), "
+                  f"범위 {min(zc):.2f}~{max(zc):.2f}")
+        print(f'[surf] 결과={result} 로그: {log.dir}')
+        r.close()
+        pn.destroy_node()
+        rclpy.try_shutdown()
+    if result != 'ok':
+        sys.exit(1)
+
+
+if __name__ == '__main__':
+    main()

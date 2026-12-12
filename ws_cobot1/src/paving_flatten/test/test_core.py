@@ -248,3 +248,11 @@ def test_drag_analysis_groups_y_c_by_label():
     assert g['left']['n'] == 2 and abs(g['left']['mean'] - 20.0) < 1e-3
     assert g['right']['n'] == 1 and abs(g['right']['mean'] + 20.0) < 1e-3
     assert 'air' not in g
+
+
+def test_surface_find_contact():
+    from paving_flatten.surface_probe import find_contact
+    zs = [20.0 - 0.1 * i for i in range(60)]
+    dfz = [0.05] * 40 + [0.6] * 20          # z 16.0 부터 닿음
+    assert abs(find_contact(zs, dfz, 0.5, 5) - 16.0) < 1e-9
+    assert find_contact(zs, [0.6, 0.0] * 30, 0.5, 5) is None   # 튀는 샘플은 연속이 아니라 무시

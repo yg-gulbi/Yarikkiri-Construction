@@ -67,7 +67,8 @@ PARAMS = {
     "start_x": 620.0, "start_y": -121.5,   # 평탄화 시작점. 맵 가운데 −118.9 에서 날 +Y 면이 왼쪽 블록에 닿아 −2.6 (실기 2026-12-12). x 659 위로는 z 37 까지만 가능해 수직 접근 불가
     "start_z": 21.2,         # 자갈 윗면(스터드 6.2 + 10) + 5 mm
     "start_slow_dz": 30.0,   # 시작점 위 이 높이부터 down_vel 로 내려감
-    "action": "sweep",       # sweep | probe
+    "action": "sweep",       # sweep | probe | surface (자갈 윗면 높이 재기, surface_probe)
+    "surface_args": '-p xs:="[610.0, 590.0, 545.0, 525.0]"',
     "sweep_z": [18.2],       # sweep 마다 날 높이 (절대 z). 18.2 = 자갈 윗면(16.2) 2 mm 위, 닿지 않음 (2026-12-12 사용자)
     "sweep_far_x": 655.0,    # sweep 전 start_z 높이 그대로 +X 로 이 x 까지 가서 인도 먼 쪽 끝에 붙임 (≤ start_x 면 안 함)
                              # x 620 위로는 z 80 에서 수직으로 못 내려가서(특이점) 낮은 높이에서 수평으로 간다. 손으로 놓았던 끝 x 658.8~660
@@ -260,11 +261,12 @@ def main(args=None):
 
         drag = "skip"
         if p["run_drag"]:
-            cmd = ["ros2", "run", "paving_flatten", "drag_probe", "--ros-args", *shlex.split(p["drag_args"])]
-            say("INFO", f"4. {p['action']} (drag_probe) 실행: {' '.join(cmd)}")
+            node_name, args_ = ("surface_probe", p["surface_args"]) if p["action"] == "surface" else ("drag_probe", p["drag_args"])
+            cmd = ["ros2", "run", "paving_flatten", node_name, "--ros-args", *shlex.split(args_)]
+            say("INFO", f"4. {p['action']} ({node_name}) 실행: {' '.join(cmd)}")
             rc = subprocess.run(cmd).returncode   # 줄 사이 Enter 는 이 터미널에서 받는다
             drag = f"rc={rc}"
-            say("INFO" if rc == 0 else "WARN", f"drag_probe 끝 ({drag}). 결과는 drag_probe 로그 폴더 확인")
+            say("INFO" if rc == 0 else "WARN", f"{node_name} 끝 ({drag}). 결과는 {node_name} 로그 폴더 확인")
         if far:   # 먼 쪽에서 바로 z 80 으로 올리면 특이점 → start_z 높이로 x 620 까지 돌아온 뒤 올림
             c = list(get_current_posx(DR_BASE)[0])
             if c[2] < p["start_z"] - 0.5:
