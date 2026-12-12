@@ -36,7 +36,8 @@ def _wrench_b(row, tcp_mm):
     return None
 
 
-def analyze_rows(rows, cfg, bin_mm=5.0, skip_mm=20.0, end_skip_mm=10.0, min_fx=0.5, tcp_mm=453.5, labels=None):
+def analyze_rows(rows, cfg, bin_mm=5.0, skip_mm=20.0, end_skip_mm=10.0, min_fx=0.5, tcp_mm=453.5, labels=None,
+                 length_mm=None):
     """rows: samples.csv 의 dict 행. cfg: core.resistance 용 {'force':{'sign'}, 'plate':{'tcp_offset_y'}}.
     labels: 줄 순서대로 자갈 배치 이름표 (있으면 이름표별 y_c 를 묶는다, 5단계)."""
     sig = {'A': lambda r: [_f(r[f'ext_{a}']) for a in FT], 'B': lambda r: _wrench_b(r, tcp_mm)}
@@ -50,8 +51,12 @@ def analyze_rows(rows, cfg, bin_mm=5.0, skip_mm=20.0, end_skip_mm=10.0, min_fx=0
         drag = [r for r in rs if r['phase'] == 'drag']
         if not base or len(drag) < 10:
             continue
-        x0, x1 = _f(drag[0]['tcp_x']), _f(drag[-1]['tcp_x'])
-        info[k] = {'depth': _f(drag[0]['depth']), 'label': labels[k - 1] if labels and k <= len(labels) else '', 'z': st.mean(_f(r['tcp_z']) for r in drag),
+        # 시작·끝은 실제 출발 위치(정지 기준값을 잡은 x)와 명령 길이로 정한다. 응답이 끊겨 첫·끝 샘플이 늦게/일찍
+        # 찍히면 샘플 x 로는 진입 구간을 잘못 잡는다 (실기 174230: 공중 줄 샘플이 x 603~536 만 있음)
+        x0 = st.mean(_f(r['tcp_x']) for r in base)
+        x1 = x0 - length_mm if length_mm else _f(drag[-1]['tcp_x'])
+        info[k] = {'x_first_sample': _f(drag[0]['tcp_x']), 'x_last_sample': _f(drag[-1]['tcp_x']),
+                   'depth': _f(drag[0]['depth']), 'label': labels[k - 1] if labels and k <= len(labels) else '', 'z': st.mean(_f(r['tcp_z']) for r in drag),
                    'x_start': x0, 'x_end': _f(drag[-1]['tcp_x'])}
         for name, get in sig.items():
             bw = [get(r) for r in base]
@@ -143,7 +148,8 @@ def analyze_dir(d, **kw):
     except (OSError, ValueError):
         pass
     cfg = {'force': {'sign': conf.get('force_sign', 1)}, 'plate': {'tcp_offset_y': conf.get('tcp_offset_y', 0.0)}}
-    res = analyze_rows(rows, cfg, skip_mm=conf.get('skip_mm', 20.0), labels=conf.get('labels') or None, **kw)
+    res = analyze_rows(rows, cfg, skip_mm=conf.get('skip_mm', 20.0), labels=conf.get('labels') or None,
+                       length_mm=conf.get('length_mm'), **kw)
     with open(os.path.join(d, 'analysis.json'), 'w', encoding='utf-8') as f:
         json.dump(res, f, ensure_ascii=False, indent=2, default=str)
     return res
