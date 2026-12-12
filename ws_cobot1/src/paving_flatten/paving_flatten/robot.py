@@ -57,6 +57,13 @@ class RealRobot:
         r = self._call('get_tcp', GetCurrentTcp.Request(), 2.0)
         return r.info if r and r.success else None
 
+    def check_tool_tcp(self, tool, tcp):
+        """펜던트에서 선택된 툴 무게·TCP 이름이 설정과 같으면 None, 다르면 오류 문구. 바꾸지는 않는다."""
+        cur = (self.get_tool(), self.get_tcp())
+        if cur != (tool, tcp):
+            return f'툴/TCP 불일치: 현재 툴 {cur[0]!r}, TCP {cur[1]!r} — 필요 툴 {tool!r}, TCP {tcp!r}. 펜던트에서 선택'
+        return None
+
     def set_tool(self, name):
         r = self._call('set_tool', SetCurrentTool.Request(name=name), 2.0)
         return bool(r and r.success)

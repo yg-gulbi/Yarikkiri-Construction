@@ -104,13 +104,20 @@ def main(args=None):
                 scraper='현재 스크래퍼 (테이프 고정, k≈0.6 N/mm)', environment='real (로봇이 움직임)')
     log = RunLog(log_root, 's04', 'drag', test_id, ' '.join(sys.argv), conf)
     log.open_samples(['t', 'stroke', 'depth', 'phase', *[f'tcp_{a}' for a in POSE], *[f'ext_{a}' for a in FT],
-                      'R', 'M', 'y_c', 'gap', *[f'{k}{i}' for k in ('q', 'qd', 'tq') for i in range(1, 7)]])
+                      'R', 'M', 'y_c', 'gap', *[f'{k}{i}' for k in ('q', 'qd', 'tq') for i in range(1, 7)],
+                      *[f'jw_{a}' for a in FT]])   # jw_*: 관절 토크로 계산한 힘 (선택지 B, 시험 중)
     print(f'[drag] 로그 폴더: {log.dir}')
     from paving_flatten.robot import RealRobot
     r = RealRobot(cfg['srv_prefix'])
     t0 = time.monotonic()
     strokes, result, start = [], 'error', None
     min_fx = cfg['force']['resist_threshold_n']
+
+    def jw(rb):
+        j = getattr(rb, 'last_joint', None)
+        if not j:
+            return []
+        return [round(v, 4) for v in core.joint_wrench(j[:6], j[12:18], cfg['plate']['tcp_length_mm'])]
 
     def rec(k, depth, phase, base):
         pose, ext = r.read()
@@ -120,7 +127,7 @@ def main(args=None):
         yc = core.y_centroid(R, M, min_fx)
         log.add([round(time.monotonic() - t0, 4), k, depth, phase, *[round(v, 3) for v in pose],
                  *[round(v, 4) for v in ext], round(R, 4), round(M, 5), '' if yc is None else round(yc, 2), 0,
-                 *[round(v, 4) for v in getattr(r, 'last_joint', [])]])
+                 *[round(v, 4) for v in getattr(r, 'last_joint', [])], *jw(r)])
         return pose, ext, R, M
 
     def tare(k, depth, phase):
@@ -162,6 +169,10 @@ def main(args=None):
         missing = r.wait()
         if missing:
             raise RuntimeError(f'서비스 없음: {missing}')
+        bad = r.check_tool_tcp(cfg['plate']['tool_name'], cfg['plate']['tcp_name'])
+        if bad:
+            raise RuntimeError(bad)
+        log.event('INFO', f"tool/tcp ok: {cfg['plate']['tool_name']!r}, {cfg['plate']['tcp_name']!r}")
         start = r.get_pose()
         log.set_info(start_pose=start)
         x_end = start[0] - length
@@ -235,6 +246,8 @@ def main(args=None):
         r.close()
         pn.destroy_node()
         rclpy.try_shutdown()
+    if result != 'ok':
+        sys.exit(1)   # 호출한 쪽(scraper_pick)이 실패를 알 수 있게
 
 
 if __name__ == '__main__':

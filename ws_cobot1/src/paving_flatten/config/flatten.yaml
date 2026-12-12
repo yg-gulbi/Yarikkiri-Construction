@@ -19,6 +19,7 @@ plate:
   tool_name: "Sk Weight"   # 펜던트 툴 무게 이름 (3단계, 2026-12-12 등록)
   tcp_name: "FLAT PLATE"   # 펜던트 TCP 이름 (3단계, 2026-12-12 등록, 띄어쓰기 확인 필요)
   tcp_offset_y: -1.5       # 판 중심의 TCP 기준 Y 위치 (3단계 EXP-F06-04, 2026-12-12: 가운데 −1.1, 모서리 중점 −1.9)
+  tcp_length_mm: 453.5     # 플랜지→날 끝 (3단계 TCP z 73.5, 플랜지 z 527). 관절 토크 힘 계산(선택지 B)에 사용
   measured: false
 
 force:

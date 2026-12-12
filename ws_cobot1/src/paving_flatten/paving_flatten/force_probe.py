@@ -88,6 +88,13 @@ def main(args=None):
                 log.event('WARN', f'service unavailable: {c.srv_name}')
         if node.cli['tool'].srv_name in unavailable:
             raise RuntimeError('get_tool_force 서비스가 없다. bringup과 srv_prefix를 확인')
+        from paving_flatten import core
+        from paving_flatten.robot import RealRobot
+        plate = core.load_config(None)['plate']
+        bad = RealRobot(node.prefix).check_tool_tcp(plate['tool_name'], plate['tcp_name'])
+        if bad:
+            raise RuntimeError(bad)
+        log.event('INFO', f"tool/tcp ok: {plate['tool_name']!r}, {plate['tcp_name']!r}")
 
         rt_ok = False
         if node.cli['rt'].srv_name not in unavailable:

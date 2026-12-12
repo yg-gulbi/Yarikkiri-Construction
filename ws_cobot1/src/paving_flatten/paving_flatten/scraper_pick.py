@@ -1,0 +1,257 @@
+"""스크래퍼 집기 → 평탄화 시작점 → drag_probe → 반납 (mode:=flatten, 기본)
+   스크래퍼 집기 반복 시험 (mode:=test): 벌림 → 집는 위치 → [다묾 → 들어 올림 → 다시 내려놓음 → 벌림 → 올림] × repeat
+그리퍼: 다묾 DO1, 벌림 DO3 (TP 에 설정한 벌림 폭).
+
+이동은 전부 직선(movel)이고 위치 사이는 수직 올림 → (제자리 자세 맞춤) → 수평 → 수직 내림. 대각선으로 내려가지 않고, 회전은 travel_z 에서 제자리로만 한다.
+좌표는 TCP "FLAT PLATE"(날 끝, 플랜지에서 453.5 mm) 기준이다. 시작할 때 코드가 TCP 를 FLAT PLATE 로 설정한다.
+툴 무게: 스크래퍼를 안 쥐었을 때 "GripperDA_v1", 쥔 뒤 "Sk Weight" (팀 공용 이름은 선택만 하고 값은 바꾸지 않음).
+
+집는 위치 (TP, BASE, 2026-12-12, 스크래퍼를 잡은 자세, FLAT PLATE 기준):
+  X 509.96 Y -226.99 Z 7.50 / A 171.80 B 179.02 C 172.32
+  (J -24.11 28.97 63.31 -0.06 88.66 -24.04)
+  관절 각도로 계산한 FLAT PLATE 위치 512.4, -226.7, 7.7 과 맞음 → 기록 당시 TCP 는 FLAT PLATE.
+
+mode:=flatten 순서:
+  1. TCP FLAT PLATE, 툴 무게 GripperDA_v1 → 수직 올림 → 집는 위치 위 → 벌림 → 접근 높이 → 내려가 다묾
+  2. 툴 무게 Sk Weight → 들어 올림 → travel_z(80) → 시작점(620, −136) 위 → 시작점(start_z) 까지 수직 내림
+  3. drag_probe 실행 (drag_args 그대로 전달, 줄 사이 Enter 는 이 터미널에서)
+  4. return_scraper 이면: 수직 올림 → 집는 위치 위 → 내려놓음 → 벌림 → 접근 높이 → 툴 무게 GripperDA_v1
+
+실행 (실물, ws_dsr·ws_cobot1 source 후):
+  ros2 run paving_flatten scraper_pick
+  ros2 run paving_flatten scraper_pick --ros-args -p mode:=test
+로그: logs/flatten/<시각>_scr_<mode>/ (events.log, run.json)
+가상 로봇 (네임스페이스 dsr_sim):
+  DSR_ROBOT_ID=dsr_sim ros2 run paving_flatten scraper_pick --ros-args -p run_drag:=false
+"""
+import math
+import os
+import shlex
+import subprocess
+import sys
+import time
+
+import rclpy
+import DR_init
+
+from paving_flatten.run_log import RunLog
+
+ROBOT_ID = os.environ.get("DSR_ROBOT_ID", "dsr01")   # 가상 로봇은 DSR_ROBOT_ID=dsr_sim 처럼 네임스페이스를 바꿔 실제 로봇과 섞이지 않게
+ROBOT_MODEL = "m0609"
+DR_init.__dsr__id = ROBOT_ID
+DR_init.__dsr__model = ROBOT_MODEL
+
+PARAMS = {
+    "mode": "flatten",       # flatten | test
+    "pick_x": 509.96, "pick_y": -226.99, "pick_z": 7.50,     # 스크래퍼를 잡은 자세 (TP 사진, FLAT PLATE 기준)
+    "pick_a": 171.80, "pick_b": 179.02, "pick_c": 172.32,
+    "approach_dz": 70.0,     # 접근 높이 = pick_z + approach_dz (77.5 ≤ travel_z). 여기서부터 수직으로 천천히 내려감
+    "lift_dz": 70.0,         # 집은 뒤 들어 올리는 높이 (pick_z 기준, travel_z 보다 높으면 시작점 쪽에서 특이점)
+    "travel_z": 80.0,        # 수평 이동 높이. 날 453.5 mm 를 든 채로는 높이 올리면 팔이 다 펴져 특이점에 걸린다
+                             # (가상 로봇 2026-12-12, 실제 좌표 기준 최대 z: 거치대 150+, x 600→118, 620→97, 640→59, 659→37)
+    "move_vel": 60.0,        # 스크래퍼를 쥐고 수평 이동·접근 높이까지 mm/s
+    "empty_vel": 150.0,      # 빈 그리퍼로 이동할 때 mm/s (집으러 갈 때·반납 후 올라갈 때)
+    "down_vel": 10.0,        # 집으러 내려가기·들어 올리기·내려놓기·시작점 마지막 접근 mm/s
+    "mode_settle": 1.0,      # 수동→자동 모드 전환 뒤 기다리는 시간 s (바로 movel 하면 무시됨)
+    "grip_settle": 1.5,      # 그리퍼 열고 닫은 뒤 기다리는 시간 s
+    "hold_time": 2.0,        # (test) 들어 올린 채 기다리는 시간 s
+    "close_do": 1,           # 다무는 디지털 출력 번호 (DO1)
+    "open_do": 3,            # 벌리는 디지털 출력 번호 (DO3: TP 에 설정한 벌림 폭)
+    "repeat": 3,             # (test) 집기 → 들어 올림 → 내려놓기 반복 횟수
+    "tcp_name": "FLAT PLATE",
+    "tool_empty": "GripperDA_v1",   # 스크래퍼 안 쥠
+    "tool_held": "Sk Weight",       # 스크래퍼 쥠
+    "start_x": 620.0, "start_y": -136.0,   # 평탄화 시작점 (오른쪽 인도 가운데). x 659 위로는 z 37 까지만 가능해 수직 접근 불가
+    "start_z": 21.2,         # 자갈 윗면(스터드 6.2 + 10) + 5 mm
+    "start_slow_dz": 30.0,   # 시작점 위 이 높이부터 down_vel 로 내려감
+    "drag_args": '-p floor_z:=6.2 -p length_mm:=100.0 -p depths:="[0.0, 6.0, 8.0, 6.0, 8.0, 6.0, 8.0]"',
+    "run_drag": True,        # False 면 시작점에 두고 drag_probe 없이 반납 단계로
+    "return_scraper": True,
+    "log_root": "~/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten",
+}
+
+
+def main(args=None):
+    rclpy.init(args=args)
+    node = rclpy.create_node("scraper_pick", namespace=ROBOT_ID)
+    DR_init.__dsr__node = node
+    p = {k: node.declare_parameter(k, v).value for k, v in PARAMS.items()}
+    mode = p["mode"]
+    log = RunLog(os.path.expanduser(p["log_root"]), "scr", mode, "EXP-F06-SCR", " ".join(sys.argv), {**p, "robot_id": ROBOT_ID})
+    out = node.get_logger()
+
+    def say(level, msg):
+        log.event(level, msg)
+        if level == "ERROR":   # rclpy 는 한 호출 위치에서 심각도를 바꾸면 예외 → 줄을 나눈다
+            out.error(msg)
+        elif level == "WARN":
+            out.warning(msg)
+        else:
+            out.info(msg)
+
+    say("INFO", f"로그 폴더: {log.dir}")
+    if mode not in ("flatten", "test"):
+        say("ERROR", f"mode 는 flatten | test: {mode}")
+        log.finish("error: mode")
+        return
+
+    try:
+        import DSR_ROBOT2
+        from DSR_ROBOT2 import (
+            movel, wait, get_current_posx, set_digital_output, set_tcp, set_tool, get_tcp, get_tool,
+            set_robot_mode, get_robot_mode, check_motion, DR_BASE, DR_MV_MOD_ABS,
+        )
+        from DR_common2 import posx
+    except ImportError as e:
+        say("ERROR", f"DSR_ROBOT2 import 실패: {e}")
+        log.finish(f"error: import {e}")
+        return
+
+    # 서비스가 발견되기 전에 부르면 요청이 사라져 영원히 기다린다 → 먼저 기다린다
+    need = ["movel", "get_current_posx", "set_digital_output", "check_motion",
+            "set_current_tcp", "set_current_tool", "get_current_tcp", "get_current_tool",
+            "set_robot_mode", "get_robot_mode"]
+    say("INFO", "로봇 컨트롤러 서비스 기다리는 중 (안 뜨면 bringup·dson·도메인 확인)")
+    missing = [n for n in need if not getattr(DSR_ROBOT2, "_ros2_" + n).wait_for_service(timeout_sec=10.0)]
+    if missing:
+        say("ERROR", f"로봇 컨트롤러 서비스를 찾지 못했습니다: {missing}")
+        log.finish(f"error: 서비스 없음 {missing}")
+        node.destroy_node(); rclpy.shutdown(); return
+
+    r = [p["pick_a"], p["pick_b"], p["pick_c"]]
+    x, y, z = p["pick_x"], p["pick_y"], p["pick_z"]
+    z_app = z + p["approach_dz"]
+    z_lift = z + p["lift_dz"]
+
+    def line(pos, vel, what):
+        """직선 이동. 거부되면(-1) 바로 멈춘다.
+        가상 로봇(2026-12-12)에서 movel 이 success 로 돌아왔는데 실행되지 않거나(0.1 s 반환, 위치 그대로),
+        끝나기 전에 돌아오는 경우가 있었다 → 목표 1 mm 안 도착 + 정지를 확인한 뒤에만 넘어가고,
+        로봇이 멈춰 있는데 목표에 없으면 같은 명령을 다시 보낸다 (최대 3번)."""
+        say("INFO", f"{what} → X {pos[0]:.1f} Y {pos[1]:.1f} Z {pos[2]:.1f} ({vel:.0f} mm/s)")
+        start = list(get_current_posx(DR_BASE)[0])
+        t_max = math.dist(start[:3], pos[:3]) / vel * 2.0 + 10.0
+        for attempt in range(1, 4):
+            if movel(posx(list(pos)), vel=vel, acc=vel * 2, ref=DR_BASE, mod=DR_MV_MOD_ABS) != 0:
+                raise RuntimeError(f"직선 이동 거부: {[round(v, 1) for v in pos]} (특이점·작업 범위 확인)")
+            t0, idle = time.monotonic(), 0
+            while True:
+                c = list(get_current_posx(DR_BASE)[0])
+                moving = check_motion() != 0
+                if not moving and math.dist(c[:3], pos[:3]) < 1.0:
+                    return
+                idle = 0 if moving else idle + 1
+                if idle >= 5:   # 0.5 s 넘게 멈춰 있는데 목표에 없음 → 명령이 실행되지 않음
+                    say("WARN", f"이동 명령이 실행되지 않음 ({attempt}/3), 현재 {[round(v, 1) for v in c[:3]]} → 다시 보냄")
+                    break
+                if time.monotonic() - t0 > t_max:
+                    raise RuntimeError(f"도착 확인 실패 ({t_max:.0f} s): 목표 {[round(v, 1) for v in pos[:3]]}, 현재 {[round(v, 1) for v in c[:3]]}")
+                wait(0.1)
+        raise RuntimeError(f"이동 명령이 3번 모두 실행되지 않음: 목표 {[round(v, 1) for v in pos[:3]]}")
+
+    def gripper(close):
+        # 다묾 = close_do ON, 벌림 = open_do ON (나머지 그리퍼 출력 DO1~3 은 끔)
+        on = int(p["close_do"] if close else p["open_do"])
+        say("INFO", f"그리퍼 {'다묾' if close else '벌림'} (DO{on})")
+        for d in (1, 2, 3):
+            set_digital_output(d, 0)
+        set_digital_output(on, 1)
+        wait(p["grip_settle"])
+
+    def select(kind, name):
+        """TCP·툴 무게 선택. 컨트롤러가 수동 모드에서만 받아서 수동 → 선택 → 자동으로 돌린다
+        (가상 로봇 2026-12-12 확인: 자동 모드에서 set_current_tcp/tool 은 success=False)."""
+        setf, getf = (set_tcp, get_tcp) if kind == "tcp" else (set_tool, get_tool)
+        if set_robot_mode(0) != 0:
+            raise RuntimeError("수동 모드 전환 실패")
+        ok = setf(name) == 0 and getf() == name
+        if set_robot_mode(1) != 0 or get_robot_mode() != 1:
+            raise RuntimeError("자동 모드로 되돌리기 실패 — 펜던트에서 자동 모드 확인")
+        wait(p["mode_settle"])   # 자동 모드로 돌린 직후 보낸 movel 은 success 로 돌아와도 실행되지 않았다 (가상 로봇 2026-12-12)
+        if not ok:
+            raise RuntimeError(f"{'TCP' if kind == 'tcp' else '툴 무게'} 선택 실패: {name!r} (펜던트에 이름이 있는지 확인)")
+        say("INFO", f"{'TCP' if kind == 'tcp' else '툴 무게'} → {name!r}")
+
+    def tool(name):
+        select("tool", name)
+
+    def transit(tx, ty, tz, vel_down, slow_dz=0.0, vel=None):
+        """지금 위치 → 수직으로 travel_z (위든 아래든) → 수평 → 수직 내림 (마지막 slow_dz 는 vel_down).
+        지금 위치가 더 높아도 travel_z 로 맞춘다: 높은 채로 수평 이동하면 먼 쪽에서 특이점에 걸린다."""
+        vel = vel or p["move_vel"]
+        c = list(get_current_posx(DR_BASE)[0])
+        zt = max(tz + slow_dz, p["travel_z"])
+        if abs(zt - c[2]) > 1.0:
+            line([c[0], c[1], zt, *c[3:]], vel, "수직으로 올림" if zt > c[2] else "수직으로 이동 높이까지 내림")
+        if any(abs(a - b) > 0.5 for a, b in zip(c[3:], r)):
+            line([c[0], c[1], zt, *r], vel, "제자리에서 자세 맞춤")   # 회전은 안전 높이·제자리에서만
+        if math.dist(c[:2], [tx, ty]) > 1.0:
+            line([tx, ty, zt, *r], vel, "수평 이동")
+        if zt - (tz + slow_dz) > 1.0:
+            line([tx, ty, tz + slow_dz, *r], vel, "수직으로 내림")
+        if slow_dz > 0:
+            line([tx, ty, tz, *r], vel_down, "천천히 내림")
+
+    result = "error"
+    try:
+        say("INFO", f"시작 툴 {get_tool()!r}, TCP {get_tcp()!r}, 위치 {[round(v, 1) for v in get_current_posx(DR_BASE)[0]]}")
+        select("tcp", p["tcp_name"])
+        tool(p["tool_empty"])
+
+        transit(x, y, z_app, p["down_vel"], vel=p["empty_vel"])   # 빈 그리퍼
+        gripper(False)
+
+        if mode == "test":
+            n = int(p["repeat"])
+            for k in range(1, n + 1):
+                say("INFO", f"--- {k}/{n}번째 ---")
+                line([x, y, z, *r], p["down_vel"], "수직으로 천천히 내려감")
+                gripper(True)
+                line([x, y, z_lift, *r], p["down_vel"], "집고 들어 올림")
+                wait(p["hold_time"])
+                line([x, y, z, *r], p["down_vel"], "다시 내려놓음")
+                gripper(False)
+                line([x, y, z_app, *r], p["down_vel"], "벌린 채 올림")
+            result = "ok"
+            say("INFO", f"결과: 완료 ({n}번)")
+            return
+
+        # flatten: 집기 → 시작점
+        line([x, y, z, *r], p["down_vel"], "1. 수직으로 천천히 내려감")
+        gripper(True)
+        tool(p["tool_held"])
+        line([x, y, z_lift, *r], p["down_vel"], "2. 집고 들어 올림")
+        transit(p["start_x"], p["start_y"], p["start_z"], p["down_vel"], p["start_slow_dz"])
+        say("INFO", "3. 평탄화 시작점 도착")
+
+        drag = "skip"
+        if p["run_drag"]:
+            cmd = ["ros2", "run", "paving_flatten", "drag_probe", "--ros-args", *shlex.split(p["drag_args"])]
+            say("INFO", f"4. drag_probe 실행: {' '.join(cmd)}")
+            rc = subprocess.run(cmd).returncode   # 줄 사이 Enter 는 이 터미널에서 받는다
+            drag = f"rc={rc}"
+            say("INFO" if rc == 0 else "WARN", f"drag_probe 끝 ({drag}). 결과는 drag_probe 로그 폴더 확인")
+
+        if p["return_scraper"]:
+            transit(x, y, z_app, p["down_vel"])
+            line([x, y, z, *r], p["down_vel"], "5. 수직으로 내려놓음")
+            gripper(False)
+            line([x, y, z_app, *r], p["down_vel"], "6. 벌린 채 올림")   # 손잡이에서 빠지는 구간은 천천히
+            tool(p["tool_empty"])
+        result = "ok"
+        say("INFO", f"결과: 완료 (drag {drag}, 반납 {bool(p['return_scraper'])})")
+    except KeyboardInterrupt:
+        result = "user_stop"
+        say("WARN", "결과: 사용자 중단")
+    except Exception as e:
+        result = f"error: {e}"
+        say("ERROR", f"결과: 정지 ({e})")
+    finally:
+        log.finish(result)
+        node.destroy_node()
+        if rclpy.ok():
+            rclpy.shutdown()
+
+
+if __name__ == "__main__":
+    main()

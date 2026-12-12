@@ -121,3 +121,32 @@ python3 -m pytest -q src/paving_flatten/test
 - `force.drag_gain_n_per_mm`: 4단계 실측값을 넣는다.
 - `force.limit_n`: SR-P04 시안 30 N이다. 실측 저항을 보고 정한다.
 - 바닥 찾기 위치: 기본은 영역의 가까운 끝 가운데다. 그곳의 자갈을 미리 치운다.
+
+## 2026-12-12 추가
+
+- **툴·TCP 확인**: `RealRobot.check_tool_tcp(tool, tcp)`는 펜던트에서 선택된 툴 무게·TCP 이름을 읽기만 하고 바꾸지 않는다. force_probe, stiffness_probe, drag_probe가 시작할 때 이 함수를 호출한다. 이름이 `flatten.yaml`의 `plate.tool_name`·`plate.tcp_name`과 다르면 시작을 거부한다.
+- **관절 토크 힘 계산 (선택지 B, 시험 중)**: `core.joint_wrench(q, τ_ext, tcp_length_mm)`는 m0609 URDF 기구학으로 `W = (Jᵀ)⁻¹ τ`를 계산한다. drag_probe 샘플에 `jw_fx…jw_mz` 열로 기록하며, 제어나 판정에는 아직 쓰지 않는다. 단위시험은 x 542 정지 상태에서 컨트롤러 값과 비교한다(힘 ±0.3 N, 모멘트 ±0.3 N·m).
+- drag_probe 샘플에 관절 각도 `q1~6`, 관절 속도 `qd1~6`, 관절 외부 토크 `tq1~6` 열이 추가됐다.
+
+## scraper_pick (스크래퍼 집기 → 시작점 → drag_probe → 반납)
+
+- 실행: `ros2 run paving_flatten scraper_pick`. 기존 집기 반복 시험은 `-p mode:=test`로 실행한다. 첫 실기에서는 `-p run_drag:=false -p return_scraper:=false`를 붙인다.
+- 순서:
+  1. TCP를 FLAT PLATE, 툴 무게를 GripperDA_v1로 선택한다.
+  2. 빈 그리퍼로 150 mm/s로 거치대 위까지 간다.
+  3. 10 mm/s로 7.5까지 내려가 다문다. 툴 무게를 Sk Weight로 바꾼다.
+  4. 77.5로 올린 뒤 60 mm/s로 시작점 (620, −136) 위로 간다. 21.2까지 내려가고, 마지막 30 mm는 10 mm/s로 간다.
+  5. drag_probe를 실행한다.
+  6. 거치대에 반납하고, 툴 무게를 GripperDA_v1로 되돌린다.
+- 로그: `logs/flatten/<시각>_scr_<mode>/`
+- 가상 로봇(2026-12-12)으로 찾은 제약과 대응:
+
+| 문제 | 대응 |
+|---|---|
+| 날 453.5 mm를 든 채 높이 올리면 팔이 다 펴져 특이점에 걸린다. 실제 좌표 기준 최대 z: 거치대 150 이상, x 600 → 118, 620 → 97, 640 → 59, 659 → 37 | 이동 높이 80, 접근·들어 올림 70 mm, 시작점 x 620(당기기 100 mm → 끝 x 520) |
+| `movel`이 success로 돌아왔는데 실행되지 않거나, 끝나기 전에 돌아온다 | 이동마다 목표 1 mm 안 도착과 정지를 확인한다. 멈춰 있는데 도착하지 않았으면 다시 보내고, 3번 실패하면 정지한다 |
+| TCP·툴 선택이 자동 모드에서 거부된다 | 수동 모드에서 선택한 뒤 자동 모드로 되돌리고 1초 기다린다 |
+| 가상 로봇의 z는 실제보다 102.5 mm 낮다(같은 관절 각도에서 FK 비교) | 가상 로봇에서만 FLAT PLATE를 351 mm로 등록한다 |
+| 가상 로봇의 `read_data_rt`는 0을 준다 | drag_probe는 가상 로봇에서 시험할 수 없다 |
+
+- 가상 로봇 실행: 먼저 `ros2 launch dsr_bringup2 dsr_bringup2_rviz.launch.py name:=dsr_sim mode:=virtual model:=m0609 gui:=true`를 띄운다. 그다음 `DSR_ROBOT_ID=dsr_sim ros2 run paving_flatten scraper_pick --ros-args -p run_drag:=false`를 실행한다. 로그는 `logs/flatten/sim/`에 남는다.

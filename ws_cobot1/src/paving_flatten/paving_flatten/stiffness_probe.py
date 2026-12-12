@@ -18,6 +18,7 @@ import time
 
 import rclpy
 
+from paving_flatten import core
 from paving_flatten.run_log import RunLog
 
 AX = {'x': 0, 'y': 1, 'z': 2}
@@ -121,6 +122,11 @@ def main(args=None):
         missing = r.wait()
         if missing:
             raise RuntimeError(f'서비스 없음: {missing}')
+        plate = core.load_config(None)['plate']
+        bad = r.check_tool_tcp(plate['tool_name'], plate['tcp_name'])
+        if bad:
+            raise RuntimeError(bad)
+        log.event('INFO', f"tool/tcp ok: {plate['tool_name']!r}, {plate['tcp_name']!r}")
         start = r.get_pose()
         log.set_info(start_pose=start)
         arrow = {'x': ('+X', '−X'), 'y': ('+Y', '−Y'), 'z': ('+Z(위)', '−Z(아래)')}[axis][0 if direction > 0 else 1]

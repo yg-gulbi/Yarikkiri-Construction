@@ -213,3 +213,42 @@ def check_force(cfg, ext, tare):
     f = [e - t for e, t in zip(ext[:3], tare[:3])]
     mag = math.sqrt(sum(v * v for v in f))
     return mag <= cfg['force']['limit_n'], mag
+
+
+# ── 관절 외부 토크 → TCP 힘 (4단계 선택지 B, 시험 중) ─────────────────────────
+# 컨트롤러 external_tcp_force 는 x≈565 를 경계로 계산 방식이 바뀌어 공중에서도 Fx 가 4 N 뛴다.
+# external_joint_torque 에는 그 계단이 없으므로 자코비안으로 직접 바꾼다.
+# 관절 원점·축: ws_dsr dsr_description2/urdf/m0609.urdf (읽기만). 기준은 URDF base_link,
+# 로봇 베이스 좌표와 회전은 같고 원점만 다르다 (힘·TCP 기준 모멘트에는 영향 없음).
+_M0609 = [((0, 0, 0.1345), (0, 0, 0)), ((0, 0.0062, 0), (0, -1.571, -1.571)), ((0.411, 0, 0), (0, 0, 1.571)),
+          ((0, -0.368, 0), (1.571, 0, 0)), ((0, 0, 0), (-1.571, 0, 0)), ((0, -0.121, 0), (1.571, 0, 0))]
+
+
+def _rpy(r, p, y):
+    import numpy as np
+    cr, sr, cp, sp, cy, sy = np.cos(r), np.sin(r), np.cos(p), np.sin(p), np.cos(y), np.sin(y)
+    return (np.array([[cy, -sy, 0], [sy, cy, 0], [0, 0, 1]]) @ np.array([[cp, 0, sp], [0, 1, 0], [-sp, 0, cp]])
+            @ np.array([[1, 0, 0], [0, cr, -sr], [0, sr, cr]]))
+
+
+def joint_wrench(q_deg, tau, tcp_mm):
+    """관절 각도 [deg]·관절 외부 토크 [N·m] → [Fx,Fy,Fz,Mx,My,Mz] (베이스 축, 모멘트는 TCP 기준).
+    W = (Jᵀ)⁻¹ τ. TCP 는 플랜지 z 축으로 tcp_mm."""
+    import numpy as np
+    T = np.eye(4)
+    axes, origins = [], []
+    for (xyz, rpy), qi in zip(_M0609, np.radians(q_deg)):
+        A = np.eye(4)
+        A[:3, :3], A[:3, 3] = _rpy(*rpy), xyz
+        T = T @ A
+        origins.append(T[:3, 3].copy())
+        axes.append(T[:3, 2].copy())
+        R = np.eye(4)
+        R[:3, :3] = _rpy(0, 0, qi)
+        T = T @ R
+    p = T[:3, :3] @ np.array([0, 0, tcp_mm / 1000.0]) + T[:3, 3]
+    J = np.zeros((6, 6))
+    for i in range(6):
+        J[:3, i] = np.cross(axes[i], p - origins[i])
+        J[3:, i] = axes[i]
+    return [float(v) for v in np.linalg.solve(J.T, np.asarray(tau, float))]

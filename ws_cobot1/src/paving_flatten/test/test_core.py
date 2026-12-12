@@ -184,3 +184,15 @@ def test_drag_analysis():
     assert abs(a['gain_n_per_mm'] - 0.8) < 0.02 and a['r2'] > 0.99
     assert a['snr_2mm'] > 20 and all(a['pass'].values())
     assert strokes[1]['stats']['n'] < 500                      # 시작 20 mm 는 뺌
+
+
+def test_joint_wrench_matches_controller_below_x565():
+    # 20261212_120227_s01_press (x 542.5, 정지): 이 구간에서는 컨트롤러 external_tcp_force 와 같아야 한다
+    q = [-12.346875, 28.159214, 63.195831, 0.000529, 89.376106, -13.150043]
+    tau = [-0.777474, 0.525250, -0.116781, 0.168493, 0.190220, 0.401692]
+    ext = [2.0116, -1.1077, 0.7787, 0.7191, 1.0912, -0.4121]
+    w = core.joint_wrench(q, tau, 453.5)
+    for a, b in zip(w[:3], ext[:3]):
+        assert abs(a - b) < 0.3
+    for a, b in zip(w[3:], ext[3:]):
+        assert abs(a - b) < 0.3

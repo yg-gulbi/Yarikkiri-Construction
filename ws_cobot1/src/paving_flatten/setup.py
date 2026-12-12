@@ -27,6 +27,7 @@ setup(
             'web_server = paving_flatten.web_server:main',
             'stiffness_probe = paving_flatten.stiffness_probe:main',
             'drag_probe = paving_flatten.drag_probe:main',
+            'scraper_pick = paving_flatten.scraper_pick:main',
         ],
     },
 )
