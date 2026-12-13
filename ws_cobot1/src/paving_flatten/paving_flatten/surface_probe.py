@@ -190,6 +190,12 @@ def main(args=None):
             print(f"[surf] 닿은 높이 평균 z {summary['z_contact_mean']:.2f} (스터드 위 {summary['z_contact_mean'] - floor_z:.1f} mm), "
                   f"범위 {min(zc):.2f}~{max(zc):.2f}")
         print(f'[surf] 결과={result} 로그: {log.dir}')
+        if zc:
+            try:
+                from paving_flatten.surface_report import report
+                print(report(log.dir))
+            except Exception as ex:  # noqa: BLE001  보고 실패는 측정 결과에 영향 없음
+                print(f'[surf] x 방향 보고 실패: {ex}')
         r.close()
         pn.destroy_node()
         rclpy.try_shutdown()

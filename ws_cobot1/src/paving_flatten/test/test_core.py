@@ -316,3 +316,11 @@ def test_drag_analysis_push_stroke_sign():
     rows = stroke(1, 0.0) + stroke(2, -1.0)
     res = drag_analysis.analyze_rows(rows, {'force': {'sign': 1}, 'plate': {'tcp_offset_y': 0.0}}, lengths=[-100.0, -100.0])
     assert abs(res['signals']['A']['strokes'][2]['R_mean'] - 1.0) < 1e-9
+
+
+def test_surface_report_areas():
+    from paving_flatten.surface_report import trap_mean, signed_areas
+    xs = [0.0, 10.0, 20.0]
+    assert abs(trap_mean(xs, [1.0, 1.0, 1.0]) - 1.0) < 1e-9
+    pos, neg = signed_areas(xs, [1.0, -1.0, 1.0])   # 부호 바뀌는 칸은 0 지점(5, 15)에서 나눔
+    assert abs(pos - 5.0) < 1e-9 and abs(neg + 5.0) < 1e-9
