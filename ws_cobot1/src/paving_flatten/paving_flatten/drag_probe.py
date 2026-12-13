@@ -9,6 +9,8 @@
 ros2 run paving_flatten drag_probe
 ros2 run paving_flatten drag_probe --ros-args -p depths:="[0.0, 2.0, 4.0, 6.0, 4.0]" -p length_mm:=150.0
 7단계 칸별 당기기: starts_x·lengths 를 depths 와 같은 개수로 주면 줄마다 그 x 에서 그 길이만 당긴다.
+  lengths 가 음수이면 +X 로 민다 (9a 양쪽 쓸기, 2026-12-13). 저항 R 은 진행 방향 기준으로 바꿔 계산한다.
+  줄이 끝나면 다음 줄의 출발 x 위로 바로 가서 내려온다 (다음 줄이 없으면 자기 출발 x).
   출발 x 가 바뀌면 시작 높이 + lift 로 올라가 옮긴 뒤 시작 높이로 내려와 기준값을 잡는다.
 """
 import os
@@ -87,7 +89,7 @@ def main(args=None):
     pause_between = bool(p('pause_between', True).value)   # False: 줄 사이 Enter 없이 바로 다음 줄 (sweep)
     length = float(p('length_mm', 150.0).value)
     starts_x = [float(v) for v in p('starts_x', [0.0]).value if float(v) > 0]   # 줄마다 출발 x (7단계). 비우면 현재 x
-    lengths = [float(v) for v in p('lengths', [0.0]).value if float(v) > 0]     # 줄마다 당기는 길이. 비우면 length_mm
+    lengths = [float(v) for v in p('lengths', [0.0]).value if float(v) != 0]    # 줄마다 당기는 길이 (음수 = +X 로 밀기). 비우면 length_mm
     end_skip = float(p('end_skip_mm', 10.0).value)
     v_drag = float(p('vel_drag', 10.0).value)
     v_z = float(p('vel_z', 2.0).value)
@@ -114,7 +116,7 @@ def main(args=None):
         if v and len(v) != len(depths):
             print(f'[drag] 잘못된 설정: {nm} {len(v)}개 ≠ depths {len(depths)}개')
             return
-    if any(L > 320 for L in lengths) or any(not (x_end_min < x <= 660.0) for x in starts_x):
+    if any(abs(L) > 320 for L in lengths) or any(not (x_end_min < x <= 660.0) for x in starts_x):
         print(f'[drag] 잘못된 설정: lengths ≤ 320, starts_x {x_end_min}~660')
         return
     conf = dict(depths=depths, labels=labels, starts_x=starts_x, lengths=lengths, end_skip_mm=end_skip,
@@ -139,11 +141,13 @@ def main(args=None):
             return []
         return [round(v, 4) for v in core.joint_wrench(j[:6], j[12:18], cfg['plate']['tcp_length_mm'])]
 
+    cur_dir = [-1]   # 지금 줄의 진행 방향 (−1 당기기, +1 밀기)
+
     def rec(k, depth, phase, base):
         pose, ext = r.read()
         if pose is None:
             return None
-        R, M = core.resistance(cfg, ext, base, -1)
+        R, M = core.resistance(cfg, ext, base, cur_dir[0])
         yc = core.y_centroid(R, M, min_fx)
         log.add([round(time.monotonic() - t0, 4), k, depth, phase, *[round(v, 3) for v in pose],
                  *[round(v, 4) for v in ext], round(R, 4), round(M, 5), '' if yc is None else round(yc, 2), 0,
@@ -207,6 +211,8 @@ def main(args=None):
         x_end = min(x - L for x, L in zip(xs0, lens))
         if x_end < x_end_min:
             raise RuntimeError(f'당기는 끝 x={x_end:.1f} < {x_end_min} (인도 밖). 시작 x 를 확인')
+        if max(x - L for x, L in zip(xs0, lens)) > 660.0:
+            raise RuntimeError('미는 끝 x > 660 (먼 쪽 벽·자세 한계)')
         if floor_z > -999 and start[2] - max(depths) < floor_z + floor_margin:
             raise RuntimeError(f'가장 깊은 높이 z={start[2] - max(depths):.2f} < 스터드 {floor_z} + {floor_margin}. '
                                f'깊이를 {start[2] - floor_z - floor_margin:.1f} mm 이하로')
@@ -234,16 +240,20 @@ def main(args=None):
                 move(low, v_z, k, d, 'descend', base)
             end = list(low)
             end[0] = s0[0] - lens[k - 1]
+            cur_dir[0] = -1 if lens[k - 1] > 0 else 1
             samples = []
             move(end, v_drag, k, d, 'drag', base, samples)
             up = list(end)
             up[2] = start[2] + lift
             move(up, v_z * 2, k, d, 'lift', base)
-            over = list(s0)
+            nxt = list(start)
+            nxt[0] = xs0[k] if k < len(depths) else s0[0]   # 다음 줄 출발 x 위로 바로
+            over = list(nxt)
             over[2] = start[2] + lift
             move(over, v_move, k, d, 'return', base)
-            move(list(s0), v_z * 2, k, d, 'settle', base)
-            here = list(s0)
+            move(list(nxt), v_z * 2, k, d, 'settle', base)
+            here = list(nxt)
+            cur_dir[0] = -1
             after = tare(k, d, 'after')
             ref = after
             drift = [a - b for a, b in zip(after, base)]

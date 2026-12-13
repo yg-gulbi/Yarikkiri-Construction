@@ -75,7 +75,7 @@ def analyze_rows(rows, cfg, bin_mm=5.0, skip_mm=20.0, end_skip_mm=10.0, min_fx=0
                 w = get(r)
                 if w is None:
                     continue
-                R, M = core.resistance(cfg, w, tare, -1)
+                R, M = core.resistance(cfg, w, tare, -1 if x1 < x0 else 1)   # 음수 길이 = +X 밀기
                 bins.setdefault(math.floor(x / bin_mm) * bin_mm, []).append((R, M))
             prof[(k, name)] = {b: (st.mean(v[0] for v in vs), st.mean(v[1] for v in vs)) for b, vs in bins.items()}
     air = [k for k in info if info[k]['depth'] == 0]

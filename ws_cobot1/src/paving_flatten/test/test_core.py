@@ -298,3 +298,21 @@ def test_level_map_per_cell():
     assert m2[620.0]['side'] == 'left'              # y_c = +20 mm
     assert c2['z_on'] == 10.2 and c2['gain_src'] == 'config' and abs(c2['h'] - 11.5) < 0.05
     assert c2['status'] == 'ok'
+
+
+def test_drag_analysis_push_stroke_sign():
+    # +X 로 미는 줄(음수 길이): 자갈이 −X 로 미는 힘(Fx −1 N)이 저항 R +1 N 이 되어야 한다 (9a 양쪽 쓸기)
+    from paving_flatten import drag_analysis
+
+    def stroke(k, fx):
+        rows = [{'stroke': k, 'phase': 'base', 'depth': 0.0 if fx == 0 else 5.0, 'tcp_x': 372.0, 'tcp_z': 21.2,
+                 **{f'ext_{c}': 0.0 for c in drag_analysis.FT}, **{f'jw_{c}': 0.0 for c in drag_analysis.FT}}] * 3
+        for i in range(201):
+            v = {'fx': fx, 'fy': 0.0, 'fz': 0.0, 'mx': 0.0, 'my': 0.0, 'mz': 0.0}
+            rows.append({'stroke': k, 'phase': 'drag', 'depth': 0.0 if fx == 0 else 5.0, 'tcp_x': 372.0 + i * 0.5, 'tcp_z': 16.0,
+                         **{f'ext_{c}': v[c] for c in drag_analysis.FT}, **{f'jw_{c}': v[c] for c in drag_analysis.FT}})
+        return rows
+
+    rows = stroke(1, 0.0) + stroke(2, -1.0)
+    res = drag_analysis.analyze_rows(rows, {'force': {'sign': 1}, 'plate': {'tcp_offset_y': 0.0}}, lengths=[-100.0, -100.0])
+    assert abs(res['signals']['A']['strokes'][2]['R_mean'] - 1.0) < 1e-9

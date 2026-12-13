@@ -19,8 +19,9 @@ mode:=flatten 순서:
      sweep 전에는 start_z 높이 그대로 sweep_far_x(655)까지 +X 수평 이동해 인도 먼 쪽 끝에 붙인다. 끝나면 x 620 으로 돌아와 올린다
      action:=probe: drag_probe 를 drag_args 그대로 실행 (4단계 깊이 시험, 줄 사이 Enter 는 이 터미널에서)
      action:=flatten: 간단 평탄화 (2026-12-13 1차). surface_probe 로 flat_xs 윗면을 재서 평균 h 를 구하고
-       h + flat_step·(n−1), …, h + flat_offset 높이로 flat_passes 번 sweep(sweep_far_x → sweep_end_x) 한 뒤 다시 잰다.
-       지도·계획 없이 전체를 같은 높이로 여러 번 쓴다. 남는 자갈은 끝(sweep_end_x) 쪽에 쌓인다.
+       h + flat_step·(n−1), …, h + flat_offset 높이마다 양쪽에서 가운데로 쓴 뒤 다시 잰다 (사용자 지시: 한쪽으로만 쓸면 끝에만 쌓임).
+         먼 쪽 flat_far_x 에 꽂아 −X 로 flat_mid_x − flat_overlap/2 까지 당김 → 들어 올려 가까운 쪽 flat_end_x 로 →
+         꽂아 +X 로 flat_mid_x + flat_overlap/2 까지 밂. 남는 자갈은 가운데에 모인다.
   4. return_scraper 이면: 수직 올림 → 집는 위치 위 → 내려놓음 → 벌림 → 접근 높이 → 툴 무게 Tool Weight
 
 실행 (실물, ws_dsr·ws_cobot1 source 후):
@@ -75,6 +76,8 @@ PARAMS = {
     "surface_args": '-p xs:="[610.0, 590.0, 545.0, 525.0]"',
     "flat_xs": [645.0, 615.0, 585.0, 545.0, 505.0, 465.0, 425.0, 385.0],   # (flatten) 윗면 재는 x. 560~570 은 계단 구간이라 피함
     "flat_far_x": 658.0,     # (flatten) 쓸기 시작 x (먼 쪽 벽 666.9). IK(112703): x 665 에서 q3 14° 로 거의 펴짐 → 658
+    "flat_mid_x": 515.0,     # (flatten) 양쪽 쓸기가 만나는 x (658 과 372 의 가운데)
+    "flat_overlap": 20.0,    # (flatten) 가운데에서 두 쓸기가 겹치는 길이 (쓸지 않는 틈 방지)
     "flat_end_x": 372.0,     # (flatten) 쓸기 끝 x (가까운 쪽 벽 362.1 + 날 두께 여유 10). IK: x 360 까지 해 있음, q5 81°
     "flat_passes": 3,        # (flatten) 쓸기 횟수
     "flat_step": 1.0,        # (flatten) 쓸기 사이 높이 차 mm (위에서부터 내려감)
@@ -101,8 +104,9 @@ def main(args=None):
     p = {k: node.declare_parameter(k, v).value for k, v in PARAMS.items()}
     mode = p["mode"]
     if mode == "flatten" and p["run_drag"] and p["action"] == "flatten":   # 인도 전체 길이
-        if not (365.0 <= p["flat_end_x"] < p["flat_far_x"] <= 660.0):
-            print(f"[scr] 거부: flat_far_x {p['flat_far_x']} ≤ 660, flat_end_x {p['flat_end_x']} ≥ 365")
+        if not (365.0 <= p["flat_end_x"] < p["flat_mid_x"] < p["flat_far_x"] <= 660.0) or not (0 <= p["flat_overlap"] <= 60):
+            print(f"[scr] 거부: 365 ≤ flat_end_x {p['flat_end_x']} < flat_mid_x {p['flat_mid_x']} < flat_far_x {p['flat_far_x']} ≤ 660, "
+                  f"0 ≤ flat_overlap {p['flat_overlap']} ≤ 60")
             rclpy.shutdown()
             sys.exit(2)
         p["sweep_far_x"], p["sweep_end_x"] = p["flat_far_x"], p["flat_end_x"]
@@ -318,11 +322,19 @@ def main(args=None):
             zs = [round(h + p["flat_offset"] + p["flat_step"] * (n_ - 1 - i), 2) for i in range(n_)]
             z_lo = p["floor_z"] + p["floor_margin"]
             zs = [min(max(z_, z_lo), p["start_z"] - 1.0) for z_ in zs]
-            x0f = max(p["start_x"], p["sweep_far_x"])
-            depths = [round(p["start_z"] - z_, 3) for z_ in zs]
-            p["drag_args"] = (f'-p floor_z:={p["floor_z"]} -p floor_margin:={p["floor_margin"]} -p length_mm:={x0f - p["sweep_end_x"]:.1f} '
-                              f'-p max_depth_mm:={max(depths) + 0.01:.2f} -p depths:="{depths}" -p test_id:=EXP-F06-FLAT -p pause_between:=false -p x_end_min:=360.0 '
-                              f'-p labels:="[{", ".join(f"pass{i + 1}_z{z_:g}" for i, z_ in enumerate(zs))}]"')
+            xf, xn = p["flat_far_x"], p["flat_end_x"]
+            m1, m2 = p["flat_mid_x"] - p["flat_overlap"] / 2, p["flat_mid_x"] + p["flat_overlap"] / 2
+            depths, sx, ln, lb = [], [], [], []
+            for i, z_ in enumerate(zs):   # 높이마다 먼 쪽 당기기 + 가까운 쪽 밀기
+                dd = round(p["start_z"] - z_, 3)
+                depths += [dd, dd]
+                sx += [xf, xn]
+                ln += [round(xf - m1, 1), round(-(m2 - xn), 1)]
+                lb += [f"pass{i + 1}_far_z{z_:g}", f"pass{i + 1}_near_z{z_:g}"]
+            p["drag_args"] = (f'-p floor_z:={p["floor_z"]} -p floor_margin:={p["floor_margin"]} -p length_mm:={xf - m1:.1f} '
+                              f'-p max_depth_mm:={max(depths) + 0.01:.2f} -p depths:="{depths}" -p starts_x:="{sx}" -p lengths:="{ln}" '
+                              f'-p test_id:=EXP-F06-FLAT -p pause_between:=false -p x_end_min:=360.0 -p skip_mm:=10.0 '
+                              f'-p labels:="[{", ".join(lb)}]"')
             flat.update(target=h, passes_z=zs)
             say("INFO", f"윗면 평균 {h:.2f} (범위 {before['min']:.2f}~{before['max']:.2f}, σ {before['sd']:.2f}, {before['n']}점) "
                         f"→ 쓸기 높이 {zs}")
@@ -341,9 +353,12 @@ def main(args=None):
                 flat["drag_dir"] = d
         if far:   # 먼 쪽에서 바로 z 80 으로 올리면 특이점 → start_z 높이로 x 620 까지 돌아온 뒤 올림
             c = list(get_current_posx(DR_BASE)[0])
-            if c[2] < p["start_z"] - 0.5:
-                line([c[0], c[1], p["start_z"], *r], p["down_vel"], "start_z 로 올림")
-            line([p["start_x"], p["start_y"], p["start_z"], *r], p["move_vel"], "x 620 으로 수평 복귀")
+            z_ret = p["start_z"] + (10.0 if flat else 0.0)   # flatten: 가운데 더미 위로 지나가게 10 mm 더 높이
+            if c[2] < z_ret - 0.5:
+                line([c[0], c[1], z_ret, *r], p["down_vel"], "복귀 높이로 올림")
+            line([p["start_x"], p["start_y"], z_ret, *r], p["move_vel"], "x 620 으로 수평 복귀")
+            if z_ret > p["start_z"] + 0.5:
+                line([p["start_x"], p["start_y"], p["start_z"], *r], p["down_vel"], "start_z 로 내림")
         if flat and drag == "rc=0":   # 3) 다시 재서 전후 비교
             rc2, d2 = run_node("surface_probe", f'-p xs:="{[float(v) for v in p["flat_xs"]]}" -p floor_z:={p["floor_z"]}', "s04_surf")
             flat["after"] = surf_summary(d2)
