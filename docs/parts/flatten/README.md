@@ -67,6 +67,7 @@
 ## 기록 방법
 
 - 증거 그래프 모음: [evidence/README.md](evidence/README.md) (로그 → 그래프 → 판단)
+- 단위시험 초기 자갈 배치 10종: [scenarios/README.md](scenarios/README.md) (등고선, 넣을 양, 8점 예상값)
 
 - 단계마다 `steps/NN_이름.md`에 목표, 완료 기준, 한 일, 결과 수치, 판단, 다음 단계를 적는다.
 - 실행 로그는 [logging.md](logging.md)를 따른다. 실행마다 `logs/flatten/<실행 ID>/`에 `run.json`, `events.log`, `samples.csv`, `summary.json`을 남긴다. `logs/`는 커밋하지 않으므로 단계 문서에 실행 ID와 요약 수치를 적는다.
