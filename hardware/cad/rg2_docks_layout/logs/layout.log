@@ -1,0 +1,113 @@
+2026-12-13T22:53:21+09:00
+START layout
++ python3 -B -u plan.py
+BASE X forward, Y left. Nominal mm. CAD footprints only. No physical calibration.
+stand.stl center (405, -203.0) bounds (368.0, -231.0, 442.0, -175.0) board intersection area 0.0 straight contact length 62.0
+rg2_scraper_stand_v1.stl center (505, -222.0) bounds (477.0, -269.0, 533.0, -175.0) board intersection area 0.0 straight contact length 40.0
+Edge-to-edge X gap 35.0 table strip required 94.0
+New scraper layout vs previously logged blade TCP ΔXY [0.04 4.99]
+Docked tool global min/max [ 373.         -221.79999924    8.        ] [ 437.         -184.20000076  117.        ]
+Docked tool global min/max [ 490.  -259.5    7.5] [ 520.  -184.5   76.5]
+RG2 max abs X 39.252687245607376 with both tool axes parallel to BASE Y and vertical grip
+Vertical pick, X gap to other occupied dock incl foot >= 32.747312754392624
+Vertical pick, X gap to other occupied dock incl foot >= 23.747312754392624
+32 opening, upright fingers at 405 half span 39.949984926730394 projected overlap past board edge 11.949984926730394 min vertical clearance vs assumed wall top 31.2 51.8
+32 opening, upright fingers at 505 half span 39.949984926730394 projected overlap past board edge 0 min vertical clearance vs assumed wall top 31.2 11.3
+Rightmost lane projected lateral scraper to parked roller body gap 25.19999999999999
+Near end-wall X gap using full radius at X405 10.916667000000018
+Layout PASS. Upright only. Table edge, actual mount, TCP, arm, cable and motion untested.
++ code=0
++ set +x
+END layout exit=0
+2026-12-13T22:53:21+09:00
+2026-12-13T22:54:08+09:00
+START layout
++ python3 -B -u plan.py
+BASE X forward, Y left. Nominal mm. CAD footprints only. No physical calibration.
+stand.stl center (405, -203.0) bounds (368.0, -231.0, 442.0, -175.0) board intersection area 0.0 straight contact length 62.0
+rg2_scraper_stand_v1.stl center (505, -222.0) bounds (477.0, -269.0, 533.0, -175.0) board intersection area 0.0 straight contact length 40.0
+Edge-to-edge X gap 35.0 table strip required 94.0
+New scraper layout vs previously logged blade TCP ΔXY [0.04 4.99]
+Docked tool global min/max [ 373.         -221.79999924    8.        ] [ 437.         -184.20000076  117.        ]
+Docked tool global min/max [ 490.  -259.5    7.5] [ 520.  -184.5   76.5]
+RG2 max abs X 39.252687245607376 with both tool axes parallel to BASE Y and vertical grip
+Vertical pick, X gap to other occupied dock incl foot >= 32.747312754392624
+Vertical pick, X gap to other occupied dock incl foot >= 23.747312754392624
+32 opening, upright fingers at 405 half span 39.949984926730394 projected overlap past board edge 11.949984926730394 min vertical clearance vs assumed wall top 31.2 51.8
+32 opening, upright fingers at 505 half span 39.949984926730394 projected overlap past board edge 0 min vertical clearance vs assumed wall top 31.2 11.3
+Rightmost lane projected lateral scraper to parked roller body gap 25.19999999999999
+Near end-wall X gap using full radius at X405 10.916667000000018
+Layout PASS. Upright only. Table edge, actual mount, TCP, arm, cable and motion untested.
+/home/yg-gulbi/.config/matplotlib is not a writable directory
+Matplotlib created a temporary cache directory at /tmp/matplotlib-am_3148_ because there was an issue with the default path (/home/yg-gulbi/.config/matplotlib); it is highly recommended to set the MPLCONFIGDIR environment variable to a writable directory, in particular to speed up the import of Matplotlib and to better support multiprocessing.
+/home/yg-gulbi/.local/lib/python3.12/site-packages/matplotlib/projections/__init__.py:63: UserWarning: Unable to import Axes3D. This may be due to multiple versions of Matplotlib being installed (e.g. as a system package and as a pip package). As a result, the 3D projection is not available.
+  warnings.warn("Unable to import Axes3D. This may be due to multiple versions of "
+Saved top view and detail views.
++ code=0
++ set +x
+END layout exit=0
+2026-12-13T22:54:10+09:00
+2026-12-13T22:57:35+09:00
+START layout
++ MPLCONFIGDIR=/tmp/c1_dock_mpl
++ python3 -B -u plan.py
+BASE X forward, Y left. Nominal mm. CAD footprints only. No physical calibration.
+stand.stl center (405, -203.0) bounds (368.0, -231.0, 442.0, -175.0) board intersection area 0.0 straight contact length 62.0
+rg2_scraper_stand_v1.stl center (505, -222.0) bounds (477.0, -269.0, 533.0, -175.0) board intersection area 0.0 straight contact length 40.0
+Edge-to-edge X gap 35.0 table strip required 94.0
+New scraper layout vs previously logged blade TCP ΔXY [0.04 4.99]
+Docked tool global min/max [ 373.         -221.79999924    8.        ] [ 437.         -184.20000076  117.        ]
+Docked tool global min/max [ 490.  -259.5    7.5] [ 520.  -184.5   76.5]
+RG2 max abs X 39.252687245607376 with both tool axes parallel to BASE Y and vertical grip
+Vertical pick, X gap to other occupied dock incl foot >= 32.747312754392624
+Vertical pick, X gap to other occupied dock incl foot >= 23.747312754392624
+32 opening, upright fingers at 405 half span 39.949984926730394 projected overlap past board edge 11.949984926730394 min vertical clearance vs assumed wall top 31.2 51.8
+32 opening, upright fingers at 505 half span 39.949984926730394 projected overlap past board edge 0 min vertical clearance vs assumed wall top 31.2 11.3
+Scraper at Y -121.5 to parked roller body lateral gap 25.19999999999999
+Near end-wall X gap using full radius at X405 10.916667000000018
+Layout PASS. Upright only. Table edge, actual mount, TCP, arm, cable and motion untested.
+/home/yg-gulbi/.local/lib/python3.12/site-packages/matplotlib/projections/__init__.py:63: UserWarning: Unable to import Axes3D. This may be due to multiple versions of Matplotlib being installed (e.g. as a system package and as a pip package). As a result, the 3D projection is not available.
+  warnings.warn("Unable to import Axes3D. This may be due to multiple versions of "
+Plan saved. Generating grip profiles from YZ projections.
+Pad face XZ relative to tip (-10.49611, 0.0, 9.70388, 29.79883)
+Ø64 롤러 pad center line XY, nominal Z 405 -203.0 97.9 Y planes -212.8 -193.2 closed Z 83 112.8
+Pad check PASS
+스크래퍼 V5 pad center line XY, nominal Z 505 -222.0 57.4 Y planes -231.8 -212.2 closed Z 42.5 72.3
+Pad check PASS
+Saved grip sheet.
++ code=0
++ set +x
+END layout exit=0
+2026-12-13T22:57:38+09:00
+2026-12-13T22:58:10+09:00
+START layout
++ MPLCONFIGDIR=/tmp/c1_dock_mpl
++ python3 -B -u plan.py
+BASE X forward, Y left. Nominal mm. CAD footprints only. No physical calibration.
+stand.stl center (405, -203.0) bounds (368.0, -231.0, 442.0, -175.0) board intersection area 0.0 straight contact length 62.0
+rg2_scraper_stand_v1.stl center (505, -222.0) bounds (477.0, -269.0, 533.0, -175.0) board intersection area 0.0 straight contact length 40.0
+Edge-to-edge X gap 35.0 table strip required 94.0
+New scraper layout vs previously logged blade TCP ΔXY [0.04 4.99]
+Docked tool global min/max [ 373.         -221.79999924    8.        ] [ 437.         -184.20000076  117.        ]
+Docked tool global min/max [ 490.  -259.5    7.5] [ 520.  -184.5   76.5]
+RG2 max abs X 39.252687245607376 with both tool axes parallel to BASE Y and vertical grip
+Vertical pick, X gap to other occupied dock incl foot >= 32.747312754392624
+Vertical pick, X gap to other occupied dock incl foot >= 23.747312754392624
+32 opening, upright fingers at 405 half span 39.949984926730394 projected overlap past board edge 11.949984926730394 min vertical clearance vs assumed wall top 31.2 51.8
+32 opening, upright fingers at 505 half span 39.949984926730394 projected overlap past board edge 0 min vertical clearance vs assumed wall top 31.2 11.3
+Scraper at Y -121.5 to parked roller body lateral gap 25.19999999999999
+Near end-wall X gap using full radius at X405 10.916667000000018
+Layout PASS. Upright only. Table edge, actual mount, TCP, arm, cable and motion untested.
+/home/yg-gulbi/.local/lib/python3.12/site-packages/matplotlib/projections/__init__.py:63: UserWarning: Unable to import Axes3D. This may be due to multiple versions of Matplotlib being installed (e.g. as a system package and as a pip package). As a result, the 3D projection is not available.
+  warnings.warn("Unable to import Axes3D. This may be due to multiple versions of "
+Plan saved. Generating grip profiles from YZ projections.
+Pad face XZ relative to tip (-10.49611, 0.0, 9.70388, 29.79883)
+Ø64 롤러 pad center line XY, nominal Z 405 -203.0 97.9 Y planes -212.8 -193.2 closed Z 83 112.8
+Pad check PASS
+스크래퍼 V5 pad center line XY, nominal Z 505 -222.0 57.4 Y planes -231.8 -212.2 closed Z 42.5 72.3
+Pad check PASS
+Saved grip sheet.
++ code=0
++ set +x
+END layout exit=0
+2026-12-13T22:58:13+09:00

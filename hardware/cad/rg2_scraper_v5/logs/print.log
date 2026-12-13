@@ -1,0 +1,28 @@
+START 2026-12-12T15:34:09+09:00 print run
+python3 -B -u prepare_print.py
+Compare V4.1 and V5, both pockets. All measurements use the exported STLs, millimeters.
+Pocket floor difference at y= -9.8 mm: 0.40000000000000036
+Pocket floor difference at y= 9.8 mm: 0.40000000000000036
+z= 0.03 section deviation mm 0.0
+z= 1.39 section deviation mm 0.0
+z= 6.999 section deviation mm 0.0
+z= 8.01 section deviation mm 0.0
+z= 13.01 section deviation mm 0.0
+z= 19.99 section deviation mm 0.0
+z= 21.5 section deviation mm 0.0
+z= 24.1 section deviation mm 0.0
+z= 26.0 section deviation mm 0.0
+z= 27.5 section deviation mm 0.0
+z= 30.99 section deviation mm 0.0
+V5 z 45.13 flat/straight/width at ledge start & root [2.1    1.7    3.2994 3.9   ]
+V5 z 46.01 flat/straight/width at ledge start & root [2.1    1.7    3.2994 3.9   ]
+V5 z 50.28 flat/straight/width at ledge start & root [2.1    1.7    3.2994 3.9   ]
+V5 z 54.01 flat/straight/width at ledge start & root [2.1    1.7    3.2994 3.9   ]
+V5 z 58.40 flat/straight/width at ledge start & root [2.1    1.7    3.2994 3.9   ]
+V5 z 62.01 flat/straight/width at ledge start & root [2.1    1.7    3.2994 3.9   ]
+V5 z 62.77 flat/straight/width at ledge start & root [2.1    1.7    3.2994 3.9   ]
+Rotate CAD X to build Z, Y to -X, Z to -Y. Match prior print orientation without scaling.
+{'triangles': 5996, 'edges': 8994, 'vertices': 3000, 'shells': 1, 'volume_mm3': 40038.327, 'min_mm': [-37.5, -34.5, 0.0], 'max_mm': [37.5, 34.5, 30.0]}
+2aa93d30aa01b0e9fef810842d7fb576cd48a120bac669106449071c5b589222 print/rg2_scraper_v5.stl
+PASS checked geometry, dimensions, pose and all triangle coordinates. No strength simulation.
+END 2026-12-12T15:34:10+09:00 status=0

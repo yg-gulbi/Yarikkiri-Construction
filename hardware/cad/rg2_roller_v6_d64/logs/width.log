@@ -1,0 +1,12 @@
+START 2026-12-13T22:36:52.854544+09:00 ['python3', '-B', '-u', 'docs/width.py']
+/home/yg-gulbi/.local/lib/python3.12/site-packages/matplotlib/projections/__init__.py:63: UserWarning: Unable to import Axes3D. This may be due to multiple versions of Matplotlib being installed (e.g. as a system package and as a pip package). As a result, the 3D projection is not available.
+  warnings.warn("Unable to import Axes3D. This may be due to multiple versions of "
+fork 3 [(-18.8, 33.65, 18.8, 109.0), (-18.8, 25.5, -12.5, 28.80033), (12.5, 25.5, 18.8, 30.35)]
+roller63 2 [(-12.0, 0.0, 12.0, 28.85), (-12.0, 35.15, 12.0, 64.0)]
+pin 1 [(-16.05, 29.00008, 16.7, 34.99991)]
+clip 1 [(-18.56, 27.58093, -16.3, 36.41907)]
+RG2 파지면 간격 z 92 limits -9.8 9.8 width 19.6
+포크 외폭 z 51 limits -18.8 18.8 width 37.6
+롤러 폭 z 2 limits -12.0 12.0 width 24.0
+PASS V6 Ø64 section and STL widths/heights.
+END 2026-12-13T22:36:53.462276+09:00

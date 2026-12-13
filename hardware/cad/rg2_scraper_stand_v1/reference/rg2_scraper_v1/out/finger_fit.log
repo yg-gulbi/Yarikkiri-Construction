@@ -1,0 +1,28 @@
+2026-12-12 11:10:29,190 INFO START nominal seated inner_finger jaw only, mm. Jaw file: ws_dsr/src/onrobot-ros2/onrobot_rg_description/meshes/rg2/visual/inner_finger.stl
+2026-12-12 11:10:29,192 INFO Registration: pad center x -0.3961, most distal z 52.7986, pad face y 18.9500. Positive seat at +9.8, mirror for negative jaw.
+2026-12-12 11:10:29,231 INFO side=-1; nominal all jaw material between seating face and outer cheek inside floor polygon. min outline separation=0.2963 mm; distal z=35; stem starts at z=31
+2026-12-12 11:10:29,231 INFO side=-1; projection perturbation x=+0.15, z=+0.15, in-plane yaw=+0.0 deg, fits=True, separation=0.0904 mm
+2026-12-12 11:10:29,231 INFO side=-1; projection perturbation x=-0.15, z=-0.15, in-plane yaw=+0.0 deg, fits=True, separation=0.0848 mm
+2026-12-12 11:10:29,231 INFO side=-1; projection perturbation x=+0.00, z=+0.00, in-plane yaw=+1.0 deg, fits=True, separation=0.0764 mm
+2026-12-12 11:10:29,231 INFO side=-1; projection perturbation x=+0.00, z=+0.00, in-plane yaw=+2.0 deg, fits=False, separation=0.0000 mm
+2026-12-12 11:10:29,235 INFO side=+1; nominal all jaw material between seating face and outer cheek inside floor polygon. min outline separation=0.2963 mm; distal z=35; stem starts at z=31
+2026-12-12 11:10:29,236 INFO side=+1; projection perturbation x=+0.15, z=+0.15, in-plane yaw=+0.0 deg, fits=True, separation=0.0902 mm
+2026-12-12 11:10:29,236 INFO side=+1; projection perturbation x=-0.15, z=-0.15, in-plane yaw=+0.0 deg, fits=True, separation=0.0847 mm
+2026-12-12 11:10:29,236 INFO side=+1; projection perturbation x=+0.00, z=+0.00, in-plane yaw=+1.0 deg, fits=True, separation=0.0764 mm
+2026-12-12 11:10:29,236 INFO side=+1; projection perturbation x=+0.00, z=+0.00, in-plane yaw=+2.0 deg, fits=False, separation=0.0000 mm
+2026-12-12 11:10:29,236 INFO PASS fixed seated jaw mesh; no modeled overlap except intended face contact. Does not cover rubber compression, finger closing trajectory, other robot links, or fixture.
+2026-12-12 11:10:29,236 INFO END
+2026-12-12 11:11:32,658 INFO START nominal seated inner_finger jaw only, mm. Jaw file: /home/yg-gulbi/ws_cobot_pjt/ws_dsr/src/onrobot-ros2/onrobot_rg_description/meshes/rg2/visual/inner_finger.stl
+2026-12-12 11:11:32,660 INFO Registration: pad center x -0.3961, most distal z 52.7986, pad face y 18.9500. Positive seat at +9.8, mirror for negative jaw.
+2026-12-12 11:11:32,690 INFO side=-1; nominal all jaw material between seating face and outer cheek inside floor polygon. min outline separation=0.2963 mm; distal z=35; stem starts at z=31
+2026-12-12 11:11:32,691 INFO side=-1; projection perturbation x=+0.15, z=+0.15, in-plane yaw=+0.0 deg, fits=True, separation=0.0904 mm
+2026-12-12 11:11:32,691 INFO side=-1; projection perturbation x=-0.15, z=-0.15, in-plane yaw=+0.0 deg, fits=True, separation=0.0848 mm
+2026-12-12 11:11:32,691 INFO side=-1; projection perturbation x=+0.00, z=+0.00, in-plane yaw=+1.0 deg, fits=True, separation=0.0764 mm
+2026-12-12 11:11:32,691 INFO side=-1; projection perturbation x=+0.00, z=+0.00, in-plane yaw=+2.0 deg, fits=False, separation=0.0000 mm
+2026-12-12 11:11:32,697 INFO side=+1; nominal all jaw material between seating face and outer cheek inside floor polygon. min outline separation=0.2963 mm; distal z=35; stem starts at z=31
+2026-12-12 11:11:32,697 INFO side=+1; projection perturbation x=+0.15, z=+0.15, in-plane yaw=+0.0 deg, fits=True, separation=0.0902 mm
+2026-12-12 11:11:32,697 INFO side=+1; projection perturbation x=-0.15, z=-0.15, in-plane yaw=+0.0 deg, fits=True, separation=0.0847 mm
+2026-12-12 11:11:32,697 INFO side=+1; projection perturbation x=+0.00, z=+0.00, in-plane yaw=+1.0 deg, fits=True, separation=0.0764 mm
+2026-12-12 11:11:32,697 INFO side=+1; projection perturbation x=+0.00, z=+0.00, in-plane yaw=+2.0 deg, fits=False, separation=0.0000 mm
+2026-12-12 11:11:32,697 INFO PASS fixed seated jaw mesh; no modeled overlap except intended face contact. Does not cover rubber compression, finger closing trajectory, other robot links, or fixture.
+2026-12-12 11:11:32,697 INFO END

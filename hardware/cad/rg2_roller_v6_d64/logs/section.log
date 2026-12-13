@@ -1,0 +1,37 @@
+2026-12-13T22:36:53+09:00
+START section
++ PYTHONPATH=/tmp/c1roller_ocp3
++ python3 -B -u cad/section.py
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+[32;1m******        Transferring Shape, ShapeType = 0                      ******
+[0m
+[32;1m** WorkSession : Sending all data
+[0m
+[32;1m Step File Name : /home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_roller_v6_d64/cad/cutfork.step(5299 ents)  Write  Done
+[0m
+cutfork STEP V=6291.7147 mm3, STL V=6291.7103, 15148 triangles, open/nonmanifold edges=0 bounds [-23.         -18.79999924  25.5       ] [8.88178420e-16 1.87999992e+01 6.80000000e+01]
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+[32;1m******        Transferring Shape, ShapeType = 0                      ******
+[0m
+[32;1m** WorkSession : Sending all data
+[0m
+[32;1m Step File Name : /home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_roller_v6_d64/cad/cutclip.step(2400 ents)  Write  Done
+[0m
+cutclip STEP V=115.8869 mm3, STL V=115.8861, 25322 triangles, open/nonmanifold edges=0 bounds [ -6.25       -18.55999947  27.27767181] [ 1.99840144e-15 -1.62999992e+01  3.67223282e+01]
+PASS centre cut for section view
++ result=0
++ set +x
+END section status=0
+2026-12-13T22:36:55+09:00

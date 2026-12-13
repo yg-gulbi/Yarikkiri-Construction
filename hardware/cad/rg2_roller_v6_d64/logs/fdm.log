@@ -1,0 +1,80 @@
+2026-12-13T22:36:53+09:00
+START fdm
++ PYTHONPATH=/tmp/c1roller_ocp3
++ python3 -B -u cad/print_fdm.py
+Geometric comparison for vertical load only; homogeneous, filled sections, no strength rating.
+area 4mm / 6mm 12.566370614359172 27.745800699116874 Ixx 63.43430341777192 mm4; Wxx 4mm/6mm 6.283185307179586 21.144767805923973 mm3
+Section modulus ratio 3.365294316843171 stress ratio at equal moment 0.2971508301651472 axial stress ratio at equal force 0.4529107215406168
+Illustrative point load P, span 33.2 mm. stress/P = 0.3925320947565407 MPa/N (not measured)
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+[32;1m******        Transferring Shape, ShapeType = 0                      ******
+[0m
+[32;1m** WorkSession : Sending all data
+[0m
+[32;1m Step File Name : /home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_roller_v6_d64/cad/gauge_gate.step(3463 ents)  Write  Done
+[0m
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+[32;1m******        Transferring Shape, ShapeType = 0                      ******
+[0m
+[32;1m** WorkSession : Sending all data
+[0m
+[32;1m Step File Name : /home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_roller_v6_d64/cad/gauge_bores.step(1738 ents)  Write  Done
+[0m
+gauge_gate STEP V=1137.1286 mm3, STL V=1137.1134, 14020 triangles, open/nonmanifold edges=0 bounds [ -9.37222195 -18.79999924  25.5       ] [  9.37222195 -12.5         40.        ]
+gauge_bores STEP V=2091.5130 mm3, STL V=2091.8186, 8976 triangles, open/nonmanifold edges=0 bounds [-18.  -6.   0.] [18.          6.          6.80000019]
+00a_bore_test_6p3_6p4_6p5.stl xyz size [36.  12.   6.8] flat base area 304.373 mm2, nonmanifold edges 0
+00b_gate_test.stl xyz size [18.7444  6.3    14.5   ] flat base area 117.725 mm2, nonmanifold edges 0
+01_pin_horizontal.stl xyz size [32.75  6.    5.7 ] flat base area 84.75 mm2, nonmanifold edges 0
+02_inset_key.stl xyz size [12.5     9.4447  2.26  ] flat base area 102.92 mm2, nonmanifold edges 0
+03_roller_6p3.stl xyz size [64. 64. 24.] flat base area 306.713 mm2, nonmanifold edges 0
+03_roller_6p4.stl xyz size [64. 64. 24.] flat base area 305.637 mm2, nonmanifold edges 0
+03_roller_6p5.stl xyz size [64. 64. 24.] flat base area 304.546 mm2, nonmanifold edges 0
+04_grip_fork.stl xyz size [46.  37.6 83.5] flat base area 706.066 mm2, nonmanifold edges 0
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+[32;1m******        Transferring Shape, ShapeType = 0                      ******
+[0m
+[32;1m** WorkSession : Sending all data
+[0m
+[32;1m Step File Name : /home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_roller_v6_d64/cad/key_small.step(2931 ents)  Write  Done
+[0m
+key_small STEP V=217.4964 mm3, STL V=217.4929, 11450 triangles, open/nonmanifold edges=0 bounds [ -6.25       -18.55999947  27.37767029] [  6.25       -16.29999924  36.62232971]
+test_key_small.stl xyz size [12.5     9.2447  2.26  ] flat base area 100.492 mm2, nonmanifold edges 0
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+[32;1m******        Transferring Shape, ShapeType = 0                      ******
+[0m
+[32;1m** WorkSession : Sending all data
+[0m
+[32;1m Step File Name : /home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_roller_v6_d64/cad/key_large.step(2639 ents)  Write  Done
+[0m
+key_large STEP V=228.7825 mm3, STL V=228.7817, 11454 triangles, open/nonmanifold edges=0 bounds [ -6.25       -18.55999947  27.17767143] [  6.25       -16.29999924  36.82233047]
+test_key_large.stl xyz size [12.5     9.6447  2.26  ] flat base area 105.348 mm2, nonmanifold edges 0
+05_stand.stl xyz size [74. 56. 42.] flat base area 3925.405 mm2, nonmanifold edges 0
+PASS coupons, transformations, bed contact, triangle area and closed edges. No slicer or physical test.
++ result=0
++ set +x
+END fdm status=0
+2026-12-13T22:36:56+09:00

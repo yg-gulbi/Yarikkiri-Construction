@@ -1,0 +1,30 @@
+2026-12-13T22:39:26+09:00
+START package
++ zip -q -r RG2_D64_2plates_9parts.zip plates images/layout.png manifest.json
++ unzip -tq RG2_D64_2plates_9parts.zip
+No errors detected in compressed data of RG2_D64_2plates_9parts.zip.
++ zip -q -r RG2_roller_v6_D64.zip RG2_roller_v6_D64.blend 사용법.md bom.csv manifest.json FDM plates images cad blender docs logs -x '*/__pycache__/*' logs/package.log
++ unzip -tq RG2_roller_v6_D64.zip
+No errors detected in compressed data of RG2_roller_v6_D64.zip.
++ unzip -Z1 RG2_roller_v6_D64.zip
++ grep -E '^(FDM|plates)/.*stl$'
+FDM/05_stand.stl
+FDM/00b_gate_test.stl
+FDM/03_roller_6p4.stl
+FDM/test_key_small.stl
+FDM/00a_bore_test_6p3_6p4_6p5.stl
+FDM/02_inset_key.stl
+FDM/03_roller_6p5.stl
+FDM/01_pin_horizontal.stl
+FDM/04_grip_fork.stl
+FDM/03_roller_6p3.stl
+FDM/test_key_large.stl
+plates/RG2V6_D64_P1_Fork_Pin_Keys.stl
+plates/RG2V6_D64_P2_Rollers_Dock.stl
++ du -h RG2_D64_2plates_9parts.zip RG2_roller_v6_D64.zip
+2.4M	RG2_D64_2plates_9parts.zip
+31M	RG2_roller_v6_D64.zip
++ result=0
++ set +x
+END package status=0
+2026-12-13T22:39:28+09:00

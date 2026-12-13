@@ -1,0 +1,76 @@
+START 2026-12-13T22:36:52.871678+09:00 ['python3', '-B', '-u', 'docs/check_clearance_d64.py']
+/home/yg-gulbi/ws_cobot_pjt/작업맵_CAD/AI_절대좌표.json W09 / W08: -158.958333 -78.75 centre -118.8541665 half width 40.104166500000005
+W07 / W10: 362.083333 666.875 upright tool. Height h = wall top Z minus roller bottom Z.
+fork bounds [-23.         -18.79999924  25.5       ] [ 23.          18.79999924 109.        ]
+roller63 bounds [-32. -12.   0.] [32. 12. 64.]
+pin bounds [ -3.         -16.04999924  29.00000191] [ 2.70000005 16.70000076 34.99999619]
+clip bounds [ -6.25       -18.55999947  27.27767181] [  6.25       -16.29999924  36.72232819]
+Minimum nonrolling Z 25.5 mm. Signed gap negative = lateral overlap.
+2.6 mm is a separate worst-side error assumption, not a measured V6 pose error.
+Y=-24 BASE Y=-142.8542, first wall contact at h=25.5000
+Y=-17 BASE Y=-135.8542, first wall contact at h=inf
+h= 7.71 Y=-24 reach=12.0000 gap=+4.1042 ideal=+4.1042 with 2.6 toward wall=+1.5042
+h= 7.71 Y=-17 reach=12.0000 gap=+11.1042 ideal=+11.1042 with 2.6 toward wall=+8.5042
+h=12.00 Y=-24 reach=12.0000 gap=+4.1042 ideal=+4.1042 with 2.6 toward wall=+1.5042
+h=12.00 Y=-17 reach=12.0000 gap=+11.1042 ideal=+11.1042 with 2.6 toward wall=+8.5042
+h=18.20 Y=-24 reach=12.0000 gap=+4.1042 ideal=+4.1042 with 2.6 toward wall=+1.5042
+h=18.20 Y=-17 reach=12.0000 gap=+11.1042 ideal=+11.1042 with 2.6 toward wall=+8.5042
+h=21.05 Y=-24 reach=12.0000 gap=+4.1042 ideal=+4.1042 with 2.6 toward wall=+1.5042
+h=21.05 Y=-17 reach=12.0000 gap=+11.1042 ideal=+11.1042 with 2.6 toward wall=+8.5042
+h=24.00 Y=-24 reach=12.0000 gap=+4.1042 ideal=+4.1042 with 2.6 toward wall=+1.5042
+h=24.00 Y=-17 reach=12.0000 gap=+11.1042 ideal=+11.1042 with 2.6 toward wall=+8.5042
+h=25.49 Y=-24 reach=12.0000 gap=+4.1042 ideal=+4.1042 with 2.6 toward wall=+1.5042
+h=25.49 Y=-17 reach=12.0000 gap=+11.1042 ideal=+11.1042 with 2.6 toward wall=+8.5042
+h=25.50 Y=-24 reach=18.1500 gap=-2.0458 ideal=-2.0458 with 2.6 toward wall=-4.6458
+h=25.50 Y=-17 reach=18.1500 gap=+4.9542 ideal=+4.9542 with 2.6 toward wall=+2.3542
+h=26.15 Y=-24 reach=18.8000 gap=-2.6958 ideal=-2.6958 with 2.6 toward wall=-5.2958
+h=26.15 Y=-17 reach=18.8000 gap=+4.3042 ideal=+4.3042 with 2.6 toward wall=+1.7042
+h=27.00 Y=-24 reach=18.8000 gap=-2.6958 ideal=-2.6958 with 2.6 toward wall=-5.2958
+h=27.00 Y=-17 reach=18.8000 gap=+4.3042 ideal=+4.3042 with 2.6 toward wall=+1.7042
+h=32.00 Y=-24 reach=18.8000 gap=-2.6958 ideal=-2.6958 with 2.6 toward wall=-5.2958
+h=32.00 Y=-17 reach=18.8000 gap=+4.3042 ideal=+4.3042 with 2.6 toward wall=+1.7042
+h=109.00 Y=-24 reach=18.8000 gap=-2.6958 ideal=-2.6958 with 2.6 toward wall=-5.2958
+h=109.00 Y=-17 reach=18.8000 gap=+4.3042 ideal=+4.3042 with 2.6 toward wall=+1.7042
+Y=+24 BASE Y=-94.8542, first wall contact at h=25.5000
+Y=+17 BASE Y=-101.8542, first wall contact at h=inf
+h= 7.71 Y=+24 reach=12.0000 gap=+4.1042 ideal=+4.1042 with 2.6 toward wall=+1.5042
+h= 7.71 Y=+17 reach=12.0000 gap=+11.1042 ideal=+11.1042 with 2.6 toward wall=+8.5042
+h=12.00 Y=+24 reach=12.0000 gap=+4.1042 ideal=+4.1042 with 2.6 toward wall=+1.5042
+h=12.00 Y=+17 reach=12.0000 gap=+11.1042 ideal=+11.1042 with 2.6 toward wall=+8.5042
+h=18.20 Y=+24 reach=12.0000 gap=+4.1042 ideal=+4.1042 with 2.6 toward wall=+1.5042
+h=18.20 Y=+17 reach=12.0000 gap=+11.1042 ideal=+11.1042 with 2.6 toward wall=+8.5042
+h=21.05 Y=+24 reach=12.0000 gap=+4.1042 ideal=+4.1042 with 2.6 toward wall=+1.5042
+h=21.05 Y=+17 reach=12.0000 gap=+11.1042 ideal=+11.1042 with 2.6 toward wall=+8.5042
+h=24.00 Y=+24 reach=12.0000 gap=+4.1042 ideal=+4.1042 with 2.6 toward wall=+1.5042
+h=24.00 Y=+17 reach=12.0000 gap=+11.1042 ideal=+11.1042 with 2.6 toward wall=+8.5042
+h=25.49 Y=+24 reach=12.0000 gap=+4.1042 ideal=+4.1042 with 2.6 toward wall=+1.5042
+h=25.49 Y=+17 reach=12.0000 gap=+11.1042 ideal=+11.1042 with 2.6 toward wall=+8.5042
+h=25.50 Y=+24 reach=18.1500 gap=-2.0458 ideal=-2.0458 with 2.6 toward wall=-4.6458
+h=25.50 Y=+17 reach=18.1500 gap=+4.9542 ideal=+4.9542 with 2.6 toward wall=+2.3542
+h=26.15 Y=+24 reach=18.8000 gap=-2.6958 ideal=-2.6958 with 2.6 toward wall=-5.2958
+h=26.15 Y=+17 reach=18.8000 gap=+4.3042 ideal=+4.3042 with 2.6 toward wall=+1.7042
+h=27.00 Y=+24 reach=18.8000 gap=-2.6958 ideal=-2.6958 with 2.6 toward wall=-5.2958
+h=27.00 Y=+17 reach=18.8000 gap=+4.3042 ideal=+4.3042 with 2.6 toward wall=+1.7042
+h=32.00 Y=+24 reach=18.8000 gap=-2.6958 ideal=-2.6958 with 2.6 toward wall=-5.2958
+h=32.00 Y=+17 reach=18.8000 gap=+4.3042 ideal=+4.3042 with 2.6 toward wall=+1.7042
+h=109.00 Y=+24 reach=18.8000 gap=-2.6958 ideal=-2.6958 with 2.6 toward wall=-5.2958
+h=109.00 Y=+17 reach=18.8000 gap=+4.3042 ideal=+4.3042 with 2.6 toward wall=+1.7042
+Y ±17 and centre: outer envelope ±29.0000, side band 11.1042, flat tread ±27.6000, flat side band 12.5041, flat gap between tracks 0.0000.
+Y ±24 and centre: outer envelope ±36.0000, side band 4.1042, flat tread ±34.6000, flat side band 5.5041, flat gap between tracks 2.7999.
+X: axis-to-wall distance at first touch. Values below are geometric contact, NOT trajectory limits.
+h= 7.71 X- 20.8244 X+ 20.8244 ideal 20.8326 | BASE X at contact W07 382.9077 W10 646.0506
+h=12.00 X- 24.9783 X+ 24.9783 ideal 24.9800 | BASE X at contact W07 387.0616 W10 641.8967
+h=18.20 X- 28.8693 X+ 28.8693 ideal 28.8714 | BASE X at contact W07 390.9526 W10 638.0057
+h=21.05 X- 30.0624 X+ 30.0624 ideal 30.0682 | BASE X at contact W07 392.1457 W10 636.8126
+h=24.00 X- 30.9761 X+ 30.9761 ideal 30.9839 | BASE X at contact W07 393.0595 W10 635.8989
+h=25.49 X- 31.3227 X+ 31.3227 ideal 31.3308 | BASE X at contact W07 393.4061 W10 635.5523
+h=25.50 X- 31.3248 X+ 31.3248 ideal 31.3329 | BASE X at contact W07 393.4081 W10 635.5502
+h=26.15 X- 31.4579 X+ 31.4579 ideal 31.4607 | BASE X at contact W07 393.5412 W10 635.4171
+h=27.00 X- 31.5988 X+ 31.5988 ideal 31.6070 | BASE X at contact W07 393.6821 W10 635.2762
+h=32.00 X- 32.0000 X+ 32.0000 ideal 32.0000 | BASE X at contact W07 394.0833 W10 634.8750
+h=109.00 X- 32.0000 X+ 32.0000 ideal 32.0000 | BASE X at contact W07 394.0833 W10 634.8750
+No within-width height resolution. Tilt, gravel, actual wall pose, gripper and tool error unverified.
+/home/yg-gulbi/.local/lib/python3.12/site-packages/matplotlib/projections/__init__.py:63: UserWarning: Unable to import Axes3D. This may be due to multiple versions of Matplotlib being installed (e.g. as a system package and as a pip package). As a result, the 3D projection is not available.
+  warnings.warn("Unable to import Axes3D. This may be due to multiple versions of "
+PASS nominal side/end calculations and CAD figure. ±24 fails at h >= 25.5 mm.
+END 2026-12-13T22:36:55.360094+09:00
