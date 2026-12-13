@@ -20,8 +20,9 @@ mode:=flatten 순서:
      action:=probe: drag_probe 를 drag_args 그대로 실행 (4단계 깊이 시험, 줄 사이 Enter 는 이 터미널에서)
      action:=flatten: 간단 평탄화 (2026-12-13 1차). surface_probe 로 flat_xs 윗면을 재서 평균 h 를 구하고
        h + flat_offset + flat_rel[i] 높이마다 양쪽에서 가운데로 쓴 뒤 다시 잰다 (사용자 지시: 한쪽으로만 쓸면 끝에만 쌓임).
-         먼 쪽 flat_far_x 에 꽂아 −X 로 flat_mid_x − flat_overlap/2 까지 당김 → 들어 올려 가까운 쪽 flat_end_x 로 →
-         꽂아 +X 로 flat_mid_x + flat_overlap/2 까지 밂. 남는 자갈은 가운데에 모인다.
+         (2026-12-13 3차, 사용자 지시) 마지막 높이 전까지: 먼 쪽 벽에 붙여 flat_far_x 에 꽂고 −X 로 flat_end_x 까지
+         flat_segments 구간으로 나눠 당김 (구간마다 들고, 다음 구간은 앞 구간 끝에 바로 꽂아 빈 곳 없음).
+         마지막 높이: 가운데 flat_mid_x 에서 −X 로 flat_end_x 까지 당기고, 다시 flat_mid_x 에서 +X 로 flat_far_x 까지 밂.
   4. return_scraper 이면: 수직 올림 → 집는 위치 위 → 내려놓음 → 벌림 → 접근 높이 → 툴 무게 Tool Weight
 
 실행 (실물, ws_dsr·ws_cobot1 source 후):
@@ -40,6 +41,7 @@ import sys
 import time
 
 import rclpy
+from rclpy.signals import SignalHandlerOptions
 import DR_init
 
 from paving_flatten.run_log import RunLog
@@ -76,8 +78,8 @@ PARAMS = {
     "surface_args": '-p xs:="[610.0, 590.0, 545.0, 525.0]"',
     "flat_xs": [650.0, 630.0, 610.0, 590.0, 550.0, 530.0, 510.0, 490.0, 470.0, 450.0, 430.0, 410.0, 390.0, 370.0],   # (flatten) 윗면 재는 x, 20 mm 간격 14점 (2026-12-13). 558~574 는 A 신호 계단 구간이라 570 뺌
     "flat_far_x": 658.0,     # (flatten) 쓸기 시작 x (먼 쪽 벽 666.9). IK(112703): x 665 에서 q3 14° 로 거의 펴짐 → 658
-    "flat_mid_x": 515.0,     # (flatten) 양쪽 쓸기가 만나는 x (658 과 372 의 가운데)
-    "flat_overlap": 20.0,    # (flatten) 가운데에서 두 쓸기가 겹치는 길이 (쓸지 않는 틈 방지)
+    "flat_mid_x": 507.0,     # (flatten) 마지막 높이에서 바깥으로 쓰기 시작하는 x. 실제 벽 354.6·659.4 의 가운데
+    "flat_segments": 3,      # (flatten) 한 방향 쓸기를 나누는 구간 수 (사용자 지시 2026-12-13)
     "flat_end_x": 360.0,     # (flatten) 가까운 쪽 끝 x. 365 에서 벽까지 TCP 틈 약 10.4 (사용자 실측 2026-12-13) → 실제 벽 ≈ 354.6 (맵 x −7.5 어긋남). 360 = IK(112703) 확인 하한, 틈 약 5.4
                              # (맵 666.9) → 맵이 맞으면 벽 362.1 과 틈 2.9, 맵이 −7.5 어긋났으면 10.4. 두 경우 모두 안 닿는 값. IK: x 360 까지 해 있음
     "approve_plan": True,    # (flatten) 처음 잰 높이 지도와 쓸기 계획을 보여 주고 y 입력을 받은 뒤에만 쓴다
@@ -99,15 +101,17 @@ PARAMS = {
 
 
 def main(args=None):
-    rclpy.init(args=args)
+    # Ctrl+C 뒤에도 서비스를 부를 수 있게 rclpy 신호 처리를 끈다 (기본은 Ctrl+C 때 context 를 닫아 정지·반납 명령이 안 감)
+    rclpy.init(args=args, signal_handler_options=SignalHandlerOptions.NO)
     node = rclpy.create_node("scraper_pick", namespace=ROBOT_ID)
     DR_init.__dsr__node = node
     p = {k: node.declare_parameter(k, v).value for k, v in PARAMS.items()}
     mode = p["mode"]
     if mode == "flatten" and p["run_drag"] and p["action"] == "flatten":   # 인도 전체 길이
-        if not (360.0 <= p["flat_end_x"] < p["flat_mid_x"] < p["flat_far_x"] <= 660.0) or not (0 <= p["flat_overlap"] <= 60):
+        if not (360.0 <= p["flat_end_x"] < p["flat_mid_x"] < p["flat_far_x"] <= 660.0) or not (1 <= p["flat_segments"] <= 6) \
+                or len(p["flat_rel"]) < 1:
             print(f"[scr] 거부: 360 ≤ flat_end_x {p['flat_end_x']} < flat_mid_x {p['flat_mid_x']} < flat_far_x {p['flat_far_x']} ≤ 660, "
-                  f"0 ≤ flat_overlap {p['flat_overlap']} ≤ 60")
+                  f"1 ≤ flat_segments {p['flat_segments']} ≤ 6, flat_rel 1개 이상")
             rclpy.shutdown()
             sys.exit(2)
         p["sweep_far_x"], p["sweep_end_x"] = p["flat_far_x"], p["flat_end_x"]
@@ -171,7 +175,17 @@ def main(args=None):
         t0 = time.time()
         cmd = ["ros2", "run", "paving_flatten", node_name, "--ros-args", *shlex.split(args_)]
         say("INFO", f"{node_name} 실행: {' '.join(cmd)}")
-        rc = subprocess.run(cmd).returncode   # 줄 사이 Enter 는 이 터미널에서 받는다
+        proc = subprocess.Popen(cmd)   # 줄 사이 Enter 는 이 터미널에서 받는다
+        try:
+            rc = proc.wait()
+        except KeyboardInterrupt:   # Ctrl+C 는 하위 노드에도 간다 → 하위 노드가 로봇을 멈추고 끝날 때까지 기다린다
+            say("WARN", f"{node_name} 중단 → 하위 노드가 로봇을 멈출 때까지 기다림")
+            try:
+                proc.wait(timeout=15)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait()
+            raise
         new = [os.path.join(root, n) for n in os.listdir(root) if n.endswith(suffix)
                and os.path.getmtime(os.path.join(root, n)) >= t0 - 1.0]
         d = max(new, key=os.path.getmtime) if new else None
@@ -275,6 +289,36 @@ def main(args=None):
         if slow_dz > 0:
             line([tx, ty, tz, *r], vel_down, "천천히 내림")
 
+    held = {"v": False}   # 스크래퍼를 쥐고 있는지 (중단 시 반납 판단)
+
+    def put_back():
+        transit(x, y, z_app, p["down_vel"])
+        line([x, y, z, *r], p["down_vel"], "5. 수직으로 내려놓음")
+        gripper(False)
+        held["v"] = False
+        line([x, y, z_app, *r], p["down_vel"], "6. 벌린 채 올림")   # 손잡이에서 빠지는 구간은 천천히
+        tool(p["tool_empty"])
+
+    def recover():
+        """사용자 중단(Ctrl+C) 뒤 반납 (사용자 지시 2026-12-13): 멈춤 확인 → 수직으로 자갈 위로 뺌 →
+        먼 쪽이면 x 620 으로 수평 이동(높은 채로 먼 쪽에서 올리면 특이점) → 평소 반납 순서."""
+        say("WARN", "중단 → 스크래퍼 반납 시작 (반납 중 다시 Ctrl+C 하면 그 자리에서 멈춤)")
+        try:
+            from DSR_ROBOT2 import stop, DR_QSTOP
+            stop(DR_QSTOP)
+        except Exception as e:  # noqa: BLE001
+            say("WARN", f"정지 명령 실패 ({e}) → 멈춤 확인만 함")
+        t0 = time.monotonic()
+        while check_motion() != 0 and time.monotonic() - t0 < 10.0:
+            wait(0.2)
+        c = list(get_current_posx(DR_BASE)[0])
+        z_up = max(c[2], p["start_z"] + 10.0)
+        if z_up - c[2] > 0.5:
+            line([c[0], c[1], z_up, *c[3:]], p["down_vel"], "중단: 수직으로 뺌")
+        if c[0] > p["start_x"] + 1.0:
+            line([p["start_x"], c[1], z_up, *c[3:]], p["move_vel"], "중단: x 620 으로 수평 이동")
+        put_back()
+
     result = "error"
     try:
         say("INFO", f"시작 툴 {get_tool()!r}, TCP {get_tcp()!r}, 위치 {[round(v, 1) for v in get_current_posx(DR_BASE)[0]]}")
@@ -302,6 +346,7 @@ def main(args=None):
         # flatten: 집기 → 시작점
         line([x, y, z, *r], p["down_vel"], "1. 수직으로 천천히 내려감")
         gripper(True)
+        held["v"] = True
         tool(p["tool_held"])
         line([x, y, z_lift, *r], p["down_vel"], "2. 집고 들어 올림")
         transit(p["start_x"], p["start_y"], p["start_z"], p["down_vel"], p["start_slow_dz"])
@@ -327,15 +372,23 @@ def main(args=None):
             z_lo = p["floor_z"] + p["floor_margin"]
             zs = [min(max(z_, z_lo), p["start_z"] - 1.0) for z_ in zs]
             xf, xn = p["flat_far_x"], p["flat_end_x"]
-            m1, m2 = p["flat_mid_x"] - p["flat_overlap"] / 2, p["flat_mid_x"] + p["flat_overlap"] / 2
+            xm, nseg = p["flat_mid_x"], int(p["flat_segments"])
             depths, sx, ln, lb = [], [], [], []
-            for i, z_ in enumerate(zs):   # 높이마다 먼 쪽 당기기 + 가까운 쪽 밀기
+            for i, z_ in enumerate(zs):
                 dd = round(p["start_z"] - z_, 3)
-                depths += [dd, dd]
-                sx += [xf, xn]
-                ln += [round(xf - m1, 1), round(-(m2 - xn), 1)]
-                lb += [f"pass{i + 1}_far_z{z_:g}", f"pass{i + 1}_near_z{z_:g}"]
-            p["drag_args"] = (f'-p floor_z:={p["floor_z"]} -p floor_margin:={p["floor_margin"]} -p length_mm:={xf - m1:.1f} '
+                if i < len(zs) - 1:   # 한 방향: 먼 쪽 벽 → 가까운 쪽 벽, nseg 구간 (다음 구간은 앞 구간 끝에서 시작)
+                    xb = [round(xf - (xf - xn) * k / nseg, 1) for k in range(nseg + 1)]
+                    for k in range(nseg):
+                        depths.append(dd)
+                        sx.append(xb[k])
+                        ln.append(round(xb[k] - xb[k + 1], 1))
+                        lb.append(f"pass{i + 1}_seg{k + 1}_z{z_:g}")
+                else:                 # 마지막: 가운데에서 바깥으로 (가까운 쪽 당기기, 먼 쪽 밀기)
+                    depths += [dd, dd]
+                    sx += [xm, xm]
+                    ln += [round(xm - xn, 1), round(-(xf - xm), 1)]
+                    lb += [f"pass{i + 1}_out_near_z{z_:g}", f"pass{i + 1}_out_far_z{z_:g}"]
+            p["drag_args"] = (f'-p floor_z:={p["floor_z"]} -p floor_margin:={p["floor_margin"]} -p length_mm:={max(abs(v) for v in ln):.1f} '
                               f'-p max_depth_mm:={max(depths) + 0.01:.2f} -p depths:="{depths}" -p starts_x:="{sx}" -p lengths:="{ln}" '
                               f'-p test_id:=EXP-F06-FLAT -p pause_between:=false -p x_end_min:=355.0 -p skip_mm:=10.0 '
                               f'-p labels:="[{", ".join(lb)}]"')
@@ -345,9 +398,9 @@ def main(args=None):
             if p["approve_plan"]:   # 사용자 지시(2026-12-13): 처음 잰 높이 지도를 보여 주고 승인받은 뒤에만 쓴다
                 print("\n[scr] ===== 쓸기 계획 (승인 대기) =====")
                 print(f"[scr] 높이 지도: 위 표 · 그림 {d}/surface_report.png")
-                for i, z_ in enumerate(zs):
-                    print(f"[scr]  {i + 1}번째 높이 z {z_:.2f}: 먼 쪽 {xf:.0f}에 꽂아 −X 로 {m1:.0f}까지 당김 → 들어 "
-                          f"가까운 쪽 {xn:.0f}에 꽂아 +X 로 {m2:.0f}까지 밂 → 들어 올림")
+                for k, (x0_, L_, lb_) in enumerate(zip(sx, ln, lb), 1):
+                    print(f"[scr]  {k:2d}. {lb_}: x {x0_:.1f}에 꽂아 {'−X 당김' if L_ > 0 else '+X 밂'} → x {x0_ - L_:.1f}에서 듦 "
+                          f"({abs(L_):.0f} mm)")
                 ans = input("[scr] 이대로 쓸까요? y = 진행, 그 밖 = 쓸지 않고 스크래퍼 반납: ").strip().lower()
                 if ans != "y":
                     say("WARN", f"사용자가 쓸기 계획 거부 (입력 '{ans}') → 쓸지 않고 반납")
@@ -388,16 +441,21 @@ def main(args=None):
             log.set_info(flatten=flat)
 
         if p["return_scraper"]:
-            transit(x, y, z_app, p["down_vel"])
-            line([x, y, z, *r], p["down_vel"], "5. 수직으로 내려놓음")
-            gripper(False)
-            line([x, y, z_app, *r], p["down_vel"], "6. 벌린 채 올림")   # 손잡이에서 빠지는 구간은 천천히
-            tool(p["tool_empty"])
+            put_back()
         result = "ok"
         say("INFO", f"결과: 완료 (drag {drag}, 반납 {bool(p['return_scraper'])})")
     except KeyboardInterrupt:
         result = "user_stop"
         say("WARN", "결과: 사용자 중단")
+        if held["v"] and p["return_scraper"]:
+            try:
+                recover()
+                result = "user_stop_returned"
+                say("INFO", "중단 후 스크래퍼 반납 완료")
+            except KeyboardInterrupt:
+                say("WARN", "반납 중 다시 중단 → 그 자리에서 멈춤. 펜던트로 회수")
+            except Exception as e:  # noqa: BLE001
+                say("ERROR", f"중단 후 반납 실패 ({e}) → 펜던트로 회수")
     except Exception as e:
         result = f"error: {e}"
         say("ERROR", f"결과: 정지 ({e})")

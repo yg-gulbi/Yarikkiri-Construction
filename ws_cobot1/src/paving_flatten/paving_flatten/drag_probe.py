@@ -19,6 +19,7 @@ import sys
 import time
 
 import rclpy
+from rclpy.signals import SignalHandlerOptions
 
 from paving_flatten import core, drag_analysis
 from paving_flatten.run_log import RunLog
@@ -79,7 +80,8 @@ def analyze(strokes):
 
 
 def main(args=None):
-    rclpy.init(args=args)
+    # Ctrl+C 뒤에도 서비스를 부를 수 있게 rclpy 신호 처리를 끈다 (기본은 Ctrl+C 때 context 를 닫아 정지·반납 명령이 안 감)
+    rclpy.init(args=args, signal_handler_options=SignalHandlerOptions.NO)
     from rclpy.node import Node
     pn = Node('flatten_drag_probe')
     p = pn.declare_parameter

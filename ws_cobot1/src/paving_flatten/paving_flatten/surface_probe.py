@@ -19,6 +19,7 @@ import sys
 import time
 
 import rclpy
+from rclpy.signals import SignalHandlerOptions
 from rclpy.node import Node
 
 from paving_flatten import core
@@ -39,7 +40,8 @@ def find_contact(zs, dfz, thr, n_hit):
 
 
 def main(args=None):
-    rclpy.init(args=args)
+    # Ctrl+C 뒤에도 서비스를 부를 수 있게 rclpy 신호 처리를 끈다 (기본은 Ctrl+C 때 context 를 닫아 정지·반납 명령이 안 감)
+    rclpy.init(args=args, signal_handler_options=SignalHandlerOptions.NO)
     pn = Node('flatten_surface_probe')
     p = pn.declare_parameter
     xs = [float(v) for v in p('xs', [610.0, 590.0, 545.0, 525.0]).value]
@@ -49,7 +51,7 @@ def main(args=None):
     n_stop = int(p('n_stop', 3).value)              # stop_n 도 연속 샘플로 판단 (실기 172924: x 545 한 샘플 −2.3 N 으로 멈춤)
     thr = float(p('thr_n', 0.5).value)
     n_hit = int(p('n_hit', 5).value)
-    stop_n = float(p('stop_n', 2.0).value)
+    stop_n = float(p('stop_n', 1.0).value)   # 2.0 → 1.0 (사용자 2026-12-13: 민감도 높여 모래를 덜 누름)
     fmax = float(p('force_max_n', 10.0).value)
     floor_z = float(p('floor_z', 6.2).value)
     floor_margin = float(p('floor_margin', 1.0).value)
