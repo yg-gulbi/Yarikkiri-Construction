@@ -98,7 +98,7 @@ def main(args=None):
     v_move = float(p('vel_move', 50.0).value)   # 30 → 50 (사용자 2026-12-13: 필요할 때 빼고 빠르게)
     v_air = float(p('vel_air_z', 15.0).value)   # 공중 위아래(들기·옮겨 내리기) mm/s. 예전 vel_z×2 = 4
     lift = float(p('lift_mm', 10.0).value)
-    fmax = float(p('force_max_n', 15.0).value)
+    fmax = float(p('force_max_n', 20.0).value)
     max_depth = float(p('max_depth_mm', 8.0).value)
     x_end_min = float(p('x_end_min', 490.0).value)
     floor_z = float(p('floor_z', -1000.0).value)       # 스터드 윗면 z (절대). 주면 그 위 floor_margin 까지만 내려감
