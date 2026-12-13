@@ -324,3 +324,13 @@ def test_surface_report_areas():
     assert abs(trap_mean(xs, [1.0, 1.0, 1.0]) - 1.0) < 1e-9
     pos, neg = signed_areas(xs, [1.0, -1.0, 1.0])   # 부호 바뀌는 칸은 0 지점(5, 15)에서 나눔
     assert abs(pos - 5.0) < 1e-9 and abs(neg + 5.0) < 1e-9
+
+
+def test_surface_find_contact_back():
+    from paving_flatten.surface_probe import find_contact_back
+    zs = [20.0 - 0.05 * i for i in range(200)]            # 20.0 → 10.05
+    drift = [0.04 * (20.0 - z) for z in zs]              # 공중에서 천천히 오름 (최대 +0.4)
+    dfz = [d + (max(0.0, (12.0 - z) * 1.0) if z < 12.0 else 0.0) for d, z in zip(drift, zs)]   # z 12 에서 닿아 1 N/mm
+    zc = find_contact_back(zs, dfz, 'stop_n')
+    assert 11.5 < zc <= 12.05                             # 드리프트가 아닌 실제 닿은 곳 근처
+    assert find_contact_back(zs, dfz, 'floor') is None    # 하한까지 내려갔으면 빈 곳

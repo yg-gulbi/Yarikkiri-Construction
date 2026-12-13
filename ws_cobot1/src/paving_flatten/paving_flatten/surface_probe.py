@@ -29,6 +29,26 @@ FT = ['fx', 'fy', 'fz', 'mx', 'my', 'mz']
 POSE = ['x', 'y', 'z', 'rx', 'ry', 'rz']
 
 
+def find_contact_back(zs, dfz, why, rise=0.3, win_mm=3.0, n_avg=5):
+    """멈춘 곳에서 위로 거슬러 올라가며 닿은 높이를 찾는다 (2026-12-13, 125802·135018 거짓 닿음 대응).
+    - 1 N 멈춤(why == 'stop_n')으로 끝난 점만 닿은 것으로 본다. 하한(floor)까지 내려갔으면 None (빈 곳).
+    - 멈춘 샘플부터 위로 가며, 5샘플 평균 ΔFz 가 그 위 win_mm 구간의 중앙값보다 rise 이상 높은 동안 계속 올라간다.
+      그 조건이 처음 깨지는 곳 바로 아래 샘플의 z 가 닿은 높이. 공중에서 천천히 흐르는 값(드리프트)은 위 구간 중앙값이 따라가서 빠진다."""
+    if why != 'stop_n' or not zs:
+        return None
+    n = len(zs)
+    sm = [sum(dfz[max(0, i - n_avg + 1):i + 1]) / len(dfz[max(0, i - n_avg + 1):i + 1]) for i in range(n)]
+    i = n - 1
+    while i > 0:
+        above = sorted(dfz[j] for j in range(i) if zs[i] < zs[j] <= zs[i] + win_mm)
+        if not above:
+            break
+        if sm[i] - above[len(above) // 2] < rise:
+            return zs[min(i + 1, n - 1)]
+        i -= 1
+    return zs[0]
+
+
 def find_contact(zs, dfz, thr, n_hit):
     """|ΔFz| 가 thr 이상으로 n_hit 개 연속인 첫 샘플의 z. 없으면 None (부호는 실기에서 +로 나왔지만 절댓값으로 본다)."""
     run = 0
@@ -139,7 +159,7 @@ def main(args=None):
                 if len(air) < 3 or pose[2] > z_top - air_mm - air_skip:
                     continue
                 ref = st.mean(air)
-                over = over + 1 if abs(ext[2] - ref) >= stop_n else 0
+                over = over + 1 if ext[2] - ref >= stop_n else 0   # + 방향(위로 미는 힘)만. 133400 x 630: 통신 공백 뒤 ±2.8 N 흔들림에 멈춤
                 if over >= n_stop:
                     r.stop(1)
                     why = 'stop_n'
@@ -149,10 +169,11 @@ def main(args=None):
             ref = st.mean(air)
             dfz = [f - ref for f in fzs]
             below = [i for i, z in enumerate(zs) if z <= z_top - air_mm - air_skip]   # 기준 구간 아래에서만 닿음 판정
-            zc = find_contact([zs[i] for i in below], [dfz[i] for i in below], thr, n_hit)
+            zc_old = find_contact([zs[i] for i in below], [dfz[i] for i in below], thr, n_hit)   # 예전 판정 (비교 기록용)
+            zc = find_contact_back([zs[i] for i in below], [dfz[i] for i in below], why)
             bz = [b for b in bfz if b is not None]
             air_b = [b for z, b in zip(zs, bfz) if b is not None and in_air(z)]
-            pt = {'point': k, 'x': xc, 'z_contact': zc, 'above_floor_mm': None if zc is None else zc - floor_z,
+            pt = {'point': k, 'x': xc, 'z_contact': zc, 'z_contact_old': zc_old, 'above_floor_mm': None if zc is None else zc - floor_z,
                   'stop_reason': why, 'z_min': min(zs) if zs else None, 'dfz_max': max(dfz, key=abs) if dfz else None,
                   'air_fz_sd': st.pstdev(air) if len(air) > 1 else None,
                   'jw_dfz_max': (max(bz) - st.mean(air_b)) if bz and air_b else None}
