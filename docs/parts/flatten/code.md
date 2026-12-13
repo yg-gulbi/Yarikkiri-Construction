@@ -1,4 +1,81 @@
-# 평탄화 코드와 모의 시험 (2026-12-11)
+# 평탄화 코드 구성 (2026-12-13 정리)
+
+사용자 요청 2026-12-13 "지금 내가 하는 거 단계에 맞춰서 정리". 동작·명령·설정 이름은 그대로, 파일만 단계별로 나눔.
+정리 전후 계획 결과 비교: 실측 윗면 로그 5개 × 계획 방법 3개 = 15개 모두 같음 (`logs/flatten/20261213_refactor_check/compare.txt`).
+
+## 평탄화 순서와 파일 (`ros2 run paving_flatten scraper_pick --ros-args -p action:=flatten`)
+
+`scraper_pick.main()` 은 아래 단계 함수의 순서만 가진다 (2026-12-13 사용자: "들기, 내려놓기, 측정, 계획쓸기, 기본쓸기").
+
+| 단계 | 함수 | 하는 일 | 계산·하위 노드 |
+|---|---|---|---|
+| 들기 | `pick_up()` (+ `to_pick_open()`) | 빈 그리퍼로 집는 위치 위 → 벌림 → 내려가 다묾 → Sk Weight → 들어 올림 → 시작점 | — |
+| 측정 | `measure()` | 27점 윗면 | `surface_probe` 노드, `flatten_steps.summarize_surface` |
+| 계획 | `flatten()` 안 | 지도·T → 계획쓸기 + 기본쓸기, 예상, 출력 | `flatten_steps.make_plan` → `plan_sweep.build_sweeps` |
+| 　계획쓸기 | | robust(기본)·ot·greedy | `plan_sweep.plan_robust / plan_ot / plan` |
+| 　기본쓸기 | | 마무리 왕복 flat_finish_n 번 (T+2, T+3). robust 는 0번 (탐색이 마지막까지 정함, E20 조건) | `plan_sweep.finish_sweeps` |
+| 승인 | `flatten()` 안 | 계획쓸기·기본쓸기 목록, Enter 진행 / Ctrl+C 반납 | `flatten_steps.plan_lines / approval_lines` |
+| 쓸기 | `to_far_end()` → drag_probe → `back_to_start()` | 계획쓸기 + 기본쓸기를 drag_probe 한 번으로 | `drag_probe` 노드 |
+| 재측정 | `measure()` | 27점 다시, 전후 비교 | `flatten_steps.compare_lines` |
+| 내려놓기 | `put_back()` (중단 시 `recover()`) | 집는 위치 위 → 내려놓음 → 벌림 → 올림 → Tool Weight | — |
+| 설정 | | 모든 `-p 이름:=값` | `params.py` |
+| 모델 | | 1 mm 지도, 쓸기 시뮬레이션, 한 번 상한 | `sweep_model.py` |
+| 화면 / 분석 | | 실시간 화면 / δ 판단, 진단 | `live_view.py` / `offset_report.py`, `diag_check.py` |
+
+그 밖의 순서: `mode:=test` → `grip_test()`, `mode:=return` → `recover()`, `action:=sweep/probe/surface` → `experiment()` (단계 실험).
+정리 전(커밋 f3db587)과 로봇 동작 비교: 가짜 로봇 13가지 상황(평탄화 승인·거부·측정 실패·쓸기 실패·승인 없음·저장 지도, sweep, probe, surface, run_drag false, test, return, 범위 거부)에서 movel 목표·속도, 그리퍼, 툴·TCP, 하위 노드 명령·인자, 입력 문구가 모두 같음 (`logs/flatten/20261213_refactor_check/flow_compare.txt`).
+
+쓸기 중 재측정·재계획(폐루프)은 하지 않는다: 비전이 없어 27점을 하나씩 찍어야 하고 시간이 오래 걸림 (사용자 2026-12-13, E20).
+
+## 공통
+
+| 파일 | 역할 |
+|---|---|
+| `robot.py` | 실기 어댑터 (dsr_controller2 서비스 직접 호출). surface_probe·drag_probe 가 씀 |
+| `run_log.py` | 실행 로그 형식 (run.json · events.log · samples.csv · summary.json) |
+| `core.py`, `config/flatten.yaml` | 설정 읽기·힘 계산 (probe 노드들이 씀) |
+| `stats.py` | 측정값 요약 (force_probe) |
+
+## 단계 실험 도구 (검증 근거용, 평탄화 흐름에서는 안 씀)
+
+| 파일 | 단계 |
+|---|---|
+| `force_probe.py` | 1단계 힘·토크 읽기 (`steps/01_*`) |
+| `stiffness_probe.py` | 3단계 스크래퍼 강성 |
+| `drag_analysis.py` | 4단계 당기기 로그 분석 (`drag_analyze`) |
+| `scraper_pick` `action:=sweep / probe / surface` | 4·7단계 절대 높이 쓸기, 깊이 시험, 측정만 |
+
+## 지운 것 (2026-12-13)
+
+- 첫 구조 `flatten_node.py`, `runner.py`, `sim.py`, `web_server.py`, `web/index.html`, `web/flatten.js` (2026-12-11 모의용, 지금 흐름에서 안 씀). 아래 "이력" 절이 그 설계. 코드는 태그 **`flatten-v1-first-structure`** (= 커밋 `f3db587`) 에 있음.
+  - 보기: `git show flatten-v1-first-structure:ws_cobot1/src/paving_flatten/paving_flatten/runner.py`
+  - 되살리기: `git checkout flatten-v1-first-structure -- <경로>`
+  - 정리 전 코드 전체로 실기: `git switch --detach flatten-v1-first-structure` (서버에서, 확인 뒤 `git switch feat/part1-flatten`)
+- 옛 고정 높이 3번 쓸기: `flat_plan:=false`, `flat_fixed_z`, `flat_rel`, `flat_offset`, `flat_segments` (계획 쓸기로 대체, `steps/09a_간단_평탄화.md` 이력).
+- `test_core.py` 의 runner·sim 시험 5개.
+
+## 실기 확인 순서 (정리 뒤 코드, 2026-12-13 기준 실기 미검증)
+
+위험이 낮은 순서. 어느 단계든 정리 전과 다르면 태그 `flatten-v1-first-structure` 로 되돌려 실험을 잇고 차이를 기록한다.
+
+| 단계 | 하는 일 | 로봇 | 확인 |
+|---|---|---|---|
+| 0 | 서버 pull·빌드·`pytest`, 저장된 윗면 로그로 `flatten_steps.make_plan` 만 계산 | 없음 | 계획·승인 화면 출력, 예상 범위 |
+| 1 | `action:=test` | 최소 | 연결·그리퍼가 예전 실행과 같음 |
+| 2 | `action:=flatten flat_surf_dir:=<저장 지도>` → 승인에서 Ctrl+C | 들기 → 반납 | 들기·반납 자세가 예전 실기 기록과 같음, 쓸기 없음 |
+| 3 | 측정 → robust 계획 → 승인 → 쓸기 → 재측정 → `offset_report` | 전체 | 실제 σ 가 예상 범위 안인지, δ 측정 |
+
+
+```bash
+cd ~/ws_cobot_pjt/C_1_project/ws_cobot_pjt/ws_cobot1
+source ~/ws_cobot_pjt/ws_dsr/install/setup.bash
+colcon build --packages-select paving_flatten && source install/setup.bash
+python3 -m pytest -q src/paving_flatten/test     # 33개 (2026-12-13)
+```
+
+---
+
+# 이력: 첫 구조와 모의 시험 (2026-12-11, 2026-12-13 삭제)
 
 로봇을 쓸 수 없는 날 4~9단계 코드를 먼저 만들었다. 모의(sim)로만 확인했고 **실기 경로는 한 번도 실행하지 않았다.** 실기는 3단계(툴·TCP) 통과 후 4단계부터 한 동작씩 확인한다.
 
