@@ -605,11 +605,56 @@ def e14():
     return save(fig, 'e14_left_right_yc.png'), {'fit': fit, 'y_c': {k: an['y_c_by_label'][k] for k in ('left', 'right')}}
 
 
+def e15():
+    """7단계 높이 지도 1차: 칸별 높이마다 저항, 추정 윗면 vs surface_probe"""
+    run, surf = '20261213_105330_s04_drag', '20261213_104724_s04_surf'
+    an = drag_analysis.analyze_dir(os.path.join(LOGS, run))
+    lm = an['level_map']
+    truth = {}
+    for ln in open(os.path.join(LOGS, surf, 'events.log'), encoding='utf-8'):
+        if '[surf]' in ln and '닿은 z' in ln:
+            x = float(ln.split(' x ')[1].split(':')[0])
+            truth[x] = float(ln.split('닿은 z ')[1].split()[0])
+    cells = {620.0: ('C1 (x 620→575)', [605.0, 590.0], C1), 555.0: ('C2 (x 555→510)', [540.0, 525.0], C2)}
+    a = 0.20
+    fig, ax = plt.subplots(1, 2, figsize=(9.5, 3.6))
+    out = {}
+    for seg, (name, pts, c) in cells.items():
+        cell = lm.get(seg) if seg in lm else lm.get(str(seg))
+        lv = cell['levels']
+        zs = [v['z'] for v in lv]
+        ax[0].plot(zs, [v['R'] for v in lv], 'o-', color=c, ms=6, mec='white', mew=1.2, label=name)
+        tz = st.mean(truth[x] for x in pts)
+        zz = [10.0, tz]
+        ax[0].plot(zz, [a * (tz - z) for z in zz], color=c, lw=0.9, ls=':')
+        out[name] = {'h': cell['h'], 'truth_mean': tz, 'truth_pts': [truth[x] for x in pts], 'err': cell['h'] - tz,
+                     'thr': cell['thr_n'], 'R_on': cell['R_on'], 'z_on': cell['z_on']}
+    ax[0].axhline(lm[620.0]['thr_n'] if 620.0 in lm else 0.2, color='#555', lw=0.8, ls='--')
+    ax[0].annotate('문턱 0.2 N', (14.2, 0.22), fontsize=8, color='#555', ha='right')
+    ax[0].invert_xaxis()
+    ax[0].set_xlabel('당긴 높이 z (mm), 위 → 아래 순서')
+    ax[0].set_ylabel('R = 저항 − 공중 (N)')
+    ax[0].set_title('높이마다 저항 (점선: a 0.20 × 실측 윗면 아래 깊이)')
+    ax[0].legend(frameon=False, fontsize=8)
+    for i, (name, v) in enumerate(out.items()):
+        c = C1 if i == 0 else C2
+        ax[1].plot([i - 0.08] * 2, v['truth_pts'], 's', color=GRAY, ms=6, mfc='white')
+        ax[1].plot([i - 0.08], [v['truth_mean']], 's', color=GRAY, ms=7)
+        ax[1].plot([i + 0.08], [v['h']], 'o', color=c, ms=8, mec='white', mew=1.5)
+        ax[1].annotate(f"추정 {v['h']:.2f}\n실측 평균 {v['truth_mean']:.2f}\n차이 {v['err']:+.2f} mm", (i + 0.15, v['h']),
+                       fontsize=8, va='center', color='#333')
+    ax[1].set_xticks([0, 1], list(out))
+    ax[1].set_xlim(-0.4, 1.9)
+    ax[1].set_ylabel('자갈 윗면 z (mm)')
+    ax[1].set_title('추정 윗면(●) vs surface_probe(□ 점, ■ 평균)')
+    return save(fig, 'e15_level_map.png'), out
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     log = RunLog(LOGS, 'evid', 'fig', 'EVIDENCE', ' '.join(sys.argv), {'out': OUT}, repo=ROOT)
     out, result = {}, 'ok'
-    for fn in (e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12, e13, e14):
+    for fn in (e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12, e13, e14, e15):
         try:
             name, data = fn()
             out[fn.__name__] = {'file': name, 'data': data}
