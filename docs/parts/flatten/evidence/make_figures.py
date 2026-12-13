@@ -668,16 +668,18 @@ def _surf_pts(run, floor=6.2):
     return out
 
 
-def e17():
-    """9a 간단 평탄화 1차 (한쪽 쓸기 658→372, 3번): 전후 윗면"""
-    pre, post = _surf_pts('20261213_113131_s04_surf'), _surf_pts('20261213_113721_s04_surf')
-    passes = [14.31, 13.31, 12.31]
+def e17(pre_run='20261213_113131_s04_surf', post_run='20261213_113721_s04_surf', passes=(14.31, 13.31, 12.31),
+        strokes=((658, 372),), title='한쪽 쓸기 3번', out_name='e17_flatten_one_way.png'):
+    """9a 간단 평탄화: 전후 윗면 (기본: 1차 한쪽 쓸기 658→372, 3번)"""
+    pre, post = _surf_pts(pre_run), _surf_pts(post_run)
     fig, ax = plt.subplots(figsize=(9.5, 3.8))
     ax.axhspan(5.2, 6.2, color=SHADE, zorder=0)
     ax.annotate('스터드 윗면 6.2', (650, 5.6), fontsize=8, color='#555')
     for z in passes:
-        ax.plot([658, 372], [z, z], color=C4, lw=0.9, ls='--', zorder=1)
-    ax.annotate('쓸기 높이 14.3 / 13.3 / 12.3 (658→372)', (655, passes[0] + 0.25), fontsize=8, color='#8a6100')
+        for a_, b_ in strokes:
+            ax.annotate('', xy=(b_, z), xytext=(a_, z), arrowprops=dict(arrowstyle='->', color=C4, lw=0.9), zorder=1)
+    ax.annotate('쓸기 높이 ' + ' / '.join(f'{z:.1f}' for z in passes) + ' (' + ', '.join(f'{a_}→{b_}' for a_, b_ in strokes) + ')',
+                (655, passes[0] + 0.3), fontsize=8, color='#8a6100')
     for pts, c, lab, mk in ((pre, GRAY, '전', 's'), (post, C1, '후', 'o')):
         xs = [p[0] for p in pts if p[2] != 'fail']
         zs = [p[1] for p in pts if p[2] != 'fail']
@@ -701,16 +703,23 @@ def e17():
         m = st.mean(v)
         return m, st.pstdev(v), max(v) - min(v), len(v)
     a, b = stat(pre), stat(post)
-    ax.set_title(f'한쪽 쓸기 3번: σ {a[1]:.2f} → {b[1]:.2f} mm, 범위 {a[2]:.1f} → {b[2]:.1f} mm, 평균 {a[0]:.2f} → {b[0]:.2f} (빈 곳 = 7.2 포함)')
+    ax.set_title(f'{title}: σ {a[1]:.2f} → {b[1]:.2f} mm, 범위 {a[2]:.1f} → {b[2]:.1f} mm, 평균 {a[0]:.2f} → {b[0]:.2f} (빈 곳 = 7.2 포함)')
     ax.legend(frameon=False, fontsize=8, loc='upper right', ncol=4)
-    return save(fig, 'e17_flatten_one_way.png'), {'pre': pre, 'post': post, 'pre_stat': a, 'post_stat': b}
+    return save(fig, out_name), {'pre': pre, 'post': post, 'pre_stat': a, 'post_stat': b}
+
+
+
+def e18():
+    """9a 간단 평탄화 2차: 양쪽에서 가운데로 (658→505 당기기, 365→525 밀기) × 3 높이"""
+    return e17('20261213_114643_s04_surf', '20261213_115339_s04_surf', (14.02, 13.02, 12.02), ((658, 505), (365, 525)),
+               '양쪽 쓸기 3번', 'e18_flatten_two_way.png')
 
 
 def main():
     os.makedirs(OUT, exist_ok=True)
     log = RunLog(LOGS, 'evid', 'fig', 'EVIDENCE', ' '.join(sys.argv), {'out': OUT}, repo=ROOT)
     out, result = {}, 'ok'
-    for fn in (e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12, e13, e14, e15, e16, e17):
+    for fn in (e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12, e13, e14, e15, e16, e17, e18):
         try:
             name, data = fn()
             out[fn.__name__] = {'file': name, 'data': data}
