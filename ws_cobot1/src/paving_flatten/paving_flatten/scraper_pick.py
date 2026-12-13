@@ -18,6 +18,9 @@ mode:=flatten 순서:
   3. action:=sweep(기본): sweep_z 의 절대 높이마다 x 를 sweep_len 만큼 당김 (drag_probe 로 힘 감시·기록, 15 N 넘으면 정지)
      sweep 전에는 start_z 높이 그대로 sweep_far_x(655)까지 +X 수평 이동해 인도 먼 쪽 끝에 붙인다. 끝나면 x 620 으로 돌아와 올린다
      action:=probe: drag_probe 를 drag_args 그대로 실행 (4단계 깊이 시험, 줄 사이 Enter 는 이 터미널에서)
+     action:=flatten: 간단 평탄화 (2026-12-13 1차). surface_probe 로 flat_xs 윗면을 재서 평균 h 를 구하고
+       h + flat_step·(n−1), …, h + flat_offset 높이로 flat_passes 번 sweep(sweep_far_x → sweep_end_x) 한 뒤 다시 잰다.
+       지도·계획 없이 전체를 같은 높이로 여러 번 쓴다. 남는 자갈은 끝(sweep_end_x) 쪽에 쌓인다.
   4. return_scraper 이면: 수직 올림 → 집는 위치 위 → 내려놓음 → 벌림 → 접근 높이 → 툴 무게 Tool Weight
 
 실행 (실물, ws_dsr·ws_cobot1 source 후):
@@ -27,6 +30,7 @@ mode:=flatten 순서:
 가상 로봇 (네임스페이스 dsr_sim):
   DSR_ROBOT_ID=dsr_sim ros2 run paving_flatten scraper_pick --ros-args -p run_drag:=false
 """
+import json
 import math
 import os
 import shlex
@@ -69,6 +73,10 @@ PARAMS = {
     "start_slow_dz": 30.0,   # 시작점 위 이 높이부터 down_vel 로 내려감
     "action": "sweep",       # sweep | probe | surface (자갈 윗면 높이 재기, surface_probe)
     "surface_args": '-p xs:="[610.0, 590.0, 545.0, 525.0]"',
+    "flat_xs": [645.0, 615.0, 585.0, 545.0, 525.0],   # (flatten) 윗면 재는 x. 560~570 은 계단 구간이라 피함
+    "flat_passes": 3,        # (flatten) 쓸기 횟수
+    "flat_step": 1.0,        # (flatten) 쓸기 사이 높이 차 mm (위에서부터 내려감)
+    "flat_offset": 0.0,      # (flatten) 마지막 쓸기 높이 = 잰 평균 + flat_offset
     "sweep_z": [18.2],       # sweep 마다 날 높이 (절대 z). 18.2 = 자갈 윗면(16.2) 2 mm 위, 닿지 않음 (2026-12-12 사용자)
     "sweep_far_x": 655.0,    # sweep 전 start_z 높이 그대로 +X 로 이 x 까지 가서 인도 먼 쪽 끝에 붙임 (≤ start_x 면 안 함)
                              # x 620 위로는 z 80 에서 수직으로 못 내려가서(특이점) 낮은 높이에서 수평으로 간다. 손으로 놓았던 끝 x 658.8~660
@@ -143,6 +151,34 @@ def main(args=None):
         say("ERROR", f"로봇 컨트롤러 서비스를 찾지 못했습니다: {missing}")
         log.finish(f"error: 서비스 없음 {missing}")
         node.destroy_node(); rclpy.shutdown(); return
+
+    def run_node(node_name, args_, suffix):
+        """하위 노드를 이 터미널에서 실행하고 (종료 코드, 새로 생긴 로그 폴더)를 돌려준다."""
+        root = os.path.expanduser(p["log_root"])
+        t0 = time.time()
+        cmd = ["ros2", "run", "paving_flatten", node_name, "--ros-args", *shlex.split(args_)]
+        say("INFO", f"{node_name} 실행: {' '.join(cmd)}")
+        rc = subprocess.run(cmd).returncode   # 줄 사이 Enter 는 이 터미널에서 받는다
+        new = [os.path.join(root, n) for n in os.listdir(root) if n.endswith(suffix)
+               and os.path.getmtime(os.path.join(root, n)) >= t0 - 1.0]
+        d = max(new, key=os.path.getmtime) if new else None
+        say("INFO" if rc == 0 else "WARN", f"{node_name} 끝 (rc={rc}). 로그 {d}")
+        return rc, d
+
+    def surf_summary(d):
+        """surface_probe summary.json → 점별 z 와 평균·σ·범위 (닿지 않은 점 제외)."""
+        try:
+            with open(os.path.join(d, "summary.json"), encoding="utf-8") as f:
+                pts = json.load(f).get("points", [])
+        except (OSError, TypeError, ValueError):
+            return None
+        zz = [q.get("z_contact") for q in pts]
+        ok = [v for v in zz if v is not None]
+        if not ok:
+            return {"n": 0, "z": zz}
+        m = sum(ok) / len(ok)
+        return {"n": len(ok), "z": zz, "mean": m, "min": min(ok), "max": max(ok),
+                "sd": (sum((v - m) ** 2 for v in ok) / len(ok)) ** 0.5}
 
     r = [p["pick_a"], p["pick_b"], p["pick_c"]]
     x, y, z = p["pick_x"], p["pick_y"], p["pick_z"]
@@ -253,26 +289,63 @@ def main(args=None):
         line([x, y, z_lift, *r], p["down_vel"], "2. 집고 들어 올림")
         transit(p["start_x"], p["start_y"], p["start_z"], p["down_vel"], p["start_slow_dz"])
         say("INFO", "3. 평탄화 시작점 도착")
-        far = p["run_drag"] and p["action"] == "sweep" and p["sweep_far_x"] > p["start_x"] + 0.5
+        far = p["run_drag"] and p["action"] in ("sweep", "flatten") and p["sweep_far_x"] > p["start_x"] + 0.5
+        flat = {}
+        if p["run_drag"] and p["action"] == "flatten":   # 1) 먼저 윗면을 재서 쓸기 높이를 정한다 (시작점 x 620 에서 출발)
+            if p["pause_at_start"]:
+                input("[scr] 날 양옆 벽 틈(각 약 2.5 mm), 높이 확인 후 Enter → 윗면 재기·쓸기 자동 진행 (Ctrl+C 중단) ")
+                say("INFO", "사용자 시작점 확인")
+            xs_arg = f'-p xs:="{[float(v) for v in p["flat_xs"]]}" -p floor_z:={p["floor_z"]}'
+            rc, d = run_node("surface_probe", xs_arg, "s04_surf")
+            before = surf_summary(d)
+            flat["before"] = before
+            if rc != 0 or before is None or before["n"] < 3:   # 쓸지 않고 바로 반납 단계로
+                say("ERROR", f"윗면 재기 실패 (rc={rc}, 유효 점 {before and before['n']}) → 쓸기 안 함")
+                flat["fail"] = True
+                far = False
+        if flat and not flat.get("fail"):
+            before = flat["before"]
+            h = before["mean"]
+            n_ = int(p["flat_passes"])
+            zs = [round(h + p["flat_offset"] + p["flat_step"] * (n_ - 1 - i), 2) for i in range(n_)]
+            z_lo = p["floor_z"] + p["floor_margin"]
+            zs = [min(max(z_, z_lo), p["start_z"] - 1.0) for z_ in zs]
+            x0f = max(p["start_x"], p["sweep_far_x"])
+            depths = [round(p["start_z"] - z_, 3) for z_ in zs]
+            p["drag_args"] = (f'-p floor_z:={p["floor_z"]} -p floor_margin:={p["floor_margin"]} -p length_mm:={x0f - p["sweep_end_x"]:.1f} '
+                              f'-p max_depth_mm:={max(depths) + 0.01:.2f} -p depths:="{depths}" -p test_id:=EXP-F06-FLAT -p pause_between:=false '
+                              f'-p labels:="[{", ".join(f"pass{i + 1}_z{z_:g}" for i, z_ in enumerate(zs))}]"')
+            flat.update(target=h, passes_z=zs)
+            say("INFO", f"윗면 평균 {h:.2f} (범위 {before['min']:.2f}~{before['max']:.2f}, σ {before['sd']:.2f}, {before['n']}점) "
+                        f"→ 쓸기 높이 {zs}")
         if far:   # 낮은 높이에서 먼 쪽 끝으로 (자갈 위, 닿지 않는 start_z)
             line([p["sweep_far_x"], p["start_y"], p["start_z"], *r], p["down_vel"], "3-1. 인도 먼 쪽 끝으로 수평 이동")
-        if p["pause_at_start"]:
+        if p["pause_at_start"] and not flat:
             input("[scr] 날 양옆 벽 틈(각 약 2.5 mm)" + (", 먼 쪽 끝 벽과의 틈" if far else "") + ", 높이 확인 후 Enter (Ctrl+C 중단) ")
             say("INFO", "사용자 시작점 확인")
 
         drag = "skip"
-        if p["run_drag"]:
+        if p["run_drag"] and not flat.get("fail"):
             node_name, args_ = ("surface_probe", p["surface_args"]) if p["action"] == "surface" else ("drag_probe", p["drag_args"])
-            cmd = ["ros2", "run", "paving_flatten", node_name, "--ros-args", *shlex.split(args_)]
-            say("INFO", f"4. {p['action']} ({node_name}) 실행: {' '.join(cmd)}")
-            rc = subprocess.run(cmd).returncode   # 줄 사이 Enter 는 이 터미널에서 받는다
+            rc, d = run_node(node_name, args_, "s04_surf" if node_name == "surface_probe" else "s04_drag")
             drag = f"rc={rc}"
-            say("INFO" if rc == 0 else "WARN", f"{node_name} 끝 ({drag}). 결과는 {node_name} 로그 폴더 확인")
+            if flat:
+                flat["drag_dir"] = d
         if far:   # 먼 쪽에서 바로 z 80 으로 올리면 특이점 → start_z 높이로 x 620 까지 돌아온 뒤 올림
             c = list(get_current_posx(DR_BASE)[0])
             if c[2] < p["start_z"] - 0.5:
                 line([c[0], c[1], p["start_z"], *r], p["down_vel"], "start_z 로 올림")
             line([p["start_x"], p["start_y"], p["start_z"], *r], p["move_vel"], "x 620 으로 수평 복귀")
+        if flat and drag == "rc=0":   # 3) 다시 재서 전후 비교
+            rc2, d2 = run_node("surface_probe", f'-p xs:="{[float(v) for v in p["flat_xs"]]}" -p floor_z:={p["floor_z"]}', "s04_surf")
+            flat["after"] = surf_summary(d2)
+            b, a = flat["before"], flat["after"]
+            if a and a.get("n"):
+                say("INFO", f"평탄화 전 σ {b['sd']:.2f} 범위 {b['max'] - b['min']:.2f} 평균 {b['mean']:.2f} → "
+                            f"후 σ {a['sd']:.2f} 범위 {a['max'] - a['min']:.2f} 평균 {a['mean']:.2f} (mm, {a['n']}점)")
+                for x_, zb, za in zip(p["flat_xs"], b["z"], a["z"]):
+                    say("INFO", f"  x {x_:.0f}: {zb if zb is None else round(zb, 2)} → {za if za is None else round(za, 2)}")
+            log.set_info(flatten=flat)
 
         if p["return_scraper"]:
             transit(x, y, z_app, p["down_vel"])
