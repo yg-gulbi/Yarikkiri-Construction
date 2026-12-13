@@ -19,7 +19,7 @@ mode:=flatten 순서:
      sweep 전에는 start_z 높이 그대로 sweep_far_x(655)까지 +X 수평 이동해 인도 먼 쪽 끝에 붙인다. 끝나면 x 620 으로 돌아와 올린다
      action:=probe: drag_probe 를 drag_args 그대로 실행 (4단계 깊이 시험, 줄 사이 Enter 는 이 터미널에서)
      action:=flatten: 간단 평탄화 (2026-12-13 1차). surface_probe 로 flat_xs 윗면을 재서 평균 h 를 구하고
-       h + flat_step·(n−1), …, h + flat_offset 높이마다 양쪽에서 가운데로 쓴 뒤 다시 잰다 (사용자 지시: 한쪽으로만 쓸면 끝에만 쌓임).
+       h + flat_offset + flat_rel[i] 높이마다 양쪽에서 가운데로 쓴 뒤 다시 잰다 (사용자 지시: 한쪽으로만 쓸면 끝에만 쌓임).
          먼 쪽 flat_far_x 에 꽂아 −X 로 flat_mid_x − flat_overlap/2 까지 당김 → 들어 올려 가까운 쪽 flat_end_x 로 →
          꽂아 +X 로 flat_mid_x + flat_overlap/2 까지 밂. 남는 자갈은 가운데에 모인다.
   4. return_scraper 이면: 수직 올림 → 집는 위치 위 → 내려놓음 → 벌림 → 접근 높이 → 툴 무게 Tool Weight
@@ -80,8 +80,7 @@ PARAMS = {
     "flat_overlap": 20.0,    # (flatten) 가운데에서 두 쓸기가 겹치는 길이 (쓸지 않는 틈 방지)
     "flat_end_x": 360.0,     # (flatten) 가까운 쪽 끝 x. 365 에서 벽까지 TCP 틈 약 10.4 (사용자 실측 2026-12-13) → 실제 벽 ≈ 354.6 (맵 x −7.5 어긋남). 360 = IK(112703) 확인 하한, 틈 약 5.4
                              # (맵 666.9) → 맵이 맞으면 벽 362.1 과 틈 2.9, 맵이 −7.5 어긋났으면 10.4. 두 경우 모두 안 닿는 값. IK: x 360 까지 해 있음
-    "flat_passes": 3,        # (flatten) 쓸기 횟수
-    "flat_step": 1.0,        # (flatten) 쓸기 사이 높이 차 mm (위에서부터 내려감)
+    "flat_rel": [2.0, 0.5, 0.0],   # (flatten) 쓸기마다 잰 평균 h 위 높이 mm, 차례대로 (항목 수 = 쓸기 횟수). 내리는 폭을 점점 줄임 (사용자 결정 2026-12-13). 이전 [2, 1, 0]
     "flat_offset": 0.0,      # (flatten) 마지막 쓸기 높이 = 잰 평균 + flat_offset
     "sweep_z": [18.2],       # sweep 마다 날 높이 (절대 z). 18.2 = 자갈 윗면(16.2) 2 mm 위, 닿지 않음 (2026-12-12 사용자)
     "sweep_far_x": 655.0,    # sweep 전 start_z 높이 그대로 +X 로 이 x 까지 가서 인도 먼 쪽 끝에 붙임 (≤ start_x 면 안 함)
@@ -323,8 +322,7 @@ def main(args=None):
         if flat and not flat.get("fail"):
             before = flat["before"]
             h = before["mean"]
-            n_ = int(p["flat_passes"])
-            zs = [round(h + p["flat_offset"] + p["flat_step"] * (n_ - 1 - i), 2) for i in range(n_)]
+            zs = [round(h + p["flat_offset"] + float(r_), 2) for r_ in p["flat_rel"]]
             z_lo = p["floor_z"] + p["floor_margin"]
             zs = [min(max(z_, z_lo), p["start_z"] - 1.0) for z_ in zs]
             xf, xn = p["flat_far_x"], p["flat_end_x"]
