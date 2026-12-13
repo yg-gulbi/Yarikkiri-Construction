@@ -1,0 +1,6 @@
+2026-12-13T16:09:22.076+09:00 INFO run start 20261213_160922_scr_flatten
+2026-12-13T16:09:22.076+09:00 INFO 로그 폴더: /home/yg-gulbi/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten/20261213_160922_scr_flatten
+2026-12-13T16:09:22.224+09:00 INFO 로봇 컨트롤러 서비스 기다리는 중 (안 뜨면 bringup·dson·도메인 확인)
+2026-12-13T16:09:29.022+09:00 INFO 시작 툴 'Tool Weight', TCP 'FLAT PLATE', 위치 [504.9, -227.0, 77.4, 171.7, 179.0, 172.2]
+2026-12-13T16:09:30.129+09:00 INFO TCP → 'FLAT PLATE'
+2026-12-13T16:09:32.648+09:00 INFO 툴 무게 → 'Tool Weight'
