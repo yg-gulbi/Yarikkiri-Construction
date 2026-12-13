@@ -9,3 +9,10 @@
   rsync -a logs/flatten/ <임시경로>/logs/flatten/
   cd <임시경로> && git add -A && git commit -m "logs(flatten): <날짜> 실행 로그" && git push
   ```
+
+## 프로젝트 규칙 파일 (AGENTS.md, CLAUDE.md)
+- 팀 .gitignore 가 "로컬 도구 설정"으로 제외한 파일이라 feat/main 에는 넣지 않고 이 브랜치에만 둔다.
+- 다른 PC에서 받기 (feat 브랜치를 받은 폴더에서):
+  ```
+  git fetch origin && git show origin/logs/part1-flatten:AGENTS.md > AGENTS.md && git show origin/logs/part1-flatten:CLAUDE.md > CLAUDE.md
+  ```
