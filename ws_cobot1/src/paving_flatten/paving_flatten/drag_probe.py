@@ -95,7 +95,8 @@ def main(args=None):
     end_skip = float(p('end_skip_mm', 10.0).value)
     v_drag = float(p('vel_drag', 10.0).value)
     v_z = float(p('vel_z', 2.0).value)
-    v_move = float(p('vel_move', 30.0).value)
+    v_move = float(p('vel_move', 50.0).value)   # 30 → 50 (사용자 2026-12-13: 필요할 때 빼고 빠르게)
+    v_air = float(p('vel_air_z', 15.0).value)   # 공중 위아래(들기·옮겨 내리기) mm/s. 예전 vel_z×2 = 4
     lift = float(p('lift_mm', 10.0).value)
     fmax = float(p('force_max_n', 15.0).value)
     max_depth = float(p('max_depth_mm', 8.0).value)
@@ -122,7 +123,7 @@ def main(args=None):
         print(f'[drag] 잘못된 설정: lengths ≤ 320, starts_x {x_end_min}~660')
         return
     conf = dict(depths=depths, labels=labels, starts_x=starts_x, lengths=lengths, end_skip_mm=end_skip,
-                drag_gain_n_per_mm=cfg['force']['drag_gain_n_per_mm'], pause_between=pause_between, length_mm=length, vel_drag=v_drag, vel_z=v_z, vel_move=v_move, lift_mm=lift,
+                drag_gain_n_per_mm=cfg['force']['drag_gain_n_per_mm'], pause_between=pause_between, length_mm=length, vel_drag=v_drag, vel_z=v_z, vel_air_z=v_air, vel_move=v_move, lift_mm=lift,
                 force_max_n=fmax, max_depth_mm=max_depth, x_end_min=x_end_min, floor_z=floor_z, floor_margin=floor_margin, skip_mm=skip, tare_s=tare_s,
                 force_sign=cfg['force']['sign'], tcp_offset_y=cfg['plate']['tcp_offset_y'],
                 scraper='현재 스크래퍼 (테이프 고정, k≈0.6 N/mm)', environment='real (로봇이 움직임)')
@@ -230,11 +231,11 @@ def main(args=None):
                 ref = ref or tare(k, d, 'shift_ref')   # 힘 한계 검사 기준 (바로 전 줄 끝 기준값)
                 up_ = list(here)
                 up_[2] = start[2] + lift
-                move(up_, v_z * 2, k, d, 'shift_up', ref)
+                move(up_, v_air, k, d, 'shift_up', ref)
                 ov = list(s0)
                 ov[2] = start[2] + lift
                 move(ov, v_move, k, d, 'shift', ref)
-                move(list(s0), v_z * 2, k, d, 'shift_down', ref)
+                move(list(s0), v_air, k, d, 'shift_down', ref)
             base = tare(k, d, 'base')
             low = list(s0)
             low[2] = start[2] - d
@@ -247,13 +248,13 @@ def main(args=None):
             move(end, v_drag, k, d, 'drag', base, samples)
             up = list(end)
             up[2] = start[2] + lift
-            move(up, v_z * 2, k, d, 'lift', base)
+            move(up, v_air, k, d, 'lift', base)
             nxt = list(start)
             nxt[0] = xs0[k] if k < len(depths) else s0[0]   # 다음 줄 출발 x 위로 바로
             over = list(nxt)
             over[2] = start[2] + lift
             move(over, v_move, k, d, 'return', base)
-            move(list(nxt), v_z * 2, k, d, 'settle', base)
+            move(list(nxt), v_air, k, d, 'settle', base)
             here = list(nxt)
             cur_dir[0] = -1
             after = tare(k, d, 'after')
