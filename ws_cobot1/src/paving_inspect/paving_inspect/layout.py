@@ -16,16 +16,28 @@ class Cell:
 def cell_number(pr, pc, rows, cols, numbering='ui'):
     """위치(pr: v 순서, pc: u 순서) → (칸 번호, 번호 기준 줄, 번호 기준 칸).
     ui: HMI(paving_hmi/protocol.py install_order)와 같은 규칙. 로봇에서 가장 먼 줄(v 최대)이 r=0,
-        r 짝수 줄은 로봇 쪽(u 작은 쪽)부터, 홀수 줄은 반대로 지그재그. 칸 번호 = 설치 순서 번호.
+        줄마다 u 큰 쪽(화면 오른쪽)부터 u 작은 쪽으로 (3 2 1 / 6 5 4 / 9 8 7). 칸 번호 = 설치 순서 번호.
         HMI 인덱스 = r*cols + c, 번호 = install_order 안의 위치 + 1.
-    legacy: 예전 번호 (v 최소 줄부터, 줄 안에서 u 증가)."""
+    legacy: 예전 번호 (v 최소 줄부터, 줄 안에서 u 증가).
+    install: jhk 설치 코드(rokey/block_place_stock.py)가 놓는 순서 = 칸 번호.
+        jhk 는 u(X) 방향으로 한 줄씩 (X 415 → 495 → 575 → 628), 한 줄 안에서는 v(Y) 큰 쪽부터 (Y 175 → 150 → 124).
+        → 번호 = pc*rows + (rows-1-pr) + 1. HMI 격자는 jhk 와 같이 (u 줄 수) x (v 칸 수) = cols x rows 로 뒤집혀서,
+        돌려주는 (줄, 칸) 은 HMI 격자 위치 (줄 = pc, 칸 = pr). hmi_grid() 참고."""
     if numbering == 'legacy':
         return pr * cols + pc + 1, pr, pc
+    if numbering == 'install':
+        return pc * rows + (rows - 1 - pr) + 1, pc, pr
     if numbering != 'ui':
-        raise ValueError(f'layout.numbering 은 ui | legacy 중 하나여야 합니다: {numbering}')
+        raise ValueError(f'layout.numbering 은 ui | legacy | install 중 하나여야 합니다: {numbering}')
     r, c = rows - 1 - pr, pc
-    k = c if r % 2 == 0 else cols - 1 - c
+    k = cols - 1 - c
     return r * cols + k + 1, r, c
+
+
+def hmi_grid(layout):
+    """HMI 로 보내는 격자 (줄, 칸). install 번호면 jhk 설치 격자와 같게 (u 줄 수, v 칸 수)."""
+    rows, cols = int(layout['rows']), int(layout['cols'])
+    return (cols, rows) if layout.get('numbering', 'ui') == 'install' else (rows, cols)
 
 
 def grid_extent(layout):

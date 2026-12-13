@@ -25,6 +25,17 @@ HMI 연동 (hmi_link.py, paving_hmi 의 /paving/status, /paving/cmd):
   기본으로 진행 상황을 HMI 에 보내고, HMI 의 일시정지/재개/정지/비상정지를 따른다 (동작 사이에서 멈춤).
   -p wait_hmi:=true  : 바로 시작하지 않고 HMI [시작]을 기다림, 끝나도 노드가 남아서 결과를 보여 줌 (Ctrl+C 로 종료)
   -p hmi:=false      : HMI 연결 끔 (예전과 같음)
+
+통합 (2026-12-13, chan): 공정 4단계를 모두 연결
+  ① 적재대 확인 (이 스크립트) → ② 평탄화: link.run_flat() 이 평탄화 노드(paving_scraper scraper_node)에 맡기고 기다림
+  → ③ 블록 설치 (이 스크립트, 칸마다 /paving/install_result PLACED 발행)
+  → ④ 단차 검사: link.run_inspect() 가 검사 노드(paving_inspect inspect_node)에 맡기고 기다림
+  이어서 하기: 평탄화·검사를 끝냈으면 건너뜀 (prog flat_done / inspected). 설치를 다 끝냈으면 적재대 측정도 건너뜀
+  HMI 수동 조작 (대기·정지·완료): 홈(HOME_J) / 그리퍼 열기·닫기 / 재고 측정 → manual(), 속도 % → change_operation_speed
+  칸 번호: HMI 에 3 2 1 / 6 5 4 / 9 8 7 / 12 11 10 (위가 먼 줄)으로 보이는 순서가 이 스크립트가 놓는 순서와 같다
+  적재대 부족 (12-13): 측정 합계가 남은 칸보다 적으면 HMI 팝업(STOCK_SHORT)으로 물어봄
+    [있는 만큼 진행] 예전처럼 진행 (다 쓰면 NO_STOCK 으로 멈춤) / [보충 후 재측정] 다시 잼 / [정지]
+    HMI 없이(-p hmi:=false) 돌리면 예전처럼 있는 만큼 진행. 동작·좌표는 바꾸지 않음
 """
 import time
 
@@ -166,7 +177,7 @@ def main(args=None):
 
     try:
         from DSR_ROBOT2 import (
-            movel, amovel, wait, check_motion,
+            movel, amovel, movej, wait, check_motion, change_operation_speed,
             get_current_posx, get_tool_force,
             set_digital_output,
             set_robot_mode, set_tool, set_tcp,
@@ -206,6 +217,8 @@ def main(args=None):
     set_robot_mode(ROBOT_MODE_AUTONOMOUS)
     wait(0.5)
     log.info("Robot mode -> AUTONOMOUS")
+
+    link.on_speed = lambda v: change_operation_speed(int(v))     # HMI 속도 % (다음 동작부터, 컨트롤러 전체)
 
     # 현재 자세 = 놓는 자세. 잡는 자세는 RZ + PICK_DRZ
     current_pos, _ = get_current_posx(ref=DR_BASE)
@@ -611,6 +624,8 @@ def main(args=None):
     prog["step"] = None                  # 하던 칸의 단계: "pick" | "place" | "push"
     prog["landed"] = None                # 하던 칸 블록이 실제로 놓인 Z (밀기 다시 할 때)
     prog["measured"] = False             # 적재대를 한 번이라도 다 쟀는지
+    prog["flat_done"] = False            # ② 평탄화를 끝냈는지 (이어서 할 때 건너뜀)
+    prog["inspected"] = False            # ④ 단차 검사를 끝냈는지
     results = {}                         # 칸 번호 -> (tag, 잡은 적재대 칸, X접촉, Y접촉, Y밀기 여부)
 
     def do_cell(n, resume=False):
@@ -674,18 +689,39 @@ def main(args=None):
             do_cell(prog["cur"], resume=True)
 
         # 2) 적재대 확인: 처음엔 예상 개수로, 이어서 할 때는 누가 채웠을 수 있으니 다시 잼 (최대 높이에서 시작)
-        expects = STACK_INIT if first else [MAX_STACK] * len(SLOTS)
-        log.info(f"적재대 {'예상 ' + str(STACK_INIT) if first else '다시 측정'}, 남은 블록 "
-                 f"{prog['done'].count(False)}개 / 이동 높이 Z={TRAVEL_Z:.2f}, 측정 하한 Z={PROBE_MIN_Z:.2f}")
-        link.stage(0, "① 적재대 확인" if first else "① 적재대 다시 확인 (이어서 하기)")
-        count_stock(expects)
-        prog["measured"] = True
-        have, need = sum(slot_state["count"]), prog["done"].count(False)
-        link.stage_done(0, f"적재대 확인 완료: {have}개 (필요 {need}개)")
-        if have < need:
-            log.warn(f"적재대 블록({have}개)이 남은 개수({need}개)보다 적음 -> 있는 만큼 놓고 멈춤")
-        link.stage(1)
-        link.stage_done(1, "② 바닥 평탄화: 아직 로봇 노드에 없음 -> 건너뜀")
+        #    놓을 칸이 남아 있을 때만 (설치를 다 끝내고 검사에서 멈췄으면 건너뜀)
+        if not all(prog["done"]):
+            expects = STACK_INIT if first else [MAX_STACK] * len(SLOTS)
+            log.info(f"적재대 {'예상 ' + str(STACK_INIT) if first else '다시 측정'}, 남은 블록 "
+                     f"{prog['done'].count(False)}개 / 이동 높이 Z={TRAVEL_Z:.2f}, 측정 하한 Z={PROBE_MIN_Z:.2f}")
+            link.stage(0, "① 적재대 확인" if first else "① 적재대 다시 확인 (이어서 하기)")
+            while True:
+                count_stock(expects)
+                prog["measured"] = True
+                have, need = sum(slot_state["count"]), prog["done"].count(False)
+                if have >= need:
+                    break
+                # 12-13: 부족하면 경고 로그만 남기고 진행하던 것을 HMI 팝업으로 물어보게 바꿈
+                log.warn(f"적재대 블록({have}개)이 남은 개수({need}개)보다 적음 -> HMI 에 물어봄")
+                go_travel(*get_current_posx(ref=DR_BASE)[0][:2])
+                choice = link.ask("STOCK_SHORT",
+                                  f"적재대 블록이 {have}개로 남은 칸 {need}개보다 {need - have}개 부족합니다. "
+                                  "있는 만큼 진행하거나, 블록을 보충한 뒤 재측정하세요",
+                                  ["partial", "remeasure", "stop"])
+                if choice == "partial":
+                    log.warn(f"작업자 선택: 있는 만큼 진행 ({have}개 놓고 멈춤)")
+                    break
+                expects = [MAX_STACK] * len(SLOTS)          # 보충 후 재측정: 누가 채웠으니 가득 기준
+                link.stage(0, "① 적재대 다시 확인 (보충 후)")
+            link.stage_done(0, f"적재대 확인 완료: {have}개 (필요 {need}개)")
+
+        # ② 바닥 평탄화: 평탄화 노드(paving_scraper scraper_node)가 스크래퍼를 집어 긁고 제자리에 놓음
+        if not prog["flat_done"]:
+            go_travel(*get_current_posx(ref=DR_BASE)[0][:2])    # 이동 높이로 올라간 뒤 넘김
+            link.stage(1, "② 바닥 평탄화")
+            link.run_flat()
+            prog["flat_done"] = True
+            link.stage_done(1, "② 바닥 평탄화 완료")
 
         # 3) 남은 칸
         link.stage(2, "③ 블록 설치")
@@ -693,9 +729,15 @@ def main(args=None):
             if not prog["done"][n]:
                 do_cell(n)
         link.stage_done(2)
-        link.stage(3)
-        link.stage_done(3, "④ 단차 검사: 아직 로봇 노드에 없음 -> 건너뜀")
-        go_travel(*get_current_posx(ref=DR_BASE)[0][:2])        # 끝나면 이동 높이로
+
+        # ④ 단차 검사: 검사 노드(paving_inspect)가 홈으로 간 뒤 칸마다 눌러서 잼. 작업자 선택은 HMI 에서
+        go_travel(*get_current_posx(ref=DR_BASE)[0][:2])        # 이동 높이로 올라간 뒤 넘김
+        if not prog["inspected"]:
+            link.stage(3, "④ 단차 검사")
+            summary = link.run_inspect()
+            prog["inspected"] = True
+            link.stage_done(3, f"④ 단차 검사 완료: {summary}" if summary else "④ 단차 검사 완료")
+            go_travel(*get_current_posx(ref=DR_BASE)[0][:2])
 
     def resume_point():
         """HMI 안내: '이어서: <단계> n번 칸부터'."""
@@ -703,15 +745,36 @@ def main(args=None):
             return {"stage": 2, "cell": prog["cur"] + 1}
         if not prog["measured"]:
             return {"stage": 0, "cell": None}
+        if not prog["flat_done"]:
+            return {"stage": 1, "cell": None}
         nxt = next((k for k, d in enumerate(prog["done"]) if not d), None)
-        return None if nxt is None else {"stage": 2, "cell": nxt + 1}
+        if nxt is not None:
+            return {"stage": 2, "cell": nxt + 1}
+        return None if prog["inspected"] else {"stage": 3, "cell": None}
+
+    HOME_J = [0.0, 0.0, 90.0, 0.0, 90.0, 0.0]      # 수동 [홈] (검사 노드 home_j 와 같음)
+
+    def manual(what):
+        """HMI 수동 조작 (대기·정지·완료 상태에서 serve_controls 가 부름)."""
+        if what == "home":
+            go_travel(*get_current_posx(ref=DR_BASE)[0][:2])    # 수직으로 먼저 올라감
+            movej(HOME_J, vel=30, acc=30)
+        elif what == "gripper_open":
+            release()
+        elif what == "gripper_close":
+            grip()
+        elif what == "stock_measure":
+            link.stage(0, "① 적재대 측정 (수동)")
+            count_stock([MAX_STACK] * len(SLOTS))
+            prog["measured"] = True
+            link.stage_done(0, f"적재대 측정 끝: {sum(slot_state['count'])}개")
 
     first = True
     try:
         if wait_hmi:
             log.info("HMI [시작]을 기다리는 중 ...")
         while True:
-            link.wait_start()
+            link.wait_start(manual)
             link.update(resume=None)
             try:
                 run_job(first)
@@ -748,8 +811,9 @@ def main(args=None):
         try:
             if use_hmi and wait_hmi:
                 log.info("끝. HMI 에 결과를 계속 보여 줌 (Ctrl+C 로 종료)")
-                while True:
-                    time.sleep(1.0)
+                while True:                         # 완료 뒤에도 수동 조작(홈·그리퍼·재고 측정)은 받음
+                    link.serve_controls(manual)
+                    time.sleep(0.2)
         except KeyboardInterrupt:
             pass
         link.close()

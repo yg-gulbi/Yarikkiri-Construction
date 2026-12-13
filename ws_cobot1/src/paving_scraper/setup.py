@@ -19,6 +19,7 @@ setup(
     entry_points={
         'console_scripts': [
             'scraper_stroke = paving_scraper.scraper_stroke:main',
+            'scraper_node = paving_scraper.scraper_node:main',
         ],
     },
 )

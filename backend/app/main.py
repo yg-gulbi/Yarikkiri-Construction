@@ -13,6 +13,8 @@ ROS 2 노드로 /paving/status, /paving/cmd, /dsr01/joint_states 를 받아 브�
   python3 backend/app/main.py                       # http://<노트북 IP>:8000
   python3 backend/app/main.py --ros-args -p port:=8077 -p host:=127.0.0.1
 웹이 끊겨도 작업은 계속된다 (E15).
+변경 (2026-12-13, chan): 단차 검사 노드 /paving/inspect_result·/paving/inspect_decision 도 받아
+  snapshot 의 insp_meas·insp_ok 와 이벤트 이력에 넣는다 (화면은 칸 맵·알람에 표시).
 """
 import csv
 import io
@@ -51,6 +53,11 @@ class DashNode(Node):
         self.create_subscription(String, P.STOCK_TOPIC, self.on_stock,       # 재고 측정 결과
                                  QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
         self.stock_meas, self.stock_time, self.stock_seen = None, 0.0, None
+        self.create_subscription(String, P.INSPECT_TOPIC, self.on_inspect,   # 단차 검사 노드 결과
+                                 QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
+        self.create_subscription(String, P.INSPECT_DECISION_TOPIC, self.on_insp_decision, 10)
+        self.insp_meas, self.insp_time, self.insp_seen, self.insp_ask = None, 0.0, None, None
+        self.insp_notes = set()
         self.lock = threading.Lock()
         self.status, self.status_time, self.joint_time = None, 0.0, 0.0
         self.events = deque(maxlen=300)      # 알람·상태·사용자 선택 이력
@@ -80,6 +87,41 @@ class DashNode(Node):
                                      for i, (c, f) in enumerate(zip(m["counts"], m["failed"])))
                     self.add_event("WARN" if any(m["failed"]) else "INFO",
                                    f"재고 측정 결과: {txt} · 합계 {m['total']}개")
+
+    def on_inspect(self, msg):
+        try:
+            m = json.loads(msg.data)
+        except json.JSONDecodeError:
+            return
+        with self.lock:
+            self.insp_meas, self.insp_time = m, time.time()
+            key = (m.get("seq"), m.get("state"))
+            if key != self.insp_seen and m.get("seq", 0) > 0:
+                self.insp_seen = key
+                if m.get("state") == "measuring":
+                    self.add_event("INFO", "단차 검사 시작")
+                elif m.get("state") == "done":
+                    self.add_event("INFO", "단차 검사 끝")
+            for i, note in enumerate(m.get("notes") or []):          # 두드려 넣기 불가·실패 메모
+                st = (m.get("status") or [None] * (i + 1))[i]
+                key = (m.get("seq"), i, note)
+                if note and key not in self.insp_notes:
+                    self.insp_notes.add(key)
+                    no = {idx: k + 1 for k, idx in enumerate(P.install_order(m["rows"], m["cols"]))}
+                    self.add_event("INFO" if st == "PASS" else "WARN", f"단차 검사 {no.get(i, '?')}번 칸: {note}")
+            a = m.get("ask")
+            if a and a.get("id") != self.insp_ask:
+                self.insp_ask = a.get("id")
+                self.add_event("WARN", f"단차 검사 질문: {a.get('msg')}")
+
+    def on_insp_decision(self, msg):
+        try:
+            d = json.loads(msg.data)
+        except json.JSONDecodeError:
+            return
+        with self.lock:
+            ch = d.get("choice")
+            self.add_event("WARN", f"단차 검사 {d.get('cell')}번 칸: {P.ACTIONS.get(ch, ch)}", by_user=True)
 
     def on_joint(self, _):
         self.joint_time = time.time()
@@ -156,7 +198,9 @@ class DashNode(Node):
                     "alarm_e": P.ALARM_E, "events": list(self.events)[-60:],
                     "result_time": self.result_time, "has_result": bool(self.last_result),
                     "stock_meas": self.stock_meas if self.stock_meas and self.stock_meas.get("seq", 0) > 0 else None,
-                    "stock_ok": now - self.stock_time < P.STOCK_LINK_TIMEOUT}
+                    "stock_ok": now - self.stock_time < P.STOCK_LINK_TIMEOUT,
+                    "insp_meas": self.insp_meas if self.insp_meas and self.insp_meas.get("seq", 0) > 0 else None,
+                    "insp_ok": now - self.insp_time < P.INSPECT_LINK_TIMEOUT}
 
     def result_rows(self):
         with self.lock:

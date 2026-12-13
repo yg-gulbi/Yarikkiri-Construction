@@ -14,6 +14,11 @@ HMI 연동 (재고 노드 paving_stock 과 같은 방식, 토픽 이름은 topic
   ros2 run paving_inspect inspect_node --ros-args -p decision_source:=terminal   # hmi | terminal | auto
 
 예전 칸별 이벤트(/paving/inspect/result type cell|measured|need_decision|summary)도 기록용으로 같이 발행한다.
+
+변경 (2026-12-13, chan, 공정 통합)
+  - 요청 대기 모드에서는 켜질 때 홈으로 움직이지 않는다 (설치 노드가 시작 자세를 읽는 중일 수 있음). 요청을 받은 뒤 홈 → 검사
+  - /paving/inspect_request {"cancel": true}: 진행 중인 검사를 칸 사이에서 멈춤 (작업 노드 [정지])
+  - 칸 번호 numbering: install (jhk 가 놓는 순서), HMI 격자는 layout.hmi_grid() 의 4줄 x 3칸
 """
 import copy
 import json
@@ -35,6 +40,7 @@ from .topics import (INSPECT_DECISION_TOPIC, INSPECT_REQ_TOPIC, INSPECT_TOPIC, I
                      LEGACY_CMD_TOPIC, LEGACY_INSTALL_TOPIC, LEGACY_RESULT_TOPIC)
 from .calibration import apply_calibration, make_record, measure_points, save_calibration, thickness_warning
 from .inspector import run_inspection, summarize, write_csv
+from .layout import hmi_grid
 
 
 def load_config(path):
@@ -143,7 +149,7 @@ def main(args=None):
     node = rclpy.create_node('paving_inspect', namespace=cfg['robot']['id'])
     log = node.get_logger()
     log.info(f'설정 파일: {cfg_path}, 모드: {mode}, once: {once}, 칸: {cells}')
-    rows, cols = int(cfg['layout']['rows']), int(cfg['layout']['cols'])
+    rows, cols = hmi_grid(cfg['layout'])          # HMI 격자 (install 번호면 jhk 설치 격자 4줄 x 3칸)
     state = InspectState(rows, cols)
     qos = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
     out = node.create_publisher(String, INSPECT_TOPIC, qos)
@@ -169,8 +175,14 @@ def main(args=None):
     try:
         r = cfg['robot']
         robot.setup(r.get('tool_name', ''), r.get('tcp_name', ''), r.get('set_autonomous', True))
-        robot.movej(r.get('home_j', [0, 0, 90, 0, 90, 0]), r.get('home_vel', 30), r.get('home_acc', 30))
-        robot.gripper_close()  # 닫은 손가락 끝으로 접촉한다
+
+        def go_home():
+            robot.movej(r.get('home_j', [0, 0, 90, 0, 90, 0]), r.get('home_vel', 30), r.get('home_acc', 30))
+            robot.gripper_close()  # 닫은 손가락 끝으로 접촉한다
+        # 요청 대기(통합 실행)에서는 켜질 때 움직이지 않는다: 설치 노드가 시작 자세를 읽는 중일 수 있음.
+        # 홈 이동은 요청을 받은 뒤 검사 직전에 한다.
+        if mode == 'calibrate' or once:
+            go_home()
         if mode == 'calibrate':
             run_calibrate(robot, cfg, log)
             return
@@ -228,6 +240,8 @@ def main(args=None):
         decider.on_question, decider.on_answer = on_question, on_answer
         log.info(f'작업자 선택: {src} (응답 제한 {dcfg.get("timeout_s", 0)} s, 초과 시 {dcfg.get("on_timeout", "stop")})')
 
+        cancel = []                               # 비어 있지 않으면 검사 멈춤
+
         def run(ids, tol):
             c = copy.deepcopy(cfg)
             if tol is not None:
@@ -237,7 +251,11 @@ def main(args=None):
             publish_state()
             log.info(f"검사 시작: 칸 {ids or '전체'}, tolerance ±{c['judge']['tolerance']}, "
                      f"설치 결과 {len(install_status)}칸: {dict(sorted(install_status.items()))}")
-            results = run_inspection(robot, c, ids, on_result=on_result, should_stop=lambda: not rclpy.ok(),
+            cancel.clear()
+            if not once:
+                go_home()
+            results = run_inspection(robot, c, ids, on_result=on_result,
+                                     should_stop=lambda: not rclpy.ok() or bool(cancel),
                                      on_measured=measured, decider=decider, install_status=dict(install_status),
                                      on_cell_start=on_cell_start)
             summary = summarize(results)
@@ -260,6 +278,14 @@ def main(args=None):
         pending = []
 
         def on_req(m):
+            try:                                  # {"cancel": true}: 진행 중인 검사를 칸 사이에서 멈춤 (관제 [정지])
+                if json.loads(m.data or '{}').get('cancel'):
+                    if state.s['state'] in ('measuring', 'deciding'):
+                        cancel.append(True)
+                        log.warn('검사 취소 요청: 지금 칸이 끝나면 멈춥니다')
+                    return
+            except (ValueError, AttributeError):
+                pass
             if state.s['state'] in ('measuring', 'deciding'):
                 log.warn('검사 중에 온 요청은 무시합니다')
                 return

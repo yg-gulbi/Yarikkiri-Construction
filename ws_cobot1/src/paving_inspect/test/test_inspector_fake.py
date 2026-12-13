@@ -106,10 +106,10 @@ def test_ui_numbering_reported_ids():
     cfg = {**CFG, 'layout': {**CFG['layout'], 'numbering': 'ui'}}
     seen = []
     res = run_inspection(FakeRobotIO(WS, lambda x, y: 120.0), cfg, on_measured=lambda cid, zs: seen.append(cid))
-    assert seen == [9, 10, 11, 12, 5, 6, 7, 8, 1, 2, 3, 4]
+    assert seen == [12, 11, 10, 9, 5, 6, 7, 8, 4, 3, 2, 1]
     by = {r['cell_id']: r for r in res}
-    assert (by[1]['row'], by[1]['col']) == (0, 0) and (by[5]['row'], by[5]['col']) == (1, 3)
-    assert (by[12]['row'], by[12]['col']) == (2, 3)
+    assert (by[1]['row'], by[1]['col']) == (0, 3) and (by[5]['row'], by[5]['col']) == (1, 3)
+    assert (by[12]['row'], by[12]['col']) == (2, 0)
 
 
 def test_contact_z_and_sink_recorded(tmp_path):

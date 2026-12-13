@@ -1,5 +1,7 @@
 # block_place_hmi.launch.py
-# 제어 HMI(paving_hmi) + 적재대 잡기/놓기 작업 노드(block_place_stock) + 관제 웹 대시보드를 한 번에 띄운다.
+# 제어 HMI(paving_hmi) + 적재대 잡기/놓기 작업 노드(block_place_stock) + 관제 웹 대시보드
+# + ② 평탄화 노드(paving_scraper scraper_node) + ④ 단차 검사 노드(paving_inspect inspect_node) + DB 기록을 한 번에 띄운다.
+# 공정: ① 적재대 확인 → ② 평탄화(평탄화 노드에 요청) → ③ 블록 설치 → ④ 단차 검사(검사 노드에 요청)
 # 작업 노드는 wait_hmi:=true 로 떠서, HMI 에서 [시작]을 눌러야 로봇이 움직인다.
 #
 # 준비 (한 번만): paving_hmi 는 ws_cobot1 워크스페이스에 있으므로 빌드해서 같이 source 해야 한다
@@ -22,6 +24,9 @@
 #   web         : 관제 웹 대시보드(backend/app/main.py)도 띄울지 (기본 true)
 #   web_port    : 웹 포트 (기본 8000) -> 같은 Wi-Fi 에서 http://<노트북 IP>:8000
 #   repo        : 저장소(c-1) 경로. 비우면 이 패키지 설치 위치에서 찾음 (ws_dsr/install/rokey/share/rokey 에서 5단계 위)
+#   flat        : 평탄화 노드도 띄울지 (기본 true, 끄면 ② 에서 '평탄화 노드 응답 없음' 알람)
+#   inspect     : 단차 검사 노드도 띄울지 (기본 true, 끄면 ④ 에서 '검사 노드 응답 없음' 알람)
+#   db          : DB 기록 노드(paving_db_logger)도 띄울지 (기본 true)
 
 import os
 
@@ -58,6 +63,15 @@ def setup(context):
                                       name="paving_web", output="screen"))
         actions.append(LogInfo(msg=f"관제 웹: http://<노트북 IP>:{arg('web_port')} (읽기 전용)"))
 
+    if arg("db").lower() == "true":
+        actions.append(Node(package="paving_hmi", executable="paving_db_logger", output="screen"))
+
+    robot_nodes = []                                  # 로봇을 움직이는 노드 (bringup 뒤에 띄움)
+    if arg("flat").lower() == "true":
+        robot_nodes.append(Node(package="paving_scraper", executable="scraper_node", output="screen"))
+    if arg("inspect").lower() == "true":
+        robot_nodes.append(Node(package="paving_inspect", executable="inspect_node", output="screen"))
+
     params = {"wait_hmi": True}
     if arg("grip_depth"):
         params["grip_depth"] = float(arg("grip_depth"))
@@ -70,9 +84,9 @@ def setup(context):
             launch_arguments={"mode": "real", "host": arg("host")}.items()))
         delay = float(arg("delay"))
         actions.append(LogInfo(msg=f"bringup 을 띄우고 {delay:.0f}초 뒤에 작업 노드를 띄웁니다"))
-        actions.append(TimerAction(period=delay, actions=[task]))   # 로봇 서비스가 뜬 뒤에
+        actions.append(TimerAction(period=delay, actions=[task] + robot_nodes))   # 로봇 서비스가 뜬 뒤에
     else:
-        actions.append(task)
+        actions += [task] + robot_nodes
     actions.append(LogInfo(msg="HMI 에서 [시작]을 누르면 작업을 시작합니다"))
     return actions
 
@@ -86,5 +100,8 @@ def generate_launch_description():
         DeclareLaunchArgument("web", default_value="true", description="관제 웹 대시보드도 띄울지"),
         DeclareLaunchArgument("web_port", default_value="8000", description="관제 웹 포트"),
         DeclareLaunchArgument("repo", default_value="", description="c-1 저장소 경로 (비우면 자동)"),
+        DeclareLaunchArgument("flat", default_value="true", description="평탄화 노드도 띄울지"),
+        DeclareLaunchArgument("inspect", default_value="true", description="단차 검사 노드도 띄울지"),
+        DeclareLaunchArgument("db", default_value="true", description="DB 기록 노드도 띄울지"),
         OpaqueFunction(function=setup),
     ])

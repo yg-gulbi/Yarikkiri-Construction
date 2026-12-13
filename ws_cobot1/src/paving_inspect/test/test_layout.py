@@ -47,24 +47,39 @@ def test_overflow_rejected():
 
 
 def test_ui_numbering_matches_hmi_install_order():
-    # HMI protocol.install_order(rows=3, cols=4): 인덱스 r*cols+c 순서 [0,1,2,3, 7,6,5,4, 8,9,10,11], 번호 = 순서 위치+1
-    hmi_order = [0, 1, 2, 3, 7, 6, 5, 4, 8, 9, 10, 11]
+    # HMI protocol.install_order(rows=3, cols=4): 인덱스 r*cols+c 순서 [3,2,1,0, 7,6,5,4, 11,10,9,8], 번호 = 순서 위치+1
+    hmi_order = [3, 2, 1, 0, 7, 6, 5, 4, 11, 10, 9, 8]
     cells = build_cells({**LAYOUT, 'numbering': 'ui'})
     for c in cells:
         assert hmi_order.index(c.row * 4 + c.col) + 1 == c.cell_id
     by_pos = {(c.pr, c.pc): c.cell_id for c in cells}
     # 위치 표 (pr 0 = v 최소 = 도로 쪽, pc 0 = 로봇 쪽)
-    assert [by_pos[(2, pc)] for pc in range(4)] == [1, 2, 3, 4]       # 먼 줄 (v 최대)
+    assert [by_pos[(2, pc)] for pc in range(4)] == [4, 3, 2, 1]       # 먼 줄 (v 최대), 줄마다 오른쪽부터
     assert [by_pos[(1, pc)] for pc in range(4)] == [8, 7, 6, 5]
-    assert [by_pos[(0, pc)] for pc in range(4)] == [9, 10, 11, 12]
+    assert [by_pos[(0, pc)] for pc in range(4)] == [12, 11, 10, 9]
     assert next(c for c in cells if c.cell_id == 1).row == 0          # r=0 = 먼 줄
 
 
 def test_ui_numbering_keeps_short_travel_order():
     order = [c.cell_id for c in inspect_order(build_cells({**LAYOUT, 'numbering': 'ui'}), 4)]
-    assert order == [9, 10, 11, 12, 5, 6, 7, 8, 1, 2, 3, 4]
+    assert order == [12, 11, 10, 9, 5, 6, 7, 8, 4, 3, 2, 1]
 
 
 def test_numbering_invalid():
     with pytest.raises(ValueError):
         build_cells({**LAYOUT, 'numbering': 'abc'})
+
+
+def test_install_numbering_matches_jhk_order():
+    # jhk: X 줄(u) 마다 Y 큰 쪽(v 큰 쪽)부터 → 번호. HMI 격자는 4줄(u) x 3칸(v)
+    from paving_inspect.layout import hmi_grid
+    from paving_inspect import hmi_state as H
+    lay = {**LAYOUT, 'numbering': 'install'}
+    cells = build_cells(lay)
+    by_pos = {(c.pr, c.pc): c.cell_id for c in cells}
+    assert [by_pos[(pr, 0)] for pr in (2, 1, 0)] == [1, 2, 3]        # X 첫 줄: Y 175, 150, 124
+    assert [by_pos[(pr, 3)] for pr in (2, 1, 0)] == [10, 11, 12]     # X 마지막 줄 (ROW4)
+    rows, cols = hmi_grid(lay)
+    assert (rows, cols) == (4, 3)
+    for c in cells:                                                  # HMI 위치 = 설치 번호 위치
+        assert H.pos_index(c.cell_id, rows, cols) == c.row * cols + c.col

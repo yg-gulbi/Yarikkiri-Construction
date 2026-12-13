@@ -9,7 +9,8 @@ HMI 는 화면만 담당하고, 실제 로봇 노드든 가상 검증 노드(tas
   {"cmd": "calibrate"}                                   기준 높이 측정 (바닥 Z, 블록 두께)
   {"cmd": "start" | "pause" | "resume" | "stop" | "estop" | "reset"}
   {"cmd": "action", "name": "<ACTIONS 의 키>"}           알람에 대한 선택
-  {"cmd": "control", "command": "home"|"gripper_open"|"gripper_close"|"set_speed", "value": %}  수동·속도
+  {"cmd": "control", "command": "home"|"gripper_open"|"gripper_close"|"stock_measure"|"set_speed", "value": %}
+                                                         수동·속도 (stock_measure: 재고 측정 노드가 없을 때 작업 노드가 직접 잼)
   {"cmd": "heartbeat"}                                   HMI 연결 신호 (1초마다, 끊기면 작업 노드 일시정지 E14)
   {"cmd": "robot_error", "msg": "..."}                    두산 오류 level 3 (E08, /dsr01/error)
   {"cmd": "robot_disconnected"}                          두산 연결 끊김 (E09, /dsr01/robot_disconnection)
@@ -42,6 +43,13 @@ JOINT_TOPIC = "/dsr01/joint_states"
 STOCK_REQ_TOPIC = "/paving/stock_request"   # 관제 → 재고 측정 노드(paving_stock): {"need": N}
 STOCK_TOPIC = "/paving/stock_count"         # 재고 측정 노드 → 관제: 기둥별 개수·높이·실패 (transient_local, 1초마다)
 STOCK_LINK_TIMEOUT = 3.0                    # 이 시간 동안 소식이 없으면 재고 측정 노드 없음
+# 단차 검사 노드(paving_inspect) 와 직접 주고받음. 이름은 paving_inspect/topics.py 와 같게
+INSPECT_REQ_TOPIC = "/paving/inspect_request"        # 관제 → 검사: {"cells": [설치번호...] 생략시 전체, "tol": mm}
+INSPECT_TOPIC = "/paving/inspect_result"             # 검사 → 관제: 상태 전체 (transient_local, 1초마다)
+INSPECT_DECISION_TOPIC = "/paving/inspect_decision"  # 관제 → 검사: {"id": ask id, "cell": 설치번호, "choice": ...}
+INSTALL_TOPIC = "/paving/install_result"             # 설치 → 검사: {"cell_id": 설치번호, "status": PLACED|FAILED|SKIPPED}
+INSPECT_LINK_TIMEOUT = 30.0                 # 이 시간 동안 소식이 없으면 검사 노드 없음
+#   12-13: 3 s → 30 s. 접촉 측정 이동 중에는 검사 노드가 10 s 가까이 상태를 못 보내 '연결 끊김'이 잘못 떴다
 
 # 힘 경고선 = 정지선 x 이 비율 (넘으면 경고만, 멈추지 않음). 실물에서 조정
 FORCE_WARN_RATIO = 0.7
@@ -81,14 +89,15 @@ JUDGE_TEXT = {J_NONE: "-", J_PASS: "합격", J_FAIL: "불합격", J_ACCEPT: "통
 # 알람 선택지 (키 → 버튼 글자)
 ACTIONS = {
     "retry": "재시도", "skip": "건너뛰기", "stop": "정지",
-    "remeasure": "보충 후 재측정", "repress": "다시 눌러 넣기",
+    "remeasure": "보충 후 재측정", "repress": "두드려 넣기",
     "replace": "재설치", "accept": "그대로 통과",
     "redo": "재측정", "use": "그대로 사용",
+    "partial": "있는 만큼 진행",          # 12-13: 적재대 부족 (STOCK_SHORT)
 }
 
 # 알람 코드 → 팀 예외 목록 번호 (01. 예외·오류 상황 리스트). 확인된 것만 적음
 ALARM_E = {                              # 노션 「01. 예외·오류 상황 리스트」 E01–E15
-    "PROBE_TIMEOUT": "E01", "NO_STOCK": "E02", "GRIP_FAIL": "E03", "FORCE_OVER": "E04",
+    "PROBE_TIMEOUT": "E01", "NO_STOCK": "E02", "STOCK_SHORT": "E02", "GRIP_FAIL": "E03", "FORCE_OVER": "E04",
     "INSERT_FAIL": "E05", "STEP_FAIL": "E06", "E-STOP": "E07",
     "ROBOT_FAULT": "E08", "ROBOT_ERROR": "E08", "ROBOT_LINK": "E09",
     "TARGET_INVALID": "E10", "PLAN_INVALID": "E11", "CALIB_INVALID": "E12", "CONFIG_INVALID": "E13",
@@ -145,15 +154,16 @@ def check_plan(plan):
 
 
 def install_order(rows, cols, n_areas=1):
-    """설치 순서: 위쪽 인도부터. 인도마다 로봇에서 가장 먼 줄(r=0)부터 가까운 줄로, 한 줄 안에서는 지그재그.
+    """설치 순서: 위쪽 인도부터. 인도마다 로봇에서 가장 먼 줄(r=0)부터 가까운 줄로, 줄마다 오른쪽 → 왼쪽.
+    화면 번호 (3줄 x 3칸):  3 2 1 / 6 5 4 / 9 8 7  (위가 로봇에서 먼 줄)
     가까운 줄을 먼저 깔면 먼 줄을 깔 때 팔이 이미 깐 블록 위를 지나가므로 먼 줄부터 깐다.
-    칸 번호(인덱스)는 인도 a, 줄 r, 칸 c → a*rows*cols + r*cols + c."""
+    칸 번호(인덱스)는 인도 a, 줄 r, 칸 c → a*rows*cols + r*cols + c (c=0 이 화면 왼쪽).
+    rokey/hmi_link.py, paving_inspect (hmi_state.install_order, layout.cell_number), 웹 app.js 도 같은 규칙."""
     order = []
     for a in range(n_areas):
         base = a * rows * cols
         for r in range(rows):
-            cs = range(cols) if r % 2 == 0 else range(cols - 1, -1, -1)
-            order += [base + r * cols + c for c in cs]
+            order += [base + r * cols + c for c in range(cols - 1, -1, -1)]
     return order
 
 

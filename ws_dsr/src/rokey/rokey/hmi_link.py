@@ -18,17 +18,40 @@ DSR_ROBOT2 노드와 섞이지 않게 **별도 노드를 별도 스레드**에�
   - 비상정지·UI 안전 감시 정지·두산 오류: move_stop + 작업 끝냄
   - 이어서 하기 (F14 1단계): 정지/알람 뒤에도 노드가 살아 있고, [시작]을 다시 누르면 끝난 칸은 건너뛰고 이어서 함
     (노드를 껐다 켜면 처음부터. 파일 저장은 2단계)
-  - HMI 연결 신호(heartbeat, E14), 알람 선택(재시도/건너뛰기), 수동 조작(홈/그리퍼)은 아직 안 받음
+  - HMI 연결 신호(heartbeat, E14), 알람 선택(재시도/건너뛰기)은 아직 안 받음
+
+2단계 (2026-12-13, 통합)
+  - ② 평탄화: run_flat() 이 평탄화 노드(paving_scraper scraper_node)에 요청하고 끝날 때까지 기다림
+      /paving/flat_request {"id", "passes"} → /paving/flat_status, 정지·일시정지는 /paving/flat_cmd 로 전달
+  - ④ 단차 검사: run_inspect() 가 검사 노드(paving_inspect)에 요청하고 끝날 때까지 기다림
+      /paving/inspect_request {"tol"} → /paving/inspect_result 를 HMI 상태 inspect 에 옮겨 담음.
+      작업자 선택(ask)은 HMI 가 검사 노드와 직접 주고받음. 정지면 {"cancel": true} 와 ask 에 "stop" 을 보냄
+  - 설치 결과: 칸을 끝낼 때마다 /paving/install_result {"cell_id": 설치번호, "status": "PLACED"} (검사 노드가 받음)
+  - 계획: 줄·칸은 티칭한 고정 배치. 평탄화 횟수·평탄화 힘·단차 허용만 받아서 씀
+  - 수동 조작 (대기·정지·완료 상태): 홈 / 그리퍼 열기·닫기 / 재고 측정 → 작업 스크립트가 serve_controls() 로 실행
+  - 12-13: ask(code, msg, actions) 로 작업을 멈추고 HMI 에서 고르게 함 (적재대 부족: 있는 만큼 진행 / 보충 후 재측정 / 정지)
+  - 속도: set_speed 를 받아 두었다가 다음 checkpoint 에서 작업 스크립트가 change_operation_speed 로 적용
 """
 import json
 import threading
 import time
 
 from rclpy.executors import SingleThreadedExecutor
+from rclpy.qos import DurabilityPolicy, QoSProfile
 from std_msgs.msg import String
 
 CMD_TOPIC = "/paving/cmd"
 STATUS_TOPIC = "/paving/status"
+INSTALL_TOPIC = "/paving/install_result"     # 작업 -> 검사 노드
+FLAT_REQ_TOPIC = "/paving/flat_request"      # 작업 -> 평탄화 노드
+FLAT_CMD_TOPIC = "/paving/flat_cmd"
+FLAT_STATUS_TOPIC = "/paving/flat_status"    # 평탄화 노드 -> 작업 (transient_local)
+INSPECT_REQ_TOPIC = "/paving/inspect_request"
+INSPECT_TOPIC = "/paving/inspect_result"     # 검사 노드 -> 작업·HMI (transient_local)
+INSPECT_DECISION_TOPIC = "/paving/inspect_decision"
+LINK_WAIT = 5.0                               # 요청 뒤 이 시간 안에 응답이 없으면 그 노드 없음 [s]
+INSPECT_SILENT = 60.0                         # 검사 중 무소식 허용 [s] (12-13: 5 s 였는데 접촉 측정 이동 중에는 검사 노드가
+                                              #  상태를 못 보내 10 s 가까이 조용해서 '끊김'으로 잘못 멈췄다)
 
 # 상태 / 단계 / 칸 상태 (paving_hmi/protocol.py 와 같은 값)
 IDLE, READY, RUNNING, PAUSED, ALARM, STOPPED, DONE, ESTOP = (
@@ -42,9 +65,8 @@ FORCE_WARN_RATIO = 0.7
 def install_order(rows, cols):
     """HMI 의 칸 번호 순서 (protocol.install_order, 인도 한 곳). n번째로 놓는 블록 -> HMI 칸 인덱스."""
     order = []
-    for r in range(rows):
-        cs = range(cols) if r % 2 == 0 else range(cols - 1, -1, -1)
-        order += [r * cols + c for c in cs]
+    for r in range(rows):                      # 먼 줄부터, 줄마다 오른쪽 → 왼쪽: 3 2 1 / 6 5 4 / 9 8 7
+        order += [r * cols + c for c in range(cols - 1, -1, -1)]
     return order
 
 
@@ -61,6 +83,20 @@ class HmiLink:
         self.node = rclpy.create_node("paving_task_hmi_link")      # DSR 노드와 다른 노드
         self.pub = self.node.create_publisher(String, STATUS_TOPIC, 10)
         self.node.create_subscription(String, CMD_TOPIC, self.on_cmd, 10)
+        latched = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
+        self.install_pub = self.node.create_publisher(String, INSTALL_TOPIC, 10)
+        self.flat_req_pub = self.node.create_publisher(String, FLAT_REQ_TOPIC, 10)
+        self.flat_cmd_pub = self.node.create_publisher(String, FLAT_CMD_TOPIC, 10)
+        self.insp_req_pub = self.node.create_publisher(String, INSPECT_REQ_TOPIC, 10)
+        self.insp_dec_pub = self.node.create_publisher(String, INSPECT_DECISION_TOPIC, 10)
+        self.flat_msg, self.insp_msg, self.insp_time = None, None, 0.0
+        self.node.create_subscription(String, FLAT_STATUS_TOPIC, self._on_flat, latched)
+        self.node.create_subscription(String, INSPECT_TOPIC, self._on_inspect, latched)
+        self.controls = []              # 수동 조작 대기열 (작업 스크립트가 serve_controls 에서 실행)
+        self.ask_answer = None          # ask() 로 물은 알람의 답 (12-13: 적재대 부족 팝업)
+        self.speed_req = None           # 받은 속도 [%], 다음 checkpoint 에서 적용
+        self.on_speed = None            # 작업 스크립트가 넣는 함수 (change_operation_speed)
+        self.req_id = 0
 
         # 비상정지용 move_stop (이 노드의 클라이언트, 이 스레드의 executor 가 응답을 받음)
         self.stop_cli = None
@@ -74,7 +110,7 @@ class HmiLink:
         self.order = install_order(rows, cols)
         n_slot = stock_rows * stock_cols
         self.plan = {"area": "upper", "rows": rows, "cols": cols, "pattern": "grid",
-                     "passes": 1, "flat_force": 20.0, "tol": 1.0}
+                     "passes": 4, "flat_force": 20.0, "tol": 1.5}      # 평탄화 4회(1방향=1회), 단차 ±1.5 (ycs 기본)
         self.st = {
             "state": READY if wait_start else RUNNING, "stage": -1, "stage_st": [S_WAIT] * 4,
             "action": "HMI [시작]을 기다리는 중" if wait_start else "시작",
@@ -83,7 +119,7 @@ class HmiLink:
                       "counts": [None] * n_slot, "current": -1, "need": n_cells,
                       "measured": [False] * n_slot, "failed": [False] * n_slot, "measuring": False,
                       "max_stack": max_stack, "next": None},
-            "flat": {"pass_done": 0, "passes": 0, "progress": 0.0, "tool": "보관"},
+            "flat": {"pass_done": 0, "passes": self.plan["passes"], "progress": 0.0, "tool": "보관"},
             "place": {"cells": [CELL_WAIT] * (rows * cols), "current": -1, "phase": ""},
             "inspect": {"dz": [None] * (rows * cols), "judge": [J_NONE] * (rows * cols), "current": -1},
             "force": 0.0, "force_limit": 0.0, "force_warn": 0.0, "height": 0.0,
@@ -110,6 +146,22 @@ class HmiLink:
         except Exception as e:          # 종료 중 예외는 무시
             self.log.debug(f"[HMI] spin 끝: {e}")
 
+    def _pub(self, pub, d):
+        pub.publish(String(data=json.dumps(d, ensure_ascii=False)))
+
+    def _on_flat(self, msg):
+        try:
+            self.flat_msg = json.loads(msg.data)
+        except json.JSONDecodeError:
+            pass
+
+    def _on_inspect(self, msg):
+        try:
+            self.insp_msg = json.loads(msg.data)
+            self.insp_time = time.monotonic()
+        except json.JSONDecodeError:
+            pass
+
     # ------------------------------------------------------------------ HMI -> 작업
     def on_cmd(self, msg):
         try:
@@ -133,8 +185,10 @@ class HmiLink:
             elif cmd == "pause" and s["state"] == RUNNING:
                 s["state"] = PAUSED
                 s["action"] = "일시정지: 지금 동작이 끝나면 멈춥니다"
+                self._pub(self.flat_cmd_pub, {"cmd": "pause"})
             elif cmd == "resume" and s["state"] == PAUSED:
                 s["state"] = RUNNING
+                self._pub(self.flat_cmd_pub, {"cmd": "resume"})
             elif cmd == "stop" and s["state"] in (READY, RUNNING, PAUSED, ALARM):
                 self._request_stop("HMI [정지]")
             elif cmd == "estop":
@@ -159,12 +213,49 @@ class HmiLink:
             elif cmd == "action" and s["state"] == ALARM and c.get("name") == "stop":
                 s["alarm"] = None
                 s["state"] = STOPPED
+                self.ask_answer = "stop"
+            elif (cmd == "action" and s["state"] == ALARM and s["alarm"]
+                  and c.get("name") in s["alarm"].get("actions", [])):
+                # ask() 로 물은 알람의 선택지 (정지 외): 답을 넘기고 작업을 계속
+                self.ask_answer = c.get("name")
+                s["alarm"] = None
+                s["state"] = RUNNING
             elif cmd == "plan":
+                if s["state"] not in (READY, STOPPED, DONE, IDLE):
+                    s["plan_result"] = {"accepted": False, "need": len(self.order), "msg": "작업 중에는 계획을 바꿀 수 없습니다"}
+                    return
+                try:
+                    passes, tol, ff = int(c["passes"]), float(c["tol"]), float(c["flat_force"])
+                    if not (1 <= passes <= 9 and 0 < tol <= 5):
+                        raise ValueError
+                except (KeyError, TypeError, ValueError):
+                    s["plan_result"] = {"accepted": False, "need": len(self.order),
+                                        "msg": "평탄화 횟수(1~9)·단차 허용(0~5 mm) 값이 올바르지 않습니다"}
+                    return
+                self.plan.update(passes=passes, tol=tol, flat_force=ff)
+                s["flat"]["passes"] = passes
+                fixed = (c.get("rows"), c.get("cols")) != (self.plan["rows"], self.plan["cols"])
                 s["plan_result"] = {"accepted": True, "need": len(self.order),
-                                    "msg": f"지금은 고정 배치 {self.plan['rows']}줄 x {self.plan['cols']}칸 "
-                                           f"({len(self.order)}개)만 지원합니다"}
-            elif cmd in ("calibrate", "control"):
-                s["action"] = f"'{cmd}'는 아직 로봇 노드에서 지원하지 않습니다"
+                                    "msg": f"계획 적용: 평탄화 {passes}회, 단차 ±{tol:.1f} mm"
+                                           + (f" (배치는 티칭한 고정 {self.plan['rows']}줄 x {self.plan['cols']}칸"
+                                              f" {len(self.order)}개)" if fixed else "")}
+            elif cmd == "calibrate":
+                s["action"] = (f"기준값은 설치 코드 고정값을 씁니다 (바닥 Z {s['calib']['floor_z']:.2f}, "
+                               f"블록 두께 {s['calib']['block_t']:.2f} mm)") if s.get("calib") else "기준값 없음"
+            elif cmd == "control":
+                what = c.get("command")
+                if what == "set_speed":
+                    try:
+                        v = max(10.0, min(100.0, float(c.get("value"))))
+                    except (TypeError, ValueError):
+                        return
+                    self.speed_req = v
+                    s["action"] = f"속도 {v:.0f}% (다음 동작부터)"
+                elif what in ("home", "gripper_open", "gripper_close", "stock_measure"):
+                    if s["state"] in (READY, STOPPED, DONE, IDLE):
+                        self.controls.append(what)
+                    else:
+                        s["action"] = "수동 조작은 대기·정지·완료 상태에서만 됩니다"
 
     def _request_stop(self, why, state=STOPPED, alarm=None):
         """lock 잡은 상태에서 부름."""
@@ -186,14 +277,42 @@ class HmiLink:
         self.log.warn("[HMI] 비상정지 -> move_stop 보냄")
 
     # ------------------------------------------------------------------ 작업 -> HMI
-    def wait_start(self):
-        """HMI [시작] 을 기다림 (처음 + 정지 뒤 이어서 하기). 한 번 쓰면 다음 [시작] 까지 다시 기다림."""
+    def wait_start(self, handler=None):
+        """HMI [시작] 을 기다림 (처음 + 정지 뒤 이어서 하기). 한 번 쓰면 다음 [시작] 까지 다시 기다림.
+        handler 를 주면 기다리는 동안 수동 조작을 실행한다 (작업 스크립트 스레드에서)."""
         while not self.started.wait(0.2):
-            pass
+            self.serve_controls(handler)
         self.started.clear()
+
+    def serve_controls(self, handler):
+        """쌓인 수동 조작·속도를 작업 스크립트 스레드에서 실행. handler(이름) 는 두산 함수를 부르는 쪽."""
+        self.apply_speed()
+        while handler and self.controls:
+            what = self.controls.pop(0)
+            text = {"home": "수동: 홈 이동", "gripper_open": "수동: 그리퍼 열기",
+                    "gripper_close": "수동: 그리퍼 닫기", "stock_measure": "수동: 재고 측정"}[what]
+            self.action(text)
+            with self.lock:
+                self.stop_reason = None         # 지난 정지 이유가 남아 있으면 수동 동작이 바로 멈춤
+            try:
+                handler(what)
+                self.action(text + " 완료")
+            except Exception as e:
+                self.log.error(f"[HMI] {text} 실패: {e}")
+                self.action(f"{text} 실패: {e}")
+
+    def apply_speed(self):
+        v, self.speed_req = self.speed_req, None
+        if v is not None and self.on_speed:
+            try:
+                self.on_speed(v)
+                self.update(speed_pct=v)
+            except Exception as e:
+                self.log.error(f"[HMI] 속도 {v}% 적용 실패: {e}")
 
     def checkpoint(self):
         """동작 사이마다 부름: 일시정지면 기다리고, 정지면 StopJob."""
+        self.apply_speed()
         while True:
             with self.lock:
                 if self.stop_reason:
@@ -246,6 +365,7 @@ class HmiLink:
                 p["phase"] = phase
             if state == CELL_DONE:
                 self.st["ok"] += 1
+                self._pub(self.install_pub, {"cell_id": n + 1, "status": "PLACED"})
             elif state == CELL_FAIL:
                 self.st["fail"] += 1
 
@@ -270,12 +390,121 @@ class HmiLink:
         with self.lock:
             self.st["gripper_closed"] = bool(closed)
 
+    # ------------------------------------------------------------------ 다른 노드에 맡기는 단계
+    def _stop_now(self):
+        with self.lock:
+            return self.stop_reason
+
+    def run_flat(self):
+        """② 평탄화를 평탄화 노드에 맡기고 끝날 때까지 기다림. 정지면 취소를 보내고 반납을 기다린 뒤 StopJob."""
+        self.req_id += 1
+        rid, passes = self.req_id, self.plan["passes"]
+        old = (self.flat_msg or {}).get("seq", 0)
+        self._pub(self.flat_req_pub, {"id": rid, "passes": passes})
+        self.log.info(f"[HMI] 평탄화 요청 {passes}회 (id {rid})")
+        t0, cancel_t = time.monotonic(), None
+        while True:
+            stop = self._stop_now()
+            if stop and cancel_t is None:
+                self._pub(self.flat_cmd_pub, {"id": rid, "cmd": "cancel"})
+                cancel_t = time.monotonic()
+            m = self.flat_msg
+            mine = m and m.get("id") == rid and m.get("seq", 0) > old
+            if mine:
+                with self.lock:
+                    f = self.st["flat"]
+                    f.update(pass_done=m["pass_done"], passes=m["passes"], progress=m.get("progress", 0.0),
+                             tool=m.get("tool", f["tool"]))
+                    if m.get("msg") and not stop:
+                        self.st["action"] = "② " + m["msg"]
+                if m["state"] == "done":
+                    return
+                if m["state"] in ("stopped", "failed"):
+                    if stop:
+                        raise StopJob(stop)
+                    self.alarm("FLAT_FAIL", f"평탄화 실패: {m.get('msg')}. 스크래퍼 상태를 확인한 뒤 [정지] → [시작]")
+                    raise StopJob("평탄화 실패")
+            elif time.monotonic() - t0 > LINK_WAIT:
+                if stop:
+                    raise StopJob(stop)
+                self.alarm("FLAT_LINK", "평탄화 노드 응답 없음 (ros2 run paving_scraper scraper_node 확인)")
+                raise StopJob("평탄화 노드 없음")
+            if cancel_t is not None and time.monotonic() - cancel_t > 300.0:
+                raise StopJob(stop)
+            time.sleep(0.1)
+
+    def run_inspect(self):
+        """④ 단차 검사를 검사 노드에 맡기고 끝날 때까지 기다림. 결과는 HMI 상태 inspect 에 옮겨 담음."""
+        tol = self.plan["tol"]
+        old = (self.insp_msg or {}).get("seq", 0)
+        if time.monotonic() - self.insp_time > LINK_WAIT:
+            self.alarm("INSPECT_LINK", "단차 검사 노드 응답 없음 (ros2 run paving_inspect inspect_node 확인)")
+            raise StopJob("단차 검사 노드 없음")
+        self._pub(self.insp_req_pub, {"tol": tol})
+        self.log.info(f"[HMI] 단차 검사 요청 (±{tol:.1f} mm)")
+        t0, cancel_t = time.monotonic(), None
+        while True:
+            stop = self._stop_now()
+            m = self.insp_msg or {}
+            if stop and cancel_t is None:
+                self._pub(self.insp_req_pub, {"cancel": True})
+                a = m.get("ask")
+                if a:
+                    self._pub(self.insp_dec_pub, {"id": a["id"], "cell": a.get("cell"), "choice": "stop"})
+                cancel_t = time.monotonic()
+            if m.get("seq", 0) > old:
+                with self.lock:
+                    ins = self.st["inspect"]
+                    if len(m.get("dz", [])) == len(ins["dz"]):
+                        ins.update(dz=m["dz"], judge=m["judge"], current=m.get("current", -1))
+                    if not stop:
+                        self.st["action"] = "④ " + (m.get("msg") or "단차 검사 중")
+                if m.get("state") == "done":
+                    if stop:
+                        raise StopJob(stop)
+                    return m.get("summary")
+            elif time.monotonic() - t0 > LINK_WAIT:
+                if stop:
+                    raise StopJob(stop)
+                self.alarm("INSPECT_LINK", "단차 검사 노드가 요청에 답하지 않음")
+                raise StopJob("단차 검사 노드 응답 없음")
+            if time.monotonic() - self.insp_time > INSPECT_SILENT:
+                self._pub(self.insp_req_pub, {"cancel": True})      # 살아 있으면 검사도 멈추게
+                self.alarm("INSPECT_LINK", f"단차 검사 중 검사 노드 소식이 {INSPECT_SILENT:.0f}초 넘게 끊김")
+                raise StopJob("단차 검사 노드 끊김")
+            if cancel_t is not None and time.monotonic() - cancel_t > 120.0:
+                raise StopJob(stop)
+            time.sleep(0.1)
+
     def alarm(self, code, msg, state=ALARM):
         with self.lock:
             self.alarm_id += 1
             self.st["alarm"] = {"id": self.alarm_id, "code": code, "msg": msg, "actions": ["stop"],
                                 "cell": None, "value": None, "limit": None, "unit": ""}
             self.st["state"] = state
+
+    def ask(self, code, msg, actions):
+        """작업을 멈추고 HMI 알람 패널에 선택지를 띄운 뒤 답을 기다림 (12-13 추가).
+        반환: 고른 선택지 이름. 정지·비상정지면 StopJob."""
+        with self.lock:
+            self.alarm_id += 1
+            self.ask_answer = None
+            self.st["alarm"] = {"id": self.alarm_id, "code": code, "msg": msg, "actions": list(actions),
+                                "cell": None, "value": None, "limit": None, "unit": ""}
+            self.st["state"] = ALARM
+            self.st["action"] = "작업자 선택을 기다리는 중"
+        self.log.warn(f"[HMI] {code}: {msg} -> 선택 대기 {actions}")
+        while True:
+            with self.lock:
+                ans, why = self.ask_answer, self.stop_reason
+            if why:
+                raise StopJob(why)
+            if ans == "stop":
+                raise StopJob(f"{code}: 작업자가 정지 선택")
+            if ans:
+                self.log.info(f"[HMI] {code}: 작업자 선택 {ans}")
+                return ans
+            time.sleep(0.1)
 
     def finish(self, state, text):
         with self.lock:
@@ -309,3 +538,7 @@ class NullLink:
 
     def __getattr__(self, name):
         return lambda *a, **k: None
+
+    def ask(self, code, msg, actions):
+        """HMI 없음: 물을 곳이 없으니 예전처럼 있는 만큼 진행 (12-13)."""
+        return "partial"

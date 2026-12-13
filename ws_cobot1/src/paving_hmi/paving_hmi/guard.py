@@ -47,6 +47,9 @@ DEFAULT_TORQUE_STOP = 20.0                # [Nm] 관절 외력 (몸통이 어딘
 JOINT_ANGLE_LIMIT = [360.0, 95.0, 135.0, 360.0, 135.0, 360.0]   # [°]
 JOINT_VEL_LIMIT = [150.0, 150.0, 180.0, 225.0, 225.0, 225.0]    # [°/s]
 MARGIN_DEG = 5.0                          # 각도 한계 5° 전에서 정지
+# 2026-12-13: J3 만 여유 0° → 135° 에서 정지 (전에는 130°). 적재대 4번 칸(222.7, 38.9)을 누를 때
+#             J3 이 134.6° 까지 접혀서 130° 정지선에 걸렸다. 다른 관절은 그대로 5°.
+MARGIN_DEG_JOINT = [MARGIN_DEG, MARGIN_DEG, 0.0, MARGIN_DEG, MARGIN_DEG, MARGIN_DEG]
 MARGIN_VEL = 5.0                          # 각속도 한계 5 °/s 전에서 정지
 OUTWARD_VEL = 1.0                         # 이 속도 이상으로 한계 쪽으로 움직이면 '바깥쪽' [°/s]
 REARM_GRACE = 0.5                         # 재무장 직후 관절 판정을 쉬는 시간 (급정지 후 밀림) [s]
@@ -70,7 +73,7 @@ class Guard:
         self.jvel = None                   # 관절 각속도 [°/s]
         self._jprev = None                 # (시각, 각도) 각속도 계산용
         self._grace_until = 0.0
-        self.angle_stop = [l - MARGIN_DEG for l in JOINT_ANGLE_LIMIT]
+        self.angle_stop = [l - m for l, m in zip(JOINT_ANGLE_LIMIT, MARGIN_DEG_JOINT)]
         self.vel_stop = [l - MARGIN_VEL for l in JOINT_VEL_LIMIT]
         self.test_force = 0.0              # 가상 검증용 가짜 힘 [N]
         self.test_torque = 0.0

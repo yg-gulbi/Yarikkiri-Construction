@@ -16,6 +16,8 @@
 
 ## 시작
 
+> **실물로 돌리기 전에 [READ_BEFORE_RUN.md](READ_BEFORE_RUN.md)를 먼저 읽어 주세요** (12-13 통합: jhk·ycs 파일 변경 포함).
+
 저장소를 내려받고 Doosan·RG2 실행환경의 소스를 확인합니다.
 
 ```bash

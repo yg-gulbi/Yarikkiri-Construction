@@ -35,8 +35,8 @@ layout:
   block: {length: 75.0, width: 24.0, thickness: 14.0}   # 실측 두께 14 확인 (윗면 -21.1, 바닥 -35.0). 칼라스톤에선 바닥 측정이 젠가 묻힘 때문에 ~17로 나옴(12-12: 16.97)
   joint_gap_u: 0.0   # 길이 방향: 설치 코드 ROW_DX 75 mm
   joint_gap_v: 1.41   # 폭 방향: 설치 코드 Y 124.32/150.46/175.14 평균 간격 25.41
-  numbering: ui                   # ui: HMI(paving_hmi protocol.install_order)와 같은 칸 번호 | legacy: 예전 번호
-                                  # ui 번호(위에서 봄): 먼 줄 Y≈175 = 1 2 3 4 (로봇 쪽→먼 쪽), Y≈150 = 8 7 6 5, 도로 쪽 Y≈124 = 9 10 11 12
+  numbering: install              # install: jhk 설치 코드가 놓는 순서 = 칸 번호 (HMI 와 같음) | ui | legacy: 예전 번호
+                                  # install 번호: X 415 줄 Y 175/150/124 = 1 2 3, X 495 줄 = 4 5 6, X 575 줄 = 7 8 9, X 628 줄 = 10 11 12
   pattern: grid                   # grid | staggered (줄마다 반 칸 어긋남)
   probe_offsets_u: [-20.0, 20.0]  # 젠가 중심에서 길이 방향 측정점(끝에서 17.5 mm 안쪽). origin 보정(362.08) 뒤 ±10 → ±20 복원(12-11)
 
