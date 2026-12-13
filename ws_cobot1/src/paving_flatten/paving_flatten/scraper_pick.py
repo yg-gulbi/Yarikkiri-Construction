@@ -78,7 +78,7 @@ PARAMS = {
     "flat_far_x": 658.0,     # (flatten) 쓸기 시작 x (먼 쪽 벽 666.9). IK(112703): x 665 에서 q3 14° 로 거의 펴짐 → 658
     "flat_mid_x": 515.0,     # (flatten) 양쪽 쓸기가 만나는 x (658 과 372 의 가운데)
     "flat_overlap": 20.0,    # (flatten) 가운데에서 두 쓸기가 겹치는 길이 (쓸지 않는 틈 방지)
-    "flat_end_x": 365.0,     # (flatten) 가까운 쪽 끝 x. 372 에서 벽에 안 닿음(실기 113431). 먼 쪽 벽에 손으로 붙였을 때 TCP 658.8~660
+    "flat_end_x": 360.0,     # (flatten) 가까운 쪽 끝 x. 365 에서 벽까지 TCP 틈 약 10.4 (사용자 실측 2026-12-13) → 실제 벽 ≈ 354.6 (맵 x −7.5 어긋남). 360 = IK(112703) 확인 하한, 틈 약 5.4
                              # (맵 666.9) → 맵이 맞으면 벽 362.1 과 틈 2.9, 맵이 −7.5 어긋났으면 10.4. 두 경우 모두 안 닿는 값. IK: x 360 까지 해 있음
     "flat_passes": 3,        # (flatten) 쓸기 횟수
     "flat_step": 1.0,        # (flatten) 쓸기 사이 높이 차 mm (위에서부터 내려감)
@@ -105,8 +105,8 @@ def main(args=None):
     p = {k: node.declare_parameter(k, v).value for k, v in PARAMS.items()}
     mode = p["mode"]
     if mode == "flatten" and p["run_drag"] and p["action"] == "flatten":   # 인도 전체 길이
-        if not (365.0 <= p["flat_end_x"] < p["flat_mid_x"] < p["flat_far_x"] <= 660.0) or not (0 <= p["flat_overlap"] <= 60):
-            print(f"[scr] 거부: 365 ≤ flat_end_x {p['flat_end_x']} < flat_mid_x {p['flat_mid_x']} < flat_far_x {p['flat_far_x']} ≤ 660, "
+        if not (360.0 <= p["flat_end_x"] < p["flat_mid_x"] < p["flat_far_x"] <= 660.0) or not (0 <= p["flat_overlap"] <= 60):
+            print(f"[scr] 거부: 360 ≤ flat_end_x {p['flat_end_x']} < flat_mid_x {p['flat_mid_x']} < flat_far_x {p['flat_far_x']} ≤ 660, "
                   f"0 ≤ flat_overlap {p['flat_overlap']} ≤ 60")
             rclpy.shutdown()
             sys.exit(2)
@@ -338,7 +338,7 @@ def main(args=None):
                 lb += [f"pass{i + 1}_far_z{z_:g}", f"pass{i + 1}_near_z{z_:g}"]
             p["drag_args"] = (f'-p floor_z:={p["floor_z"]} -p floor_margin:={p["floor_margin"]} -p length_mm:={xf - m1:.1f} '
                               f'-p max_depth_mm:={max(depths) + 0.01:.2f} -p depths:="{depths}" -p starts_x:="{sx}" -p lengths:="{ln}" '
-                              f'-p test_id:=EXP-F06-FLAT -p pause_between:=false -p x_end_min:=360.0 -p skip_mm:=10.0 '
+                              f'-p test_id:=EXP-F06-FLAT -p pause_between:=false -p x_end_min:=355.0 -p skip_mm:=10.0 '
                               f'-p labels:="[{", ".join(lb)}]"')
             flat.update(target=h, passes_z=zs)
             say("INFO", f"윗면 평균 {h:.2f} (범위 {before['min']:.2f}~{before['max']:.2f}, σ {before['sd']:.2f}, {before['n']}점) "
