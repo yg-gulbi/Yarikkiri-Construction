@@ -21,6 +21,8 @@
 | 설정 | | 모든 `-p 이름:=값` | `params.py` |
 | 모델 | | 1 mm 지도, 쓸기 시뮬레이션, 한 번 상한 | `sweep_model.py` |
 | 화면 / 분석 | | 실시간 화면 / δ 판단, 진단 | `live_view.py` / `offset_report.py`, `diag_check.py` |
+| 맵 XY 확인 | 따로 실행 | 빈 그리퍼로 작업맵 기준점 위에 멈춰 XY 차이 기록, 강체 맞춤 | `map_check.py` ([실기_준비_20261214.md](실기_준비_20261214.md) C) |
+| 롤러 측정 (시험 중) | 따로 실행 | 롤러로 x 연속 높이 (z 힘제어), 시험 ROLL-1~3 | `roller_map.py`, `roller_profile.py` ([steps/10_롤러_측정.md](steps/10_롤러_측정.md)) |
 
 그 밖의 순서: `mode:=test` → `grip_test()`, `mode:=return` → `recover()`, `action:=sweep/probe/surface` → `experiment()` (단계 실험).
 정리 전(커밋 f3db587)과 로봇 동작 비교: 가짜 로봇 13가지 상황(평탄화 승인·거부·측정 실패·쓸기 실패·승인 없음·저장 지도, sweep, probe, surface, run_drag false, test, return, 범위 거부)에서 movel 목표·속도, 그리퍼, 툴·TCP, 하위 노드 명령·인자, 입력 문구가 모두 같음 (`logs/flatten/20261213_refactor_check/flow_compare.txt`).
