@@ -605,9 +605,8 @@ def e14():
     return save(fig, 'e14_left_right_yc.png'), {'fit': fit, 'y_c': {k: an['y_c_by_label'][k] for k in ('left', 'right')}}
 
 
-def e15():
-    """7단계 높이 지도 1차: 칸별 높이마다 저항, 추정 윗면 vs surface_probe"""
-    run, surf = '20261213_105330_s04_drag', '20261213_104724_s04_surf'
+def e15(run='20261213_105330_s04_drag', surf='20261213_104724_s04_surf', out_name='e15_level_map.png'):
+    """7단계 높이 지도: 칸별 높이마다 저항, 추정 윗면 vs surface_probe"""
     an = drag_analysis.analyze_dir(os.path.join(LOGS, run))
     lm = an['level_map']
     truth = {}
@@ -625,12 +624,12 @@ def e15():
         zs = [v['z'] for v in lv]
         ax[0].plot(zs, [v['R'] for v in lv], 'o-', color=c, ms=6, mec='white', mew=1.2, label=name)
         tz = st.mean(truth[x] for x in pts)
-        zz = [10.0, tz]
+        zz = [min(zs) - 0.2, tz]
         ax[0].plot(zz, [a * (tz - z) for z in zz], color=c, lw=0.9, ls=':')
         out[name] = {'h': cell['h'], 'truth_mean': tz, 'truth_pts': [truth[x] for x in pts], 'err': cell['h'] - tz,
                      'thr': cell['thr_n'], 'R_on': cell['R_on'], 'z_on': cell['z_on']}
     ax[0].axhline(lm[620.0]['thr_n'] if 620.0 in lm else 0.2, color='#555', lw=0.8, ls='--')
-    ax[0].annotate('문턱 0.2 N', (14.2, 0.22), fontsize=8, color='#555', ha='right')
+    ax[0].annotate('문턱 0.2 N', (14.2, 0.24), fontsize=8, color='#555', ha='right')
     ax[0].invert_xaxis()
     ax[0].set_xlabel('당긴 높이 z (mm), 위 → 아래 순서')
     ax[0].set_ylabel('R = 저항 − 공중 (N)')
@@ -647,14 +646,19 @@ def e15():
     ax[1].set_xlim(-0.4, 1.9)
     ax[1].set_ylabel('자갈 윗면 z (mm)')
     ax[1].set_title('추정 윗면(●) vs surface_probe(□ 점, ■ 평균)')
-    return save(fig, 'e15_level_map.png'), out
+    return save(fig, out_name), out
+
+
+def e16():
+    """7단계 높이 지도 2차 (C1 을 높게, z 8.2 추가)"""
+    return e15('20261213_110857_s04_drag', '20261213_110450_s04_surf', 'e16_level_map_2.png')
 
 
 def main():
     os.makedirs(OUT, exist_ok=True)
     log = RunLog(LOGS, 'evid', 'fig', 'EVIDENCE', ' '.join(sys.argv), {'out': OUT}, repo=ROOT)
     out, result = {}, 'ok'
-    for fn in (e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12, e13, e14, e15):
+    for fn in (e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12, e13, e14, e15, e16):
         try:
             name, data = fn()
             out[fn.__name__] = {'file': name, 'data': data}
