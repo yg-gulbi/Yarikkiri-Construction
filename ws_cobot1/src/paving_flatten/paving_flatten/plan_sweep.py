@@ -38,7 +38,8 @@ def regions(es, tol, sign):
     return out
 
 
-def plan(xs, zs, T, tol=0.5, x_min=360.0, x_max=658.0, max_strokes=6, min_len=20.0):
+def plan(xs, zs, T, tol=0.5, x_min=360.0, x_max=658.0, max_strokes=6, min_len=20.0, cut_dz=0.0):
+    """cut_dz: 쓸기 높이가 T + cut_dz 라서 남는 곳이 그만큼 덜 깎인다고 보고 e 를 남긴다 (실어 가는 양도 그만큼 적음)."""
     pts = sorted(zip(xs, zs))
     xs = [p[0] for p in pts]
     es = [p[1] - T for p in pts]
@@ -51,7 +52,7 @@ def plan(xs, zs, T, tol=0.5, x_min=360.0, x_max=658.0, max_strokes=6, min_len=20
             break
         vol = lambda a, b, s: sum(max(0.0, s * es[i]) * w[i] for i in range(a, b + 1))  # noqa: E731
         s0, s1 = max(sur, key=lambda r: vol(r[0], r[1], +1))
-        V = vol(s0, s1, +1)
+        V = sum(max(0.0, es[i] - cut_dz) * w[i] for i in range(s0, s1 + 1))
         cs = (xs[s0] + xs[s1]) / 2
         d0, d1 = min(dfc, key=lambda r: (abs((xs[r[0]] + xs[r[1]]) / 2 - cs), -vol(r[0], r[1], -1)))
         cd = (xs[d0] + xs[d1]) / 2
@@ -71,10 +72,20 @@ def plan(xs, zs, T, tol=0.5, x_min=360.0, x_max=658.0, max_strokes=6, min_len=20
             if left <= 1e-9:
                 break
         for i in range(s0, s1 + 1):
-            es[i] = min(es[i], 0.0)
+            es[i] = min(es[i], cut_dz)
         x1 = max(x_min, min(x_max, x1))
         if abs(x1 - x0) < min_len:
             x1 = x0 - min_len if cd < cs else x0 + min_len
         strokes.append({'x0': round(x0, 1), 'x1': round(x1, 1), 'dir': '-X' if cd < cs else '+X', 'vol': round(V, 1),
                         'from': (xs[s0], xs[s1]), 'to': (xs[d0], xs[d1]), 'left_over': round(left, 1)})
     return strokes, [round(e, 2) for e in es]
+
+
+def side_balance(xs, es, x_mid):
+    """가운데 x_mid 기준 큰 x 쪽(먼 쪽)과 작은 x 쪽(가까운 쪽)의 e·몫 길이 합 (mm²). 클수록 모래가 많다."""
+    pts = sorted(zip(xs, es))
+    xs_ = [q[0] for q in pts]
+    w = weights(xs_)
+    far = sum(e * wi for (x, e), wi in zip(pts, w) if x > x_mid)
+    near = sum(e * wi for (x, e), wi in zip(pts, w) if x <= x_mid)
+    return far, near

@@ -344,3 +344,15 @@ def test_plan_sweep_moves_surplus_to_nearest_deficit():
     assert len(st_) == 1 and st_[0]['dir'] == '-X'
     assert st_[0]['x0'] == 480.0 and st_[0]['x1'] == 370.0   # 남는 곳 바깥(470+10)에서 모자란 곳 끝까지
     assert max(abs(e) for e in es) < 1e-6                     # 양이 맞으면 모두 T
+
+
+def test_plan_sweep_cut_dz_and_side_balance():
+    from paving_flatten.plan_sweep import plan, side_balance
+    xs = [370.0, 390.0, 410.0, 430.0, 450.0, 470.0]
+    zs = [9.0, 9.0, 10.0, 10.0, 11.0, 11.0]
+    st_, es = plan(xs, zs, 10.0, cut_dz=0.5)                  # T+0.5 로 쓸면 남는 곳에 0.5 가 남고 실어 가는 양은 절반
+    assert st_[0]['vol'] == 20.0 and es[-1] == 0.5 and es[0] < 0
+    far, near = side_balance(xs, es, 420.0)
+    assert far > near                                         # 먼 쪽이 많음 → 마무리는 −X 당기기
+    far2, near2 = side_balance(xs, [1.0, 0, 0, 0, 0, -1.0], 420.0)
+    assert near2 > far2

@@ -86,7 +86,9 @@ PARAMS = {
     "flat_fixed_z": [],      # (flatten) 쓸기 높이 z 를 직접 줄 때만 (예 [12.5, 11.0, 10.5]). 비우면 측정 T + flat_rel
     "flat_plan": True,       # (flatten) 높이 지도의 남는 곳·모자란 곳으로 경로 계획 (사용자 2026-12-13). False 면 예전 3번 쓸기
     "flat_plan_max": 6,      # (flatten) 계획 쓸기 최대 수
-    "flat_finish_dz": 0.5,   # (flatten) 계획 쓸기 뒤 마무리 왕복 높이 = T + 이 값 (사용자: "중간점보다 좀 더 위 지점으로 한 번 왕복")
+    "flat_plan_dz": 0.5,     # (flatten) 계획 쓸기 높이 = T + 이 값. 날이 생각보다 더 들어감 (사용자 2026-12-13)
+    "flat_finish_dz": 0.0,   # (flatten) 마무리 쓸기 높이 = T + 이 값. 남은 것 정리 (사용자 2026-12-13, 이전 0.5)
+    "flat_finish_n": 2,      # (flatten) 마무리 쓸기 횟수. 모두 많은 쪽 → 적은 쪽 한 방향 (추정 남는 양으로 정함)
     "flat_rel": [0.0, 0.0, 0.0],   # (flatten) 측정 T 위 높이, 쓸기 높이마다. 사용자 결정(2026-12-13): 세 번 모두 측정 T 한 높이로. 이전 [2, 0.5, 0]   # (flatten) 쓸기마다 잰 평균 h 위 높이 mm, 차례대로 (항목 수 = 쓸기 횟수). 내리는 폭을 점점 줄임 (사용자 결정 2026-12-13). 이전 [2, 1, 0]
     "flat_offset": 0.0,      # (flatten) 마지막 쓸기 높이 = 잰 평균 + flat_offset
     "sweep_z": [18.2],       # sweep 마다 날 높이 (절대 z). 18.2 = 자갈 윗면(16.2) 2 mm 위, 닿지 않음 (2026-12-12 사용자)
@@ -406,22 +408,30 @@ def main(args=None):
                 from paving_flatten.plan_sweep import plan
                 a_ = analyze(d)
                 st_, e_left = plan([r_["x"] for r_ in a_["rows"]], [r_["z"] for r_ in a_["rows"]], h,
-                                   x_min=xn, x_max=xf, max_strokes=int(p["flat_plan_max"]))
-                zt = min(max(round(h, 2), z_lo), p["start_z"] - 1.0)
+                                   x_min=xn, x_max=xf, max_strokes=int(p["flat_plan_max"]), cut_dz=p["flat_plan_dz"])
+                zt = min(max(round(h + p["flat_plan_dz"], 2), z_lo), p["start_z"] - 1.0)   # 날이 생각보다 더 들어가서 T 보다 조금 위 (사용자 2026-12-13)
                 dd = round(p["start_z"] - zt, 3)
                 for k, s_ in enumerate(st_, 1):
                     depths.append(dd)
                     sx.append(s_["x0"])
                     ln.append(round(s_["x0"] - s_["x1"], 1))
                     lb.append(f"plan{k}_{s_['from'][0]:.0f}-{s_['from'][1]:.0f}to{s_['to'][0]:.0f}-{s_['to'][1]:.0f}_z{zt:g}")
-                zf = min(max(round(h + p["flat_finish_dz"], 2), z_lo), p["start_z"] - 1.0)   # 마무리: T 보다 조금 위로 한 번 왕복
+                zf = min(max(round(h + p["flat_finish_dz"], 2), z_lo), p["start_z"] - 1.0)   # 마무리: 남은 것을 T 로 정리
                 df = round(p["start_z"] - zf, 3)
-                depths += [df, df]
-                sx += [xf, xn]
-                ln += [round(xf - xn, 1), round(-(xf - xn), 1)]
-                lb += [f"finish_pull_z{zf:g}", f"finish_push_z{zf:g}"]
-                zs = [zt] * len(st_) + [zf, zf]
-                flat["plan"] = {"strokes": st_, "e_after_plan": e_left, "z_plan": zt, "z_finish": zf}
+                from paving_flatten.plan_sweep import side_balance
+                far_v, near_v = side_balance(sorted(r_["x"] for r_ in a_["rows"]), e_left, p["flat_mid_x"])
+                pull = far_v >= near_v   # 많은 쪽에서 적은 쪽으로 (사용자 2026-12-13), 같은 방향으로 flat_finish_n 번
+                nf = int(p["flat_finish_n"])
+                for j in range(nf):
+                    depths.append(df)
+                    sx.append(xf if pull else xn)
+                    ln.append(round(xf - xn, 1) if pull else round(-(xf - xn), 1))
+                    lb.append(f"finish{j + 1}_{'pull' if pull else 'push'}_z{zf:g}")
+                zs = [zt] * len(st_) + [zf] * nf
+                flat["plan"] = {"strokes": st_, "e_after_plan": e_left, "z_plan": zt, "z_finish": zf,
+                                "balance_far_near": [round(far_v, 1), round(near_v, 1)], "finish_dir": "-X" if pull else "+X"}
+                print(f"[scr] 계획 뒤 추정 남는 양: 먼 쪽(x > {p['flat_mid_x']:.0f}) {far_v:+.0f} mm², 가까운 쪽 {near_v:+.0f} mm² → "
+                      f"마무리 {nf}번 {'먼 쪽 → 가까운 쪽 (−X 당기기)' if pull else '가까운 쪽 → 먼 쪽 (+X 밀기)'}, z {zf:g}")
                 for k, s_ in enumerate(st_, 1):
                     lo_ = f", 다 못 채움 {s_['left_over']:.0f} mm²" if s_["left_over"] else ""
                     print(f"[scr] 계획 {k}: 남는 곳 x {s_['from'][0]:.0f}~{s_['from'][1]:.0f} (양 {s_['vol']:.0f} mm²) → 모자란 곳 "
@@ -448,7 +458,7 @@ def main(args=None):
                               f'-p labels:="[{", ".join(lb)}]"')
             flat.update(target=h, passes_z=zs)
             say("INFO", f"윗면 T(사다리꼴 평균) {h:.2f}, 단순 평균 {before['mean']:.2f} (범위 {before['min']:.2f}~{before['max']:.2f}, σ {before['sd']:.2f}, {before['n']}점) "
-                        f"→ 쓸기 높이 {zs} ({'직접 준 flat_fixed_z' if p['flat_fixed_z'] else ('계획 쓸기 T, 마무리 왕복 T + flat_finish_dz' if p['flat_plan'] else '측정 T + flat_rel')})")
+                        f"→ 쓸기 높이 {zs} ({'직접 준 flat_fixed_z' if p['flat_fixed_z'] else ('계획 쓸기 T + flat_plan_dz, 마무리 T + flat_finish_dz' if p['flat_plan'] else '측정 T + flat_rel')})")
             if p["approve_plan"]:   # 사용자 지시(2026-12-13): 처음 잰 높이 지도를 보여 주고 승인받은 뒤에만 쓴다
                 print("\n[scr] ===== 쓸기 계획 (승인 대기) =====")
                 print(f"[scr] 높이 지도: 위 표 · 그림 {d}/surface_report.png")
