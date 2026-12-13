@@ -1,0 +1,5 @@
+2026-12-12T16:57:08.556+09:00 INFO run start 20261212_165708_scr_flatten
+2026-12-12T16:57:08.556+09:00 INFO 로그 폴더: /home/yg-gulbi/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten/20261212_165708_scr_flatten
+2026-12-12T16:57:08.666+09:00 INFO 로봇 컨트롤러 서비스 기다리는 중 (안 뜨면 bringup·dson·도메인 확인)
+2026-12-12T16:57:44.305+09:00 WARN 결과: 사용자 중단
+2026-12-12T16:57:44.306+09:00 INFO run end result=user_stop

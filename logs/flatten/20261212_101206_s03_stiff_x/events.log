@@ -1,0 +1,14 @@
+2026-12-12T10:12:06.978+09:00 INFO run start 20261212_101206_s03_stiff_x
+2026-12-12T10:12:13.128+09:00 INFO start
+2026-12-12T10:12:19.715+09:00 INFO step 1 travel 0.50 actual 0.538 resist 0.498
+2026-12-12T10:12:23.294+09:00 INFO step 2 travel 1.00 actual 1.020 resist 0.770
+2026-12-12T10:12:26.883+09:00 INFO step 3 travel 1.50 actual 1.527 resist 0.711
+2026-12-12T10:12:30.468+09:00 INFO step 4 travel 2.00 actual 2.032 resist 0.637
+2026-12-12T10:12:34.199+09:00 INFO step 5 travel 2.50 actual 2.508 resist 0.697
+2026-12-12T10:12:37.921+09:00 INFO step 6 travel 3.00 actual 3.023 resist 0.523
+2026-12-12T10:12:41.511+09:00 INFO step 7 travel 3.50 actual 3.529 resist 0.743
+2026-12-12T10:12:45.091+09:00 INFO step 8 travel 4.00 actual 4.019 resist 0.879
+2026-12-12T10:12:48.680+09:00 INFO step 9 travel 4.50 actual 4.530 resist 0.715
+2026-12-12T10:12:52.369+09:00 INFO step 10 travel 5.00 actual 5.015 resist 0.730
+2026-12-12T10:12:52.369+09:00 INFO stop reason post_contact
+2026-12-12T10:12:59.211+09:00 INFO run end result=ok

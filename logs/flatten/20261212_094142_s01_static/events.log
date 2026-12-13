@@ -1,0 +1,7 @@
+2026-12-12T09:41:42.274+09:00 INFO run start 20261212_094142_s01_static
+2026-12-12T09:41:47.282+09:00 WARN service unavailable: /dsr01/dsr_controller2/realtime/read_data_rt
+2026-12-12T09:41:52.292+09:00 WARN service unavailable: /dsr01/dsr_controller2/aux_control/get_tool_force
+2026-12-12T09:41:57.300+09:00 WARN service unavailable: /dsr01/dsr_controller2/aux_control/get_joint_torque
+2026-12-12T09:42:02.309+09:00 WARN service unavailable: /dsr01/dsr_controller2/aux_control/get_external_torque
+2026-12-12T09:42:02.309+09:00 ERROR RuntimeError: get_tool_force 서비스가 없다. bringup과 srv_prefix를 확인
+2026-12-12T09:42:02.310+09:00 INFO run end result=error

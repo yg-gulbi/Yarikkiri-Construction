@@ -1,0 +1,5 @@
+2026-12-13T10:11:17.185+09:00 INFO run start 20261213_101117_scr_flatten
+2026-12-13T10:11:17.185+09:00 INFO 로그 폴더: /home/yg-gulbi/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten/20261213_101117_scr_flatten
+2026-12-13T10:11:17.296+09:00 INFO 로봇 컨트롤러 서비스 기다리는 중 (안 뜨면 bringup·dson·도메인 확인)
+2026-12-13T10:12:57.431+09:00 ERROR 로봇 컨트롤러 서비스를 찾지 못했습니다: ['movel', 'get_current_posx', 'set_digital_output', 'check_motion', 'set_current_tcp', 'set_current_tool', 'get_current_tcp', 'get_current_tool', 'set_robot_mode', 'get_robot_mode']
+2026-12-13T10:12:57.432+09:00 INFO run end result=error: 서비스 없음 ['movel', 'get_current_posx', 'set_digital_output', 'check_motion', 'set_current_tcp', 'set_current_tool', 'get_current_tcp', 'get_current_tool', 'set_robot_mode', 'get_robot_mode']

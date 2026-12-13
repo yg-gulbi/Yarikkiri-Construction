@@ -1,0 +1,22 @@
+push=0
+(0, 'safety:stroke 11 힘 한계 30.9 N at x=375.0', 3.04, 2.31, 1, 11) last-map-err None
+(1, 'stuck', 2.54, 2.67, 1, 11) last-map-err 1.18
+(2, 'done', 2.23, 2.23, 1, 10) last-map-err 1.23
+(3, 'stuck', 3.98, 3.95, 1, 15) last-map-err 0.79
+(4, 'done', 1.4, 1.56, 1, 15) last-map-err 1.1
+(5, 'done', 0.92, 1.21, 1, 13) last-map-err 0.92
+(6, 'done', 1.51, 1.81, 1, 17) last-map-err 0.72
+(7, 'done', 2.37, 2.49, 1, 20) last-map-err 0.89
+(8, 'stuck', 3.05, 2.98, 1, 16) last-map-err 4.28
+(9, 'stuck', 3.11, 3.25, 2, 35) last-map-err 4.43
+push=1
+(0, 'done', 3.04, 1.7, 2, 19) last-map-err 1.9
+(1, 'done', 2.54, 2.01, 4, 41) last-map-err 1.39
+(2, 'done', 2.23, 2.23, 1, 10) last-map-err 1.23
+(3, 'max_iter', 3.98, 0.84, 5, 66) last-map-err 5.04
+(4, 'done', 1.4, 1.56, 1, 15) last-map-err 1.1
+(5, 'done', 0.92, 1.21, 1, 13) last-map-err 0.92
+(6, 'done', 1.51, 1.81, 1, 17) last-map-err 0.72
+(7, 'done', 2.37, 2.49, 1, 20) last-map-err 0.89
+(8, 'done', 3.05, 3.0, 4, 53) last-map-err 4.21
+(9, 'done', 3.11, 0.86, 2, 41) last-map-err 1.63

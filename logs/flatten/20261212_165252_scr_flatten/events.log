@@ -1,0 +1,8 @@
+2026-12-12T16:52:52.510+09:00 INFO run start 20261212_165252_scr_flatten
+2026-12-12T16:52:52.510+09:00 INFO 로그 폴더: /home/yg-gulbi/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten/20261212_165252_scr_flatten
+2026-12-12T16:52:52.630+09:00 INFO 로봇 컨트롤러 서비스 기다리는 중 (안 뜨면 bringup·dson·도메인 확인)
+2026-12-12T16:52:53.741+09:00 INFO 시작 툴 'Tool Weight', TCP 'GripperDA_v1', 위치 [509.9, -227.0, 175.4, 171.6, 179.0, 172.2]
+2026-12-12T16:52:54.897+09:00 INFO TCP → 'FLAT PLATE'
+2026-12-12T16:52:55.028+09:00 WARN tool 선택: set 결과 -1, 다시 읽은 이름 'Tool Weight', 원한 이름 'GripperDA_v1'
+2026-12-12T16:52:56.088+09:00 ERROR 결과: 정지 (툴 무게 선택 실패: 'GripperDA_v1' (펜던트에 이름이 있는지 확인))
+2026-12-12T16:52:56.090+09:00 INFO run end result=error: 툴 무게 선택 실패: 'GripperDA_v1' (펜던트에 이름이 있는지 확인)

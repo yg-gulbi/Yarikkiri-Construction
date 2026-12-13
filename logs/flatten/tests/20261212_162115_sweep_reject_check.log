@@ -1,0 +1,8 @@
+2026-12-12T16:21:15+09:00
+[scr] sweep_z [5.0] 거부: 8.2 ≤ z ≤ start_z 21.2 이어야 함
+[ros2run]: Process exited with failure 2
+rc=2
+[scr] sweep_z [25.0] 거부: 8.2 ≤ z ≤ start_z 21.2 이어야 함
+[ros2run]: Process exited with failure 2
+rc=2
+2026-12-12T16:21:16+09:00

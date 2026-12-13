@@ -1,0 +1,83 @@
+{
+  "run_id": "20261213_141730_s04_drag",
+  "test_id": "EXP-F06-FLAT",
+  "start": "2026-12-13T14:17:30.515+09:00",
+  "end": "2026-12-13T14:18:19.128+09:00",
+  "command": "/home/yg-gulbi/ws_cobot_pjt/C_1_project/ws_cobot_pjt/ws_cobot1/install/paving_flatten/lib/paving_flatten/drag_probe --ros-args -p floor_z:=6.2 -p floor_margin:=2.0 -p length_mm:=151.0 -p max_depth_mm:=11.15 -p depths:=[11.14, 11.14, 11.14, 11.14, 11.14, 11.14, 11.14, 11.14] -p starts_x:=[658.0, 558.7, 459.3, 658.0, 558.7, 459.3, 507.0, 507.0] -p lengths:=[99.3, 99.4, 99.3, 99.3, 99.4, 99.3, 147.0, -151.0] -p test_id:=EXP-F06-FLAT -p pause_between:=false -p x_end_min:=355.0 -p skip_mm:=10.0 -p labels:=[pass1_seg1_z10.06, pass1_seg2_z10.06, pass1_seg3_z10.06, pass2_seg1_z10.06, pass2_seg2_z10.06, pass2_seg3_z10.06, pass3_out_near_z10.06, pass3_out_far_z10.06]",
+  "git": {
+    "branch": "feat/part1-flatten",
+    "commit": "89175c309fad6966b289d5d8e254a4780e74939b",
+    "status_short": "M docs/parts/flatten/README.md\n M docs/parts/flatten/evidence/img/e13_fx_step_q3.png\n M docs/parts/flatten/evidence/img/e17_flatten_one_way.png\n?? docs/parts/flatten/scenarios/"
+  },
+  "config": {
+    "depths": [
+      11.14,
+      11.14,
+      11.14,
+      11.14,
+      11.14,
+      11.14,
+      11.14,
+      11.14
+    ],
+    "labels": [
+      "pass1_seg1_z10.06",
+      "pass1_seg2_z10.06",
+      "pass1_seg3_z10.06",
+      "pass2_seg1_z10.06",
+      "pass2_seg2_z10.06",
+      "pass2_seg3_z10.06",
+      "pass3_out_near_z10.06",
+      "pass3_out_far_z10.06"
+    ],
+    "starts_x": [
+      658.0,
+      558.7,
+      459.3,
+      658.0,
+      558.7,
+      459.3,
+      507.0,
+      507.0
+    ],
+    "lengths": [
+      99.3,
+      99.4,
+      99.3,
+      99.3,
+      99.4,
+      99.3,
+      147.0,
+      -151.0
+    ],
+    "end_skip_mm": 10.0,
+    "drag_gain_n_per_mm": 0.2,
+    "pause_between": false,
+    "length_mm": 151.0,
+    "vel_drag": 10.0,
+    "vel_z": 2.0,
+    "vel_air_z": 15.0,
+    "vel_move": 50.0,
+    "lift_mm": 10.0,
+    "force_max_n": 15.0,
+    "max_depth_mm": 11.15,
+    "x_end_min": 355.0,
+    "floor_z": 6.2,
+    "floor_margin": 2.0,
+    "skip_mm": 10.0,
+    "tare_s": 1.0,
+    "force_sign": 1,
+    "tcp_offset_y": -1.5,
+    "scraper": "현재 스크래퍼 (테이프 고정, k≈0.6 N/mm)",
+    "environment": "real (로봇이 움직임)"
+  },
+  "result": "user_stop",
+  "start_pose": [
+    658.0170288085938,
+    -121.47787475585938,
+    21.200538635253906,
+    171.80628967285156,
+    179.0226593017578,
+    172.32485961914062
+  ]
+}

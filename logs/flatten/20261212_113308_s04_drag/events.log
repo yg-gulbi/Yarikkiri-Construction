@@ -1,0 +1,3 @@
+2026-12-12T11:33:08.469+09:00 INFO run start 20261212_113308_s04_drag
+2026-12-12T11:33:18.140+09:00 ERROR move_line 실패
+2026-12-12T11:33:19.141+09:00 INFO run end result=error: move_line 실패

@@ -1,0 +1,10 @@
+2026-12-12T10:55:13.033+09:00 INFO run start 20261212_105513_evid_fig
+2026-12-12T10:55:13.187+09:00 INFO e1 -> e1_rate_noise.png
+2026-12-12T10:55:13.212+09:00 ERROR e2: StatisticsError: mean requires at least one data point
+2026-12-12T10:55:13.240+09:00 ERROR e3: StatisticsError: mean requires at least one data point
+2026-12-12T10:55:13.338+09:00 INFO e4 -> e4_static_repeat.png
+2026-12-12T10:55:13.434+09:00 INFO e5 -> e5_stiffness.png
+2026-12-12T10:55:13.552+09:00 INFO e6 -> e6_invalid_runs.png
+2026-12-12T10:55:13.719+09:00 INFO e7 -> e7_return_offset.png
+2026-12-12T10:55:13.794+09:00 INFO e8 -> e8_sim_map.png
+2026-12-12T10:55:13.794+09:00 INFO run end result=partial

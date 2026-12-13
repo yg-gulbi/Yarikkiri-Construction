@@ -1,0 +1,21 @@
+{
+  "bin_mm": 5.0,
+  "skip_mm": 20.0,
+  "end_skip_mm": 10.0,
+  "boundary_excluded_A": [
+    555.0,
+    575.0
+  ],
+  "strokes": {
+    "1": {
+      "depth": 3.0,
+      "label": "sweep_z18.2",
+      "z": 18.208608610567516,
+      "x_start": 650.217,
+      "x_end": 527.799
+    }
+  },
+  "air_strokes": [],
+  "signals": {},
+  "note": "깊이 0 (공중) 줄이 없어 기준선을 뺄 수 없음"
+}

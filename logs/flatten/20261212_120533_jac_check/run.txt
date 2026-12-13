@@ -1,0 +1,1 @@
+2026-12-12T12:05:33+09:00 offline: jac.py (URDF m0609 kinematics, TCP 453.5 mm, F=(J^T)^-1 tau_ext) vs logs 115855/120018/120227 press, 115547 drag. results in docs/parts/flatten/steps/04_한줄_당기기.md 5차

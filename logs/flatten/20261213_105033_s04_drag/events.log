@@ -1,0 +1,3 @@
+2026-12-13T10:50:33.512+09:00 INFO run start 20261213_105033_s04_drag
+2026-12-13T10:50:36.292+09:00 ERROR 툴/TCP 불일치: 현재 툴 None, TCP 'FLAT PLATE' — 필요 툴 'Sk Weight', TCP 'FLAT PLATE'. 펜던트에서 선택
+2026-12-13T10:50:36.306+09:00 INFO run end result=error: 툴/TCP 불일치: 현재 툴 None, TCP 'FLAT PLATE' — 필요 툴 'Sk Weight', TCP 'FLAT PLATE'. 펜던트에서 선택

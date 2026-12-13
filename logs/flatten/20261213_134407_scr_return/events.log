@@ -1,0 +1,4 @@
+2026-12-13T13:44:07.755+09:00 INFO run start 20261213_134407_scr_return
+2026-12-13T13:44:07.755+09:00 INFO 로그 폴더: /home/yg-gulbi/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten/20261213_134407_scr_return
+2026-12-13T13:44:07.944+09:00 ERROR DSR_ROBOT2 import 실패: No module named 'dsr_msgs2'
+2026-12-13T13:44:07.945+09:00 INFO run end result=error: import No module named 'dsr_msgs2'

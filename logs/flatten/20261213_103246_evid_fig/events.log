@@ -1,0 +1,16 @@
+2026-12-13T10:32:46.257+09:00 INFO run start 20261213_103246_evid_fig
+2026-12-13T10:32:46.390+09:00 INFO e1 -> e1_rate_noise.png
+2026-12-13T10:32:46.640+09:00 INFO e2 -> e2_force_sign.png
+2026-12-13T10:32:46.811+09:00 INFO e3 -> e3_edge_push_yc.png
+2026-12-13T10:32:46.907+09:00 INFO e4 -> e4_static_repeat.png
+2026-12-13T10:32:46.996+09:00 INFO e5 -> e5_stiffness.png
+2026-12-13T10:32:47.105+09:00 INFO e6 -> e6_invalid_runs.png
+2026-12-13T10:32:47.256+09:00 INFO e7 -> e7_return_offset.png
+2026-12-13T10:32:47.323+09:00 INFO e8 -> e8_sim_map.png
+2026-12-13T10:32:48.174+09:00 INFO e9 -> e9_x565_step_ab.png
+2026-12-13T10:32:48.401+09:00 INFO e10 -> e10_depth_test.png
+2026-12-13T10:32:48.658+09:00 INFO e11 -> e11_surface_probe.png
+2026-12-13T10:32:48.813+09:00 INFO e12 -> e12_air_sweep.png
+2026-12-13T10:32:49.297+09:00 INFO e13 -> e13_fx_step_q3.png
+2026-12-13T10:32:49.493+09:00 INFO e14 -> e14_left_right_yc.png
+2026-12-13T10:32:49.494+09:00 INFO run end result=ok

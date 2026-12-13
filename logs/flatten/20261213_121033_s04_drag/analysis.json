@@ -1,0 +1,75 @@
+{
+  "bin_mm": 5.0,
+  "skip_mm": 10.0,
+  "end_skip_mm": 10.0,
+  "boundary_excluded_A": [
+    555.0,
+    575.0
+  ],
+  "strokes": {
+    "1": {
+      "seg": 660.0,
+      "x_first_sample": 657.918,
+      "x_last_sample": 505.013,
+      "depth": 7.33,
+      "label": "pass1_far_z13.87",
+      "z": 13.810852534562212,
+      "x_start": 657.954393939394,
+      "x_end": 505.013
+    },
+    "2": {
+      "seg": 365.0,
+      "x_first_sample": 365.016,
+      "x_last_sample": 525.031,
+      "depth": 7.33,
+      "label": "pass1_near_z13.87",
+      "z": 13.778506849315068,
+      "x_start": 364.97625675675675,
+      "x_end": 525.031
+    },
+    "3": {
+      "seg": 660.0,
+      "x_first_sample": 657.966,
+      "x_last_sample": 504.923,
+      "depth": 8.33,
+      "label": "pass2_far_z12.87",
+      "z": 12.811116451016636,
+      "x_start": 658.0279230769231,
+      "x_end": 504.923
+    },
+    "4": {
+      "seg": 365.0,
+      "x_first_sample": 364.928,
+      "x_last_sample": 525.056,
+      "depth": 8.33,
+      "label": "pass2_near_z12.87",
+      "z": 12.776795761078999,
+      "x_start": 364.97185185185185,
+      "x_end": 525.056
+    },
+    "5": {
+      "seg": 660.0,
+      "x_first_sample": 658.004,
+      "x_last_sample": 504.995,
+      "depth": 9.33,
+      "label": "pass3_far_z11.87",
+      "z": 11.81144011976048,
+      "x_start": 658.02424,
+      "x_end": 504.995
+    },
+    "6": {
+      "seg": 365.0,
+      "x_first_sample": 364.967,
+      "x_last_sample": 525.081,
+      "depth": 9.33,
+      "label": "pass3_near_z11.87",
+      "z": 11.771783185840707,
+      "x_start": 364.9791625,
+      "x_end": 525.081
+    }
+  },
+  "air_strokes": [],
+  "signals": {},
+  "note": "깊이 0 (공중) 줄이 없어 기준선을 뺄 수 없음",
+  "level_map": {}
+}

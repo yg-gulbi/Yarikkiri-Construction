@@ -1,0 +1,74 @@
+{
+  "run_id": "20261213_123043_s04_drag",
+  "test_id": "EXP-F06-FLAT",
+  "start": "2026-12-13T12:30:43.385+09:00",
+  "end": "2026-12-13T12:34:41.785+09:00",
+  "command": "/home/yg-gulbi/ws_cobot_pjt/C_1_project/ws_cobot_pjt/ws_cobot1/install/paving_flatten/lib/paving_flatten/drag_probe --ros-args -p floor_z:=6.2 -p floor_margin:=2.0 -p length_mm:=153.0 -p max_depth_mm:=11.21 -p depths:=[9.2, 9.2, 10.7, 10.7, 11.2, 11.2] -p starts_x:=[658.0, 360.0, 658.0, 360.0, 658.0, 360.0] -p lengths:=[153.0, -165.0, 153.0, -165.0, 153.0, -165.0] -p test_id:=EXP-F06-FLAT -p pause_between:=false -p x_end_min:=355.0 -p skip_mm:=10.0 -p labels:=[pass1_far_z12, pass1_near_z12, pass2_far_z10.5, pass2_near_z10.5, pass3_far_z10, pass3_near_z10]",
+  "git": {
+    "branch": "feat/part1-flatten",
+    "commit": "85b4f20b8dab0776b7420d2e7353923a3dc24d42",
+    "status_short": "M docs/parts/flatten/README.md\n M docs/parts/flatten/evidence/img/e13_fx_step_q3.png\n M docs/parts/flatten/evidence/img/e17_flatten_one_way.png\n?? docs/parts/flatten/scenarios/"
+  },
+  "config": {
+    "depths": [
+      9.2,
+      9.2,
+      10.7,
+      10.7,
+      11.2,
+      11.2
+    ],
+    "labels": [
+      "pass1_far_z12",
+      "pass1_near_z12",
+      "pass2_far_z10.5",
+      "pass2_near_z10.5",
+      "pass3_far_z10",
+      "pass3_near_z10"
+    ],
+    "starts_x": [
+      658.0,
+      360.0,
+      658.0,
+      360.0,
+      658.0,
+      360.0
+    ],
+    "lengths": [
+      153.0,
+      -165.0,
+      153.0,
+      -165.0,
+      153.0,
+      -165.0
+    ],
+    "end_skip_mm": 10.0,
+    "drag_gain_n_per_mm": 0.2,
+    "pause_between": false,
+    "length_mm": 153.0,
+    "vel_drag": 10.0,
+    "vel_z": 2.0,
+    "vel_move": 30.0,
+    "lift_mm": 10.0,
+    "force_max_n": 15.0,
+    "max_depth_mm": 11.21,
+    "x_end_min": 355.0,
+    "floor_z": 6.2,
+    "floor_margin": 2.0,
+    "skip_mm": 10.0,
+    "tare_s": 1.0,
+    "force_sign": 1,
+    "tcp_offset_y": -1.5,
+    "scraper": "현재 스크래퍼 (테이프 고정, k≈0.6 N/mm)",
+    "environment": "real (로봇이 움직임)"
+  },
+  "result": "ok",
+  "start_pose": [
+    657.95166015625,
+    -121.47325134277344,
+    21.124479293823242,
+    171.79676818847656,
+    179.01596069335938,
+    172.31500244140625
+  ]
+}

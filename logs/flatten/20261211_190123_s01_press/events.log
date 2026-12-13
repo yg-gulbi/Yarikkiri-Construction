@@ -1,0 +1,8 @@
+2026-12-11T19:01:23.251+09:00 INFO run start 20261211_190123_s01_press
+2026-12-11T19:01:25.004+09:00 WARN read_data_rt probe: no response
+2026-12-11T19:01:25.004+09:00 INFO collection path: fallback: get_joint_torque + get_external_torque + get_tool_force(tool)
+2026-12-11T19:01:28.811+09:00 WARN seq=101 call failures=1
+2026-12-11T19:01:29.334+09:00 WARN seq=102 call failures=1
+2026-12-11T19:01:30.011+09:00 INFO phase=press t_rel=5.006
+2026-12-11T19:01:33.023+09:00 INFO phase=release t_rel=8.018
+2026-12-11T19:01:40.028+09:00 INFO run end result=ok

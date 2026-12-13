@@ -1,0 +1,16 @@
+{
+  "run_id": "20261212_105629_evid_fig",
+  "test_id": "EVIDENCE",
+  "start": "2026-12-12T10:56:29.747+09:00",
+  "end": "2026-12-12T10:56:30.884+09:00",
+  "command": "docs/parts/flatten/evidence/make_figures.py",
+  "git": {
+    "branch": "feat/part1-flatten",
+    "commit": "76f851972291cc9d3b1f0d15566ce745306fb73b",
+    "status_short": "?? docs/parts/flatten/\n?? ws_cobot1/src/paving_flatten/"
+  },
+  "config": {
+    "out": "/home/yg-gulbi/ws_cobot_pjt/C_1_project/ws_cobot_pjt/docs/parts/flatten/evidence/img"
+  },
+  "result": "ok"
+}

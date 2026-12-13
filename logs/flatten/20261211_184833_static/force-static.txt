@@ -1,0 +1,379 @@
+waiting for service to become available...
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.87058073,  0.21624559, 12.2345451 , -0.31301722, -0.26248148,
+       -0.28190419]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.87058073,  0.21624559, 12.2345451 , -0.31301722, -0.26248148,
+       -0.28190419]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.90737313,  0.25783118, 12.25949131, -0.31704807, -0.26215214,
+       -0.28179279]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.89177816,  0.23287473, 12.25838267, -0.31794038, -0.26186395,
+       -0.28204969]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.85427283,  0.17485624,  4.40961666, -0.27292639,  0.00541489,
+       -0.28182778]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.97401496,  0.28085991,  0.93034778, -0.2790646 ,  0.10135752,
+       -0.28467885]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.83779515,  0.17175134,  0.76584207, -0.23378029,  0.05050043,
+       -0.28384915]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.85111269,  0.2244749 ,  0.81726685, -0.25730452,  0.0562443 ,
+       -0.28682813]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.81942841,  0.27256189,  0.75131152, -0.27610126,  0.04230484,
+       -0.28843865]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.81957697,  0.22184311,  0.76038497, -0.25734988,  0.04300762,
+       -0.28617564]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.84783431,  0.2120753 ,  0.75322426, -0.25338241,  0.056202  ,
+       -0.28891867]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.83059823,  0.23083054,  0.75909799, -0.25538513,  0.04851706,
+       -0.28182414]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.93752586,  0.24921785,  0.8098485 , -0.26455   ,  0.09005743,
+       -0.28387842]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.74952273,  0.22031801,  0.70640478, -0.25776666,  0.014951  ,
+       -0.29218596]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.86840209,  0.26858081,  0.77455435, -0.27828431,  0.06341892,
+       -0.29072651]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.82787889,  0.17378411,  0.74402298, -0.24152058,  0.0464457 ,
+       -0.29166526]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.83796626,  0.24066499,  0.75446343, -0.25995117,  0.05398177,
+       -0.28565478]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.86292156,  0.25107928,  0.78113333, -0.26788634,  0.06018125,
+       -0.29024348]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.82723693,  0.2078694 ,  0.72667027, -0.25045821,  0.04837318,
+       -0.2872881 ]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.83249266,  0.21509583,  0.76306533, -0.25432292,  0.04829896,
+       -0.28506377]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.83356619,  0.22735476,  0.75938485, -0.25936526,  0.0489065 ,
+       -0.28398585]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.81004376,  0.22160056,  0.76259745, -0.25444955,  0.03966784,
+       -0.28420654]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.86346583,  0.25781213,  0.77145979, -0.26883119,  0.06129596,
+       -0.28601083]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.84219865,  0.2284143 ,  0.79154398, -0.2601279 ,  0.05168033,
+       -0.28667149]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.8536826 ,  0.22129855,  0.77223228, -0.25446135,  0.0574946 ,
+       -0.28503302]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.89378136,  0.2429824 ,  0.80017655, -0.26517835,  0.07444839,
+       -0.28581464]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.82638719,  0.19032806,  0.74315299, -0.24214436,  0.04763755,
+       -0.28514743]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.89521346,  0.21317958,  0.80525113, -0.25098705,  0.07359397,
+       -0.28355244]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.86058397,  0.23035309,  0.76406216, -0.25920513,  0.06105123,
+       -0.28574738]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.83141421,  0.21214911,  0.73864098, -0.24976513,  0.049954  ,
+       -0.28386247]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.8090061 ,  0.23283321,  0.75243006, -0.26323813,  0.03732347,
+       -0.28385863]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.84341112,  0.22568512,  0.76667465, -0.2614435 ,  0.04931611,
+       -0.28389364]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.82552512,  0.24001664,  0.74592249, -0.26838666,  0.04565952,
+       -0.2849662 ]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.84962269,  0.25230322,  0.74457684, -0.27122244,  0.05538917,
+       -0.28301731]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.81186585,  0.15810041,  0.74210982, -0.23714662,  0.03845074,
+       -0.28553787]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.82815445,  0.23179802,  0.778139  , -0.26191273,  0.04956926,
+       -0.28278834]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.81386053,  0.24885208,  0.74039022, -0.26455644,  0.04263048,
+       -0.28355345]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.69613481,  0.16778394,  0.69785965, -0.23460589, -0.00485514,
+       -0.28629836]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.88195372,  0.29102761,  0.83222149, -0.28484148,  0.07072049,
+       -0.28459573]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.85191064,  0.23552666,  0.75408384, -0.26072907,  0.0568625 ,
+       -0.2839677 ]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.78194843,  0.18471385,  0.75595287, -0.24287811,  0.02649326,
+       -0.2839179 ]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.84797908,  0.26188815,  0.79774767, -0.27188587,  0.05455163,
+       -0.28403628]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.86635674,  0.24758712,  0.78249435, -0.26576144,  0.06293888,
+       -0.28386149]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.80492545,  0.18163197,  0.74094614, -0.24187118,  0.03670579,
+       -0.2845962 ]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.85371333,  0.22687517,  0.77088327, -0.2593365 ,  0.06020899,
+       -0.28572774]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.80623222,  0.25602227,  0.80215815, -0.26967508,  0.03743868,
+       -0.2836746 ]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.84502329,  0.22171499,  0.7768534 , -0.25426266,  0.05571536,
+       -0.28282529]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.83232296,  0.199076  ,  0.72762692, -0.25045398,  0.0506101 ,
+       -0.28569108]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.83221457,  0.25492334,  0.77089314, -0.27461728,  0.04776444,
+       -0.28620419]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.80813968,  0.2296845 ,  0.76463496, -0.26603672,  0.03933997,
+       -0.28478694]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.82272427,  0.22038832,  0.74763787, -0.26046926,  0.04345019,
+       -0.28437853]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.86736828,  0.24449698,  0.783907  , -0.26989928,  0.06065935,
+       -0.28349906]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.85287117,  0.2528629 ,  0.76915397, -0.27281553,  0.05329276,
+       -0.28771305]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.83469314,  0.23402458,  0.80223655, -0.26151723,  0.04509948,
+       -0.28738046]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.87167429,  0.25968052,  0.774139  , -0.26932094,  0.06170661,
+       -0.28826892]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.84177152,  0.21007265,  0.77448453, -0.25168586,  0.04824622,
+       -0.28789017]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.83999885,  0.21426234,  0.80092241, -0.25456664,  0.04992919,
+       -0.28284329]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.89634755,  0.28101336,  0.80482444, -0.27616671,  0.07281006,
+       -0.28520811]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.86354755,  0.23073285,  0.77594979, -0.25505245,  0.05918271,
+       -0.28328285]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.88370896,  0.20941773,  0.76469812, -0.24831954,  0.06698875,
+       -0.28700024]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.87673696,  0.25494615,  0.80473025, -0.27021843,  0.06318711,
+       -0.28371921]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.88904653,  0.27768293,  0.79343121, -0.2803545 ,  0.07479051,
+       -0.28627801]), success=True)
+
+requester: making request: dsr_msgs2.srv.GetToolForce_Request(ref=1)
+
+response:
+dsr_msgs2.srv.GetToolForce_Response(tool_force=array([-0.81568932,  0.24670023,  0.73645701, -0.26194307,  0.04538243,
+       -0.28579348]), success=True)
+

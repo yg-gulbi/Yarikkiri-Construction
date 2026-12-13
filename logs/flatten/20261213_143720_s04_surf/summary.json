@@ -1,0 +1,18 @@
+{
+  "points": [
+    {
+      "point": 1,
+      "x": 650.0,
+      "z_contact": null,
+      "z_contact_old": 14.43204116821289,
+      "above_floor_mm": null,
+      "stop_reason": "force 10.4",
+      "z_min": 11.484420776367188,
+      "dfz_max": 10.179960782681743,
+      "air_fz_sd": 0.11548209283504823,
+      "jw_dfz_max": 9.845842444315757
+    }
+  ],
+  "z_contact_mean": null,
+  "z_contact_range": null
+}

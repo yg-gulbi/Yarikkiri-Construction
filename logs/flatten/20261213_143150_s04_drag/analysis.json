@@ -1,0 +1,65 @@
+{
+  "bin_mm": 5.0,
+  "skip_mm": 10.0,
+  "end_skip_mm": 10.0,
+  "boundary_excluded_A": [
+    555.0,
+    575.0
+  ],
+  "strokes": {
+    "1": {
+      "seg": 565.0,
+      "x_first_sample": 564.965,
+      "x_last_sample": 489.976,
+      "depth": 10.7,
+      "label": "plan1_530-550to490-510_z10.5",
+      "z": 10.509236074270557,
+      "x_start": 564.9628,
+      "x_end": 489.976
+    },
+    "2": {
+      "seg": 480.0,
+      "x_first_sample": 479.916,
+      "x_last_sample": 389.979,
+      "depth": 10.7,
+      "label": "plan2_450-470to390-430_z10.5",
+      "z": 10.49381506849315,
+      "x_start": 479.9119285714286,
+      "x_end": 389.979
+    },
+    "3": {
+      "seg": 660.0,
+      "x_first_sample": 657.982,
+      "x_last_sample": 590.152,
+      "depth": 10.7,
+      "label": "plan3_630-650to590-610_z10.5",
+      "z": 10.515339491916858,
+      "x_start": 657.9852307692307,
+      "x_end": 590.152
+    },
+    "4": {
+      "seg": 660.0,
+      "x_first_sample": 657.98,
+      "x_last_sample": 365.656,
+      "depth": 10.2,
+      "label": "finish_pull_z11",
+      "z": 11.008364099949006,
+      "x_start": 657.9913714285715,
+      "x_end": 365.656
+    },
+    "5": {
+      "seg": 360.0,
+      "x_first_sample": 359.942,
+      "x_last_sample": 658.014,
+      "depth": 10.2,
+      "label": "finish_push_z11",
+      "z": 10.996410958904109,
+      "x_start": 359.9396527777778,
+      "x_end": 658.014
+    }
+  },
+  "air_strokes": [],
+  "signals": {},
+  "note": "깊이 0 (공중) 줄이 없어 기준선을 뺄 수 없음",
+  "level_map": {}
+}

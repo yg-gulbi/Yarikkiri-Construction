@@ -1,0 +1,6 @@
+2026-12-12T17:37:01.272+09:00 INFO run start 20261212_173701_s04_drag
+2026-12-12T17:37:04.023+09:00 INFO tool/tcp ok: 'Sk Weight', 'FLAT PLATE'
+2026-12-12T17:37:31.197+09:00 INFO [drag] 1/7 깊이 0.0 mm: R 평균 2.69 N σ 2.34 최대 7.15 y_c 85.13310756932962 · 당긴 뒤 기준값 변화 Fx +0.06 Fz -0.29
+2026-12-12T17:37:32.095+09:00 INFO user ready for stroke 2
+2026-12-12T17:38:02.585+09:00 ERROR read_data_rt 응답 없음
+2026-12-12T17:38:02.664+09:00 INFO run end result=error: read_data_rt 응답 없음

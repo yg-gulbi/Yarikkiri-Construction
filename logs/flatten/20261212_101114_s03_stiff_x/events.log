@@ -1,0 +1,4 @@
+2026-12-12T10:11:14.146+09:00 INFO run start 20261212_101114_s03_stiff_x
+2026-12-12T10:11:20.321+09:00 INFO start
+2026-12-12T10:11:25.341+09:00 ERROR move_line 실패
+2026-12-12T10:11:25.809+09:00 INFO run end result=error: move_line 실패

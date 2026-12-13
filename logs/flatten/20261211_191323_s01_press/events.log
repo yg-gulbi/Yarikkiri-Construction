@@ -1,0 +1,9 @@
+2026-12-11T19:13:23.937+09:00 INFO run start 20261211_191323_s01_press
+2026-12-11T19:13:25.716+09:00 INFO read_data_rt probe 1/3: ok
+2026-12-11T19:13:25.717+09:00 INFO collection path: A: read_data_rt + get_tool_force(tool)
+2026-12-11T19:13:30.010+09:00 WARN seq=114 call failures=1
+2026-12-11T19:13:30.531+09:00 WARN seq=115 call failures=1
+2026-12-11T19:13:31.056+09:00 WARN seq=116 call failures=1
+2026-12-11T19:13:31.057+09:00 INFO phase=press t_rel=5.338
+2026-12-11T19:13:33.750+09:00 INFO phase=release t_rel=8.031
+2026-12-11T19:13:40.758+09:00 INFO run end result=ok

@@ -1,0 +1,18 @@
+push=0
+(0, 'safety:stroke 11 힘 한계 45.7 N at x=544.4', 5.06, 4.74, 1, 11) last-map-err None
+(1, 'stuck', 4.24, 4.36, 1, 10) last-map-err 1.44
+(2, 'done', 3.71, 3.72, 1, 9) last-map-err 1.28
+(3, 'stuck', 6.64, 6.61, 1, 14) last-map-err 1.75
+(4, 'done', 2.34, 2.48, 1, 13) last-map-err 1.13
+(5, 'done', 1.54, 1.61, 1, 10) last-map-err 1.37
+(6, 'done', 2.51, 2.49, 1, 16) last-map-err 0.39
+(7, 'done', 3.8, 3.36, 3, 60) last-map-err 1.5
+push=1
+(0, 'done', 5.06, 2.92, 2, 16) last-map-err 2.48
+(1, 'done', 4.24, 3.6, 2, 17) last-map-err 6.04
+(2, 'done', 3.71, 3.72, 1, 9) last-map-err 1.28
+(3, 'done', 6.64, 1.83, 4, 55) last-map-err 1.96
+(4, 'done', 2.34, 2.48, 1, 13) last-map-err 1.13
+(5, 'done', 1.54, 1.61, 1, 10) last-map-err 1.37
+(6, 'done', 2.51, 2.49, 1, 16) last-map-err 0.39
+(7, 'done', 3.8, 3.37, 3, 58) last-map-err 3.72

@@ -1,0 +1,3 @@
+2026-12-12T11:47:12.505+09:00 INFO run start 20261212_114712_s04_drag
+2026-12-12T11:47:47.531+09:00 ERROR read_data_rt 응답 없음
+2026-12-12T11:47:47.603+09:00 INFO run end result=error: read_data_rt 응답 없음

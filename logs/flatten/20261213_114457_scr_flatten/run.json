@@ -1,0 +1,116 @@
+{
+  "run_id": "20261213_114457_scr_flatten",
+  "test_id": "EXP-F06-SCR",
+  "start": "2026-12-13T11:44:57.605+09:00",
+  "end": "2026-12-13T11:57:03.734+09:00",
+  "command": "/home/yg-gulbi/ws_cobot_pjt/C_1_project/ws_cobot_pjt/ws_cobot1/install/paving_flatten/lib/paving_flatten/scraper_pick --ros-args -p action:=flatten",
+  "git": {
+    "branch": "feat/part1-flatten",
+    "commit": "4d4d369e9bb96244ae1e5cf8cd6c3023cfaadc23",
+    "status_short": ""
+  },
+  "config": {
+    "mode": "flatten",
+    "pick_x": 504.96,
+    "pick_y": -226.99,
+    "pick_z": 7.5,
+    "pick_a": 171.8,
+    "pick_b": 179.02,
+    "pick_c": 172.32,
+    "approach_dz": 70.0,
+    "lift_dz": 70.0,
+    "travel_z": 80.0,
+    "move_vel": 60.0,
+    "empty_vel": 150.0,
+    "down_vel": 10.0,
+    "mode_settle": 1.0,
+    "grip_settle": 1.5,
+    "hold_time": 2.0,
+    "close_do": 1,
+    "open_do": 3,
+    "repeat": 3,
+    "tcp_name": "FLAT PLATE",
+    "tool_empty": "Tool Weight",
+    "tool_held": "Sk Weight",
+    "start_x": 620.0,
+    "start_y": -121.5,
+    "start_z": 21.2,
+    "start_slow_dz": 30.0,
+    "action": "flatten",
+    "surface_args": "-p xs:=\"[610.0, 590.0, 545.0, 525.0]\"",
+    "flat_xs": [
+      645.0,
+      615.0,
+      585.0,
+      545.0,
+      505.0,
+      465.0,
+      425.0,
+      385.0
+    ],
+    "flat_far_x": 658.0,
+    "flat_mid_x": 515.0,
+    "flat_overlap": 20.0,
+    "flat_end_x": 365.0,
+    "flat_passes": 3,
+    "flat_step": 1.0,
+    "flat_offset": 0.0,
+    "sweep_z": [
+      18.2
+    ],
+    "sweep_far_x": 658.0,
+    "sweep_end_x": 365.0,
+    "floor_z": 6.2,
+    "floor_margin": 2.0,
+    "drag_args": "-p floor_z:=6.2 -p max_depth_mm:=11.3 -p length_mm:=100.0 -p depths:=\"[0.0, 10.2, 11.2, 10.2, 11.2, 10.2, 11.2]\"",
+    "pause_at_start": true,
+    "run_drag": true,
+    "return_scraper": true,
+    "log_root": "~/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten",
+    "robot_id": "dsr01"
+  },
+  "result": "ok",
+  "flatten": {
+    "before": {
+      "n": 8,
+      "z": [
+        15.408077239990234,
+        9.87975788116455,
+        12.841157913208008,
+        10.203672409057617,
+        9.645780563354492,
+        13.565467834472656,
+        9.816303253173828,
+        14.826842308044434
+      ],
+      "mean": 12.023382425308228,
+      "min": 9.645780563354492,
+      "max": 15.408077239990234,
+      "sd": 2.258123952420112
+    },
+    "target": 12.023382425308228,
+    "passes_z": [
+      14.02,
+      13.02,
+      12.02
+    ],
+    "drag_dir": "/home/yg-gulbi/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten/20261213_114947_s04_drag",
+    "after": {
+      "n": 8,
+      "z": [
+        12.30553913116455,
+        10.102561950683594,
+        10.088200569152832,
+        11.703803062438965,
+        10.462238311767578,
+        10.189897537231445,
+        9.588214874267578,
+        9.627395629882812
+      ],
+      "mean": 10.50848138332367,
+      "min": 9.588214874267578,
+      "max": 12.30553913116455,
+      "sd": 0.9169551280908922
+    }
+  }
+}

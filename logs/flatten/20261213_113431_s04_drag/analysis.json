@@ -1,0 +1,44 @@
+{
+  "bin_mm": 5.0,
+  "skip_mm": 20.0,
+  "end_skip_mm": 10.0,
+  "boundary_excluded_A": [
+    555.0,
+    575.0
+  ],
+  "strokes": {
+    "1": {
+      "seg": 660.0,
+      "x_first_sample": 657.985,
+      "x_last_sample": 384.396,
+      "depth": 6.89,
+      "label": "pass1_z14.31",
+      "z": 14.254328530259366,
+      "x_start": 657.9538205128205,
+      "x_end": 384.396
+    },
+    "2": {
+      "seg": 660.0,
+      "x_first_sample": 657.94,
+      "x_last_sample": 371.967,
+      "depth": 7.89,
+      "label": "pass2_z13.31",
+      "z": 13.248094880546075,
+      "x_start": 657.9814,
+      "x_end": 371.967
+    },
+    "3": {
+      "seg": 660.0,
+      "x_first_sample": 657.945,
+      "x_last_sample": 377.62,
+      "depth": 8.89,
+      "label": "pass3_z12.31",
+      "z": 12.24966004765687,
+      "x_start": 657.973425,
+      "x_end": 377.62
+    }
+  },
+  "air_strokes": [],
+  "signals": {},
+  "note": "깊이 0 (공중) 줄이 없어 기준선을 뺄 수 없음"
+}

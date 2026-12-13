@@ -1,0 +1,5 @@
+probe 20.0 cell |err| mean 1.71 max 3.07 bias -1.65
+probe 40.0 cell |err| mean 1.5 max 2.62 bias -1.43
+probe 60.0 cell |err| mean 1.31 max 2.71 bias -1.24
+
+[exited with code 0]

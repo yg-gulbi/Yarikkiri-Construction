@@ -1,0 +1,95 @@
+{
+  "bin_mm": 5.0,
+  "skip_mm": 10.0,
+  "end_skip_mm": 10.0,
+  "boundary_excluded_A": [
+    555.0,
+    575.0
+  ],
+  "strokes": {
+    "1": {
+      "seg": 660.0,
+      "x_first_sample": 641.692,
+      "x_last_sample": 558.71,
+      "depth": 7.71,
+      "label": "pass1_seg1_z13.49",
+      "z": 13.438294985250737,
+      "x_start": 657.9539245283019,
+      "x_end": 558.71
+    },
+    "2": {
+      "seg": 560.0,
+      "x_first_sample": 553.76,
+      "x_last_sample": 459.231,
+      "depth": 7.71,
+      "label": "pass1_seg2_z13.49",
+      "z": 13.433299196787148,
+      "x_start": 558.696,
+      "x_end": 459.231
+    },
+    "3": {
+      "seg": 460.0,
+      "x_first_sample": 459.206,
+      "x_last_sample": 359.943,
+      "depth": 7.71,
+      "label": "pass1_seg3_z13.49",
+      "z": 13.411191637630662,
+      "x_start": 459.28843,
+      "x_end": 359.943
+    },
+    "4": {
+      "seg": 660.0,
+      "x_first_sample": 657.984,
+      "x_last_sample": 576.054,
+      "depth": 9.21,
+      "label": "pass2_seg1_z11.99",
+      "z": 11.939791469194313,
+      "x_start": 658.0267912087912,
+      "x_end": 576.054
+    },
+    "5": {
+      "seg": 560.0,
+      "x_first_sample": 558.644,
+      "x_last_sample": 459.187,
+      "depth": 9.21,
+      "label": "pass2_seg2_z11.99",
+      "z": 11.922981176470588,
+      "x_start": 558.6891071428571,
+      "x_end": 459.187
+    },
+    "6": {
+      "seg": 460.0,
+      "x_first_sample": 459.211,
+      "x_last_sample": 370.028,
+      "depth": 9.21,
+      "label": "pass2_seg3_z11.99",
+      "z": 11.929873287671233,
+      "x_start": 459.28957142857143,
+      "x_end": 370.028
+    },
+    "7": {
+      "seg": 505.0,
+      "x_first_sample": 506.968,
+      "x_last_sample": 360.017,
+      "depth": 9.71,
+      "label": "pass3_out_near_z11.49",
+      "z": 11.420058015267175,
+      "x_start": 506.9802,
+      "x_end": 360.017
+    },
+    "8": {
+      "seg": 505.0,
+      "x_first_sample": 506.965,
+      "x_last_sample": 658.078,
+      "depth": 9.71,
+      "label": "pass3_out_far_z11.49",
+      "z": 11.4194825,
+      "x_start": 506.9216525423729,
+      "x_end": 658.078
+    }
+  },
+  "air_strokes": [],
+  "signals": {},
+  "note": "깊이 0 (공중) 줄이 없어 기준선을 뺄 수 없음",
+  "level_map": {}
+}

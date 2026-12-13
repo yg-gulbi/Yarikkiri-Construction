@@ -1,0 +1,47 @@
+{
+  "run_id": "20261213_133702_s04_surf",
+  "test_id": "EXP-F06-SURF",
+  "start": "2026-12-13T13:37:02.242+09:00",
+  "end": "2026-12-13T13:37:16.733+09:00",
+  "command": "/home/yg-gulbi/ws_cobot_pjt/C_1_project/ws_cobot_pjt/ws_cobot1/install/paving_flatten/lib/paving_flatten/surface_probe --ros-args -p xs:=[630.0, 610.0, 590.0, 550.0, 530.0, 510.0, 490.0, 470.0, 450.0, 430.0, 410.0, 390.0, 370.0] -p floor_z:=6.2",
+  "git": {
+    "branch": "feat/part1-flatten",
+    "commit": "6cf4b14f1b25d2e1bd3ae70f67df694768fa8229",
+    "status_short": "M docs/parts/flatten/README.md\n M docs/parts/flatten/evidence/img/e13_fx_step_q3.png\n M docs/parts/flatten/evidence/img/e17_flatten_one_way.png\n?? docs/parts/flatten/scenarios/"
+  },
+  "config": {
+    "xs": [
+      630.0,
+      610.0,
+      590.0,
+      550.0,
+      530.0,
+      510.0,
+      490.0,
+      470.0,
+      450.0,
+      430.0,
+      410.0,
+      390.0,
+      370.0
+    ],
+    "vel": 1.0,
+    "air_mm": 2.0,
+    "thr_n": 0.5,
+    "n_hit": 5,
+    "stop_n": 1.0,
+    "force_max_n": 10.0,
+    "floor_z": 6.2,
+    "floor_margin": 1.0,
+    "vel_move": 20.0
+  },
+  "result": "user_stop",
+  "start_pose": [
+    619.9736328125,
+    -121.48062133789062,
+    21.190767288208008,
+    171.78858947753906,
+    179.01710510253906,
+    172.30714416503906
+  ]
+}

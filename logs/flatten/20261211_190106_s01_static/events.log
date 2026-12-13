@@ -1,0 +1,5 @@
+2026-12-11T19:01:06.132+09:00 INFO run start 20261211_190106_s01_static
+2026-12-11T19:01:07.581+09:00 INFO read_data_rt probe: ok
+2026-12-11T19:01:07.582+09:00 INFO collection path: A: read_data_rt + get_tool_force(tool)
+2026-12-11T19:01:18.907+09:00 WARN seq=438 call failures=1
+2026-12-11T19:01:22.596+09:00 INFO run end result=ok

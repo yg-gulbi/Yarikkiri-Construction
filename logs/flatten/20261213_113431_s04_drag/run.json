@@ -1,0 +1,54 @@
+{
+  "run_id": "20261213_113431_s04_drag",
+  "test_id": "EXP-F06-FLAT",
+  "start": "2026-12-13T11:34:31.403+09:00",
+  "end": "2026-12-13T11:37:18.988+09:00",
+  "command": "/home/yg-gulbi/ws_cobot_pjt/C_1_project/ws_cobot_pjt/ws_cobot1/install/paving_flatten/lib/paving_flatten/drag_probe --ros-args -p floor_z:=6.2 -p floor_margin:=2.0 -p length_mm:=286.0 -p max_depth_mm:=8.90 -p depths:=[6.89, 7.89, 8.89] -p test_id:=EXP-F06-FLAT -p pause_between:=false -p x_end_min:=360.0 -p labels:=[pass1_z14.31, pass2_z13.31, pass3_z12.31]",
+  "git": {
+    "branch": "feat/part1-flatten",
+    "commit": "3018588a130b4620cd71376b23ec3d310a11f954",
+    "status_short": ""
+  },
+  "config": {
+    "depths": [
+      6.89,
+      7.89,
+      8.89
+    ],
+    "labels": [
+      "pass1_z14.31",
+      "pass2_z13.31",
+      "pass3_z12.31"
+    ],
+    "starts_x": [],
+    "lengths": [],
+    "end_skip_mm": 10.0,
+    "drag_gain_n_per_mm": 0.2,
+    "pause_between": false,
+    "length_mm": 286.0,
+    "vel_drag": 10.0,
+    "vel_z": 2.0,
+    "vel_move": 30.0,
+    "lift_mm": 10.0,
+    "force_max_n": 15.0,
+    "max_depth_mm": 8.9,
+    "x_end_min": 360.0,
+    "floor_z": 6.2,
+    "floor_margin": 2.0,
+    "skip_mm": 20.0,
+    "tare_s": 1.0,
+    "force_sign": 1,
+    "tcp_offset_y": -1.5,
+    "scraper": "현재 스크래퍼 (테이프 고정, k≈0.6 N/mm)",
+    "environment": "real (로봇이 움직임)"
+  },
+  "result": "ok",
+  "start_pose": [
+    657.9569702148438,
+    -121.47425842285156,
+    21.13032341003418,
+    171.7912139892578,
+    179.01690673828125,
+    172.30966186523438
+  ]
+}

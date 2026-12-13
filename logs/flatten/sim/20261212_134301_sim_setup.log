@@ -1,0 +1,58 @@
+start 2026-12-12T13:43:01+09:00 (가상 로봇 dsr_sim 전용 설정, 실제 로봇과 무관)
+waiting for service to become available...
+requester: making request: dsr_msgs2.srv.ConfigCreateTcp_Request(name='FLAT PLATE', pos=array([  0. ,   0. , 453.5,   0. ,   0. ,   0. ]))
+
+response:
+dsr_msgs2.srv.ConfigCreateTcp_Response(success=False)
+
+waiting for service to become available...
+requester: making request: dsr_msgs2.srv.ConfigCreateTool_Request(name='GripperDA_v1', weight=1.0, cog=array([ 0.,  0., 80.]), inertia=array([0., 0., 0., 0., 0., 0.]))
+
+response:
+dsr_msgs2.srv.ConfigCreateTool_Response(success=False)
+
+waiting for service to become available...
+requester: making request: dsr_msgs2.srv.ConfigCreateTool_Request(name='Sk Weight', weight=1.5, cog=array([  0.,   0., 150.]), inertia=array([0., 0., 0., 0., 0., 0.]))
+
+response:
+dsr_msgs2.srv.ConfigCreateTool_Response(success=False)
+
+waiting for service to become available...
+requester: making request: dsr_msgs2.srv.MoveJoint_Request(pos=array([ 0.,  0., 90.,  0., 90.,  0.]), vel=30.0, acc=30.0, time=0.0, radius=0.0, mode=0, blend_type=0, sync_type=0)
+
+response:
+dsr_msgs2.srv.MoveJoint_Response(success=True)
+
+end 2026-12-12T13:43:11+09:00
+--- retry 2026-12-12T13:43:50+09:00: manual 모드에서 등록
+
+
+
+
+
+
+end 2026-12-12T13:43:59+09:00
+--- retry2 2026-12-12T13:44:18+09:00
+dsr_msgs2.srv.SetRobotMode_Response(success=True)
+dsr_msgs2.srv.GetRobotMode_Response(robot_mode=0, success=True)
+dsr_msgs2.srv.ConfigCreateTcp_Response(success=True)
+dsr_msgs2.srv.ConfigCreateTcp_Response(success=True)
+dsr_msgs2.srv.ConfigCreateTool_Response(success=True)
+dsr_msgs2.srv.SetRobotMode_Response(success=True)
+end 2026-12-12T13:44:29+09:00
+--- retry3 2026-12-12T13:44:38+09:00
+dsr_msgs2.srv.SetRobotMode_Response(success=True)
+dsr_msgs2.srv.ConfigCreateTool_Response(success=True)
+dsr_msgs2.srv.SetRobotMode_Response(success=True)
+dsr_msgs2.srv.SetCurrentTcp_Response(success=False)
+dsr_msgs2.srv.GetCurrentTcp_Response(info='', success=True)
+dsr_msgs2.srv.SetCurrentTool_Response(success=False)
+dsr_msgs2.srv.GetCurrentTool_Response(info='', success=True)
+end 2026-12-12T13:44:47+09:00
+--- sim TCP 보정 2026-12-12T13:52:46+09:00: 시뮬레이터 z = 실제 z − 102.5 (같은 관절 각도, FK 비교) → 가상 FLAT PLATE 를 351 mm 로
+dsr_msgs2.srv.SetRobotMode_Response(success=True)
+dsr_msgs2.srv.ConfigDeleteTcp_Response(success=True)
+dsr_msgs2.srv.ConfigCreateTcp_Response(success=True)
+dsr_msgs2.srv.SetCurrentTcp_Response(success=True)
+dsr_msgs2.srv.SetRobotMode_Response(success=True)
+end 2026-12-12T13:52:54+09:00

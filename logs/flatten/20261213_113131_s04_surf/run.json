@@ -1,0 +1,42 @@
+{
+  "run_id": "20261213_113131_s04_surf",
+  "test_id": "EXP-F06-SURF",
+  "start": "2026-12-13T11:31:31.787+09:00",
+  "end": "2026-12-13T11:34:25.905+09:00",
+  "command": "/home/yg-gulbi/ws_cobot_pjt/C_1_project/ws_cobot_pjt/ws_cobot1/install/paving_flatten/lib/paving_flatten/surface_probe --ros-args -p xs:=[645.0, 615.0, 585.0, 545.0, 505.0, 465.0, 425.0, 385.0] -p floor_z:=6.2",
+  "git": {
+    "branch": "feat/part1-flatten",
+    "commit": "3018588a130b4620cd71376b23ec3d310a11f954",
+    "status_short": ""
+  },
+  "config": {
+    "xs": [
+      645.0,
+      615.0,
+      585.0,
+      545.0,
+      505.0,
+      465.0,
+      425.0,
+      385.0
+    ],
+    "vel": 1.0,
+    "air_mm": 2.0,
+    "thr_n": 0.5,
+    "n_hit": 5,
+    "stop_n": 2.0,
+    "force_max_n": 10.0,
+    "floor_z": 6.2,
+    "floor_margin": 1.0,
+    "vel_move": 20.0
+  },
+  "result": "ok",
+  "start_pose": [
+    620.0038452148438,
+    -121.501220703125,
+    21.20458984375,
+    171.8007049560547,
+    179.02061462402344,
+    172.32081604003906
+  ]
+}

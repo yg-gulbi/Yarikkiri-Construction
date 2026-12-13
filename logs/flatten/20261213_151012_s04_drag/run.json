@@ -1,0 +1,51 @@
+{
+  "run_id": "20261213_151012_s04_drag",
+  "test_id": "EXP-F06-SWEEP",
+  "start": "2026-12-13T15:10:12.121+09:00",
+  "end": "2026-12-13T15:11:03.304+09:00",
+  "command": "/home/yg-gulbi/ws_cobot_pjt/C_1_project/ws_cobot_pjt/ws_cobot1/install/paving_flatten/lib/paving_flatten/drag_probe --ros-args -p floor_z:=6.2 -p floor_margin:=2.0 -p length_mm:=135.0 -p max_depth_mm:=3.01 -p depths:=[3.0] -p test_id:=EXP-F06-SWEEP -p pause_between:=false -p labels:=[sweep_z18.2]",
+  "git": {
+    "branch": "feat/part1-flatten",
+    "commit": "69acb27cd884687a5df3720d2614a473650ab410",
+    "status_short": "M docs/parts/flatten/README.md\n M docs/parts/flatten/evidence/img/e13_fx_step_q3.png\n M docs/parts/flatten/evidence/img/e17_flatten_one_way.png\n M ws_cobot1/src/paving_flatten/paving_flatten/drag_probe.py\n M ws_cobot1/src/paving_flatten/paving_flatten/scraper_pick.py\n M ws_cobot1/src/paving_flatten/paving_flatten/surface_probe.py\n?? docs/parts/flatten/scenarios/"
+  },
+  "config": {
+    "depths": [
+      3.0
+    ],
+    "labels": [
+      "sweep_z18.2"
+    ],
+    "starts_x": [],
+    "lengths": [],
+    "end_skip_mm": 10.0,
+    "drag_gain_n_per_mm": 0.2,
+    "pause_between": false,
+    "length_mm": 135.0,
+    "vel_drag": 10.0,
+    "vel_z": 2.0,
+    "vel_air_z": 15.0,
+    "vel_move": 50.0,
+    "lift_mm": 10.0,
+    "force_max_n": 20.0,
+    "max_depth_mm": 3.01,
+    "x_end_min": 490.0,
+    "floor_z": 6.2,
+    "floor_margin": 2.0,
+    "skip_mm": 20.0,
+    "tare_s": 1.0,
+    "force_sign": 1,
+    "tcp_offset_y": -1.5,
+    "scraper": "현재 스크래퍼 (테이프 고정, k≈0.6 N/mm)",
+    "environment": "real (로봇이 움직임)"
+  },
+  "result": "ok",
+  "start_pose": [
+    654.9992065429688,
+    -121.50067901611328,
+    21.199682235717773,
+    171.80206298828125,
+    179.02000427246094,
+    172.3220977783203
+  ]
+}

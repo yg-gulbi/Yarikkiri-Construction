@@ -1,0 +1,6 @@
+target 509.96,-226.99,120.0 ret 0 0.7s now [509.4, -226.7, 79.4] J [np.float64(-24.4), np.float64(38.5), np.float64(19.0), np.float64(-0.3), np.float64(123.3), np.float64(-24.0)]
+target 509.96,-226.99,150.0 ret 0 0.7s now [509.4, -226.7, 79.4] J [np.float64(-24.4), np.float64(38.5), np.float64(19.0), np.float64(-0.3), np.float64(123.3), np.float64(-24.0)]
+target 509.96,-226.99,180.0 ret 0 0.7s now [509.4, -226.7, 79.4] J [np.float64(-24.4), np.float64(38.5), np.float64(19.0), np.float64(-0.3), np.float64(123.3), np.float64(-24.0)]
+target 509.96,-226.99,200.0 ret 0 0.7s now [509.4, -226.7, 79.4] J [np.float64(-24.4), np.float64(38.5), np.float64(19.0), np.float64(-0.3), np.float64(123.3), np.float64(-24.0)]
+target 659.0,-136.0,150.0 ret 0 0.7s now [509.4, -226.7, 79.4] J [np.float64(-24.4), np.float64(38.5), np.float64(19.0), np.float64(-0.3), np.float64(123.3), np.float64(-24.0)]
+target 659.0,-136.0,200.0 ret 0 0.7s now [509.4, -226.7, 79.4] J [np.float64(-24.4), np.float64(38.5), np.float64(19.0), np.float64(-0.3), np.float64(123.3), np.float64(-24.0)]

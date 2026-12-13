@@ -1,0 +1,21 @@
+2026-12-11T21:23:21.173+09:00 INFO run start 20261211_212321_s04_sim
+2026-12-11T21:23:56.012+09:00 INFO cmd {'cmd': 'floor'}
+2026-12-11T21:23:56.518+09:00 INFO floor z=49.80 at (372.1, -136.3)
+2026-12-11T21:23:56.518+09:00 INFO job floor result=ok
+2026-12-11T21:23:59.024+09:00 INFO cmd {'cmd': 'auto'}
+2026-12-11T21:23:59.026+09:00 INFO stroke 1 probe14r0 x 410.2→390.2 z=63.80 yaw=0.0
+2026-12-11T21:23:59.195+09:00 INFO stroke 2 probe14r1 x 486.4→466.4 z=63.80 yaw=0.0
+2026-12-11T21:23:59.394+09:00 INFO stroke 3 probe14r2 x 562.6→542.6 z=63.80 yaw=0.0
+2026-12-11T21:23:59.590+09:00 INFO stroke 4 probe14r3 x 638.8→618.8 z=63.80 yaw=0.0
+2026-12-11T21:23:59.786+09:00 INFO stroke 5 probe12r0 x 410.2→390.2 z=61.80 yaw=0.0
+2026-12-11T21:24:00.038+09:00 INFO stroke 6 probe12r3 x 638.8→618.8 z=61.80 yaw=0.0
+2026-12-11T21:24:00.314+09:00 INFO stroke 7 probe10r0 x 410.2→390.2 z=59.80 yaw=0.0
+2026-12-11T21:24:00.579+09:00 INFO stroke 8 probe10r3 x 638.8→618.8 z=59.80 yaw=0.0
+2026-12-11T21:24:00.861+09:00 INFO stroke 9 probe8r3 x 638.8→618.8 z=57.80 yaw=0.0
+2026-12-11T21:24:01.045+09:00 INFO map target=62.55 flatness=3.15 short=False
+2026-12-11T21:24:01.045+09:00 INFO plan 2 moves, blocked rows []
+2026-12-11T21:24:01.046+09:00 INFO stroke 10 strike0 x 514.5→372.1 z=62.55 yaw=0.0
+2026-12-11T21:24:01.666+09:00 INFO stroke 11 strike1 x 590.7→372.1 z=62.55 yaw=0.0
+2026-12-11T21:24:02.508+09:00 WARN stopped: stroke 11 힘 한계 31.1 N at x=375.0
+2026-12-11T21:24:02.508+09:00 INFO job auto result=stopped: stroke 11 힘 한계 31.1 N at x=375.0
+2026-12-11T21:24:48.814+09:00 INFO run end result=ok

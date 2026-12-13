@@ -1,0 +1,10 @@
+2026-12-12T10:56:29.759+09:00 INFO run start 20261212_105629_evid_fig
+2026-12-12T10:56:29.930+09:00 INFO e1 -> e1_rate_noise.png
+2026-12-12T10:56:30.209+09:00 INFO e2 -> e2_force_sign.png
+2026-12-12T10:56:30.384+09:00 INFO e3 -> e3_edge_push_yc.png
+2026-12-12T10:56:30.464+09:00 INFO e4 -> e4_static_repeat.png
+2026-12-12T10:56:30.554+09:00 INFO e5 -> e5_stiffness.png
+2026-12-12T10:56:30.664+09:00 INFO e6 -> e6_invalid_runs.png
+2026-12-12T10:56:30.814+09:00 INFO e7 -> e7_return_offset.png
+2026-12-12T10:56:30.884+09:00 INFO e8 -> e8_sim_map.png
+2026-12-12T10:56:30.884+09:00 INFO run end result=ok

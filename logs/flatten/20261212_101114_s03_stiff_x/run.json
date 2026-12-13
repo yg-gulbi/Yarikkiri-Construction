@@ -1,0 +1,36 @@
+{
+  "run_id": "20261212_101114_s03_stiff_x",
+  "test_id": "EXP-F06-07-x",
+  "start": "2026-12-12T10:11:14.128+09:00",
+  "end": "2026-12-12T10:11:25.808+09:00",
+  "command": "/home/yg-gulbi/ws_cobot_pjt/C_1_project/ws_cobot_pjt/ws_cobot1/install/paving_flatten/lib/paving_flatten/stiffness_probe --ros-args -p axis:=x -p test_id:=EXP-F06-07-x",
+  "git": {
+    "branch": "feat/part1-flatten",
+    "commit": "76f851972291cc9d3b1f0d15566ce745306fb73b",
+    "status_short": "?? docs/parts/flatten/\n?? ws_cobot1/src/paving_flatten/"
+  },
+  "config": {
+    "axis": "x",
+    "direction": -1,
+    "step_mm": 0.5,
+    "settle_s": 1.0,
+    "hold_s": 2.0,
+    "force_max_n": 10.0,
+    "post_contact_mm": 4.0,
+    "max_travel_mm": 8.0,
+    "contact_n": 0.5,
+    "vel_mm_s": 2.0,
+    "force_sign": 1.0,
+    "prefix": "/dsr01/dsr_controller2",
+    "environment": "real (로봇이 움직임)"
+  },
+  "result": "error: move_line 실패",
+  "start_pose": [
+    313.521240234375,
+    -102.89346313476562,
+    42.62995147705078,
+    32.5085563659668,
+    179.96173095703125,
+    33.01691818237305
+  ]
+}

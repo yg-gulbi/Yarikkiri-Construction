@@ -1,0 +1,33 @@
+{
+  "bin_mm": 5.0,
+  "skip_mm": 20.0,
+  "end_skip_mm": 10.0,
+  "boundary_excluded_A": [
+    555.0,
+    575.0
+  ],
+  "strokes": {
+    "1": {
+      "x_first_sample": 620.002,
+      "x_last_sample": 520.004,
+      "depth": 0.0,
+      "label": "air",
+      "z": 21.196616231086658,
+      "x_start": 620.002,
+      "x_end": 520.004
+    }
+  },
+  "air_strokes": [
+    1
+  ],
+  "signals": {
+    "A": {
+      "strokes": {},
+      "by_depth": {}
+    },
+    "B": {
+      "strokes": {},
+      "by_depth": {}
+    }
+  }
+}

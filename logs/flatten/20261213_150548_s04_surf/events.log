@@ -1,0 +1,2 @@
+2026-12-13T15:05:48.652+09:00 INFO run start 20261213_150548_s04_surf
+2026-12-13T15:05:50.302+09:00 INFO run end result=error: 툴/TCP 불일치: 현재 툴 'Tool Weight', TCP 'FLAT PLATE' — 필요 툴 'Sk Weight', TCP 'FLAT PLATE'. 펜던트에서 선택

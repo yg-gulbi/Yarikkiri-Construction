@@ -1,0 +1,26 @@
+2026-12-12T10:30:21.317+09:00 INFO run start 20261212_103021_s03_stiff_x
+2026-12-12T10:30:27.473+09:00 INFO start
+2026-12-12T10:30:34.522+09:00 INFO step 1 travel 0.50 actual 0.527 resist 0.839
+2026-12-12T10:30:38.121+09:00 INFO step 2 travel 1.00 actual 1.020 resist 0.920
+2026-12-12T10:30:41.714+09:00 INFO step 3 travel 1.50 actual 1.514 resist 1.250
+2026-12-12T10:30:45.318+09:00 INFO step 4 travel 2.00 actual 2.039 resist 1.159
+2026-12-12T10:30:48.915+09:00 INFO step 5 travel 2.50 actual 2.539 resist 1.030
+2026-12-12T10:30:52.507+09:00 INFO step 6 travel 3.00 actual 3.030 resist 1.139
+2026-12-12T10:30:56.098+09:00 INFO step 7 travel 3.50 actual 3.541 resist 1.172
+2026-12-12T10:30:59.685+09:00 INFO step 8 travel 4.00 actual 4.042 resist 1.381
+2026-12-12T10:31:03.300+09:00 INFO step 9 travel 4.50 actual 4.539 resist 1.494
+2026-12-12T10:31:06.886+09:00 INFO step 10 travel 5.00 actual 5.039 resist 1.518
+2026-12-12T10:31:10.576+09:00 INFO step 11 travel 5.50 actual 5.544 resist 1.417
+2026-12-12T10:31:14.167+09:00 INFO step 12 travel 6.00 actual 6.028 resist 1.985
+2026-12-12T10:31:17.753+09:00 INFO step 13 travel 6.50 actual 6.532 resist 2.023
+2026-12-12T10:31:21.343+09:00 INFO step 14 travel 7.00 actual 7.021 resist 1.899
+2026-12-12T10:31:24.928+09:00 INFO step 15 travel 7.50 actual 7.514 resist 2.193
+2026-12-12T10:31:28.520+09:00 INFO step 16 travel 8.00 actual 8.011 resist 2.170
+2026-12-12T10:31:32.114+09:00 INFO step 17 travel 8.50 actual 8.537 resist 2.665
+2026-12-12T10:31:35.693+09:00 INFO step 18 travel 9.00 actual 9.015 resist 2.822
+2026-12-12T10:31:39.283+09:00 INFO step 19 travel 9.50 actual 9.534 resist 3.134
+2026-12-12T10:31:42.873+09:00 INFO step 20 travel 10.00 actual 10.016 resist 3.341
+2026-12-12T10:31:46.464+09:00 INFO step 21 travel 10.50 actual 10.527 resist 3.745
+2026-12-12T10:31:50.058+09:00 INFO step 22 travel 11.00 actual 11.033 resist 4.087
+2026-12-12T10:31:50.058+09:00 INFO stop reason post_contact
+2026-12-12T10:31:59.895+09:00 INFO run end result=ok

@@ -1,0 +1,50 @@
+{
+  "run_id": "20261212_172140_s04_drag",
+  "test_id": "EXP-F06-08",
+  "start": "2026-12-12T17:21:40.389+09:00",
+  "end": "2026-12-12T17:23:46.060+09:00",
+  "command": "/home/yg-gulbi/ws_cobot_pjt/C_1_project/ws_cobot_pjt/ws_cobot1/install/paving_flatten/lib/paving_flatten/drag_probe --ros-args -p floor_z:=6.2 -p length_mm:=100.0 -p depths:=[0.0, 6.0, 8.0, 6.0, 8.0, 6.0, 8.0]",
+  "git": {
+    "branch": "feat/part1-flatten",
+    "commit": "171935be265e6b1c3589ec30551061a7fd5132e3",
+    "status_short": ""
+  },
+  "config": {
+    "depths": [
+      0.0,
+      6.0,
+      8.0,
+      6.0,
+      8.0,
+      6.0,
+      8.0
+    ],
+    "labels": [],
+    "pause_between": true,
+    "length_mm": 100.0,
+    "vel_drag": 10.0,
+    "vel_z": 2.0,
+    "vel_move": 30.0,
+    "lift_mm": 10.0,
+    "force_max_n": 15.0,
+    "max_depth_mm": 8.0,
+    "x_end_min": 490.0,
+    "floor_z": 6.2,
+    "floor_margin": 1.0,
+    "skip_mm": 20.0,
+    "tare_s": 1.0,
+    "force_sign": 1,
+    "tcp_offset_y": -1.5,
+    "scraper": "현재 스크래퍼 (테이프 고정, k≈0.6 N/mm)",
+    "environment": "real (로봇이 움직임)"
+  },
+  "result": "error: read_data_rt 응답 없음",
+  "start_pose": [
+    620.0020751953125,
+    -121.49974060058594,
+    21.197317123413086,
+    171.79843139648438,
+    179.01991271972656,
+    172.3184356689453
+  ]
+}

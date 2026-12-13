@@ -1,0 +1,5 @@
+2026-12-12T12:50:46+09:00
+...................                                                      [100%]
+19 passed in 4.04s
+paving_flatten/stiffness_probe.py:140:9: local variable 'zero' is assigned to but never used
+2026-12-12T12:50:52+09:00

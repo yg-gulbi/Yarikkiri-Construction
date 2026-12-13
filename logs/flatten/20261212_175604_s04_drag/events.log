@@ -1,0 +1,5 @@
+2026-12-12T17:56:04.152+09:00 INFO run start 20261212_175604_s04_drag
+2026-12-12T17:56:05.299+09:00 INFO tool/tcp ok: 'Sk Weight', 'FLAT PLATE'
+2026-12-12T17:56:32.359+09:00 INFO [drag] 1/7 깊이 0.0 mm: R 평균 2.73 N σ 2.32 최대 7.10 y_c 82.00150259390989 · 당긴 뒤 기준값 변화 Fx +0.16 Fz -0.46
+2026-12-12T17:56:36.300+09:00 INFO user ready for stroke 2
+2026-12-12T17:56:42.936+09:00 INFO run end result=user_stop

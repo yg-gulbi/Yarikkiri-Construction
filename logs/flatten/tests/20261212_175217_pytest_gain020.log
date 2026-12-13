@@ -1,0 +1,35 @@
+.....F....F...........                                                   [100%]
+=================================== FAILURES ===================================
+______________________ test_estimate_map_uses_onset_level ______________________
+
+    def test_estimate_map_uses_onset_level():
+        c = cfg(floor=0.0)
+        a = c['force']['drag_gain_n_per_mm']
+        none = {'n': 0, 'fx': None, 'mz': None, 'y_c': None}
+        hi = {'z': 12.0, 'bins': [dict(none, row=r) for r in range(4)]}
+        hi['bins'][1] = {'row': 1, 'n': 5, 'fx': 2 * a, 'mz': 0.0, 'y_c': 0.0}             # 줄1: h = 12 + 2
+        lo = {'z': 10.0, 'bins': [{'row': r, 'n': 5, 'fx': 1 * a, 'mz': 0.0, 'y_c': 0.0} for r in range(4)]}
+        lo['bins'][1] = {'row': 1, 'n': 5, 'fx': 9 * a, 'mz': 0.0, 'y_c': 0.0}             # 깎인 뒤 값 → 무시해야 함
+        m = core.estimate_map([lo, hi], c)
+        assert abs(m['rows'][1]['h'] - 14.0) < 1e-9
+>       assert abs(m['rows'][0]['h'] - 11.0) < 1e-9
+E       assert 1.0 < 1e-09
+E        +  where 1.0 = abs((10.0 - 11.0))
+
+test/test_core.py:80: AssertionError
+_____________________ test_sim_y_centroid_sees_left_heavy ______________________
+
+    def test_sim_y_centroid_sees_left_heavy():
+        c = cfg(floor=50.0)
+        yc = core.plate_center_y(c)
+        rb = sim.SimRobot(c, bumps=[(510, yc + 25, 6, 15)], layer=6.0, noise=False, carry_gain=0.0)
+        rec = runner.Runner(rb, c, NullLog()).stroke(560, 460, 57.0)
+        ys = [b['y_c'] for b in rec['bins'] if b['y_c'] is not None]
+>       assert ys and max(ys) > 10                                         # 왼쪽(+Y) 이 무거움
+E       assert ([])
+
+test/test_core.py:131: AssertionError
+=========================== short test summary info ============================
+FAILED test/test_core.py::test_estimate_map_uses_onset_level - assert 1.0 < 1...
+FAILED test/test_core.py::test_sim_y_centroid_sees_left_heavy - assert ([])
+2 failed, 20 passed in 18.59s
