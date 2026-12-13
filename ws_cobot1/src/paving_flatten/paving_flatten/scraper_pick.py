@@ -87,8 +87,9 @@ PARAMS = {
     "flat_fixed_z": [],      # (flatten) 쓸기 높이 z 를 직접 줄 때만 (예 [12.5, 11.0, 10.5]). 비우면 측정 T + flat_rel
     "flat_plan": True,       # (flatten) 높이 지도의 남는 곳·모자란 곳으로 경로 계획 (사용자 2026-12-13). False 면 예전 3번 쓸기
     "flat_plan_max": 6,      # (flatten) 계획 쓸기 최대 수
-    "flat_plan_dz": 0.5,     # (flatten) 계획 쓸기 높이 = T + 이 값. 날이 생각보다 더 들어감 (사용자 2026-12-13)
-    "flat_finish_dz": 0.0,   # (flatten) 마무리 쓸기 높이 = T + 이 값. 남은 것 정리 (사용자 2026-12-13, 이전 0.5)
+    "flat_plan_dz": 2.0,     # (flatten) 계획 쓸기 날 높이 = T + 이 값. 0.5 → 2.0 (사용자 2026-12-13: 돌이 커서 날 아래로 약 2 mm 끌려 나옴)
+    "flat_finish_dz": 2.0,   # (flatten) 마무리 쓸기 날 높이 = T + 이 값. 0.0 → 2.0 (같은 이유)
+    "flat_drag_mm": 2.0,     # (flatten) 날 아래로 끌려 나오는 깊이 추정. 계획 모델은 실제 깎이는 높이를 날 높이 − 이 값으로 본다
     "flat_finish_n": 2,      # (flatten) 마무리 쓸기 횟수. 모두 많은 쪽 → 적은 쪽 한 방향 (추정 남는 양으로 정함)
     "flat_rel": [0.0, 0.0, 0.0],   # (flatten) 측정 T 위 높이, 쓸기 높이마다. 사용자 결정(2026-12-13): 세 번 모두 측정 T 한 높이로. 이전 [2, 0.5, 0]   # (flatten) 쓸기마다 잰 평균 h 위 높이 mm, 차례대로 (항목 수 = 쓸기 횟수). 내리는 폭을 점점 줄임 (사용자 결정 2026-12-13). 이전 [2, 1, 0]
     "flat_offset": 0.0,      # (flatten) 마지막 쓸기 높이 = 잰 평균 + flat_offset
@@ -415,7 +416,8 @@ def main(args=None):
                 from paving_flatten.plan_sweep import plan
                 a_ = analyze(d)
                 st_, e_left = plan([r_["x"] for r_ in a_["rows"]], [r_["z"] for r_ in a_["rows"]], h,
-                                   x_min=xn, x_max=xf, max_strokes=int(p["flat_plan_max"]), cut_dz=p["flat_plan_dz"])
+                                   x_min=xn, x_max=xf, max_strokes=int(p["flat_plan_max"]),
+                                   cut_dz=max(0.0, p["flat_plan_dz"] - p["flat_drag_mm"]))   # 실제 깎이는 높이 = 날 높이 − 끌려 나오는 깊이
                 zt = min(max(round(h + p["flat_plan_dz"], 2), z_lo), p["start_z"] - 1.0)   # 날이 생각보다 더 들어가서 T 보다 조금 위 (사용자 2026-12-13)
                 dd = round(p["start_z"] - zt, 3)
                 for k, s_ in enumerate(st_, 1):
