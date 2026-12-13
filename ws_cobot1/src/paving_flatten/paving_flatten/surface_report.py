@@ -48,6 +48,8 @@ def analyze(d):
     rows = []
     for p in summ['points']:
         zc = p.get('z_contact')
+        if zc is None and p.get('stop_reason') not in (None, 'floor'):
+            continue   # 힘으로 멈췄는데 닿은 높이를 못 정함 = 측정 실패 → 빈 곳(7.2)으로 넣지 않고 뺀다 (2026-12-13, E17 x 465)
         empty = zc is None
         z = floor_z + 1.0 if empty else zc
         pen = None if empty or p.get('z_min') is None else zc - p['z_min']

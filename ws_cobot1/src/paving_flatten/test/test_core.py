@@ -1,17 +1,9 @@
 import copy
 import os
 
-from paving_flatten import core, runner, sim
+from paving_flatten import core
 
 CFG = core.load_config(os.path.join(os.path.dirname(__file__), '..', 'config', 'flatten.yaml'))
-
-
-class NullLog:
-    def event(self, level, msg):
-        pass
-
-    def add(self, row):
-        pass
 
 
 def cfg(**z):
@@ -102,67 +94,6 @@ def test_plan_lateral_sign():
          [{'row': i, 'h': 10, 'h_left': 10, 'h_right': 10, 'status': 'ok'} for i in (1, 2, 3)]}
     mv = core.plan_moves(m, c)['moves'][0]
     assert mv['type'] == 'lateral' and mv['to'] == 'right' and mv['yaw'] < 0     # −yaw → −Y(오른쪽)
-
-
-def test_z_lower_limit_refuses():
-    c = cfg(floor=50.0)
-    r = runner.Runner(sim.SimRobot(c, bumps=[], noise=False), c, NullLog())
-    try:
-        r.stroke(500, 480, 51.0)
-    except runner.SafetyStop as e:
-        assert 'Z 하한' in str(e)
-    else:
-        raise AssertionError('하한 아래 명령이 통과함')
-
-
-def test_sim_flat_field_resistance_matches_gain():
-    c = cfg(floor=50.0)
-    rb = sim.SimRobot(c, bumps=[], noise=False, carry_gain=0.0)
-    rec = runner.Runner(rb, c, NullLog()).stroke(520, 500, 58.0)     # 깊이 2 mm
-    fx = [b['fx'] for b in rec['bins'] if b['fx'] is not None]
-    assert all(abs(f - 2 * c['force']['drag_gain_n_per_mm']) < 0.1 for f in fx)
-
-
-def test_sim_y_centroid_sees_left_heavy():
-    c = cfg(floor=50.0)
-    c['force']['drag_gain_n_per_mm'] = 0.8   # 모의 모델 값으로 고정 (실측 0.20 이면 이 둔덕 저항이 임계 아래)
-    yc = core.plate_center_y(c)
-    rb = sim.SimRobot(c, bumps=[(510, yc + 25, 6, 15)], layer=6.0, noise=False, carry_gain=0.0)
-    rec = runner.Runner(rb, c, NullLog()).stroke(560, 460, 57.0)
-    ys = [b['y_c'] for b in rec['bins'] if b['y_c'] is not None]
-    assert ys and max(ys) > 10                                         # 왼쪽(+Y) 이 무거움
-
-
-def test_sim_floor_touch_and_auto_runs():
-    c = cfg()
-    rb = sim.SimRobot(c, seed=1)
-    r = runner.Runner(rb, c, NullLog())
-    z = r.floor_touch(*runner.touch_point(c), rb.floor + 40, rb.floor - 10)
-    assert abs(z - rb.floor) < 0.5
-    assert r.auto(truth_fn=rb.truth) in ('done', 'stuck', 'max_iter', 'short')
-
-
-def test_transit_goes_up_first_and_turns_only_at_safe_height():
-    c = cfg(floor=50.0)
-    rb = sim.SimRobot(c, bumps=[], noise=False)
-    rb.pose[:3] = [300.0, -118.9, 60.0]                # 영역 밖, 벽(75)보다 낮은 곳에서 시작
-    path = []
-    orig = rb.move_line
-
-    def rec(pos, vel, acc, wait=True):
-        path.append((rb.get_pose(), list(pos)))
-        return orig(pos, vel, acc, wait)
-    rb.move_line = rec
-    runner.Runner(rb, c, NullLog()).stroke(560, 500, 58.0, yaw=20.0)
-    z_safe = 50.0 + c['z']['safe_offset']
-    first_from, first_to = path[0]
-    assert first_to[:2] == first_from[:2] and first_to[2] == z_safe       # 처음엔 수직 상승만
-    for frm, to in path:
-        if abs(to[3] - frm[3]) > 1e-6:                                    # 자세가 바뀌는 이동은
-            assert min(frm[2], to[2]) >= z_safe - 1e-6                    # 안전 높이에서만
-        if abs(to[0] - frm[0]) + abs(to[1] - frm[1]) > 1e-6 and min(frm[2], to[2]) < z_safe - 1e-6:
-            assert min(frm[2], to[2]) >= 50.0 + c['z']['floor_margin'] - 1e-6   # 낮은 수평 이동은 당기기·후퇴뿐
-            assert c['area']['x_min'] <= to[0] <= c['area']['x_max']           # 인도 안에서만
 
 
 def test_fit_stiffness():

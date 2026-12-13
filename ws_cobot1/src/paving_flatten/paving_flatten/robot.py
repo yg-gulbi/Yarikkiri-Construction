@@ -1,6 +1,6 @@
 """실기 어댑터: dsr_controller2 서비스를 직접 부른다 (DSR_ROBOT2 를 쓰지 않음).
 
-미검증: 아직 실기에서 한 번도 돌리지 않았다. 첫 실기는 4단계 절차(docs/parts/flatten/steps/04_*.md)로 한다.
+실기 사용 중: surface_probe(윗면 측정)·drag_probe(쓸기) 등이 이 어댑터로 실기에서 돌았다 (2026-12-12 부터, logs/flatten/*_s04_surf·*_s04_drag).
   - move_line 은 sync_type=1(ASYNC) 으로 보내고 check_motion 으로 끝을 본다 (동기 호출은 다른 서비스를 막는다)
   - 정지는 motion/move_stop (stop_mode 2 = SSTOP, 1 = QSTOP)
   - 자세·힘은 realtime/read_data_rt 한 번으로 actual_tcp_position + external_tcp_force (베이스 좌표, 1단계 확인)

@@ -1,0 +1,67 @@
+"""scraper_pick 과 평탄화 도구(live_view, offset_report, flatten_steps)가 같이 쓰는 설정값 (ROS 없이 import 가능).
+
+ros2 run paving_flatten scraper_pick --ros-args -p <이름>:=<값> 으로 바꾼다. 설정별 근거는 docs/parts/flatten/실행_환경.md.
+2026-12-13 정리: scraper_pick.py 에서 옮김. 옛 고정 높이 3번 쓸기 설정(flat_plan, flat_fixed_z, flat_rel, flat_offset, flat_segments) 삭제.
+"""
+
+PARAMS = {
+    "mode": "flatten",       # flatten | test | return (쥐고 있는 스크래퍼를 지금 위치에서 반납만)
+    "pick_x": 504.96, "pick_y": -226.99, "pick_z": 7.50,     # 스크래퍼를 잡은 자세 (TP 사진 509.96 → 사용자 지시 −2.5 (12-12), −2.5 (12-13))
+    "pick_a": 171.80, "pick_b": 179.02, "pick_c": 172.32,
+    "approach_dz": 70.0,     # 접근 높이 = pick_z + approach_dz (77.5 ≤ travel_z). 여기서부터 수직으로 천천히 내려감
+    "lift_dz": 70.0,         # 집은 뒤 들어 올리는 높이 (pick_z 기준, travel_z 보다 높으면 시작점 쪽에서 특이점)
+    "travel_z": 80.0,        # 수평 이동 높이. 날 453.5 mm 를 든 채로는 높이 올리면 팔이 다 펴져 특이점에 걸린다
+                             # (가상 로봇 2026-12-12, 실제 좌표 기준 최대 z: 거치대 150+, x 600→118, 620→97, 640→59, 659→37)
+    "move_vel": 100.0,       # 스크래퍼를 쥐고 수평 이동·접근 높이까지 mm/s (60 → 100, 사용자 2026-12-13)
+    "empty_vel": 150.0,      # 빈 그리퍼로 이동할 때 mm/s (집으러 갈 때·반납 후 올라갈 때)
+    "down_vel": 10.0,        # 집으러 내려가기·들어 올리기·내려놓기·시작점 마지막 접근 mm/s
+    "mode_settle": 1.0,      # 수동→자동 모드 전환 뒤 기다리는 시간 s (바로 movel 하면 무시됨)
+    "grip_settle": 1.5,      # 그리퍼 열고 닫은 뒤 기다리는 시간 s
+    "hold_time": 2.0,        # (test) 들어 올린 채 기다리는 시간 s
+    "close_do": 1,           # 다무는 디지털 출력 번호 (DO1)
+    "open_do": 3,            # 벌리는 디지털 출력 번호 (DO3: TP 에 설정한 벌림 폭)
+    "repeat": 3,             # (test) 집기 → 들어 올림 → 내려놓기 반복 횟수
+    "tcp_name": "FLAT PLATE",
+    "tool_empty": "Tool Weight",    # 스크래퍼 안 쥠 (팀 공용 툴 무게)
+    "tool_held": "Sk Weight",       # 스크래퍼 쥠
+    "start_x": 620.0, "start_y": -121.5,   # 평탄화 시작점. 맵 가운데 −118.9 에서 날 +Y 면이 왼쪽 블록에 닿아 −2.6 (실기 2026-12-12). x 659 위로는 z 37 까지만 가능해 수직 접근 불가
+    "start_z": 21.2,         # 계획 자갈 윗면(스터드 6.2 + 10) + 5 mm. 실측 윗면은 약 12 → 공중 약 9 mm
+    "start_slow_dz": 30.0,   # 시작점 위 이 높이부터 down_vel 로 내려감
+    "action": "sweep",       # sweep | probe | surface (자갈 윗면 높이 재기, surface_probe)
+    "surface_args": '-p xs:="[610.0, 590.0, 545.0, 525.0]"',
+    "flat_xs": [650.0, 640.0, 630.0, 620.0, 610.0, 600.0, 590.0, 580.0, 550.0, 540.0, 530.0, 520.0, 510.0, 500.0, 490.0, 480.0, 470.0, 460.0, 450.0, 440.0, 430.0, 420.0, 410.0, 400.0, 390.0, 380.0, 370.0],   # (flatten) 윗면 재는 x, 10 mm 간격 27점 (2026-12-13, 20 mm 14점에서 두 배로). 558~574 는 A 신호 계단 구간이라 560·570 뺌
+    "flat_far_x": 658.0,     # (flatten) 쓸기 시작 x (먼 쪽 벽 666.9). IK(112703): x 665 에서 q3 14° 로 거의 펴짐 → 658
+    "flat_mid_x": 507.0,     # (flatten) 인도 가운데 x (실제 벽 354.6·659.4 의 가운데). 마무리 왕복 방향을 정할 때 먼 쪽/가까운 쪽 경계
+    "flat_end_x": 360.0,     # (flatten) 가까운 쪽 끝 x. 365 에서 벽까지 TCP 틈 약 10.4 (사용자 실측 2026-12-13) → 실제 벽 ≈ 354.6 (맵 x −7.5 어긋남). 360 = IK(112703) 확인 하한, 틈 약 5.4
+                             # (맵 666.9) → 맵이 맞으면 벽 362.1 과 틈 2.9, 맵이 −7.5 어긋났으면 10.4. 두 경우 모두 안 닿는 값. IK: x 360 까지 해 있음
+    "flat_surf_dir": "",     # (flatten) 이미 잰 윗면 로그 폴더(예 logs/flatten/20261213_155043_s04_surf). 주면 처음 재기를 건너뛰고 그 값으로 계획 (사용자 2026-12-13)
+    "approve_plan": True,    # (flatten) 처음 잰 높이 지도와 쓸기 계획을 보여 주고 Enter 를 받은 뒤에만 쓴다 (Ctrl+C = 쓸지 않고 반납)
+    "flat_plan_max": 6,      # (flatten) 계획 쓸기 최대 수
+    "flat_plan_dz": 2.0,     # (flatten) 계획 쓸기 날 높이 = T + 이 값. 0.5 → 2.0 (사용자 2026-12-13: 돌이 커서 날 아래로 약 2 mm 끌려 나옴)
+    "flat_finish_dz": 2.0,   # (flatten) 마무리 쓸기 날 높이 = T + 이 값. 0.0 → 2.0 (같은 이유)
+    "flat_drag_mm": 2.0,     # (flatten) 날 아래로 끌려 나오는 깊이 추정. 계획 모델은 실제 깎이는 높이를 날 높이 − 이 값으로 본다
+    "flat_finish_n": 2,      # (flatten) 마무리 쓸기 횟수. 왕복: 첫 번째는 많은 쪽 → 적은 쪽, 그다음은 번갈아 반대 방향 (사용자 2026-12-13, 이전 한 방향)
+    "flat_planner": "robust",  # (flatten) 계획 쓸기 방식. robust = 강건 지역 탐색 (사용자 2026-12-13 "가장 좋았던 알고리즘으로", E20, 이전 ot),
+                             # ot = 토량곡선(1차원 최적 수송) + 한 번 상한, greedy = 이전 욕심쟁이
+    "flat_robust_iters": 1500, # (flatten) robust 탐색 횟수 (시뮬레이션 연구와 같은 값)
+    "flat_robust_seed": 0,   # (flatten) robust 무작위 seed (같으면 같은 계획)
+    "flat_wall_top_z": 31.2, # (flatten) 인도 레고 벽 윗면 z = 스터드 6.2 + 벽 높이 25 (config/flatten.yaml wall_height, 2026-12-12 사용자. 바닥 기준 실측 필요)
+    "flat_wall_margin": 3.0, # (flatten) 날 앞 더미 꼭대기를 벽 윗면보다 이만큼 낮게
+    "flat_repose_tan": 0.7,  # (flatten) 자갈 안식각 tan (약 35°, 가정·실측 아님). 클수록 더미가 가팔라 한 번 상한이 작아짐
+    "flat_max_load": 0.0,    # (flatten) 한 번에 옮기는 양 상한 mm² 를 직접 줄 때 (0 = 벽 높이로 계산)
+    "flat_finish_up": 1.0,   # (flatten) 마무리 쓸기마다 날을 이만큼 더 높임: 1번째 T + flat_finish_dz, 2번째(돌아오는 쓸기) + 1.0 = T + 3 (사용자 2026-12-13)
+    "flat_end_margin": 20.0, # (flatten) 벽 쪽으로 밀고 나가는 쓸기는 끝 x 를 벽 쪽 끝에서 이만큼 덜 가서 든다 (쌓인 자갈이 벽 밖으로 넘치지 않게).
+                             # 벽 쪽 끝에서 출발하는 쓸기는 끝에 정확히 꽂는다 (사용자 2026-12-13)
+    "sweep_z": [18.2],       # sweep 마다 날 높이 (절대 z). 18.2 = 자갈 윗면(16.2) 2 mm 위, 닿지 않음 (2026-12-12 사용자)
+    "sweep_far_x": 655.0,    # sweep 전 start_z 높이 그대로 +X 로 이 x 까지 가서 인도 먼 쪽 끝에 붙임 (≤ start_x 면 안 함)
+                             # x 620 위로는 z 80 에서 수직으로 못 내려가서(특이점) 낮은 높이에서 수평으로 간다. 손으로 놓았던 끝 x 658.8~660
+    "sweep_end_x": 520.0,    # sweep 끝 x (당기는 길이 = 시작 x − 끝 x)
+    "floor_z": 6.2,          # 스터드 윗면 z
+    "floor_margin": 2.0,     # sweep 은 floor_z + floor_margin (8.2) 아래로 내려가지 않음
+    # 4단계 깊이 시험: 실측 자갈 윗면 z ≈ 11.3~12.7 (surface_probe 2026-12-12) 기준. 깊이 10.2/11.2 → z 11.0/10.0 (윗면 1~2 mm 아래)
+    "drag_args": '-p floor_z:=6.2 -p max_depth_mm:=11.3 -p length_mm:=100.0 -p depths:="[0.0, 10.2, 11.2, 10.2, 11.2, 10.2, 11.2]"',
+    "pause_at_start": True,  # 시작점에서 멈추고 Enter 를 기다림 (날 양옆 벽 틈 확인, Ctrl+C 면 중단)
+    "run_drag": True,        # False 면 시작점에 두고 drag_probe 없이 반납 단계로
+    "return_scraper": True,
+    "log_root": "~/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten",
+}

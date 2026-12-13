@@ -23,8 +23,6 @@ setup(
     entry_points={
         'console_scripts': [
             'force_probe = paving_flatten.force_probe:main',
-            'flatten_node = paving_flatten.flatten_node:main',
-            'web_server = paving_flatten.web_server:main',
             'stiffness_probe = paving_flatten.stiffness_probe:main',
             'drag_probe = paving_flatten.drag_probe:main',
             'scraper_pick = paving_flatten.scraper_pick:main',

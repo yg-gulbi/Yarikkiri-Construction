@@ -1,15 +1,14 @@
-"""높이 지도(남는 양·모자란 양)로 쓸기 경로를 짠다 (2026-12-13, 사용자: "남는 양 모자란 양을 기준으로 계획해서 스윕").
+"""평탄화 3단계 "계획": 27점 높이 지도 → 쓸기 목록 (build_sweeps 가 입구, scraper_pick·live_view 가 부름).
 
-입력: 점별 x, 윗면 z (빈 곳은 floor_z + 1), 목표 높이 T.
-방법 (욕심쟁이, 한 번에 하나):
-  1. e = z − T. e > tol 인 연속 구간 = 남는 곳, e < −tol = 모자란 곳.
-  2. 남는 양(Σ e·점 몫 길이)이 가장 큰 남는 곳을 고른다.
-  3. 가운데끼리 가장 가까운 모자란 곳으로 보낸다 (같으면 더 많이 모자란 곳).
-  4. 쓸기 = 남는 곳의 반대쪽 끝(점 몫 길이 절반 바깥)에 꽂아, 모자란 곳 안으로 들어가 실어 온 양만큼 메워질 때까지 간 x 에서 든다.
-     높이는 T. 목적지가 작은 x 쪽이면 −X 당기기, 큰 x 쪽이면 +X 밀기.
-  5. 남는 곳은 T 로 깎였고 모자란 곳은 그만큼 채워졌다고 보고 e 를 고친 뒤 되풀이 (최대 max_strokes).
-남는 곳이 남았는데 모자란 곳이 없으면 멈춘다.
+계획 방법 (flat_planner):
+  robust (기본, 2026-12-13): plan_robust. 출발 계획(greedy·ot) 중 가장 좋은 것을 무작위로 1500번 고치며,
+         δ·η 12가지 가정 평균 점수(robust_score)가 낮아질 때만 남긴다. 근거 E20.
+  ot    : plan_ot. 토량곡선(1차원 최적 수송) + 한 번에 옮기는 양 상한 + 마무리 왕복.
+  greedy: plan. 가장 큰 남는 곳 → 가장 가까운 모자란 곳, 되풀이 + 마무리 왕복.
+시뮬레이션 모델(grid, simulate, load_cap)은 sweep_model.py.
 """
+
+from paving_flatten.sweep_model import PILE_H, PILE_SLOPE, WALL_X, grid, load_cap, simulate  # noqa: F401  (옛 경로 plan_sweep.grid 등도 그대로)
 
 
 def weights(xs):
@@ -39,7 +38,14 @@ def regions(es, tol, sign):
 
 
 def plan(xs, zs, T, tol=0.5, x_min=360.0, x_max=658.0, max_strokes=6, min_len=20.0, cut_dz=0.0):
-    """cut_dz: 쓸기 높이가 T + cut_dz 라서 남는 곳이 그만큼 덜 깎인다고 보고 e 를 남긴다 (실어 가는 양도 그만큼 적음)."""
+    """욕심쟁이 계획 (flat_planner greedy, 2026-12-13 첫 계획 방법).
+
+    1. e = z − T. e > tol 인 연속 구간 = 남는 곳, e < −tol = 모자란 곳.
+    2. 남는 양(Σ e·점 몫 길이)이 가장 큰 남는 곳을 고른다.
+    3. 가운데끼리 가장 가까운 모자란 곳으로 보낸다 (같으면 더 많이 모자란 곳).
+    4. 쓸기 = 남는 곳의 반대쪽 끝(점 몫 길이 절반 바깥)에 꽂아, 모자란 곳 안으로 들어가 실어 온 양만큼 메워질 때까지 간 x 에서 든다.
+    5. 남는 곳은 깎였고 모자란 곳은 채워졌다고 보고 e 를 고친 뒤 되풀이 (최대 max_strokes). 남는 곳이 남았는데 모자란 곳이 없으면 멈춘다.
+    cut_dz: 쓸기 높이가 T + cut_dz 라서 남는 곳이 그만큼 덜 깎인다고 보고 e 를 남긴다 (실어 가는 양도 그만큼 적음)."""
     pts = sorted(zip(xs, zs))
     xs = [p[0] for p in pts]
     es = [p[1] - T for p in pts]
@@ -92,108 +98,198 @@ def side_balance(xs, es, x_mid):
 
 
 def build_sweeps(xs, zs, T, c):
-    """높이 지도 → 실제로 할 쓸기 목록 (scraper_pick 과 live_view 가 같이 쓴다).
+    """높이 지도 → 실제로 할 쓸기 목록 = 계획쓸기 + 기본쓸기(마무리 왕복). scraper_pick·live_view 가 같이 쓴다.
 
-    c: scraper_pick 설정 (flat_plan_dz, flat_drag_mm, flat_finish_dz, flat_finish_n, flat_finish_up, flat_end_margin,
-       flat_plan_max, flat_mid_x, flat_far_x, flat_end_x, floor_z, floor_margin, start_z).
-    반환 (sweeps, info). sweeps: [{x0, x1, z(날 높이), cut(실제 깎이는 높이 = z − flat_drag_mm), label}].
-    마무리 j 번째 쓸기(0부터)는 날 높이 T + flat_finish_dz + j·flat_finish_up (사용자 2026-12-13: 왕복의 돌아오는 두 번째 쓸기는 T + 3).
+    c: 설정 (params.PARAMS). 반환 (sweeps, info). sweeps: [{x0, x1, z(날 높이), cut(깎이는 높이 = z − flat_drag_mm), cap, label}].
+    계획쓸기: flat_planner robust(plan_robust) / ot(plan_ot) / greedy(plan). label 이 finish 로 시작하면 기본쓸기.
+    기본쓸기: finish_sweeps. robust 는 탐색이 마지막 쓸기까지 정해서 기본쓸기를 붙이지 않는다 (E20 검증 조건 그대로).
     """
+    if c.get("flat_planner", "ot") == "robust":   # 강건 지역 탐색 (사용자 2026-12-13: "가장 좋았던 알고리즘으로", E20)
+        return plan_robust(xs, zs, c)
     xn, xf = c["flat_end_x"], c["flat_far_x"]
-    z_lo, z_hi = c["floor_z"] + c["floor_margin"], c["start_z"] - 1.0
-    clamp = lambda z: min(max(round(z, 2), z_lo), z_hi)  # noqa: E731
     drag = c["flat_drag_mm"]
-    st_, e_left = plan(xs, zs, T, x_min=xn, x_max=xf, max_strokes=int(c["flat_plan_max"]),
-                       cut_dz=max(0.0, c["flat_plan_dz"] - drag))
-    zt = clamp(T + c["flat_plan_dz"])
+    zt = _clamp(T + c["flat_plan_dz"], c)
     mg = float(c["flat_end_margin"])
-    for s_ in st_:   # 벽 쪽 끝으로 가는 계획 쓸기도 끝 x 를 벽 앞 mg 에서 멈춤 (출발 x 는 그대로)
-        s_["x1"] = round(max(s_["x1"], xn + mg), 1) if s_["x1"] < s_["x0"] else round(min(s_["x1"], xf - mg), 1)
-    st_ = [s_ for s_ in st_ if abs(s_["x0"] - s_["x1"]) >= 5.0]
-    sw = [dict(x0=s_["x0"], x1=s_["x1"], z=zt, cut=round(zt - drag, 2),
-               label=f"plan{k}_{s_['from'][0]:.0f}-{s_['from'][1]:.0f}to{s_['to'][0]:.0f}-{s_['to'][1]:.0f}_z{zt:g}")
-          for k, s_ in enumerate(st_, 1)]
+    cap = load_cap(zt - drag, c)
+    if c.get("flat_planner", "ot") == "ot":   # 토량곡선(1차원 최적 수송) + 한 번에 옮기는 양 상한 (사용자 2026-12-13)
+        sw, st_, e_left = plan_ot(xs, zs, T, c, zt, cap)
+    else:                                     # 이전 욕심쟁이 계획 (flat_planner:=greedy)
+        st_, e_left = plan(xs, zs, T, x_min=xn, x_max=xf, max_strokes=int(c["flat_plan_max"]),
+                           cut_dz=max(0.0, c["flat_plan_dz"] - drag))
+        for s_ in st_:   # 벽 쪽 끝으로 가는 계획 쓸기도 끝 x 를 벽 앞 mg 에서 멈춤 (출발 x 는 그대로)
+            s_["x1"] = round(max(s_["x1"], xn + mg), 1) if s_["x1"] < s_["x0"] else round(min(s_["x1"], xf - mg), 1)
+        st_ = [s_ for s_ in st_ if abs(s_["x0"] - s_["x1"]) >= 5.0]
+        sw = [dict(x0=s_["x0"], x1=s_["x1"], z=zt, cut=round(zt - drag, 2), cap=cap,
+                   label=f"plan{k}_{s_['from'][0]:.0f}-{s_['from'][1]:.0f}to{s_['to'][0]:.0f}-{s_['to'][1]:.0f}_z{zt:g}")
+              for k, s_ in enumerate(st_, 1)]
+    fin, zfs, pull, far_v, near_v = finish_sweeps(xs, e_left, T, c)
+    info = dict(strokes=st_, e_after_plan=e_left, z_plan=zt, z_finish=zfs, balance_far_near=[round(far_v, 1), round(near_v, 1)],
+                finish_first_dir="-X" if pull else "+X", end_margin=mg, planner=c.get("flat_planner", "ot"), load_cap=round(cap, 1))
+    return sw + fin, info
+
+
+def _clamp(z, c):
+    """날 높이를 바닥 + floor_margin ~ start_z − 1 안으로."""
+    return min(max(round(z, 2), c["floor_z"] + c["floor_margin"]), c["start_z"] - 1.0)
+
+
+def finish_sweeps(xs, e_left, T, c):
+    """기본쓸기 = 마무리 왕복 flat_finish_n 번. 첫 번째는 계획 뒤 많이 남은 쪽 → 적은 쪽, 그다음은 번갈아 반대.
+
+    j 번째(0부터) 날 높이 T + flat_finish_dz + j·flat_finish_up (사용자 2026-12-13: 돌아오는 두 번째 쓸기는 T + 3).
+    출발은 벽 쪽 끝에 정확히, 도착은 반대쪽 벽 앞 flat_end_margin 에서 멈춤. 반환 (쓸기 목록, 날 높이들, 첫 방향 −X 여부, 먼 쪽 양, 가까운 쪽 양).
+    """
+    xn, xf, mg, drag = c["flat_end_x"], c["flat_far_x"], float(c["flat_end_margin"]), c["flat_drag_mm"]
     far_v, near_v = side_balance(sorted(xs), e_left, c["flat_mid_x"])
-    pull = far_v >= near_v   # 첫 번째는 많은 쪽에서 적은 쪽으로
-    zfs = []
-    for j in range(int(c["flat_finish_n"])):   # 출발은 벽 쪽 끝에 정확히, 도착은 반대쪽 벽 앞 mg 에서 멈춤
+    pull = far_v >= near_v
+    sw, zfs = [], []
+    for j in range(int(c["flat_finish_n"])):
         pj = pull if j % 2 == 0 else not pull
-        zf = clamp(T + c["flat_finish_dz"] + j * c.get("flat_finish_up", 0.0))
+        zf = _clamp(T + c["flat_finish_dz"] + j * c.get("flat_finish_up", 0.0), c)
         zfs.append(zf)
         x0, x1 = (xf, xn + mg) if pj else (xn, xf - mg)
-        sw.append(dict(x0=x0, x1=round(x1, 1), z=zf, cut=round(zf - drag, 2),
+        sw.append(dict(x0=x0, x1=round(x1, 1), z=zf, cut=round(zf - drag, 2), cap=load_cap(zf - drag, c),
                        label=f"finish{j + 1}_{'pull' if pj else 'push'}_z{zf:g}"))
-    info = dict(strokes=st_, e_after_plan=e_left, z_plan=zt, z_finish=zfs, balance_far_near=[round(far_v, 1), round(near_v, 1)],
-                finish_first_dir="-X" if pull else "+X", end_margin=mg)
-    return sw, info
+    return sw, zfs, pull, far_v, near_v
 
 
-PILE_H, PILE_SLOPE = 4.0, 0.4   # 날 앞 더미: 높이 4 mm, 비탈 약 22° (안식각 가정, 실측 아님)
-WALL_X = (355, 659)   # 실제 벽 354.6·659.4 (surface_report.WALLS) 를 1 mm 칸으로
+def plan_ot(xs, zs, T, c, zt, cap, eps=2.0, min_load=15.0):
+    """토량곡선(mass-haul) 계획 = 1차원 최적 수송. 사용자 2026-12-13.
 
-
-def grid(xs, zs, walls=WALL_X):
-    """잰 점 사이를 직선으로 이어 1 mm 칸 높이로 (양 끝 바깥은 끝 값)."""
-    pts = sorted(zip(xs, zs))
-    out = []
-    for x in range(walls[0], walls[1] + 1):
-        if x <= pts[0][0]:
-            out.append(pts[0][1])
-        elif x >= pts[-1][0]:
-            out.append(pts[-1][1])
-        else:
-            for (xa, za), (xb, zb) in zip(pts, pts[1:]):
-                if xa <= x <= xb:
-                    out.append(za + (zb - za) * (x - xa) / (xb - xa))
-                    break
-    return out
-
-
-def simulate(g, sweeps, T, walls=WALL_X, upto=None):
-    """쓸기 예상 (시뮬레이션 페이지와 같은 모델). g: grid() 결과 (바뀜).
-
-    날이 지나가면 cut 위는 실어 가고, T(또는 cut 중 낮은 쪽) 아래는 실은 것으로 채움. 끝에서 남은 양은 날 앞에 비탈 더미로 쏟고 (PILE_H, PILE_SLOPE),
-    벽 밖으로 나가는 양은 잃음. upto=(k, x): k 번째 쓸기(0부터)는 x 까지만 진행하고 멈춤 (실시간 표시).
-    반환 잃은 양 (mm², 날 폭 1 mm 당).
+    F(x) = 가까운 쪽 끝 flat_end_x 부터 x 까지 ∫(z − T) dx (mm²). x 를 지나 옮겨야 하는 양이 |F|, 방향이 부호 (+ 면 +X).
+    1차원에서 F 를 따라 옮기는 것이 총 이동(양 × 거리) 최소 (토목 Bruckner 토량곡선, Kantorovich 흙 이동 문제).
+    한 번 쓸기 = F 부호가 같은 구간 하나: F 가 0 을 지나는 곳(남는 곳 시작)에 꽂아 F 가 다시 0 이 되는 곳까지.
+    날 앞에 실은 양이 cap 을 넘으면 그 자리에서 든다 (더미는 거기 남고 다음 쓸기가 이어 옮김).
+    매번 simulate 로 지도를 고쳐 다시 F 를 계산, 옮길 양(구간의 |F| 최대)이 가장 큰 구간부터. 옮길 양 < min_load 이거나 아무것도 못 옮기면 끝. 최대 flat_plan_max 번.
+    반환 (sweeps, strokes(출력용), 계획 뒤 잰 점들의 e).
     """
-    lost = 0.0
-    for k, s in enumerate(sweeps):
-        if upto and k > upto[0]:
+    xn, xf = c["flat_end_x"], c["flat_far_x"]
+    mg = float(c["flat_end_margin"])
+    drag = c["flat_drag_mm"]
+    g = grid(xs, zs)
+    lo, hi = int(round(xn)) - WALL_X[0], int(round(xf)) - WALL_X[0]
+    sw, st_ = [], []
+    for k in range(int(c["flat_plan_max"])):
+        if max(abs(g[i] - T) for i in range(lo, hi + 1)) <= 0.5:
             break
-        x0, x1 = int(round(s["x0"])), int(round(s["x1"]))
-        part = upto and k == upto[0]
-        if part:
-            x1 = int(round(min(max(upto[1], min(x0, x1)), max(x0, x1))))
-        d = -1 if x1 < x0 else 1
-        fill_to, carry = min(T, s["cut"]), 0.0
-        for x in range(x0, x1 + d, d):
-            i = x - walls[0]
-            if not 0 <= i < len(g):
+        e = [g[i] - T for i in range(lo, hi + 1)]   # 기준은 깎는 높이 T (범위 평균으로 하면 평평해진 뒤에도 F 가 비스듬히 쌓여 빈 쓸기를 왕복함)
+        F, acc = [], 0.0
+        for v in e:
+            acc += v
+            F.append(acc)
+        segs, i0, cur = [], None, 0   # F 부호가 같은 구간 (a, b, 부호, 옮길 양 max|F|)
+        for i, v in enumerate(F + [0.0]):
+            sg = 0 if abs(v) <= eps else (1 if v > 0 else -1)
+            if i0 is not None and (i == len(F) or sg != cur):
+                segs.append((i0, i - 1, cur, max(abs(u) for u in F[i0:i])))
+                i0 = None
+            if i0 is None and i < len(F) and sg != 0:
+                i0, cur = i, sg
+        if not segs:
+            break
+        a, b, sg, peak = max(segs, key=lambda t: t[3])
+        if peak < min_load:
+            break
+        xa, xb = xn + a, xn + b + 1
+        x0, x1 = (xa, min(xb, xf - mg)) if sg > 0 else (xb, max(xa, xn + mg))
+        if abs(x1 - x0) < 5.0:
+            break
+        s_ = dict(x0=float(x0), x1=float(x1), z=zt, cut=round(zt - drag, 2), cap=cap, lift_at_cap=True)
+        g_prev = list(g)
+        simulate(g, [s_], T)
+        if sum(abs(p - q) for p, q in zip(g, g_prev)) < 1.0:   # 아무것도 못 옮김 → 그만
+            break
+        s_.pop("lift_at_cap")
+        s_["label"] = f"ot{k + 1}_{s_['x0']:.0f}to{s_['x1']:.0f}_z{zt:g}"
+        sw.append(s_)
+        st_.append(dict(x0=s_["x0"], x1=s_["x1"], dir="+X" if sg > 0 else "-X", vol=round(min(peak, cap), 1),
+                        **{"from": (xa, xb), "to": (s_["x0"], s_["x1"])}, left_over=round(max(0.0, peak - cap), 1)))
+    e_left = [round(g[int(round(x)) - WALL_X[0]] - T, 2) for x in sorted(xs)]
+    return sw, st_, e_left
+
+
+
+
+# 강건 지역 탐색 (docs/parts/flatten/evidence/E20_계획_방법_비교.md, logs/flatten/20261213_method_cmp/robust.py local_r 와 같은 탐색)
+# 실제 δ(날 아래 끌림)·η(구멍 채움 비율)를 모르므로 계획 하나를 12가지 가정에서 시뮬레이션한 평균 점수로 고른다.
+ROBUST_ENS = [(d, e) for d in (1.0, 1.5, 2.0, 2.5) for e in (1.0, 0.5, 0.2)]
+ROBUST_EVAL = (365, 650)   # σ 를 보는 x 범위 (1 mm 칸)
+
+
+def robust_score(g0, sw, T, c, ens=ROBUST_ENS):
+    """J = 가정마다 (σ칸 + 0.005·잃음 + 0.0005·시간) 의 평균. 시간 = 날 이동 /10 mm/s + 쓸기마다 20 s (추정)."""
+    lo, hi = ROBUST_EVAL[0] - WALL_X[0], ROBUST_EVAL[1] - WALL_X[0]
+    t = sum(abs(s["x1"] - s["x0"]) for s in sw) / 10.0 + 20.0 * len(sw)
+    tot = 0.0
+    for d, e in ens:
+        g = list(g0)
+        real = [dict(s, cut=s["z"] - d, cap=load_cap(s["z"] - d, c)) for s in sw]
+        lost = simulate(g, real, T, fill_eff=e)
+        v = g[lo:hi + 1]
+        m = sum(v) / len(v)
+        tot += (sum((x - m) ** 2 for x in v) / len(v)) ** 0.5 + 0.005 * lost + 0.0005 * t
+    return tot / len(ens)
+
+
+def plan_robust(xs, zs, c):
+    """출발 계획(greedy, ot_점T, ot_벽T) 중 가장 좋은 것에서 1500번: 쓸기 하나를 무작위로 고쳐 robust_score 가 낮아지면 남긴다.
+
+    바꾸기: 끝점 ±5/10/20 mm (50%), 깎는 높이 Tw ↔ Tw+1 (15%), 하나 빼기 (15%), 10 mm 격자의 새 쓸기 넣기 (20%, 최대 10개).
+    Tw = 잰 점을 이은 1 mm 지도의 벽~벽 평균. 날 높이 z = 깎는 높이 + flat_drag_mm. 마무리 왕복은 따로 붙이지 않는다 (탐색이 정함).
+    """
+    import random
+    xn, xf = c["flat_end_x"], c["flat_far_x"]
+    z_lo, z_hi = c["floor_z"] + c["floor_margin"], c["start_z"] - 1.0
+    drag = c["flat_drag_mm"]
+    g0 = grid(xs, zs)
+    Tw = sum(g0) / len(g0)
+    pos = [float(x) for x in range(360, 659, 10)] + [float(xf)]
+    max_n = int(c.get("flat_robust_max", 10))
+
+    def sweep(x0, x1, cut):
+        z = min(max(round(cut + drag, 3), z_lo), z_hi)
+        return dict(x0=float(x0), x1=float(x1), z=z, cut=round(z - drag, 3), cap=load_cap(z - drag, c))
+
+    seeds = {}
+    for name, planner, T in (("greedy", "greedy", None), ("ot_점T", "ot", None), ("ot_벽T", "ot", Tw)):
+        from paving_flatten.surface_report import trap_mean
+        T_ = trap_mean(xs, zs) if T is None else T
+        sw_, _ = build_sweeps(xs, zs, T_, dict(c, flat_planner=planner))
+        seeds[name] = [dict(x0=s["x0"], x1=s["x1"], z=s["z"], cut=s["cut"], cap=s["cap"]) for s in sw_]
+    sj = {k: robust_score(g0, v, Tw, c) for k, v in seeds.items()}
+    start = min(sj, key=sj.get)
+    cur, cj = [dict(s) for s in seeds[start]], sj[start]
+    rnd = random.Random(int(c.get("flat_robust_seed", 0)))
+    n_ok = 0
+    for _ in range(int(c.get("flat_robust_iters", 1500))):
+        sw = [dict(s) for s in cur]
+        op = rnd.random()
+        if op < 0.5 and sw:
+            s = rnd.choice(sw)
+            key = rnd.choice(("x0", "x1"))
+            s[key] = float(min(max(s[key] + rnd.choice((-20, -10, -5, 5, 10, 20)), xn), xf))
+            if abs(s["x1"] - s["x0"]) < 20:
                 continue
-            if g[i] > s["cut"]:
-                carry += g[i] - s["cut"]
-                g[i] = s["cut"]
-            elif g[i] < fill_to and carry > 0:
-                f = min(fill_to - g[i], carry)
-                g[i] += f
-                carry -= f
-        h = PILE_H   # 진행 중인 쓸기(part)는 지금 실은 양을 날 앞 더미로 보여 줌
-        while carry > 0.01:   # 끝에서 날 앞으로 쏟음: 날 높이 cut + h 에서 1 mm 마다 PILE_SLOPE 씩 낮아지는 비탈. 더 높은 땅에 막히면 h 를 올려 다시
-            n = 0
-            while carry > 0.01:
-                i = x1 + d * (n + 1) - walls[0]
-                if not 0 <= i < len(g):   # 벽 넘음
-                    lost += carry
-                    carry = 0.0
-                    break
-                lim = s["cut"] + h - PILE_SLOPE * n
-                if g[i] >= lim:
-                    break
-                f = min(carry, lim - g[i])
-                g[i] += f
-                carry -= f
-                n += 1
-            h += 0.5
-        if part:
-            break
-    return lost
+        elif op < 0.65 and sw:
+            s = rnd.choice(sw)
+            s.update(sweep(s["x0"], s["x1"], Tw if s["cut"] > Tw + 0.5 else Tw + 1.0))
+        elif op < 0.8 and sw:
+            sw.pop(rnd.randrange(len(sw)))
+        elif len(sw) < max_n:
+            a, b = rnd.sample(pos, 2)
+            if abs(a - b) < 20:
+                continue
+            sw.insert(rnd.randrange(len(sw) + 1), sweep(a, b, Tw + rnd.choice((0.0, 1.0))))
+        else:
+            continue
+        j = robust_score(g0, sw, Tw, c)
+        if j < cj:
+            cur, cj = sw, j
+            n_ok += 1
+    for k, s in enumerate(cur, 1):
+        s["label"] = f"r{k}_{s['x0']:.0f}to{s['x1']:.0f}_z{s['z']:g}"
+    info = dict(strokes=[], e_after_plan=[], z_plan=None, z_finish=[], balance_far_near=[0.0, 0.0], finish_first_dir="",
+                end_margin=float(c["flat_end_margin"]), planner="robust", load_cap=round(load_cap(Tw, c), 1),
+                T_plan=round(Tw, 3), robust=dict(start=start, seed_J={k: round(v, 3) for k, v in sj.items()},
+                                                 J=round(cj, 3), accepted=n_ok, iters=int(c.get("flat_robust_iters", 1500))))
+    return cur, info

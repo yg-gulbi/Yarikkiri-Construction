@@ -14,6 +14,9 @@
   - |δ_direct − δ_model| > 0.5 → 더미 모양 가정(PILE_H, PILE_SLOPE) 재검토 표시.
   - |권장 − 지금 값| < max(0.5, 2σ_rep) → 지금 값 유지 (측정 분해능 안의 차이).
   - 돌아오는 쓸기 +flat_finish_up 은 한 번의 실행으로 정할 수 없다 → 실행마다 logs/flatten/offset_history.csv 에 쌓아 같은 조건끼리 쓴 뒤 σ 로 비교.
+계획 방식별 (2026-12-13): scr run.json 의 flatten.plan.planner (없으면 실행 때 바꾼 flat_planner, 그것도 없으면 ot = 옛 실행).
+  - robust: 날 z = 깎는 높이(Tw 또는 Tw+1) + flat_drag_mm 이므로 offset = flat_drag_mm 하나. T 는 계획이 쓴 Tw (plan.T, 없으면 쓰기 전 1 mm 지도의 벽~벽 평균).
+  - ot·greedy: offset = flat_plan_dz (flat_finish_dz·flat_drag_mm 같이), T 는 잰 점의 사다리꼴 평균.
 출력: <쓴 뒤 측정 폴더>/offset_report.md · .json · .png, events.log 에 시작·끝. 누적: <root>/offset_history.csv.
 
 실행: ros2 run paving_flatten offset_report [--scr <scr_flatten 폴더>] [--before B --drag D --after A] [--repeat R1 R2] [--root <logs/flatten>]
@@ -26,7 +29,7 @@ import os
 import statistics as st
 from datetime import datetime
 
-from paving_flatten.plan_sweep import WALL_X, grid, simulate
+from paving_flatten.sweep_model import WALL_X, grid, simulate
 from paving_flatten.surface_report import LOG_ROOT, analyze
 
 PILE_MM = 15.0   # 쓸기 끝 앞 이 거리 안은 쏟은 더미라 직접 추정에서 뺌
@@ -50,16 +53,24 @@ def find_run(root, scr=None):
         nxt = [n for n in names if n > s and n.endswith('_scr_flatten')]
         end = nxt[0] if nxt else '~'
         sub = [n for n in names if s < n < end]
-        cfg = (jload(os.path.join(root, s, 'run.json')) or {}).get('config', {})
+        info = jload(os.path.join(root, s, 'run.json')) or {}
+        cfg = info.get('config', {})
         surfs = [n for n in sub if n.endswith('_s04_surf')]
         drags = [n for n in sub if n.endswith('_s04_drag')]
         if not drags:
             continue
         before = cfg.get('flat_surf_dir') or next((os.path.join(root, n) for n in reversed(surfs) if n < drags[0]), None)
         after = next((os.path.join(root, n) for n in surfs if n > drags[0]), None)
-        if before and after:
-            return dict(scr=os.path.join(root, s), before=before, drag=os.path.join(root, drags[0]), after=after, cfg=cfg)
+        if before and after and usable(after):
+            return dict(scr=os.path.join(root, s), before=before, drag=os.path.join(root, drags[0]), after=after, cfg=cfg,
+                        plan=(info.get('flatten') or {}).get('plan') or {})
     return None
+
+
+def usable(d):
+    """닿은 높이가 3점 이상인 윗면 로그인가 (재측정이 힘 한계로 중간에 멈추면 1점뿐 — 실기 20261213_143720)."""
+    pts = (jload(os.path.join(d, 'summary.json')) or {}).get('points', [])
+    return sum(q.get('z_contact') is not None or q.get('stop_reason') == 'floor' for q in pts) >= 3
 
 
 def surf(d):
@@ -124,6 +135,23 @@ def repeat_sigma(a, b):
     return (st.pstdev(d) / 2 ** 0.5) if len(d) >= 3 else None, len(d)
 
 
+def wall_mean(xs, zs):
+    """plan_robust 의 Tw 와 같은 값: 잰 점을 이은 1 mm 지도의 벽~벽 평균."""
+    g = grid(xs, zs)
+    return sum(g) / len(g)
+
+
+def offset_setting(cfg, plan, run_cfg):
+    """(계획 방식, T 종류, 바꿀 설정 이름, 지금 offset). robust 는 날 z = 깎는 높이 + flat_drag_mm 라 flat_drag_mm 하나.
+
+    계획 방식: run.json flatten.plan.planner → 실행 때 바꾼 flat_planner(run_cfg, 기본값과 다른 값만 기록됨) → 없으면 ot
+    (planner 를 기록하기 전 실행은 모두 ot·greedy. 지금 PARAMS 기본값 robust 를 옛 실행에 쓰면 안 됨)."""
+    planner = plan.get('planner') or run_cfg.get('flat_planner') or 'ot'
+    if planner == 'robust':
+        return planner, 'Tw 벽~벽 평균', 'flat_drag_mm', float(cfg.get('flat_drag_mm', 2.0))
+    return planner, '점 사다리꼴 평균', 'flat_plan_dz · flat_finish_dz · flat_drag_mm', float(cfg.get('flat_plan_dz', 2.0))
+
+
 def r05(v):
     return round(v * 2) / 2
 
@@ -144,8 +172,9 @@ def main(args=None):
     a, _ = ap.parse_known_args(args)
     root = os.path.abspath(os.path.expanduser(a.root))
     if a.before and a.drag and a.after:
-        run = dict(scr=a.scr, before=a.before, drag=a.drag, after=a.after,
-                   cfg=(jload(os.path.join(a.scr, 'run.json')) or {}).get('config', {}) if a.scr else {})
+        info = (jload(os.path.join(a.scr, 'run.json')) or {}) if a.scr else {}
+        run = dict(scr=a.scr, before=a.before, drag=a.drag, after=a.after, cfg=info.get('config', {}),
+                   plan=(info.get('flatten') or {}).get('plan') or {})
     else:
         run = find_run(root, a.scr)
     if not run:
@@ -154,15 +183,18 @@ def main(args=None):
     out = run['after']
     ev = open(os.path.join(out, 'offset_events.log'), 'a', buffering=1, encoding='utf-8')
     log = lambda lv, m: ev.write(f"{datetime.now().astimezone().isoformat(timespec='milliseconds')} {lv} {m}\n")  # noqa: E731
-    log('INFO', f'offset_report start {json.dumps({k: v for k, v in run.items() if k != "cfg"}, ensure_ascii=False)}')
+    log('INFO', f'offset_report start {json.dumps({k: v for k, v in run.items() if k not in ("cfg", "plan")}, ensure_ascii=False)}')
     try:
         try:
-            from paving_flatten.scraper_pick import PARAMS
+            from paving_flatten.params import PARAMS
             cfg = dict(PARAMS, **run['cfg'])
         except Exception:  # noqa: BLE001
             cfg = dict(run['cfg'])
         floor_z = float(cfg.get('floor_z', 6.2))
         xs, zb, eb, T = surf(run['before'])
+        planner, T_kind, knob, now_off = offset_setting(cfg, run.get('plan') or {}, run['cfg'])
+        if planner == 'robust':   # robust 는 벽~벽 평균 Tw 에 맞춰 깎았다
+            T = float((run.get('plan') or {}).get('T') or wall_mean(xs, zb))
         xa, za, ea, _ = surf(run['after'])
         m = dict(zip(xa, zip(za, ea)))
         keep = [i for i, x in enumerate(xs) if x in m]
@@ -175,7 +207,6 @@ def main(args=None):
         best, scan = model_fit(xs, zb, za, sw, T, floor_z)
         cur = [r for r in scan if abs(r['drag'] - float(cfg.get('flat_drag_mm', 2.0))) < 1e-9]
         rep, n_rep = repeat_sigma(*a.repeat) if a.repeat else (None, 0)
-        now_off = float(cfg.get('flat_plan_dz', 2.0))
         reasons = []
         if d_dir is not None and n_dir >= 3:
             rec = r05(d_dir)
@@ -188,13 +219,14 @@ def main(args=None):
         res = max(0.5, 2 * rep) if rep is not None else 0.5
         keep_cur = abs(rec - now_off) < res
         reasons.append(f'지금 offset {now_off:.1f} 과 차이 {rec - now_off:+.1f} → '
-                       + (f'분해능 {res:.2f} 안 → 지금 값 유지' if keep_cur else f'분해능 {res:.2f} 밖 → {rec:.1f} 로 바꿀 것 (flat_plan_dz · flat_finish_dz · flat_drag_mm)'))
+                       + (f'분해능 {res:.2f} 안 → 지금 값 유지' if keep_cur else f'분해능 {res:.2f} 밖 → {rec:.1f} 로 바꿀 것 ({knob})'))
         if rep is None:
             reasons.append('반복성 미측정 → 분해능을 0.5 mm 로 가정 (--repeat 로 같은 면 두 번 잰 폴더를 주면 계산)')
         final = now_off if keep_cur else rec
         bsd, asd = sd(zb), sd(za)
-        result = dict(time=datetime.now().isoformat(timespec='seconds'), run={k: v for k, v in run.items() if k != 'cfg'}, T=round(T, 3),
-                      config={k: cfg.get(k) for k in ('flat_plan_dz', 'flat_finish_dz', 'flat_finish_up', 'flat_drag_mm', 'flat_end_margin')},
+        result = dict(time=datetime.now().isoformat(timespec='seconds'), run={k: v for k, v in run.items() if k not in ('cfg', 'plan')}, T=round(T, 3),
+                      planner=planner, T_kind=T_kind, knob=knob, current=now_off,
+                      config={k: cfg.get(k) for k in ('flat_planner', 'flat_plan_dz', 'flat_finish_dz', 'flat_finish_up', 'flat_drag_mm', 'flat_end_margin')},
                       strokes=sw, direct=dict(delta=d_dir, iqr=iqr, n=n_dir, rows=rows),
                       model=dict(best_drag=best['drag'], best_rmse=best['rmse'], current_rmse=cur[0]['rmse'] if cur else None,
                                  scan=[dict(drag=r['drag'], rmse=r['rmse']) for r in scan]),
@@ -214,10 +246,11 @@ def main(args=None):
                 w = csv.writer(f)
                 if new:
                     w.writerow(['time', 'after_dir', 'T', 'flat_plan_dz', 'flat_finish_dz', 'flat_finish_up', 'flat_end_margin',
-                                'sd_before', 'sd_after', 'mean_before', 'mean_after', 'delta_direct', 'n_direct', 'delta_model', 'rmse_model', 'recommend'])
+                                'sd_before', 'sd_after', 'mean_before', 'mean_after', 'delta_direct', 'n_direct', 'delta_model', 'rmse_model', 'recommend',
+                                'planner', 'flat_drag_mm'])
                 w.writerow([result['time'], os.path.basename(out), result['T'], cfg.get('flat_plan_dz'), cfg.get('flat_finish_dz'), cfg.get('flat_finish_up'),
                             cfg.get('flat_end_margin'), result['sd_before'], result['sd_after'], result['mean_before'], result['mean_after'],
-                            None if d_dir is None else round(d_dir, 3), n_dir, best['drag'], best['rmse'], rec])
+                            None if d_dir is None else round(d_dir, 3), n_dir, best['drag'], best['rmse'], rec, planner, cfg.get('flat_drag_mm')])
         for r_ in reasons:
             print('[offset]', r_)
         print(f'[offset] 쓰기 전 σ {bsd:.2f} → 쓴 뒤 σ {asd:.2f}, 평균 {st.mean(zb):.2f} → {st.mean(za):.2f}. 보고서 {out}/offset_report.md')
@@ -233,7 +266,7 @@ def write_md(out, r):
     d, mo = r['direct'], r['model']
     L = [f"# 쓸기 날 높이 offset 분석 ({r['time']})", '',
          f"- 쓰기 전 `{os.path.basename(r['run']['before'])}` · 쓸기 `{os.path.basename(r['run']['drag'])}` · 쓴 뒤 `{os.path.basename(r['run']['after'])}`",
-         f"- T {r['T']:.2f}, 이번 설정 {r['config']}",
+         f"- 계획 {r['planner']}, T {r['T']:.2f} ({r['T_kind']}), 바꿀 값 `{r['knob']}` 지금 {r['current']:.1f}, 이번 설정 {r['config']}",
          f"- 쓰기 전 σ {r['sd_before']:.2f} (평균 {r['mean_before']:.2f}) → 쓴 뒤 σ {r['sd_after']:.2f} (평균 {r['mean_after']:.2f})", '',
          '## 결정', '', f"**offset {r['final']:.1f} mm** (권장 계산값 {r['recommend']:.1f})", ''] + [f'- {x}' for x in r['reasons']] + [
          '', '## 왜 이 방법인가', '',

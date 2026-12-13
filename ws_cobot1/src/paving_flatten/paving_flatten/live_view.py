@@ -19,7 +19,8 @@ import time
 from datetime import datetime
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
-from paving_flatten.plan_sweep import WALL_X, build_sweeps, grid, simulate
+from paving_flatten.plan_sweep import build_sweeps
+from paving_flatten.sweep_model import WALL_X, grid, simulate
 from paving_flatten.surface_report import LOG_ROOT, trap_mean
 
 SURF_RE = re.compile(r'\[surf\] (\d+)/(\d+) x (\d+): 닿은 z (없음|[-\d.]+)')
@@ -90,7 +91,7 @@ def state(root):
     scr_run = jload(os.path.join(root, scr, 'run.json')) if scr else None
     c = {}
     try:
-        from paving_flatten.scraper_pick import PARAMS
+        from paving_flatten.params import PARAMS
         c.update(PARAMS)
     except Exception:  # noqa: BLE001
         pass
@@ -122,7 +123,9 @@ def state(root):
         sw, T, fixed = flat['plan']['sweeps'], flat['plan'].get('T', flat.get('target')), True
     else:
         T = trap_mean(xs, zs)
-        sw, _ = build_sweeps(xs, zs, T, c)
+        cp = dict(c, flat_planner='ot') if c.get('flat_planner') == 'robust' else c   # 측정 중 임시 미리보기는 빠른 ot (robust 는 계획마다 수 초)
+        sw, info = build_sweeps(xs, zs, T, cp)
+        T = info.get('T_plan') or T
         fixed = False
     out['T'] = round(T, 3)
     out['sweeps'] = sw
