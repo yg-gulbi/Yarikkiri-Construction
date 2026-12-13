@@ -8,6 +8,8 @@
 
 ros2 run paving_flatten drag_probe
 ros2 run paving_flatten drag_probe --ros-args -p depths:="[0.0, 2.0, 4.0, 6.0, 4.0]" -p length_mm:=150.0
+7단계 칸별 당기기: starts_x·lengths 를 depths 와 같은 개수로 주면 줄마다 그 x 에서 그 길이만 당긴다.
+  출발 x 가 바뀌면 시작 높이 + lift 로 올라가 옮긴 뒤 시작 높이로 내려와 기준값을 잡는다.
 """
 import os
 import statistics as st
@@ -84,6 +86,9 @@ def main(args=None):
     labels = [str(v) for v in p('labels', ['']).value if str(v)]
     pause_between = bool(p('pause_between', True).value)   # False: 줄 사이 Enter 없이 바로 다음 줄 (sweep)
     length = float(p('length_mm', 150.0).value)
+    starts_x = [float(v) for v in p('starts_x', [0.0]).value if float(v) > 0]   # 줄마다 출발 x (7단계). 비우면 현재 x
+    lengths = [float(v) for v in p('lengths', [0.0]).value if float(v) > 0]     # 줄마다 당기는 길이. 비우면 length_mm
+    end_skip = float(p('end_skip_mm', 10.0).value)
     v_drag = float(p('vel_drag', 10.0).value)
     v_z = float(p('vel_z', 2.0).value)
     v_move = float(p('vel_move', 30.0).value)
@@ -105,7 +110,15 @@ def main(args=None):
     if labels and len(labels) != len(depths):
         print(f'[drag] 잘못된 설정: labels {len(labels)}개 ≠ depths {len(depths)}개')
         return
-    conf = dict(depths=depths, labels=labels, pause_between=pause_between, length_mm=length, vel_drag=v_drag, vel_z=v_z, vel_move=v_move, lift_mm=lift,
+    for nm, v in (('starts_x', starts_x), ('lengths', lengths)):
+        if v and len(v) != len(depths):
+            print(f'[drag] 잘못된 설정: {nm} {len(v)}개 ≠ depths {len(depths)}개')
+            return
+    if any(L > 250 for L in lengths) or any(not (x_end_min < x <= 660.0) for x in starts_x):
+        print(f'[drag] 잘못된 설정: lengths ≤ 250, starts_x {x_end_min}~660')
+        return
+    conf = dict(depths=depths, labels=labels, starts_x=starts_x, lengths=lengths, end_skip_mm=end_skip,
+                drag_gain_n_per_mm=cfg['force']['drag_gain_n_per_mm'], pause_between=pause_between, length_mm=length, vel_drag=v_drag, vel_z=v_z, vel_move=v_move, lift_mm=lift,
                 force_max_n=fmax, max_depth_mm=max_depth, x_end_min=x_end_min, floor_z=floor_z, floor_margin=floor_margin, skip_mm=skip, tare_s=tare_s,
                 force_sign=cfg['force']['sign'], tcp_offset_y=cfg['plate']['tcp_offset_y'],
                 scraper='현재 스크래퍼 (테이프 고정, k≈0.6 N/mm)', environment='real (로봇이 움직임)')
@@ -189,7 +202,9 @@ def main(args=None):
         log.event('INFO', f"tool/tcp ok: {cfg['plate']['tool_name']!r}, {cfg['plate']['tcp_name']!r}")
         start = r.get_pose()
         log.set_info(start_pose=start)
-        x_end = start[0] - length
+        xs0 = starts_x or [start[0]] * len(depths)
+        lens = lengths or [length] * len(depths)
+        x_end = min(x - L for x, L in zip(xs0, lens))
         if x_end < x_end_min:
             raise RuntimeError(f'당기는 끝 x={x_end:.1f} < {x_end_min} (인도 밖). 시작 x 를 확인')
         if floor_z > -999 and start[2] - max(depths) < floor_z + floor_margin:
@@ -199,24 +214,38 @@ def main(args=None):
         for i in range(5, 0, -1):
             print(f'[drag] {i}초 뒤 시작 (Ctrl+C 취소)')
             time.sleep(1.0)
+        here, ref = list(start), None
         for k, d in enumerate(depths, 1):
+            s0 = list(start)
+            s0[0] = xs0[k - 1]
+            if abs(here[0] - s0[0]) > 0.5:   # 다른 칸: 위로 → 옮김 → 시작 높이로 (인도 안에서 x 만 바뀜)
+                ref = ref or tare(k, d, 'shift_ref')   # 힘 한계 검사 기준 (바로 전 줄 끝 기준값)
+                up_ = list(here)
+                up_[2] = start[2] + lift
+                move(up_, v_z * 2, k, d, 'shift_up', ref)
+                ov = list(s0)
+                ov[2] = start[2] + lift
+                move(ov, v_move, k, d, 'shift', ref)
+                move(list(s0), v_z * 2, k, d, 'shift_down', ref)
             base = tare(k, d, 'base')
-            low = list(start)
+            low = list(s0)
             low[2] = start[2] - d
             if d > 0:
                 move(low, v_z, k, d, 'descend', base)
             end = list(low)
-            end[0] = x_end
+            end[0] = s0[0] - lens[k - 1]
             samples = []
             move(end, v_drag, k, d, 'drag', base, samples)
             up = list(end)
             up[2] = start[2] + lift
             move(up, v_z * 2, k, d, 'lift', base)
-            over = list(start)
+            over = list(s0)
             over[2] = start[2] + lift
             move(over, v_move, k, d, 'return', base)
-            move(list(start), v_z * 2, k, d, 'settle', base)
+            move(list(s0), v_z * 2, k, d, 'settle', base)
+            here = list(s0)
             after = tare(k, d, 'after')
+            ref = after
             drift = [a - b for a, b in zip(after, base)]
             stt = stroke_stats(samples, skip, min_fx)
             strokes.append({'stroke': k, 'depth': d, 'label': labels[k - 1] if labels else '', 'stats': stt, 'drift_after': drift,

@@ -258,3 +258,41 @@ def test_surface_find_contact():
     dfz = [0.05] * 40 + [0.6] * 20          # z 16.0 부터 닿음
     assert abs(find_contact(zs, dfz, 0.5, 5) - 16.0) < 1e-9
     assert find_contact(zs, [0.6, 0.0] * 30, 0.5, 5) is None   # 튀는 샘플은 연속이 아니라 무시
+
+
+def test_level_map_per_cell():
+    # 칸 2개(출발 x 620, 555). 칸마다 공중 2줄 + 높이 3단계(2 mm 간격). 윗면: 칸1 z 13.6, 칸2 z 11.5, a = 0.2 N/mm.
+    # 위 줄이 깎은 뒤 다음 줄은 한 단계(2 mm)만 깎는다. 칸2 는 공중에서 x 마다 다른 기준선(+1 N 오프셋)을 갖는다.
+    from paving_flatten import drag_analysis
+
+    a, top = 0.2, {620.0: 13.6, 555.0: 11.5}
+    off = {620.0: 0.0, 555.0: 1.0}
+
+    def stroke(k, x0, z, fx, mz=0.0):
+        rows = [{'stroke': k, 'phase': 'base', 'depth': 0.0, 'tcp_x': x0, 'tcp_z': 21.2,
+                 **{f'ext_{c}': 0.0 for c in drag_analysis.FT}, **{f'jw_{c}': 0.0 for c in drag_analysis.FT}}] * 3
+        for i in range(91):
+            x = x0 - i * 0.5
+            v = {'fx': fx + off[x0] * (x - 500) / 100, 'fy': 0.0, 'fz': 0.0, 'mx': 0.0, 'my': 0.0, 'mz': mz}
+            rows.append({'stroke': k, 'phase': 'drag', 'depth': 21.2 - z, 'tcp_x': x, 'tcp_z': z,
+                         **{f'ext_{c}': v[c] for c in drag_analysis.FT}, **{f'jw_{c}': v[c] for c in drag_analysis.FT}})
+        return rows
+
+    rows, k, cut = [], 0, dict(top)
+    for x0 in (620.0, 555.0, 620.0, 555.0):
+        k += 1
+        rows += stroke(k, x0, 21.2, 0.0)
+    for z in (14.2, 12.2, 10.2):
+        for x0 in (620.0, 555.0):
+            k += 1
+            d = max(0.0, cut[x0] - z)
+            cut[x0] = min(cut[x0], z)
+            rows += stroke(k, x0, z, a * d, mz=-0.02 * a * d if x0 == 620.0 else 0.0)
+    res = drag_analysis.analyze_rows(rows, {'force': {'sign': 1}, 'plate': {'tcp_offset_y': 0.0}},
+                                     skip_mm=10.0, end_skip_mm=5.0, length_mm=45.0)
+    m = drag_analysis.level_map(res)
+    c1, c2 = m[620.0], m[555.0]
+    assert c1['z_on'] == 12.2 and abs(c1['h'] - 13.6) < 0.05 and abs(c1['gain'] - a) < 1e-6
+    assert c1['side'] == 'left'                     # y_c = +20 mm
+    assert c2['z_on'] == 10.2 and c2['gain_src'] == 'config' and abs(c2['h'] - 11.5) < 0.05
+    assert c2['status'] == 'ok'
