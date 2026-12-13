@@ -180,7 +180,8 @@ def main(args=None):
         """하위 노드를 이 터미널에서 실행하고 (종료 코드, 새로 생긴 로그 폴더)를 돌려준다."""
         root = os.path.expanduser(p["log_root"])
         t0 = time.time()
-        cmd = ["ros2", "run", "paving_flatten", node_name, "--ros-args", *shlex.split(args_)]
+        cmd = ["ros2", "run", "paving_flatten", node_name, "--ros-args", *shlex.split(args_),
+               "-p", f"log_root:={root}"]   # 하위 노드 로그도 같은 곳에 (다른 PC·폴더에서 실행할 때, 2026-12-13)
         say("INFO", f"{node_name} 실행: {' '.join(cmd)}")
         proc = subprocess.Popen(cmd)   # 줄 사이 Enter 는 이 터미널에서 받는다
         try:
