@@ -80,9 +80,9 @@ class RealRobot:
         r = self._call('set_tcp', SetCurrentTcp.Request(name=name), 2.0)
         return bool(r and r.success)
 
-    def read(self):
-        """(자세 6, ext_tcp_force 6). 응답이 없으면 (None, None)."""
-        r = self._call('rt', ReadDataRt.Request())
+    def read(self, timeout=None):
+        """(자세 6, ext_tcp_force 6). 응답이 없으면 (None, None). timeout 기본 self.timeout(0.5 s)."""
+        r = self._call('rt', ReadDataRt.Request(), timeout)
         if r is None:
             return None, None
         d = r.data

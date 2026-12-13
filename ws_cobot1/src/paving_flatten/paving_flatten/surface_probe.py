@@ -8,7 +8,10 @@
   4. ΔFz ≥ stop_n 이거나 z 가 floor_z + floor_margin 에 닿으면 멈추고 z_top 으로 올라간다.
   5. z_top 높이로 다음 x 로 수평 이동.
 신호: 컨트롤러 Fz(ext_fz)로 판정하고, 관절 토크로 계산한 Fz(jw_fz)도 같이 기록한다.
-안전: 힘 크기가 force_max_n(10 N)을 넘으면 즉시 정지·위로. 시작 전에 툴 'Sk Weight', TCP 'FLAT PLATE' 확인.
+끊김 정지 (2026-12-13, 사용자 a안): 내려가는 중 힘 값이 gap_s(0.1 s) 넘게 안 들어오면 즉시 정지하고, 값이 다시 들어오면
+  멈춤 판정을 먼저 한 뒤 이어서 내려간다. 끊김이 gap_abort_s(5 s) 넘게 이어지면 그 점을 포기하고 오류로 끝낸다.
+  (이전: 하강은 move_line 한 번이라 최대 약 3 s 끊김 동안 1 mm/s 로 약 3 mm 를 못 보고 내려감, 143720 x 650 10.4 N)
+안전: 힘 크기가 force_max_n(20 N)을 넘으면 즉시 정지·위로. 시작 전에 툴 'Sk Weight', TCP 'FLAT PLATE' 확인.
 
 ros2 run paving_flatten surface_probe --ros-args -p xs:="[610.0, 590.0, 545.0, 525.0]"
 로그: logs/flatten/<시각>_s04_surf/ (samples.csv, summary.json, events.log)
@@ -72,14 +75,16 @@ def main(args=None):
     thr = float(p('thr_n', 0.5).value)
     n_hit = int(p('n_hit', 5).value)
     stop_n = float(p('stop_n', 1.0).value)   # 2.0 → 1.0 (사용자 2026-12-13: 민감도 높여 모래를 덜 누름)
-    fmax = float(p('force_max_n', 10.0).value)
+    fmax = float(p('force_max_n', 20.0).value)
     floor_z = float(p('floor_z', 6.2).value)
     floor_margin = float(p('floor_margin', 1.0).value)
+    gap_s = float(p('gap_s', 0.1).value)            # 하강 중 이 시간 넘게 값이 없으면 정지 (읽기 대기 시간도 이 값)
+    gap_abort_s = float(p('gap_abort_s', 5.0).value)
     v_move = float(p('vel_move', 40.0).value)   # 20 → 40 (점 사이 공중 이동, 사용자 2026-12-13)
     log_root = os.path.expanduser(p('log_root', '~/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten').value)
     cfg = core.load_config(p('config', '').value or None)
     conf = dict(xs=xs, vel=vel, air_mm=air_mm, thr_n=thr, n_hit=n_hit, stop_n=stop_n, force_max_n=fmax,
-                floor_z=floor_z, floor_margin=floor_margin, vel_move=v_move)
+                floor_z=floor_z, floor_margin=floor_margin, vel_move=v_move, gap_s=gap_s, gap_abort_s=gap_abort_s)
     log = RunLog(log_root, 's04', 'surf', 'EXP-F06-SURF', ' '.join(sys.argv), conf)
     log.open_samples(['t', 'point', 'x_cmd', 'phase', *[f'tcp_{a}' for a in POSE], *[f'ext_{a}' for a in FT],
                       'jw_fz', 'dfz'])
@@ -93,8 +98,8 @@ def main(args=None):
         j = getattr(r, 'last_joint', None)
         return core.joint_wrench(j[:6], j[12:18], cfg['plate']['tcp_length_mm'])[2] if j else None
 
-    def rec(k, xc, phase, fz0):
-        pose, ext = r.read()
+    def rec(k, xc, phase, fz0, timeout=None):
+        pose, ext = r.read(timeout)
         if pose is None:
             return None
         b = jw_fz()
@@ -139,14 +144,23 @@ def main(args=None):
             r.move_line(top, v_move, 40.0, wait=True)
             base = still(k, xc)
             fz0 = base[2]
-            r.move_line([xc, start[1], z_low, *start[3:]], vel, 10.0, wait=False)
+            down = [xc, start[1], z_low, *start[3:]]
+            r.move_line(down, vel, 10.0, wait=False)
             zs, fzs, bfz, why, over = [], [], [], 'floor', 0
             in_air = lambda z: z_top - air_mm - air_skip < z <= z_top - air_skip  # noqa: E731
-            while r.is_moving():
-                s = rec(k, xc, 'down', fz0)
-                if s is None:
+            last_ok, paused, gaps, t_chk = time.monotonic(), None, [], time.monotonic()
+            while True:
+                s = rec(k, xc, 'down', fz0, gap_s)
+                now = time.monotonic()
+                if s is None:   # 값 끊김 → 정지 (정지 명령이 실패하면 다음 바퀴에 다시)
+                    if paused is None and now - last_ok > gap_s and r.stop(1):
+                        paused = {'t': last_ok, 'z': zs[-1] if zs else None}
+                    if now - last_ok > gap_abort_s:
+                        r.stop(1)
+                        raise RuntimeError(f'힘 값 {now - last_ok:.1f} s 끊김 — 점 {k} x {xc:.0f} 포기')
                     continue
                 pose, ext, b = s
+                last_ok = now
                 mag = (sum((e - t) ** 2 for e, t in zip(ext[:3], base[:3]))) ** 0.5
                 zs.append(pose[2])
                 fzs.append(ext[2])
@@ -156,14 +170,26 @@ def main(args=None):
                     why = f'force {mag:.1f}'
                     break
                 air = [f for z, f in zip(zs, fzs) if in_air(z)]
-                if len(air) < 3 or pose[2] > z_top - air_mm - air_skip:
+                if len(air) >= 3 and pose[2] <= z_top - air_mm - air_skip:   # 공중 기준 구간을 지난 뒤에만 멈춤 판정
+                    ref = st.mean(air)
+                    over = over + 1 if ext[2] - ref >= stop_n else 0   # + 방향(위로 미는 힘)만. 133400 x 630: 통신 공백 뒤 ±2.8 N 흔들림에 멈춤
+                    if over >= n_stop:
+                        r.stop(1)
+                        why = 'stop_n'
+                        break
+                if paused is not None:   # 값이 돌아옴: 멈춤 판정을 지났으니 이어서 내려감
+                    g = {'dur_s': round(now - paused['t'], 3), 'z_before': paused['z'], 'z_after': round(pose[2], 3)}
+                    gaps.append(g)
+                    log.event('WARN', f'[surf] 점 {k} x {xc:.0f}: 값 끊김 {g["dur_s"]} s → 정지 후 이어감 (z {g["z_before"]} → {g["z_after"]})')
+                    paused = None
+                    if pose[2] > z_low + 0.05:
+                        r.move_line(down, vel, 10.0, wait=False)
+                        t_chk = time.monotonic()
                     continue
-                ref = st.mean(air)
-                over = over + 1 if ext[2] - ref >= stop_n else 0   # + 방향(위로 미는 힘)만. 133400 x 630: 통신 공백 뒤 ±2.8 N 흔들림에 멈춤
-                if over >= n_stop:
-                    r.stop(1)
-                    why = 'stop_n'
-                    break
+                if pose[2] <= z_low + 0.3 or now - t_chk > 1.0:   # 동작 확인은 1 s 마다·하한 근처에서만 (호출이 길게 막히는 것 줄임)
+                    t_chk = now
+                    if not r.is_moving():
+                        break
             time.sleep(0.3)
             air = [f for z, f in zip(zs, fzs) if in_air(z)] or [fz0]
             ref = st.mean(air)
@@ -176,11 +202,14 @@ def main(args=None):
             pt = {'point': k, 'x': xc, 'z_contact': zc, 'z_contact_old': zc_old, 'above_floor_mm': None if zc is None else zc - floor_z,
                   'stop_reason': why, 'z_min': min(zs) if zs else None, 'dfz_max': max(dfz, key=abs) if dfz else None,
                   'air_fz_sd': st.pstdev(air) if len(air) > 1 else None,
-                  'jw_dfz_max': (max(bz) - st.mean(air_b)) if bz and air_b else None}
+                  'jw_dfz_max': (max(bz) - st.mean(air_b)) if bz and air_b else None,
+                  'gaps': len(gaps), 'gap_max_s': max((g['dur_s'] for g in gaps), default=None),
+                  'gap_dz_max': max((g['z_before'] - g['z_after'] for g in gaps if g['z_before'] is not None), default=None)}
             points.append(pt)
+            gap_txt = '' if not gaps else f" (최대 {pt['gap_max_s']} s, 끊김 중 내려감 최대 {pt['gap_dz_max'] or 0:.2f} mm)"
             msg = (f"[surf] {k}/{len(xs)} x {xc:.0f}: 닿은 z {'없음' if zc is None else f'{zc:.2f}'}"
                    f"{'' if zc is None else f' (스터드 위 {zc - floor_z:.1f} mm)'} · 멈춘 이유 {why}, 최저 z {pt['z_min']:.2f}, "
-                   f"ΔFz 최대 {pt['dfz_max']:.2f} N, 공중 Fz σ {pt['air_fz_sd'] or 0:.3f}")
+                   f"ΔFz 최대 {pt['dfz_max']:.2f} N, 공중 Fz σ {pt['air_fz_sd'] or 0:.3f}, 끊김 정지 {len(gaps)}회{gap_txt}")
             print(msg)
             log.event('INFO', msg)
             r.move_line(top, 20.0, 40.0, wait=True)   # 점 끝나고 공중으로 올라감 5 → 20 mm/s
