@@ -293,6 +293,8 @@ def test_level_map_per_cell():
     m = drag_analysis.level_map(res)
     c1, c2 = m[620.0], m[555.0]
     assert c1['z_on'] == 12.2 and abs(c1['h'] - 13.6) < 0.05 and abs(c1['gain'] - a) < 1e-6
-    assert c1['side'] == 'left'                     # y_c = +20 mm
+    assert c1['side'] is None                       # R_on 0.28 N < 0.5 → 방향 내지 않음
+    m2 = drag_analysis.level_map(res, dir_min_r=0.2)
+    assert m2[620.0]['side'] == 'left'              # y_c = +20 mm
     assert c2['z_on'] == 10.2 and c2['gain_src'] == 'config' and abs(c2['h'] - 11.5) < 0.05
     assert c2['status'] == 'ok'

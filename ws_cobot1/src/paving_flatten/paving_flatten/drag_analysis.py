@@ -154,7 +154,7 @@ def analyze_rows(rows, cfg, bin_mm=5.0, skip_mm=20.0, end_skip_mm=10.0, min_fx=0
     return out
 
 
-def level_map(res, gain=0.20, k_sigma=3.0, thr_min=0.2, dir_mm=10.0, signal='A'):
+def level_map(res, gain=0.20, k_sigma=3.0, thr_min=0.2, dir_mm=10.0, signal='A', dir_min_r=0.5, half_width=37.5):
     """7단계: 구간(칸)마다 높은 곳부터 낮춰 가며 당긴 줄 → 자갈 윗면 높이.
 
     문턱 thr = max(thr_min, k_sigma · σ_칸 / √n_칸). σ_칸 = 그 구간 공중 2줄의 칸별 반복 σ.
@@ -162,6 +162,8 @@ def level_map(res, gain=0.20, k_sigma=3.0, thr_min=0.2, dir_mm=10.0, signal='A')
     a: 그 구간에서 z_on 다음(한 단계 아래) 줄의 R ÷ 높이 차 — 바로 위 줄이 이미 z_on 까지 깎았으므로 그 줄은 한 단계만큼 깎는다.
        다음 줄이 없거나 0 이하이면 gain(설정값).
     좌우는 y_c 부호만 쓴다(D-14): +dir_mm 초과 왼쪽, −dir_mm 미만 오른쪽, 그 사이 고름.
+    R_on < dir_min_r 이거나 |y_c| > half_width(날 절반, 물리적 최대)이면 방향을 내지 않는다(None).
+    근거: 7단계 1차(105330) R 0.33·0.41 N 에서 y_c −159·−51 mm (범위 밖).
     """
     s = res.get('signals', {}).get(signal, {})
     per = s.get('strokes', {})
@@ -188,7 +190,8 @@ def level_map(res, gain=0.20, k_sigma=3.0, thr_min=0.2, dir_mm=10.0, signal='A')
                 if dz > 0.3 and vn['R_mean'] > 0:
                     a, a_src = vn['R_mean'] / dz, f"stroke {st_[i + 1][0]}"
             yc = von['y_c']
-            side = None if yc is None else ('left' if yc > dir_mm else 'right' if yc < -dir_mm else 'even')
+            ok_dir = yc is not None and von['R_mean'] >= dir_min_r and abs(yc) <= half_width
+            side = None if not ok_dir else ('left' if yc > dir_mm else 'right' if yc < -dir_mm else 'even')
             cell.update(status='ok' if i > 0 else 'above_highest', z_on=von['z'], R_on=von['R_mean'],
                         z_prev=st_[i - 1][1]['z'] if i > 0 else None, gain=a, gain_src=a_src,
                         h=von['z'] + von['R_mean'] / a, y_c=yc, side=side)
