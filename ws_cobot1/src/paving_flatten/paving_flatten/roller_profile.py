@@ -1,0 +1,36 @@
+"""롤러 측정 계산 — 로봇 없이 시험 가능 (2026-12-13, 롤러 V6 Ø64 시험 ROLL-1·2용).
+
+- guard: 힘제어 중 샘플마다 멈출 이유 (힘 한계, 너무 내려감, 들림)
+- bin_profile: 굴린 기록 (x, z) → 1 mm 칸 중앙값 곡선
+- stats: 힘·높이 흔들림 요약
+"""
+import statistics as st
+
+
+def guard(z, mag, z_contact, lim):
+    """멈출 이유 문자열 또는 None.
+    lim: fmax (힘 크기 N), sink (닿은 z 아래로 허용 mm), lift (닿은 z 위로 허용 mm), z_low (절대 하한)."""
+    if mag > lim['fmax']:
+        return f'force {mag:.1f}'
+    if z < lim['z_low']:
+        return f'z_low {z:.2f}'
+    if z < z_contact - lim['sink']:
+        return f'sink {z - z_contact:+.2f}'
+    if z > z_contact + lim['lift']:   # 힘 방향 부호가 반대면 위로 올라간다
+        return f'lift {z - z_contact:+.2f}'
+    return None
+
+
+def bin_profile(xs, zs, step=1.0):
+    """x 칸(step mm)마다 z 중앙값. 반환 [{x, z, n}] (x 오름차순)."""
+    by = {}
+    for x, z in zip(xs, zs):
+        by.setdefault(round(x / step) * step, []).append(z)
+    return [dict(x=round(k, 3), z=round(st.median(v), 3), n=len(v)) for k, v in sorted(by.items())]
+
+
+def stats(v):
+    v = [x for x in v if x is not None]
+    if not v:
+        return None
+    return dict(n=len(v), mean=round(st.mean(v), 3), sd=round(st.pstdev(v), 3), min=round(min(v), 3), max=round(max(v), 3))

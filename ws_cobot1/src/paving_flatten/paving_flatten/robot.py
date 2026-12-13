@@ -10,7 +10,8 @@ import time
 import rclpy
 from rclpy.node import Node
 from dsr_msgs2.srv import (CheckMotion, GetCurrentTcp, GetCurrentTool, MoveLine, MoveStop, ReadDataRt,
-                           SetCurrentTcp, SetCurrentTool)
+                           ReleaseComplianceCtrl, ReleaseForce, SetCurrentTcp, SetCurrentTool, SetDesiredForce,
+                           TaskComplianceCtrl)
 
 
 class ServiceError(RuntimeError):
@@ -32,6 +33,13 @@ class RealRobot:
             'get_tcp': mk(GetCurrentTcp, f'{prefix}/tcp/get_current_tcp'),
             'set_tcp': mk(SetCurrentTcp, f'{prefix}/tcp/set_current_tcp'),
         }
+        # 순응·힘제어 (2026-12-13 롤러 측정용, 실기 미검증). wait() 가 기다리지 않도록 따로 둔다 (다른 노드는 안 씀)
+        self.fcli = {
+            'compliance': mk(TaskComplianceCtrl, f'{prefix}/force/task_compliance_ctrl'),
+            'release_compliance': mk(ReleaseComplianceCtrl, f'{prefix}/force/release_compliance_ctrl'),
+            'force': mk(SetDesiredForce, f'{prefix}/force/set_desired_force'),
+            'release_force': mk(ReleaseForce, f'{prefix}/force/release_force'),
+        }
         self.fails = 0
 
     def now(self):
@@ -39,6 +47,29 @@ class RealRobot:
 
     def wait(self, sec=5.0):
         return [c.srv_name for c in self.cli.values() if not c.wait_for_service(timeout_sec=sec)]
+
+    def wait_force(self, sec=5.0):
+        return [c.srv_name for c in self.fcli.values() if not c.wait_for_service(timeout_sec=sec)]
+
+    def _fcall(self, name, req):
+        fut = self.fcli[name].call_async(req)
+        rclpy.spin_until_future_complete(self.node, fut, timeout_sec=2.0)
+        return bool(fut.done() and fut.result() is not None and fut.result().success)
+
+    def compliance_on(self, stx, ref=0, t=0.2):
+        """순응제어: stx = 병진 3 (N/m) + 회전 3 (N·m/rad), ref 0 = 베이스 좌표."""
+        return self._fcall('compliance', TaskComplianceCtrl.Request(stx=[float(v) for v in stx], ref=int(ref), time=float(t)))
+
+    def compliance_off(self):
+        return self._fcall('release_compliance', ReleaseComplianceCtrl.Request())
+
+    def force_on(self, fd, axes, ref=0, t=0.3, mod=0):
+        """힘제어 (순응제어가 켜진 뒤에만): fd 목표 힘 6, axes 1 = 힘제어 축, mod 0 = 절대값."""
+        return self._fcall('force', SetDesiredForce.Request(fd=[float(v) for v in fd], dir=[int(v) for v in axes],
+                                                            ref=int(ref), time=float(t), mod=int(mod)))
+
+    def force_off(self, t=0.3):
+        return self._fcall('release_force', ReleaseForce.Request(time=float(t)))
 
     def _call(self, name, req, timeout=None):
         fut = self.cli[name].call_async(req)

@@ -6,7 +6,10 @@ ros2 run paving_flatten scraper_pick --ros-args -p <이름>:=<값> 으로 바꾼
 
 PARAMS = {
     "mode": "flatten",       # flatten | test | return (쥐고 있는 스크래퍼를 지금 위치에서 반납만)
-    "pick_x": 504.96, "pick_y": -226.99, "pick_z": 7.50,     # 스크래퍼를 잡은 자세 (TP 사진 509.96 → 사용자 지시 −2.5 (12-12), −2.5 (12-13))
+    "pick_x": 505.0, "pick_y": -222.0, "pick_z": 7.50,       # 스크래퍼 V5 받침 (작업맵 main 93def59 tool_docks.scraper: 중심 (505, −222), 날끝 z 7.5 = 받침 밑면 기준)
+                             # 받침을 맵대로 놓았다는 가정. 실기 티칭 전. 이전 티칭값 (504.96, −226.99, 7.50): 옛 받침 위치
+    "roller_pick_x": 405.0, "roller_pick_y": -203.0, "roller_pick_z": 8.0,   # 롤러 V6 받침 (tool_docks.roller: 바퀴 바닥 z 8). 롤러 자동 집기 코드 전 — 티칭 기준값
+    "roller_clear_z": 50.0,  # 롤러를 들고 옆으로 옮기기 전 바퀴 바닥이 넘어야 할 z (받침 높이 42 + 8)
     "pick_a": 171.80, "pick_b": 179.02, "pick_c": 172.32,
     "approach_dz": 70.0,     # 접근 높이 = pick_z + approach_dz (77.5 ≤ travel_z). 여기서부터 수직으로 천천히 내려감
     "lift_dz": 70.0,         # 집은 뒤 들어 올리는 높이 (pick_z 기준, travel_z 보다 높으면 시작점 쪽에서 특이점)
