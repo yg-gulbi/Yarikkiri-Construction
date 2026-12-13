@@ -82,6 +82,7 @@ PARAMS = {
     "flat_segments": 3,      # (flatten) 한 방향 쓸기를 나누는 구간 수 (사용자 지시 2026-12-13)
     "flat_end_x": 360.0,     # (flatten) 가까운 쪽 끝 x. 365 에서 벽까지 TCP 틈 약 10.4 (사용자 실측 2026-12-13) → 실제 벽 ≈ 354.6 (맵 x −7.5 어긋남). 360 = IK(112703) 확인 하한, 틈 약 5.4
                              # (맵 666.9) → 맵이 맞으면 벽 362.1 과 틈 2.9, 맵이 −7.5 어긋났으면 10.4. 두 경우 모두 안 닿는 값. IK: x 360 까지 해 있음
+    "flat_surf_dir": "",     # (flatten) 이미 잰 윗면 로그 폴더(예 logs/flatten/20261213_155043_s04_surf). 주면 처음 재기를 건너뛰고 그 값으로 계획 (사용자 2026-12-13)
     "approve_plan": True,    # (flatten) 처음 잰 높이 지도와 쓸기 계획을 보여 주고 y 입력을 받은 뒤에만 쓴다
     "flat_fixed_z": [],      # (flatten) 쓸기 높이 z 를 직접 줄 때만 (예 [12.5, 11.0, 10.5]). 비우면 측정 T + flat_rel
     "flat_plan": True,       # (flatten) 높이 지도의 남는 곳·모자란 곳으로 경로 계획 (사용자 2026-12-13). False 면 예전 3번 쓸기
@@ -380,7 +381,12 @@ def main(args=None):
                 input("[scr] 날 양옆 벽 틈(각 약 2.5 mm), 높이 확인 후 Enter → 윗면 재기·쓸기 자동 진행 (Ctrl+C 중단) ")
                 say("INFO", "사용자 시작점 확인")
             xs_arg = f'-p xs:="{[float(v) for v in p["flat_xs"]]}" -p floor_z:={p["floor_z"]}'
-            rc, d = run_node("surface_probe", xs_arg, "s04_surf")
+            if p["flat_surf_dir"]:   # 이미 잰 값 사용 (그 뒤 자갈을 건드리지 않았어야 함)
+                d = os.path.abspath(os.path.expanduser(p["flat_surf_dir"]))
+                rc = 0 if os.path.isfile(os.path.join(d, "summary.json")) else 1
+                say("INFO", f"처음 재기 건너뜀 → 기존 윗면 로그 사용: {d} ({'있음' if rc == 0 else 'summary.json 없음'})")
+            else:
+                rc, d = run_node("surface_probe", xs_arg, "s04_surf")
             before = surf_summary(d)
             flat["before"] = before
             if rc != 0 or before is None or before["n"] < 3:   # 쓸지 않고 바로 반납 단계로

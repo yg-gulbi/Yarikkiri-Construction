@@ -108,17 +108,26 @@ def main(args=None):
                  *[round(v, 4) for v in ext], '' if b is None else round(b, 4), round(dfz, 4)])
         return pose, ext, b
 
-    def still(k, xc, sec=1.0):
+    def still(k, xc, sec=1.0, n_min=5):
+        """정지 기준값: sec 동안 모으되, 응답 지연(최대 약 3 s, E18)으로 n_min 개가 안 모이면 gap_abort_s 까지 더 기다린다.
+        (161536: 점 23 기준 1 s 동안 응답 0 → 측정 전체 실패, 2026-12-13 수정)"""
         vals, misses = [], 0
-        end = time.monotonic() + sec
-        while time.monotonic() < end:
+        t_s = time.monotonic()
+        while True:
+            now = time.monotonic()
+            if now - t_s >= sec and len(vals) >= n_min:
+                break
+            if now - t_s >= max(sec, gap_abort_s):
+                break
             s = rec(k, xc, 'base', 0.0)
             if s is None:
                 misses += 1
                 continue
             vals.append(s[1])
+        if misses:
+            log.event('WARN', f'[surf] 점 {k} x {xc:.0f}: 기준값 모으는 중 응답 없음 {misses}번, {time.monotonic() - t_s:.1f} s 동안 {len(vals)}개')
         if not vals:
-            raise RuntimeError('read_data_rt 응답 없음')
+            raise RuntimeError(f'read_data_rt 응답 없음 ({gap_abort_s:.0f} s 동안 기준값 0개)')
         return [st.mean(v[i] for v in vals) for i in range(6)]
 
     try:
