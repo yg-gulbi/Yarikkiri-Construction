@@ -83,6 +83,7 @@ PARAMS = {
     "flat_end_x": 360.0,     # (flatten) 가까운 쪽 끝 x. 365 에서 벽까지 TCP 틈 약 10.4 (사용자 실측 2026-12-13) → 실제 벽 ≈ 354.6 (맵 x −7.5 어긋남). 360 = IK(112703) 확인 하한, 틈 약 5.4
                              # (맵 666.9) → 맵이 맞으면 벽 362.1 과 틈 2.9, 맵이 −7.5 어긋났으면 10.4. 두 경우 모두 안 닿는 값. IK: x 360 까지 해 있음
     "approve_plan": True,    # (flatten) 처음 잰 높이 지도와 쓸기 계획을 보여 주고 y 입력을 받은 뒤에만 쓴다
+    "flat_fixed_z": [12.5, 11.0, 10.5],   # (flatten) 쓸기 높이 z 고정, 차례대로 (비우면 [] 측정 평균 + flat_rel). 마지막 10.5 = 지난 쓸기 후 평균 10.4~10.9
     "flat_rel": [2.0, 0.5, 0.0],   # (flatten) 쓸기마다 잰 평균 h 위 높이 mm, 차례대로 (항목 수 = 쓸기 횟수). 내리는 폭을 점점 줄임 (사용자 결정 2026-12-13). 이전 [2, 1, 0]
     "flat_offset": 0.0,      # (flatten) 마지막 쓸기 높이 = 잰 평균 + flat_offset
     "sweep_z": [18.2],       # sweep 마다 날 높이 (절대 z). 18.2 = 자갈 윗면(16.2) 2 mm 위, 닿지 않음 (2026-12-12 사용자)
@@ -109,7 +110,7 @@ def main(args=None):
     mode = p["mode"]
     if mode == "flatten" and p["run_drag"] and p["action"] == "flatten":   # 인도 전체 길이
         if not (360.0 <= p["flat_end_x"] < p["flat_mid_x"] < p["flat_far_x"] <= 660.0) or not (1 <= p["flat_segments"] <= 6) \
-                or len(p["flat_rel"]) < 1:
+                or len(p["flat_fixed_z"] or p["flat_rel"]) < 1:
             print(f"[scr] 거부: 360 ≤ flat_end_x {p['flat_end_x']} < flat_mid_x {p['flat_mid_x']} < flat_far_x {p['flat_far_x']} ≤ 660, "
                   f"1 ≤ flat_segments {p['flat_segments']} ≤ 6, flat_rel 1개 이상")
             rclpy.shutdown()
@@ -368,7 +369,10 @@ def main(args=None):
         if flat and not flat.get("fail"):
             before = flat["before"]
             h = before["mean"]
-            zs = [round(h + p["flat_offset"] + float(r_), 2) for r_ in p["flat_rel"]]
+            if p["flat_fixed_z"]:   # 사용자 결정(2026-12-13): 측정은 기록만, 쓸기 높이는 고정 (측정 판정이 잡음·드리프트·기록 공백에 약함, 125802)
+                zs = [round(float(v), 2) for v in p["flat_fixed_z"]]
+            else:
+                zs = [round(h + p["flat_offset"] + float(r_), 2) for r_ in p["flat_rel"]]
             z_lo = p["floor_z"] + p["floor_margin"]
             zs = [min(max(z_, z_lo), p["start_z"] - 1.0) for z_ in zs]
             xf, xn = p["flat_far_x"], p["flat_end_x"]
@@ -394,7 +398,7 @@ def main(args=None):
                               f'-p labels:="[{", ".join(lb)}]"')
             flat.update(target=h, passes_z=zs)
             say("INFO", f"윗면 평균 {h:.2f} (범위 {before['min']:.2f}~{before['max']:.2f}, σ {before['sd']:.2f}, {before['n']}점) "
-                        f"→ 쓸기 높이 {zs}")
+                        f"→ 쓸기 높이 {zs} ({'고정 flat_fixed_z, 측정은 기록·확인용' if p['flat_fixed_z'] else '측정 평균 + flat_rel'})")
             if p["approve_plan"]:   # 사용자 지시(2026-12-13): 처음 잰 높이 지도를 보여 주고 승인받은 뒤에만 쓴다
                 print("\n[scr] ===== 쓸기 계획 (승인 대기) =====")
                 print(f"[scr] 높이 지도: 위 표 · 그림 {d}/surface_report.png")
