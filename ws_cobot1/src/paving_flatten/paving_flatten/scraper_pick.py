@@ -52,7 +52,7 @@ DR_init.__dsr__id = ROBOT_ID
 DR_init.__dsr__model = ROBOT_MODEL
 
 PARAMS = {
-    "mode": "flatten",       # flatten | test
+    "mode": "flatten",       # flatten | test | return (쥐고 있는 스크래퍼를 지금 위치에서 반납만)
     "pick_x": 504.96, "pick_y": -226.99, "pick_z": 7.50,     # 스크래퍼를 잡은 자세 (TP 사진 509.96 → 사용자 지시 −2.5 (12-12), −2.5 (12-13))
     "pick_a": 171.80, "pick_b": 179.02, "pick_c": 172.32,
     "approach_dz": 70.0,     # 접근 높이 = pick_z + approach_dz (77.5 ≤ travel_z). 여기서부터 수직으로 천천히 내려감
@@ -142,7 +142,7 @@ def main(args=None):
             out.info(msg)
 
     say("INFO", f"로그 폴더: {log.dir}")
-    if mode not in ("flatten", "test"):
+    if mode not in ("flatten", "test", "return"):
         say("ERROR", f"mode 는 flatten | test: {mode}")
         log.finish("error: mode")
         return
@@ -278,6 +278,14 @@ def main(args=None):
         지금 위치가 더 높아도 travel_z 로 맞춘다: 높은 채로 수평 이동하면 먼 쪽에서 특이점에 걸린다."""
         vel = vel or p["move_vel"]
         c = list(get_current_posx(DR_BASE)[0])
+        if c[0] > p["start_x"] + 1.0 and c[2] < p["travel_z"] - 1.0:
+            # 먼 쪽(x > 620)에서 바로 travel_z 로 올리면 이동 거부 (실기 133746: x 650 z 21 → 80 이 3번 모두 실행 안 됨)
+            # → 자갈 위 높이(start_z 이상)에서 x 620 까지 수평으로 먼저 온다
+            zs_ = max(c[2], p["start_z"])
+            if zs_ - c[2] > 0.5:
+                line([c[0], c[1], zs_, *c[3:]], p["down_vel"], "먼 쪽: 자갈 위로 올림")
+            line([p["start_x"], c[1], zs_, *c[3:]], vel, "먼 쪽: x 620 으로 수평 이동")
+            c = list(get_current_posx(DR_BASE)[0])
         zt = max(tz + slow_dz, p["travel_z"])
         if abs(zt - c[2]) > 1.0:
             line([c[0], c[1], zt, *c[3:]], vel, "수직으로 올림" if zt > c[2] else "수직으로 이동 높이까지 내림")
@@ -313,17 +321,25 @@ def main(args=None):
         while check_motion() != 0 and time.monotonic() - t0 < 10.0:
             wait(0.2)
         c = list(get_current_posx(DR_BASE)[0])
-        z_up = max(c[2], p["start_z"] + 10.0)
-        if z_up - c[2] > 0.5:
-            line([c[0], c[1], z_up, *c[3:]], p["down_vel"], "중단: 수직으로 뺌")
+        z1 = max(c[2], p["start_z"])   # 먼 쪽에서 확인된 높이(start_z)까지만 올림 (133746: x 650 에서 높이 올리기 거부)
+        if z1 - c[2] > 0.5:
+            line([c[0], c[1], z1, *c[3:]], p["down_vel"], "중단: 자갈 위로 수직으로 뺌")
         if c[0] > p["start_x"] + 1.0:
-            line([p["start_x"], c[1], z_up, *c[3:]], p["move_vel"], "중단: x 620 으로 수평 이동")
+            line([p["start_x"], c[1], z1, *c[3:]], p["move_vel"], "중단: x 620 으로 수평 이동")
         put_back()
 
     result = "error"
     try:
         say("INFO", f"시작 툴 {get_tool()!r}, TCP {get_tcp()!r}, 위치 {[round(v, 1) for v in get_current_posx(DR_BASE)[0]]}")
         select("tcp", p["tcp_name"])
+        if mode == "return":   # 오류로 스크래퍼를 쥔 채 멈췄을 때 (사용자 지시 2026-12-13). 그리퍼를 열기 전에 먼저 이 경로를 탄다
+            input("[scr] 지금 그리퍼가 스크래퍼를 쥐고 있는지 눈으로 확인 후 Enter (아니면 Ctrl+C) ")
+            tool(p["tool_held"])
+            held["v"] = True
+            recover()
+            result = "ok"
+            say("INFO", "결과: 반납만 완료 (mode:=return)")
+            return
         tool(p["tool_empty"])
 
         transit(x, y, z_app, p["down_vel"], vel=p["empty_vel"])   # 빈 그리퍼
