@@ -83,8 +83,8 @@ PARAMS = {
     "flat_end_x": 360.0,     # (flatten) 가까운 쪽 끝 x. 365 에서 벽까지 TCP 틈 약 10.4 (사용자 실측 2026-12-13) → 실제 벽 ≈ 354.6 (맵 x −7.5 어긋남). 360 = IK(112703) 확인 하한, 틈 약 5.4
                              # (맵 666.9) → 맵이 맞으면 벽 362.1 과 틈 2.9, 맵이 −7.5 어긋났으면 10.4. 두 경우 모두 안 닿는 값. IK: x 360 까지 해 있음
     "approve_plan": True,    # (flatten) 처음 잰 높이 지도와 쓸기 계획을 보여 주고 y 입력을 받은 뒤에만 쓴다
-    "flat_fixed_z": [12.5, 11.0, 10.5],   # (flatten) 쓸기 높이 z 고정, 차례대로 (비우면 [] 측정 평균 + flat_rel). 마지막 10.5 = 지난 쓸기 후 평균 10.4~10.9
-    "flat_rel": [2.0, 0.5, 0.0],   # (flatten) 쓸기마다 잰 평균 h 위 높이 mm, 차례대로 (항목 수 = 쓸기 횟수). 내리는 폭을 점점 줄임 (사용자 결정 2026-12-13). 이전 [2, 1, 0]
+    "flat_fixed_z": [],      # (flatten) 쓸기 높이 z 를 직접 줄 때만 (예 [12.5, 11.0, 10.5]). 비우면 측정 T + flat_rel
+    "flat_rel": [0.0, 0.0, 0.0],   # (flatten) 측정 T 위 높이, 쓸기 높이마다. 사용자 결정(2026-12-13): 세 번 모두 측정 T 한 높이로. 이전 [2, 0.5, 0]   # (flatten) 쓸기마다 잰 평균 h 위 높이 mm, 차례대로 (항목 수 = 쓸기 횟수). 내리는 폭을 점점 줄임 (사용자 결정 2026-12-13). 이전 [2, 1, 0]
     "flat_offset": 0.0,      # (flatten) 마지막 쓸기 높이 = 잰 평균 + flat_offset
     "sweep_z": [18.2],       # sweep 마다 날 높이 (절대 z). 18.2 = 자갈 윗면(16.2) 2 mm 위, 닿지 않음 (2026-12-12 사용자)
     "sweep_far_x": 655.0,    # sweep 전 start_z 높이 그대로 +X 로 이 x 까지 가서 인도 먼 쪽 끝에 붙임 (≤ start_x 면 안 함)
@@ -369,7 +369,12 @@ def main(args=None):
         if flat and not flat.get("fail"):
             before = flat["before"]
             h = before["mean"]
-            if p["flat_fixed_z"]:   # 사용자 결정(2026-12-13): 측정은 기록만, 쓸기 높이는 고정 (측정 판정이 잡음·드리프트·기록 공백에 약함, 125802)
+            try:   # 사다리꼴 평균 T (surface_report 와 같은 값, 빈 곳 = floor_z + 1 포함) 를 쓴다
+                from paving_flatten.surface_report import analyze
+                h = analyze(d)["T"]
+            except Exception as e:  # noqa: BLE001
+                say("WARN", f"T 계산 실패 ({e}) → 단순 평균 {h:.2f} 사용")
+            if p["flat_fixed_z"]:   # 직접 준 높이 (기본은 비어 있음)
                 zs = [round(float(v), 2) for v in p["flat_fixed_z"]]
             else:
                 zs = [round(h + p["flat_offset"] + float(r_), 2) for r_ in p["flat_rel"]]
@@ -397,8 +402,8 @@ def main(args=None):
                               f'-p test_id:=EXP-F06-FLAT -p pause_between:=false -p x_end_min:=355.0 -p skip_mm:=10.0 '
                               f'-p labels:="[{", ".join(lb)}]"')
             flat.update(target=h, passes_z=zs)
-            say("INFO", f"윗면 평균 {h:.2f} (범위 {before['min']:.2f}~{before['max']:.2f}, σ {before['sd']:.2f}, {before['n']}점) "
-                        f"→ 쓸기 높이 {zs} ({'고정 flat_fixed_z, 측정은 기록·확인용' if p['flat_fixed_z'] else '측정 평균 + flat_rel'})")
+            say("INFO", f"윗면 T(사다리꼴 평균) {h:.2f}, 단순 평균 {before['mean']:.2f} (범위 {before['min']:.2f}~{before['max']:.2f}, σ {before['sd']:.2f}, {before['n']}점) "
+                        f"→ 쓸기 높이 {zs} ({'직접 준 flat_fixed_z' if p['flat_fixed_z'] else '측정 T + flat_rel, 세 번 같은 높이'})")
             if p["approve_plan"]:   # 사용자 지시(2026-12-13): 처음 잰 높이 지도를 보여 주고 승인받은 뒤에만 쓴다
                 print("\n[scr] ===== 쓸기 계획 (승인 대기) =====")
                 print(f"[scr] 높이 지도: 위 표 · 그림 {d}/surface_report.png")
