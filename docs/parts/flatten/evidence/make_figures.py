@@ -5,6 +5,7 @@ python3 docs/parts/flatten/evidence/make_figures.py   (저장소 루트에서)
 """
 import csv
 import json
+import math
 import os
 import statistics as st
 import sys
@@ -534,11 +535,81 @@ def e13():
                                               'q3_sd': st.pstdev(qs), 'x_sd': st.pstdev(xs), 'points': pts}
 
 
+def _bins_A(rows, k, cfg, x0_len, bin_mm=5.0, skip=20.0, end_skip=10.0):
+    """drag_analysis 와 같은 방식의 줄 k 칸별 (R, M) — A 신호"""
+    rs = [r for r in rows if r['stroke'] == str(k)]
+    base = [r for r in rs if r['phase'] == 'base']
+    drag = [r for r in rs if r['phase'] == 'drag']
+    get = lambda r: [float(r[f'ext_{a}']) for a in drag_analysis.FT]  # noqa: E731
+    tare = [st.mean(get(r)[i] for r in base) for i in range(6)]
+    x0 = st.mean(float(r['tcp_x']) for r in base)
+    x1 = x0 - x0_len
+    b = {}
+    for r in drag:
+        x = float(r['tcp_x'])
+        if abs(x - x0) < skip or abs(x - x1) < end_skip:
+            continue
+        b.setdefault(math.floor(x / bin_mm) * bin_mm, []).append(core.resistance(cfg, get(r), tare, -1))
+    return {x: (st.mean(v[0] for v in vv), st.mean(v[1] for v in vv)) for x, vv in b.items()}
+
+
+def e14():
+    """5단계 좌우 쏠림: 줄별 y_c 와 칸별 (R, M)"""
+    run = '20261213_102624_s04_drag'
+    rows, _, info = load(run)
+    c = info['config']
+    cfg = {'force': {'sign': c['force_sign']}, 'plate': {'tcp_offset_y': c['tcp_offset_y']}}
+    an = json.load(open(os.path.join(LOGS, run, 'analysis.json'), encoding='utf-8'))['signals']['A']
+    labels = c['labels']
+    air = _bins_A(rows, 1, cfg, c['length_mm'])
+    keep = lambda b: not (drag_analysis.BOUNDARY[0] <= b < drag_analysis.BOUNDARY[1])  # noqa: E731
+    fig, ax = plt.subplots(1, 2, figsize=(9.5, 3.6))
+    col = {'left': C1, 'right': C2}
+    half = 75.0 / 4
+    for j, (lab, sgn) in enumerate((('left', 1), ('right', -1))):
+        ax[0].axhspan(sgn * half - 10, sgn * half + 10, color=col[lab], alpha=0.10, lw=0)
+        ax[0].axhline(sgn * half, color=col[lab], lw=0.8, ls='--')
+        v = an['y_c_by_label'][lab]['values']
+        ax[0].plot([j] * len(v), v, 'o', color=col[lab], ms=7, mec='white', mew=1.5)
+        m = st.mean(v)
+        ax[0].plot([j - 0.2, j + 0.2], [m, m], color='#333', lw=1.6)
+        ax[0].annotate(f'평균 {m:+.1f}', (j + 0.22, m), va='center', fontsize=8, color='#333')
+    ax[0].axhline(0, color='#555', lw=0.8)
+    ax[0].set_xticks([0, 1], ['left (+Y 절반)', 'right (−Y 절반)'])
+    ax[0].set_xlim(-0.5, 1.8)
+    ax[0].set_ylabel('y_c (mm, +는 왼쪽)')
+    ax[0].set_title('줄별 y_c (A). 점선 ±18.75, 띠 ±10 = 크기 기준')
+    pts = {'left': [], 'right': []}
+    for k in range(2, 8):
+        lab = labels[k - 1]
+        b = _bins_A(rows, k, cfg, c['length_mm'])
+        for x in b:
+            if x in air and keep(x):
+                pts[lab].append((b[x][0] - air[x][0], b[x][1] - air[x][1]))
+    fit = {}
+    for lab, pp in pts.items():
+        R = [p[0] for p in pp]
+        M = [p[1] * 1000 for p in pp]
+        ax[1].plot(R, M, 'o', color=col[lab], ms=4, alpha=0.75, label=lab)
+        mr, mm = st.mean(R), st.mean(M)
+        sl = sum((r - mr) * (m - mm) for r, m in zip(R, M)) / sum((r - mr) ** 2 for r in R)
+        fit[lab] = {'n': len(R), 'slope_mm': -sl, 'intercept_nmm': mm - sl * mr, 'ratio_mm': -mm / mr}
+    rr = [0, max(p[0] for pp in pts.values() for p in pp)]
+    for lab, sgn in (('left', 1), ('right', -1)):
+        ax[1].plot(rr, [-sgn * half * r for r in rr], color=col[lab], lw=1, ls='--')
+    ax[1].axhline(0, color='#555', lw=0.8)
+    ax[1].set_xlabel('R = 저항 Fx − 공중 (N)')
+    ax[1].set_ylabel('M = Mz − 공중 (N·mm)')
+    ax[1].set_title('5 mm 칸별 (R, M). 점선 = y_c ±18.75 기대선')
+    ax[1].legend(frameon=False, fontsize=8)
+    return save(fig, 'e14_left_right_yc.png'), {'fit': fit, 'y_c': {k: an['y_c_by_label'][k] for k in ('left', 'right')}}
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     log = RunLog(LOGS, 'evid', 'fig', 'EVIDENCE', ' '.join(sys.argv), {'out': OUT}, repo=ROOT)
     out, result = {}, 'ok'
-    for fn in (e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12, e13):
+    for fn in (e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12, e13, e14):
         try:
             name, data = fn()
             out[fn.__name__] = {'file': name, 'data': data}
