@@ -71,6 +71,7 @@
 
 - 단계마다 `steps/NN_이름.md`에 목표, 완료 기준, 한 일, 결과 수치, 판단, 다음 단계를 적는다.
 - 실행 로그는 [logging.md](logging.md)를 따른다. 실행마다 `logs/flatten/<실행 ID>/`에 `run.json`, `events.log`, `samples.csv`, `summary.json`을 남긴다. `logs/`는 커밋하지 않으므로 단계 문서에 실행 ID와 요약 수치를 적는다.
+- 원본 로그는 로그 전용 브랜치 `logs/part1-flatten`(코드 없음, main 에 합치지 않음)에 `logs/flatten/<실행 ID>/` 그대로 올린다. 갱신 방법은 그 브랜치의 README.md.
 - 그래프 캡처와 모래 사진은 `images/`에 둔다.
 
 ## 브랜치 기록
