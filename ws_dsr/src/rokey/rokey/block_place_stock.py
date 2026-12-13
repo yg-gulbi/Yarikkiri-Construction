@@ -34,8 +34,10 @@ HMI 연동 (hmi_link.py, paving_hmi 의 /paving/status, /paving/cmd):
   HMI 수동 조작 (대기·정지·완료): 홈(HOME_J) / 그리퍼 열기·닫기 / 재고 측정 → manual(), 속도 % → change_operation_speed
   칸 번호: HMI 에 3 2 1 / 6 5 4 / 9 8 7 / 12 11 10 (위가 먼 줄)으로 보이는 순서가 이 스크립트가 놓는 순서와 같다
   적재대 부족 (12-13): 측정 합계가 남은 칸보다 적으면 HMI 팝업(STOCK_SHORT)으로 물어봄
-    [있는 만큼 진행] 예전처럼 진행 (다 쓰면 NO_STOCK 으로 멈춤) / [보충 후 재측정] 다시 잼 / [정지]
+    [있는 만큼 진행] 진행 (다 쓰면 NO_STOCK 팝업) / [보충 후 재측정] 다시 잼 / [정지]
     HMI 없이(-p hmi:=false) 돌리면 예전처럼 있는 만큼 진행. 동작·좌표는 바꾸지 않음
+  적재대 빔 (12-13): 설치 중 블록이 떨어지면 NO_STOCK 팝업 [보충 후 재개] / [정지]
+    재개: 적재대를 다시 재고 그 칸부터 계속. HMI 없으면 예전처럼 멈춤
 """
 import time
 
@@ -640,13 +642,23 @@ def main(args=None):
             prog["step"] = "pick"
             link.action(f"{n + 1}번 칸 ({tag}): 적재대에서 집기")
             slot = pick_block()
-            if slot is None:
-                log.error("적재대 4칸이 모두 비었거나 측정 실패 -> 작업 멈춤")
+            while slot is None:
+                log.error("적재대 4칸이 모두 비었거나 측정 실패")
                 for k, why in enumerate(slot_state["why"]):
                     log.error(f"  {k + 1}번 칸: {why or '다 가져감'}")
-                link.alarm("NO_STOCK", f"적재대가 비었거나 측정 실패: {sum(prog['done'])}개 놓고 멈춤. "
-                                       f"블록을 채운 뒤 [정지] -> [시작]으로 이어서 하기 (적재대를 다시 잼)")
-                raise StopJob("적재대 빔")
+                # 12-13: 정지만 있던 알람을 [보충 후 재개] / [정지] 로 물어봄. 재개하면 적재대를 다시 재고 이 칸부터 계속
+                go_travel(*get_current_posx(ref=DR_BASE)[0][:2])
+                choice = link.ask("NO_STOCK", f"적재대가 비었거나 측정 실패: {sum(prog['done'])}개 놓음. "
+                                              f"블록을 채운 뒤 [보충 후 재개]를 누르면 적재대를 다시 재고 이어서 놓습니다",
+                                  ["refill", "stop"])
+                if choice != "refill":                          # HMI 없음(NullLink) 이면 예전처럼 멈춤
+                    raise StopJob("적재대 빔")
+                link.stage(0, "① 적재대 다시 확인 (보충 후 재개)")
+                count_stock([MAX_STACK] * len(SLOTS))
+                link.stage_done(0, f"적재대 다시 확인: {sum(slot_state['count'])}개")
+                link.stage(2, "③ 블록 설치")
+                link.action(f"{n + 1}번 칸 ({tag}): 적재대에서 집기")
+                slot = pick_block()
             log.info(f"{tag}: 적재대 {slot}번 칸에서 잡음")
             results[n] = (tag, slot, None, None, False)
 

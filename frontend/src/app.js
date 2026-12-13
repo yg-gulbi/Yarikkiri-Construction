@@ -11,7 +11,7 @@ const STG=[["#eaecee","#5d6d7e"],["#28b463","#fff"],["#abebc6","#1e8449"],["#e67
 const CELLC=["#eaecee","#f9e79f","#58d68d","#ec7063","#aab7b8"], CELLT=["대기","작업 중","완료","실패","건너뜀"];
 const JC={1:"#58d68d",2:"#ec7063",3:"#d2b4de",4:"#f5cba7",5:"#566573"};
 const AREAS={upper:"위쪽 인도",lower:"아래쪽 인도",both:"양쪽 인도"};
-const ACT={retry:"재시도",skip:"건너뛰기",stop:"정지",remeasure:"보충 후 재측정",repress:"두드려 넣기",replace:"재설치",accept:"그대로 통과",redo:"재측정",use:"그대로 사용",partial:"있는 만큼 진행"};
+const ACT={retry:"재시도",skip:"건너뛰기",stop:"정지",remeasure:"보충 후 재측정",repress:"두드려 넣기",replace:"재설치",accept:"그대로 통과",redo:"재측정",use:"그대로 사용",partial:"있는 만큼 진행",refill:"보충 후 재개"};
 const $=id=>document.getElementById(id), esc=t=>String(t??"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"})[c]);
 let live=false,lastMsg=0,lastRes="";
 // 칸 번호 = 설치 순서 (protocol.install_order 와 같게): 먼 줄부터, 줄마다 오른쪽→왼쪽 (3 2 1 / 6 5 4 / 9 8 7)
@@ -62,7 +62,7 @@ function stock(d,s){
  const m=d.stock_meas, k=m?{counts:m.counts,heights:m.heights,failed:m.failed,current:m.current,next:null,
    need:s.plan?s.stock.need:m.need}:Object.assign({},s.stock); let ph="";
  // 12-13: 설치 중에는 '필요' = 아직 놓을 칸(대기 0 + 실패 3). 처음 개수와 비교해 설치 중 '부족'이 잘못 뜨던 문제
- const pc=(s.place&&s.place.cells)||[]; if(pc.some(c=>c!=0)) k.need=pc.filter(c=>c==0||c==3).length;
+ const pc=(s.place&&s.place.cells)||[]; if(pc.some(c=>c!=0)) k.need=pc.filter(c=>c==0||c==3||(c==1&&s.place.phase=="집기")).length;  // 집기 전 작업 중 칸도 필요
  k.counts.forEach((c,i)=>{const f=(k.failed||[])[i];
   ph+=`<div class="pillar ${i==k.current?"cur":""}"><b>기둥 ${i+1}${i===k.next?" ◀ 다음":""}</b><div class="stack">${"<span></span>".repeat(c||0)}</div>
   <div style="color:${f?"#c0392b":c==null?"#7f8c8d":"#17202a"}">${f?"측정 실패":c==null?"측정 전":c+"개 · "+k.heights[i].toFixed(1)+" mm"}</div></div>`;});

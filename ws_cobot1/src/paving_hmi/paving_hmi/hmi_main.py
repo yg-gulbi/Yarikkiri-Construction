@@ -481,7 +481,7 @@ class MainWindow(QMainWindow):
         self.cb_pattern = QComboBox()
         for k, t in P.PATTERNS.items():
             self.cb_pattern.addItem(t, k)
-        self.sp_passes = self.spin(1, 9, 3)
+        self.sp_passes = self.spin(1, 9, 4)       # 12-13: 3 → 4 (작업 노드 기본값 4회와 맞춤, 1방향 = 1회)
         # 2026-12-13: '평탄화 힘' 칸 없앰 (평탄화 노드가 지금은 동작만, 힘 제어 없음). 메시지 호환용으로 고정값만 보냄
         self.sp_tol = self.dspin(0.2, 5, 1.0, " mm", 0.1)
         self.btn_plan = QPushButton("계획 적용")
@@ -950,9 +950,12 @@ class MainWindow(QMainWindow):
             # 2026-12-13: 설치 중에는 집을수록 적재대가 줄어들므로 '필요' = 아직 놓을 칸 (대기 + 실패).
             #             전에는 처음 12개와 비교해서 설치 중에 '부족'이 잘못 떴다.
             need = st["need"]
-            cells = ((s or {}).get("place") or {}).get("cells") or []
+            pl = (s or {}).get("place") or {}
+            cells = pl.get("cells") or []
             if any(c != P.CELL_WAIT for c in cells):
                 need = sum(1 for c in cells if c in (P.CELL_WAIT, P.CELL_FAIL))
+                if pl.get("phase") == "집기":     # 작업 중 칸인데 아직 못 집음 → 그 칸도 필요 (12-13 수정: 11개가 10개로 보였음)
+                    need += sum(1 for c in cells if c == P.CELL_DOING)
             st = dict(st, need=need)
             short = have < st["need"]
             nf = sum(1 for x in failed if x)

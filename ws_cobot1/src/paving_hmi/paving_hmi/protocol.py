@@ -5,7 +5,7 @@ HMI 는 화면만 담당하고, 실제 로봇 노드든 가상 검증 노드(tas
 
 /paving/cmd  (HMI → 작업)
   {"cmd": "plan", "area": "upper"|"lower"|"both", "rows": 3, "cols": 4, "pattern": "grid",
-   "passes": 3, "flat_force": 20.0, "tol": 1.0}        시공 계획
+   "passes": 4, "flat_force": 20.0, "tol": 1.0}        시공 계획 (flat_force 는 고정값, 화면에 없음)
   {"cmd": "calibrate"}                                   기준 높이 측정 (바닥 Z, 블록 두께)
   {"cmd": "start" | "pause" | "resume" | "stop" | "estop" | "reset"}
   {"cmd": "action", "name": "<ACTIONS 의 키>"}           알람에 대한 선택
@@ -93,6 +93,7 @@ ACTIONS = {
     "replace": "재설치", "accept": "그대로 통과",
     "redo": "재측정", "use": "그대로 사용",
     "partial": "있는 만큼 진행",          # 12-13: 적재대 부족 (STOCK_SHORT)
+    "refill": "보충 후 재개",             # 12-13: 설치 중 적재대 빔 (NO_STOCK)
 }
 
 # 알람 코드 → 팀 예외 목록 번호 (01. 예외·오류 상황 리스트). 확인된 것만 적음
