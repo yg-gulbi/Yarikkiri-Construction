@@ -57,9 +57,17 @@ class RealRobot:
         r = self._call('get_tcp', GetCurrentTcp.Request(), 2.0)
         return r.info if r and r.success else None
 
-    def check_tool_tcp(self, tool, tcp):
-        """펜던트에서 선택된 툴 무게·TCP 이름이 설정과 같으면 None, 다르면 오류 문구. 바꾸지는 않는다."""
-        cur = (self.get_tool(), self.get_tcp())
+    def check_tool_tcp(self, tool, tcp, tries=3):
+        """펜던트에서 선택된 툴 무게·TCP 이름이 설정과 같으면 None, 다르면 오류 문구. 바꾸지는 않는다.
+        읽기가 None(응답 없음·실패)이면 0.5 s 쉬고 tries 번까지 다시 읽는다 (실기 105033: 툴만 None → 불일치로 오판)."""
+        cur = (None, None)
+        for i in range(tries):
+            cur = (self.get_tool(), self.get_tcp())
+            if None not in cur:
+                break
+            time.sleep(0.5)
+        if None in cur:
+            return f'툴/TCP 읽기 실패 ({tries}회): 툴 {cur[0]!r}, TCP {cur[1]!r} — 서비스 응답 없음 또는 success=false'
         if cur != (tool, tcp):
             return f'툴/TCP 불일치: 현재 툴 {cur[0]!r}, TCP {cur[1]!r} — 필요 툴 {tool!r}, TCP {tcp!r}. 펜던트에서 선택'
         return None
