@@ -334,3 +334,13 @@ def test_surface_find_contact_back():
     zc = find_contact_back(zs, dfz, 'stop_n')
     assert 11.5 < zc <= 12.05                             # 드리프트가 아닌 실제 닿은 곳 근처
     assert find_contact_back(zs, dfz, 'floor') is None    # 하한까지 내려갔으면 빈 곳
+
+
+def test_plan_sweep_moves_surplus_to_nearest_deficit():
+    from paving_flatten.plan_sweep import plan
+    xs = [370.0, 390.0, 410.0, 430.0, 450.0, 470.0]
+    zs = [9.0, 9.0, 10.0, 10.0, 11.0, 11.0]          # T 10: 큰 x 쪽이 남고 작은 x 쪽이 모자람
+    st_, es = plan(xs, zs, 10.0)
+    assert len(st_) == 1 and st_[0]['dir'] == '-X'
+    assert st_[0]['x0'] == 480.0 and st_[0]['x1'] == 370.0   # 남는 곳 바깥(470+10)에서 모자란 곳 끝까지
+    assert max(abs(e) for e in es) < 1e-6                     # 양이 맞으면 모두 T
