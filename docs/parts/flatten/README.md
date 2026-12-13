@@ -66,6 +66,7 @@
 
 ## 기록 방법
 
+- **실행 환경·설정·명령 정리: [실행_환경.md](실행_환경.md)** (어디서·어떻게 실행, 브랜치 나누기, 기본 파라미터, 로그 보는 법)
 - 증거 그래프 모음: [evidence/README.md](evidence/README.md) (로그 → 그래프 → 판단)
 - 단위시험 초기 자갈 배치 10종: [scenarios/README.md](scenarios/README.md) (등고선, 넣을 양, 8점 예상값)
 

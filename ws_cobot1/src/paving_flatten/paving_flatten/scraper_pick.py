@@ -90,7 +90,9 @@ PARAMS = {
     "flat_plan_dz": 2.0,     # (flatten) 계획 쓸기 날 높이 = T + 이 값. 0.5 → 2.0 (사용자 2026-12-13: 돌이 커서 날 아래로 약 2 mm 끌려 나옴)
     "flat_finish_dz": 2.0,   # (flatten) 마무리 쓸기 날 높이 = T + 이 값. 0.0 → 2.0 (같은 이유)
     "flat_drag_mm": 2.0,     # (flatten) 날 아래로 끌려 나오는 깊이 추정. 계획 모델은 실제 깎이는 높이를 날 높이 − 이 값으로 본다
-    "flat_finish_n": 2,      # (flatten) 마무리 쓸기 횟수. 모두 많은 쪽 → 적은 쪽 한 방향 (추정 남는 양으로 정함)
+    "flat_finish_n": 2,      # (flatten) 마무리 쓸기 횟수. 왕복: 첫 번째는 많은 쪽 → 적은 쪽, 그다음은 번갈아 반대 방향 (사용자 2026-12-13, 이전 한 방향)
+    "flat_end_margin": 20.0, # (flatten) 벽 쪽으로 밀고 나가는 쓸기는 끝 x 를 벽 쪽 끝에서 이만큼 덜 가서 든다 (쌓인 자갈이 벽 밖으로 넘치지 않게).
+                             # 벽 쪽 끝에서 출발하는 쓸기는 끝에 정확히 꽂는다 (사용자 2026-12-13)
     "flat_rel": [0.0, 0.0, 0.0],   # (flatten) 측정 T 위 높이, 쓸기 높이마다. 사용자 결정(2026-12-13): 세 번 모두 측정 T 한 높이로. 이전 [2, 0.5, 0]   # (flatten) 쓸기마다 잰 평균 h 위 높이 mm, 차례대로 (항목 수 = 쓸기 횟수). 내리는 폭을 점점 줄임 (사용자 결정 2026-12-13). 이전 [2, 1, 0]
     "flat_offset": 0.0,      # (flatten) 마지막 쓸기 높이 = 잰 평균 + flat_offset
     "sweep_z": [18.2],       # sweep 마다 날 높이 (절대 z). 18.2 = 자갈 윗면(16.2) 2 mm 위, 닿지 않음 (2026-12-12 사용자)
@@ -420,6 +422,13 @@ def main(args=None):
                                    cut_dz=max(0.0, p["flat_plan_dz"] - p["flat_drag_mm"]))   # 실제 깎이는 높이 = 날 높이 − 끌려 나오는 깊이
                 zt = min(max(round(h + p["flat_plan_dz"], 2), z_lo), p["start_z"] - 1.0)   # 날이 생각보다 더 들어가서 T 보다 조금 위 (사용자 2026-12-13)
                 dd = round(p["start_z"] - zt, 3)
+                mg = float(p["flat_end_margin"])
+                for s_ in st_:   # 벽 쪽 끝으로 가는 계획 쓸기도 끝 x 를 벽 앞 mg 에서 멈춤 (출발 x 는 그대로)
+                    if s_["x1"] < s_["x0"]:
+                        s_["x1"] = round(max(s_["x1"], xn + mg), 1)
+                    else:
+                        s_["x1"] = round(min(s_["x1"], xf - mg), 1)
+                st_ = [s_ for s_ in st_ if abs(s_["x0"] - s_["x1"]) >= 5.0]
                 for k, s_ in enumerate(st_, 1):
                     depths.append(dd)
                     sx.append(s_["x0"])
@@ -429,18 +438,25 @@ def main(args=None):
                 df = round(p["start_z"] - zf, 3)
                 from paving_flatten.plan_sweep import side_balance
                 far_v, near_v = side_balance(sorted(r_["x"] for r_ in a_["rows"]), e_left, p["flat_mid_x"])
-                pull = far_v >= near_v   # 많은 쪽에서 적은 쪽으로 (사용자 2026-12-13), 같은 방향으로 flat_finish_n 번
+                pull = far_v >= near_v   # 첫 번째는 많은 쪽에서 적은 쪽으로 (사용자 2026-12-13)
                 nf = int(p["flat_finish_n"])
-                for j in range(nf):
+                for j in range(nf):   # 왕복: 출발은 벽 쪽 끝에 정확히, 도착은 반대쪽 벽 앞 mg 에서 멈춤
+                    pj = pull if j % 2 == 0 else not pull
                     depths.append(df)
-                    sx.append(xf if pull else xn)
-                    ln.append(round(xf - xn, 1) if pull else round(-(xf - xn), 1))
-                    lb.append(f"finish{j + 1}_{'pull' if pull else 'push'}_z{zf:g}")
+                    if pj:   # −X 당기기: 먼 쪽 끝 xf 에서 출발 → 가까운 쪽 xn + mg 에서 듦
+                        sx.append(xf)
+                        ln.append(round(xf - (xn + mg), 1))
+                    else:    # +X 밀기: 가까운 쪽 끝 xn 에서 출발 → 먼 쪽 xf − mg 에서 듦
+                        sx.append(xn)
+                        ln.append(round(-((xf - mg) - xn), 1))
+                    lb.append(f"finish{j + 1}_{'pull' if pj else 'push'}_z{zf:g}")
                 zs = [zt] * len(st_) + [zf] * nf
                 flat["plan"] = {"strokes": st_, "e_after_plan": e_left, "z_plan": zt, "z_finish": zf,
-                                "balance_far_near": [round(far_v, 1), round(near_v, 1)], "finish_dir": "-X" if pull else "+X"}
+                                "balance_far_near": [round(far_v, 1), round(near_v, 1)], "finish_first_dir": "-X" if pull else "+X",
+                                "end_margin": mg}
                 print(f"[scr] 계획 뒤 추정 남는 양: 먼 쪽(x > {p['flat_mid_x']:.0f}) {far_v:+.0f} mm², 가까운 쪽 {near_v:+.0f} mm² → "
-                      f"마무리 {nf}번 {'먼 쪽 → 가까운 쪽 (−X 당기기)' if pull else '가까운 쪽 → 먼 쪽 (+X 밀기)'}, z {zf:g}")
+                      f"마무리 {nf}번 왕복, 첫 번째 {'먼 쪽 → 가까운 쪽 (−X 당기기)' if pull else '가까운 쪽 → 먼 쪽 (+X 밀기)'}, z {zf:g}, "
+                      f"벽 쪽 도착은 끝에서 {mg:g} mm 앞")
                 for k, s_ in enumerate(st_, 1):
                     lo_ = f", 다 못 채움 {s_['left_over']:.0f} mm²" if s_["left_over"] else ""
                     print(f"[scr] 계획 {k}: 남는 곳 x {s_['from'][0]:.0f}~{s_['from'][1]:.0f} (양 {s_['vol']:.0f} mm²) → 모자란 곳 "
