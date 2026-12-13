@@ -46,7 +46,7 @@ DR_init.__dsr__model = ROBOT_MODEL
 
 PARAMS = {
     "mode": "flatten",       # flatten | test
-    "pick_x": 507.46, "pick_y": -226.99, "pick_z": 7.50,     # 스크래퍼를 잡은 자세 (TP 사진 509.96 → 사용자 지시 −2.5, 2026-12-12)
+    "pick_x": 504.96, "pick_y": -226.99, "pick_z": 7.50,     # 스크래퍼를 잡은 자세 (TP 사진 509.96 → 사용자 지시 −2.5 (12-12), −2.5 (12-13))
     "pick_a": 171.80, "pick_b": 179.02, "pick_c": 172.32,
     "approach_dz": 70.0,     # 접근 높이 = pick_z + approach_dz (77.5 ≤ travel_z). 여기서부터 수직으로 천천히 내려감
     "lift_dz": 70.0,         # 집은 뒤 들어 올리는 높이 (pick_z 기준, travel_z 보다 높으면 시작점 쪽에서 특이점)
