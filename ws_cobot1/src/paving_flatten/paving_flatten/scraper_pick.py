@@ -80,6 +80,7 @@ PARAMS = {
     "flat_overlap": 20.0,    # (flatten) 가운데에서 두 쓸기가 겹치는 길이 (쓸지 않는 틈 방지)
     "flat_end_x": 360.0,     # (flatten) 가까운 쪽 끝 x. 365 에서 벽까지 TCP 틈 약 10.4 (사용자 실측 2026-12-13) → 실제 벽 ≈ 354.6 (맵 x −7.5 어긋남). 360 = IK(112703) 확인 하한, 틈 약 5.4
                              # (맵 666.9) → 맵이 맞으면 벽 362.1 과 틈 2.9, 맵이 −7.5 어긋났으면 10.4. 두 경우 모두 안 닿는 값. IK: x 360 까지 해 있음
+    "approve_plan": True,    # (flatten) 처음 잰 높이 지도와 쓸기 계획을 보여 주고 y 입력을 받은 뒤에만 쓴다
     "flat_rel": [2.0, 0.5, 0.0],   # (flatten) 쓸기마다 잰 평균 h 위 높이 mm, 차례대로 (항목 수 = 쓸기 횟수). 내리는 폭을 점점 줄임 (사용자 결정 2026-12-13). 이전 [2, 1, 0]
     "flat_offset": 0.0,      # (flatten) 마지막 쓸기 높이 = 잰 평균 + flat_offset
     "sweep_z": [18.2],       # sweep 마다 날 높이 (절대 z). 18.2 = 자갈 윗면(16.2) 2 mm 위, 닿지 않음 (2026-12-12 사용자)
@@ -341,6 +342,19 @@ def main(args=None):
             flat.update(target=h, passes_z=zs)
             say("INFO", f"윗면 평균 {h:.2f} (범위 {before['min']:.2f}~{before['max']:.2f}, σ {before['sd']:.2f}, {before['n']}점) "
                         f"→ 쓸기 높이 {zs}")
+            if p["approve_plan"]:   # 사용자 지시(2026-12-13): 처음 잰 높이 지도를 보여 주고 승인받은 뒤에만 쓴다
+                print("\n[scr] ===== 쓸기 계획 (승인 대기) =====")
+                print(f"[scr] 높이 지도: 위 표 · 그림 {d}/surface_report.png")
+                for i, z_ in enumerate(zs):
+                    print(f"[scr]  {i + 1}번째 높이 z {z_:.2f}: 먼 쪽 {xf:.0f}에 꽂아 −X 로 {m1:.0f}까지 당김 → 들어 "
+                          f"가까운 쪽 {xn:.0f}에 꽂아 +X 로 {m2:.0f}까지 밂 → 들어 올림")
+                ans = input("[scr] 이대로 쓸까요? y = 진행, 그 밖 = 쓸지 않고 스크래퍼 반납: ").strip().lower()
+                if ans != "y":
+                    say("WARN", f"사용자가 쓸기 계획 거부 (입력 '{ans}') → 쓸지 않고 반납")
+                    flat.update(fail=True, rejected=True)
+                    far = False
+                else:
+                    say("INFO", "사용자 쓸기 계획 승인")
         if far:   # 낮은 높이에서 먼 쪽 끝으로 (자갈 위, 닿지 않는 start_z)
             line([p["sweep_far_x"], p["start_y"], p["start_z"], *r], p["down_vel"], "3-1. 인도 먼 쪽 끝으로 수평 이동")
         if p["pause_at_start"] and not flat:
