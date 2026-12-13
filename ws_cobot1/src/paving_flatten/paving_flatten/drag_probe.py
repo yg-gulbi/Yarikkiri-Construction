@@ -104,8 +104,8 @@ def main(args=None):
     test_id = p('test_id', 'EXP-F06-08').value
     log_root = os.path.expanduser(p('log_root', '~/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten').value)
     cfg = core.load_config(p('config', '').value or None)
-    if any(d < 0 or d > max_depth for d in depths) or length <= 0 or length > 250 or fmax > 30:
-        print(f'[drag] 잘못된 설정: 깊이 0~{max_depth}, 길이 0~250, 힘 한계 ≤ 30')
+    if any(d < 0 or d > max_depth for d in depths) or length <= 0 or length > 320 or fmax > 30:   # 320: 인도 전체 658→372 (12-13)
+        print(f'[drag] 잘못된 설정: 깊이 0~{max_depth}, 길이 0~320, 힘 한계 ≤ 30')
         return
     if labels and len(labels) != len(depths):
         print(f'[drag] 잘못된 설정: labels {len(labels)}개 ≠ depths {len(depths)}개')
@@ -114,8 +114,8 @@ def main(args=None):
         if v and len(v) != len(depths):
             print(f'[drag] 잘못된 설정: {nm} {len(v)}개 ≠ depths {len(depths)}개')
             return
-    if any(L > 250 for L in lengths) or any(not (x_end_min < x <= 660.0) for x in starts_x):
-        print(f'[drag] 잘못된 설정: lengths ≤ 250, starts_x {x_end_min}~660')
+    if any(L > 320 for L in lengths) or any(not (x_end_min < x <= 660.0) for x in starts_x):
+        print(f'[drag] 잘못된 설정: lengths ≤ 320, starts_x {x_end_min}~660')
         return
     conf = dict(depths=depths, labels=labels, starts_x=starts_x, lengths=lengths, end_skip_mm=end_skip,
                 drag_gain_n_per_mm=cfg['force']['drag_gain_n_per_mm'], pause_between=pause_between, length_mm=length, vel_drag=v_drag, vel_z=v_z, vel_move=v_move, lift_mm=lift,

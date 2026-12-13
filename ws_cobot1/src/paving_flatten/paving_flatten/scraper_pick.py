@@ -73,7 +73,9 @@ PARAMS = {
     "start_slow_dz": 30.0,   # 시작점 위 이 높이부터 down_vel 로 내려감
     "action": "sweep",       # sweep | probe | surface (자갈 윗면 높이 재기, surface_probe)
     "surface_args": '-p xs:="[610.0, 590.0, 545.0, 525.0]"',
-    "flat_xs": [645.0, 615.0, 585.0, 545.0, 525.0],   # (flatten) 윗면 재는 x. 560~570 은 계단 구간이라 피함
+    "flat_xs": [645.0, 615.0, 585.0, 545.0, 505.0, 465.0, 425.0, 385.0],   # (flatten) 윗면 재는 x. 560~570 은 계단 구간이라 피함
+    "flat_far_x": 658.0,     # (flatten) 쓸기 시작 x (먼 쪽 벽 666.9). IK(112703): x 665 에서 q3 14° 로 거의 펴짐 → 658
+    "flat_end_x": 372.0,     # (flatten) 쓸기 끝 x (가까운 쪽 벽 362.1 + 날 두께 여유 10). IK: x 360 까지 해 있음, q5 81°
     "flat_passes": 3,        # (flatten) 쓸기 횟수
     "flat_step": 1.0,        # (flatten) 쓸기 사이 높이 차 mm (위에서부터 내려감)
     "flat_offset": 0.0,      # (flatten) 마지막 쓸기 높이 = 잰 평균 + flat_offset
@@ -98,6 +100,12 @@ def main(args=None):
     DR_init.__dsr__node = node
     p = {k: node.declare_parameter(k, v).value for k, v in PARAMS.items()}
     mode = p["mode"]
+    if mode == "flatten" and p["run_drag"] and p["action"] == "flatten":   # 인도 전체 길이
+        if not (365.0 <= p["flat_end_x"] < p["flat_far_x"] <= 660.0):
+            print(f"[scr] 거부: flat_far_x {p['flat_far_x']} ≤ 660, flat_end_x {p['flat_end_x']} ≥ 365")
+            rclpy.shutdown()
+            sys.exit(2)
+        p["sweep_far_x"], p["sweep_end_x"] = p["flat_far_x"], p["flat_end_x"]
     if mode == "flatten" and p["run_drag"] and p["action"] == "sweep":
         zs = [float(v) for v in p["sweep_z"]]
         z_lo = p["floor_z"] + p["floor_margin"]
@@ -313,7 +321,7 @@ def main(args=None):
             x0f = max(p["start_x"], p["sweep_far_x"])
             depths = [round(p["start_z"] - z_, 3) for z_ in zs]
             p["drag_args"] = (f'-p floor_z:={p["floor_z"]} -p floor_margin:={p["floor_margin"]} -p length_mm:={x0f - p["sweep_end_x"]:.1f} '
-                              f'-p max_depth_mm:={max(depths) + 0.01:.2f} -p depths:="{depths}" -p test_id:=EXP-F06-FLAT -p pause_between:=false '
+                              f'-p max_depth_mm:={max(depths) + 0.01:.2f} -p depths:="{depths}" -p test_id:=EXP-F06-FLAT -p pause_between:=false -p x_end_min:=360.0 '
                               f'-p labels:="[{", ".join(f"pass{i + 1}_z{z_:g}" for i, z_ in enumerate(zs))}]"')
             flat.update(target=h, passes_z=zs)
             say("INFO", f"윗면 평균 {h:.2f} (범위 {before['min']:.2f}~{before['max']:.2f}, σ {before['sd']:.2f}, {before['n']}점) "

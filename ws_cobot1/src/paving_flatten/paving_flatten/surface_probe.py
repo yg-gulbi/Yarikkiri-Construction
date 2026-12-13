@@ -106,8 +106,8 @@ def main(args=None):
         z_top, z_low = start[2], floor_z + floor_margin
         if z_top - air_mm <= z_low:
             raise RuntimeError(f'시작 z {z_top:.1f} 이 너무 낮음 (바닥 한계 {z_low:.1f} + 공중 {air_mm} mm 보다 높아야 함)')
-        if any(x < 490 or x > 660 for x in xs):
-            raise RuntimeError(f'x 점 {xs} 은 490~660 안이어야 함')
+        if any(x < 370 or x > 660 for x in xs):
+            raise RuntimeError(f'x 점 {xs} 은 370~660 안이어야 함 (IK 112703: 인도 전체 해 있음)')
         print(f'[surf] 시작 {[round(v, 1) for v in start]}, 점 x {xs}, {vel} mm/s 로 z {z_low:.1f} 까지')
         for i in range(3, 0, -1):
             print(f'[surf] {i}초 뒤 시작 (Ctrl+C 취소)')
