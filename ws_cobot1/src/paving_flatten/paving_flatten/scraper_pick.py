@@ -78,7 +78,8 @@ PARAMS = {
     "flat_far_x": 658.0,     # (flatten) 쓸기 시작 x (먼 쪽 벽 666.9). IK(112703): x 665 에서 q3 14° 로 거의 펴짐 → 658
     "flat_mid_x": 515.0,     # (flatten) 양쪽 쓸기가 만나는 x (658 과 372 의 가운데)
     "flat_overlap": 20.0,    # (flatten) 가운데에서 두 쓸기가 겹치는 길이 (쓸지 않는 틈 방지)
-    "flat_end_x": 372.0,     # (flatten) 쓸기 끝 x (가까운 쪽 벽 362.1 + 날 두께 여유 10). IK: x 360 까지 해 있음, q5 81°
+    "flat_end_x": 365.0,     # (flatten) 가까운 쪽 끝 x. 372 에서 벽에 안 닿음(실기 113431). 먼 쪽 벽에 손으로 붙였을 때 TCP 658.8~660
+                             # (맵 666.9) → 맵이 맞으면 벽 362.1 과 틈 2.9, 맵이 −7.5 어긋났으면 10.4. 두 경우 모두 안 닿는 값. IK: x 360 까지 해 있음
     "flat_passes": 3,        # (flatten) 쓸기 횟수
     "flat_step": 1.0,        # (flatten) 쓸기 사이 높이 차 mm (위에서부터 내려감)
     "flat_offset": 0.0,      # (flatten) 마지막 쓸기 높이 = 잰 평균 + flat_offset
@@ -178,13 +179,17 @@ def main(args=None):
         return rc, d
 
     def surf_summary(d):
-        """surface_probe summary.json → 점별 z 와 평균·σ·범위 (닿지 않은 점 제외)."""
+        """surface_probe summary.json → 점별 z 와 평균·σ·범위.
+        하한(floor_z + 1)까지 내려가도 닿지 않은 점(stop_reason floor)은 자갈이 거의 없는 곳 → 하한 값으로 넣는다(위 한계).
+        그 밖에 닿은 높이를 못 찾은 점은 뺀다. (실기 113131: x 585·545 가 빈 곳인데 빼서 평균이 높게 나옴)"""
         try:
             with open(os.path.join(d, "summary.json"), encoding="utf-8") as f:
                 pts = json.load(f).get("points", [])
         except (OSError, TypeError, ValueError):
             return None
-        zz = [q.get("z_contact") for q in pts]
+        empty = p["floor_z"] + 1.0
+        zz = [q.get("z_contact") if q.get("z_contact") is not None else (empty if q.get("stop_reason") == "floor" else None)
+              for q in pts]
         ok = [v for v in zz if v is not None]
         if not ok:
             return {"n": 0, "z": zz}

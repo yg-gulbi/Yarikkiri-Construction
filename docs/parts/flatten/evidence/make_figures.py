@@ -654,11 +654,63 @@ def e16():
     return e15('20261213_110857_s04_drag', '20261213_110450_s04_surf', 'e16_level_map_2.png')
 
 
+def _surf_pts(run, floor=6.2):
+    """surface_probe → [(x, z, 상태)] 상태: ok / empty(하한까지 닿지 않음 → z 하한) / fail"""
+    d = json.load(open(os.path.join(LOGS, run, 'summary.json'), encoding='utf-8'))
+    out = []
+    for q in d['points']:
+        if q['z_contact'] is not None:
+            out.append((q['x'], q['z_contact'], 'ok'))
+        elif q['stop_reason'] == 'floor':
+            out.append((q['x'], floor + 1.0, 'empty'))
+        else:
+            out.append((q['x'], None, 'fail'))
+    return out
+
+
+def e17():
+    """9a 간단 평탄화 1차 (한쪽 쓸기 658→372, 3번): 전후 윗면"""
+    pre, post = _surf_pts('20261213_113131_s04_surf'), _surf_pts('20261213_113721_s04_surf')
+    passes = [14.31, 13.31, 12.31]
+    fig, ax = plt.subplots(figsize=(9.5, 3.8))
+    ax.axhspan(5.2, 6.2, color=SHADE, zorder=0)
+    ax.annotate('스터드 윗면 6.2', (650, 5.6), fontsize=8, color='#555')
+    for z in passes:
+        ax.plot([658, 372], [z, z], color=C4, lw=0.9, ls='--', zorder=1)
+    ax.annotate('쓸기 높이 14.3 / 13.3 / 12.3 (658→372)', (655, passes[0] + 0.25), fontsize=8, color='#8a6100')
+    for pts, c, lab, mk in ((pre, GRAY, '전', 's'), (post, C1, '후', 'o')):
+        xs = [p[0] for p in pts if p[2] != 'fail']
+        zs = [p[1] for p in pts if p[2] != 'fail']
+        ax.plot(xs, zs, color=c, lw=1.4, zorder=2, label=lab)
+        for x, z, st_ in pts:
+            if st_ == 'ok':
+                ax.plot(x, z, mk, color=c, ms=7, mec='white', mew=1.2, zorder=3)
+            elif st_ == 'empty':
+                ax.plot(x, z, mk, color=c, ms=7, mfc='white', mew=1.5, zorder=3)
+            else:
+                ax.plot(x, 6.6, 'x', color=c, ms=7, zorder=3)
+    ax.plot([], [], 's', color=GRAY, mfc='white', label='빈 곳 (하한 7.2까지 닿지 않음)')
+    ax.plot([], [], 'x', color=GRAY, label='측정 실패')
+    for xw in (362.1, 666.9):
+        ax.axvline(xw, color='#555', lw=1.2)
+    ax.invert_xaxis()
+    ax.set_xlabel('x (mm) — 왼쪽이 먼 쪽 벽 666.9, 오른쪽이 가까운 쪽 벽 362.1 (작업맵)')
+    ax.set_ylabel('자갈 윗면 z (mm)')
+    def stat(pts):
+        v = [p[1] for p in pts if p[2] != 'fail']
+        m = st.mean(v)
+        return m, st.pstdev(v), max(v) - min(v), len(v)
+    a, b = stat(pre), stat(post)
+    ax.set_title(f'한쪽 쓸기 3번: σ {a[1]:.2f} → {b[1]:.2f} mm, 범위 {a[2]:.1f} → {b[2]:.1f} mm, 평균 {a[0]:.2f} → {b[0]:.2f} (빈 곳 = 7.2 포함)')
+    ax.legend(frameon=False, fontsize=8, loc='upper right', ncol=4)
+    return save(fig, 'e17_flatten_one_way.png'), {'pre': pre, 'post': post, 'pre_stat': a, 'post_stat': b}
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     log = RunLog(LOGS, 'evid', 'fig', 'EVIDENCE', ' '.join(sys.argv), {'out': OUT}, repo=ROOT)
     out, result = {}, 'ok'
-    for fn in (e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12, e13, e14, e15, e16):
+    for fn in (e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12, e13, e14, e15, e16, e17):
         try:
             name, data = fn()
             out[fn.__name__] = {'file': name, 'data': data}
