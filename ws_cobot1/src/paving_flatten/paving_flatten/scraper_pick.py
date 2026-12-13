@@ -83,7 +83,7 @@ PARAMS = {
     "flat_end_x": 360.0,     # (flatten) 가까운 쪽 끝 x. 365 에서 벽까지 TCP 틈 약 10.4 (사용자 실측 2026-12-13) → 실제 벽 ≈ 354.6 (맵 x −7.5 어긋남). 360 = IK(112703) 확인 하한, 틈 약 5.4
                              # (맵 666.9) → 맵이 맞으면 벽 362.1 과 틈 2.9, 맵이 −7.5 어긋났으면 10.4. 두 경우 모두 안 닿는 값. IK: x 360 까지 해 있음
     "flat_surf_dir": "",     # (flatten) 이미 잰 윗면 로그 폴더(예 logs/flatten/20261213_155043_s04_surf). 주면 처음 재기를 건너뛰고 그 값으로 계획 (사용자 2026-12-13)
-    "approve_plan": True,    # (flatten) 처음 잰 높이 지도와 쓸기 계획을 보여 주고 y 입력을 받은 뒤에만 쓴다
+    "approve_plan": True,    # (flatten) 처음 잰 높이 지도와 쓸기 계획을 보여 주고 Enter 를 받은 뒤에만 쓴다 (Ctrl+C = 쓸지 않고 반납)
     "flat_fixed_z": [],      # (flatten) 쓸기 높이 z 를 직접 줄 때만 (예 [12.5, 11.0, 10.5]). 비우면 측정 T + flat_rel
     "flat_plan": True,       # (flatten) 높이 지도의 남는 곳·모자란 곳으로 경로 계획 (사용자 2026-12-13). False 면 예전 3번 쓸기
     "flat_plan_max": 6,      # (flatten) 계획 쓸기 최대 수
@@ -91,6 +91,7 @@ PARAMS = {
     "flat_finish_dz": 2.0,   # (flatten) 마무리 쓸기 날 높이 = T + 이 값. 0.0 → 2.0 (같은 이유)
     "flat_drag_mm": 2.0,     # (flatten) 날 아래로 끌려 나오는 깊이 추정. 계획 모델은 실제 깎이는 높이를 날 높이 − 이 값으로 본다
     "flat_finish_n": 2,      # (flatten) 마무리 쓸기 횟수. 왕복: 첫 번째는 많은 쪽 → 적은 쪽, 그다음은 번갈아 반대 방향 (사용자 2026-12-13, 이전 한 방향)
+    "flat_finish_up": 1.0,   # (flatten) 마무리 쓸기마다 날을 이만큼 더 높임: 1번째 T + flat_finish_dz, 2번째(돌아오는 쓸기) + 1.0 = T + 3 (사용자 2026-12-13)
     "flat_end_margin": 20.0, # (flatten) 벽 쪽으로 밀고 나가는 쓸기는 끝 x 를 벽 쪽 끝에서 이만큼 덜 가서 든다 (쌓인 자갈이 벽 밖으로 넘치지 않게).
                              # 벽 쪽 끝에서 출발하는 쓸기는 끝에 정확히 꽂는다 (사용자 2026-12-13)
     "flat_rel": [0.0, 0.0, 0.0],   # (flatten) 측정 T 위 높이, 쓸기 높이마다. 사용자 결정(2026-12-13): 세 번 모두 측정 T 한 높이로. 이전 [2, 0.5, 0]   # (flatten) 쓸기마다 잰 평균 h 위 높이 mm, 차례대로 (항목 수 = 쓸기 횟수). 내리는 폭을 점점 줄임 (사용자 결정 2026-12-13). 이전 [2, 1, 0]
@@ -415,47 +416,30 @@ def main(args=None):
             xm, nseg = p["flat_mid_x"], int(p["flat_segments"])
             depths, sx, ln, lb = [], [], [], []
             if p["flat_plan"] and not p["flat_fixed_z"]:   # 높이 지도 → 남는 곳에서 모자란 곳으로 (사용자 2026-12-13)
-                from paving_flatten.plan_sweep import plan
+                from paving_flatten.plan_sweep import build_sweeps
                 a_ = analyze(d)
-                st_, e_left = plan([r_["x"] for r_ in a_["rows"]], [r_["z"] for r_ in a_["rows"]], h,
-                                   x_min=xn, x_max=xf, max_strokes=int(p["flat_plan_max"]),
-                                   cut_dz=max(0.0, p["flat_plan_dz"] - p["flat_drag_mm"]))   # 실제 깎이는 높이 = 날 높이 − 끌려 나오는 깊이
-                zt = min(max(round(h + p["flat_plan_dz"], 2), z_lo), p["start_z"] - 1.0)   # 날이 생각보다 더 들어가서 T 보다 조금 위 (사용자 2026-12-13)
-                dd = round(p["start_z"] - zt, 3)
-                mg = float(p["flat_end_margin"])
-                for s_ in st_:   # 벽 쪽 끝으로 가는 계획 쓸기도 끝 x 를 벽 앞 mg 에서 멈춤 (출발 x 는 그대로)
-                    if s_["x1"] < s_["x0"]:
-                        s_["x1"] = round(max(s_["x1"], xn + mg), 1)
-                    else:
-                        s_["x1"] = round(min(s_["x1"], xf - mg), 1)
-                st_ = [s_ for s_ in st_ if abs(s_["x0"] - s_["x1"]) >= 5.0]
-                for k, s_ in enumerate(st_, 1):
-                    depths.append(dd)
+                sw_, info = build_sweeps([r_["x"] for r_ in a_["rows"]], [r_["z"] for r_ in a_["rows"]], h, p)
+                for s_ in sw_:
+                    depths.append(round(p["start_z"] - s_["z"], 3))
                     sx.append(s_["x0"])
                     ln.append(round(s_["x0"] - s_["x1"], 1))
-                    lb.append(f"plan{k}_{s_['from'][0]:.0f}-{s_['from'][1]:.0f}to{s_['to'][0]:.0f}-{s_['to'][1]:.0f}_z{zt:g}")
-                zf = min(max(round(h + p["flat_finish_dz"], 2), z_lo), p["start_z"] - 1.0)   # 마무리: 남은 것을 T 로 정리
-                df = round(p["start_z"] - zf, 3)
-                from paving_flatten.plan_sweep import side_balance
-                far_v, near_v = side_balance(sorted(r_["x"] for r_ in a_["rows"]), e_left, p["flat_mid_x"])
-                pull = far_v >= near_v   # 첫 번째는 많은 쪽에서 적은 쪽으로 (사용자 2026-12-13)
-                nf = int(p["flat_finish_n"])
-                for j in range(nf):   # 왕복: 출발은 벽 쪽 끝에 정확히, 도착은 반대쪽 벽 앞 mg 에서 멈춤
-                    pj = pull if j % 2 == 0 else not pull
-                    depths.append(df)
-                    if pj:   # −X 당기기: 먼 쪽 끝 xf 에서 출발 → 가까운 쪽 xn + mg 에서 듦
-                        sx.append(xf)
-                        ln.append(round(xf - (xn + mg), 1))
-                    else:    # +X 밀기: 가까운 쪽 끝 xn 에서 출발 → 먼 쪽 xf − mg 에서 듦
-                        sx.append(xn)
-                        ln.append(round(-((xf - mg) - xn), 1))
-                    lb.append(f"finish{j + 1}_{'pull' if pj else 'push'}_z{zf:g}")
-                zs = [zt] * len(st_) + [zf] * nf
-                flat["plan"] = {"strokes": st_, "e_after_plan": e_left, "z_plan": zt, "z_finish": zf,
-                                "balance_far_near": [round(far_v, 1), round(near_v, 1)], "finish_first_dir": "-X" if pull else "+X",
-                                "end_margin": mg}
+                    lb.append(s_["label"])
+                st_, zt, zfs, mg, nf = info["strokes"], info["z_plan"], info["z_finish"], info["end_margin"], len(info["z_finish"])
+                far_v, near_v = info["balance_far_near"]
+                pull = info["finish_first_dir"] == "-X"
+                zs = [s_["z"] for s_ in sw_]
+                from paving_flatten.plan_sweep import grid, simulate, WALL_X
+                xs_ = [r_["x"] for r_ in a_["rows"]]
+                g_ = grid(xs_, [r_["z"] for r_ in a_["rows"]])
+                lost_ = simulate(g_, sw_, h)
+                pz_ = [round(max(p["floor_z"] + 1.0, g_[int(round(x_)) - WALL_X[0]]), 2) for x_ in xs_]
+                pm_ = sum(pz_) / len(pz_)
+                psd_ = (sum((v - pm_) ** 2 for v in pz_) / len(pz_)) ** 0.5
+                flat["plan"] = dict(info, sweeps=sw_, T=round(h, 3), predict=dict(z=pz_, sd=round(psd_, 2), lost=round(lost_, 1)))
+                print(f"[scr] 예상 결과 (시뮬레이션 모델): σ {before['sd']:.2f} → {psd_:.2f} mm, 벽 밖으로 잃는 양 {lost_:.0f} mm²")
+                log.set_info(flatten=flat)   # live_view 가 승인 전에 계획·예상을 그린다
                 print(f"[scr] 계획 뒤 추정 남는 양: 먼 쪽(x > {p['flat_mid_x']:.0f}) {far_v:+.0f} mm², 가까운 쪽 {near_v:+.0f} mm² → "
-                      f"마무리 {nf}번 왕복, 첫 번째 {'먼 쪽 → 가까운 쪽 (−X 당기기)' if pull else '가까운 쪽 → 먼 쪽 (+X 밀기)'}, z {zf:g}, "
+                      f"마무리 {nf}번 왕복, 첫 번째 {'먼 쪽 → 가까운 쪽 (−X 당기기)' if pull else '가까운 쪽 → 먼 쪽 (+X 밀기)'}, z {zfs}, "
                       f"벽 쪽 도착은 끝에서 {mg:g} mm 앞")
                 for k, s_ in enumerate(st_, 1):
                     lo_ = f", 다 못 채움 {s_['left_over']:.0f} mm²" if s_["left_over"] else ""
@@ -490,13 +474,15 @@ def main(args=None):
                 for k, (x0_, L_, lb_) in enumerate(zip(sx, ln, lb), 1):
                     print(f"[scr]  {k:2d}. {lb_}: x {x0_:.1f}에 꽂아 {'−X 당김' if L_ > 0 else '+X 밂'} → x {x0_ - L_:.1f}에서 듦 "
                           f"({abs(L_):.0f} mm)")
-                ans = input("[scr] 이대로 쓸까요? y = 진행, 그 밖 = 쓸지 않고 스크래퍼 반납: ").strip().lower()
-                if ans != "y":
-                    say("WARN", f"사용자가 쓸기 계획 거부 (입력 '{ans}') → 쓸지 않고 반납")
+                print("[scr] 예상 지도: live_view 화면 (ros2 run paving_flatten live_view)")
+                try:   # 사용자 지시(2026-12-13): y 입력이 헷갈림 → Enter = 진행, Ctrl+C = 쓸지 않고 반납
+                    input("[scr] 이대로 쓸까요? Enter = 진행, Ctrl+C = 쓸지 않고 스크래퍼 반납: ")
+                    say("INFO", "사용자 쓸기 계획 승인 (Enter)")
+                except (KeyboardInterrupt, EOFError):
+                    print()
+                    say("WARN", "사용자가 쓸기 계획 거부 (Ctrl+C) → 쓸지 않고 반납")
                     flat.update(fail=True, rejected=True)
                     far = False
-                else:
-                    say("INFO", "사용자 쓸기 계획 승인")
         if far:   # 낮은 높이에서 먼 쪽 끝으로 (자갈 위, 닿지 않는 start_z)
             line([p["sweep_far_x"], p["start_y"], p["start_z"], *r], p["down_vel"], "3-1. 인도 먼 쪽 끝으로 수평 이동")
         if p["pause_at_start"] and not flat:

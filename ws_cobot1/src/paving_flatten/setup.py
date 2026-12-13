@@ -31,6 +31,9 @@ setup(
             'drag_analyze = paving_flatten.drag_analysis:main',
             'surface_probe = paving_flatten.surface_probe:main',
             'surface_report = paving_flatten.surface_report:main',
+            'diag_check = paving_flatten.diag_check:main',
+            'live_view = paving_flatten.live_view:main',
+            'offset_report = paving_flatten.offset_report:main',
         ],
     },
 )

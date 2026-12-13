@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>평탄화 실시간 지도</title>
+<style>
+:root{--bg:#fafaf8;--fg:#222;--mut:#888;--grid:#e3e3df;--sand:#c9a46a;--pred:#2f6fd6;--now:#3a9a5b;--aft:#127a3a;--T:#b33;--blade:#444}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1b1a;--fg:#e8e8e4;--mut:#999;--grid:#333;--sand:#c9a46a;--pred:#6ea2ff;--now:#5cc27f;--aft:#7fe0a0;--T:#f07070;--blade:#ddd}}
+body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:10px 16px;display:flex;gap:16px;align-items:baseline;flex-wrap:wrap}
+h1{font-size:16px;margin:0}
+#st{color:var(--mut)}
+main{display:grid;grid-template-columns:1fr 320px;gap:12px;padding:0 16px 16px}
+@media (max-width:900px){main{grid-template-columns:1fr}}
+svg{width:100%;height:440px;display:block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin:4px 0}
+.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+table{border-collapse:collapse;width:100%;font-size:12px}
+td{padding:3px 4px;border-bottom:1px solid var(--grid)}
+tr.cur td{background:color-mix(in srgb,var(--now) 22%,transparent);font-weight:600}
+tr.done td{color:var(--mut)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:13px;margin-bottom:10px}
+.kv b{font-weight:600}
+</style>
+</head>
+<body>
+<header><h1>평탄화 실시간 지도</h1><span id="st">연결 중…</span></header>
+<main>
+<section>
+<svg id="sv"></svg>
+<div class="legend">
+<span><i style="background:var(--sand)"></i>잰 높이 (점 = 측정, 빈 원 = 빈 곳)</span>
+<span><i style="background:var(--now)"></i>지금 추정 (쓸기 진행)</span>
+<span><i style="background:var(--pred);height:2px;border-top:1px dashed"></i>다 쓸고 난 뒤 예상</span>
+<span><i style="background:var(--aft)"></i>다시 잰 높이</span>
+<span><i style="background:var(--T)"></i>목표 T (띠 ±0.5)</span>
+</div>
+<div class="legend">왼쪽 = 먼 쪽 벽(x 659), 오른쪽 = 가까운 쪽 벽(x 355). 예상은 시뮬레이션 모델 (날 위는 실어 가고 T 아래를 채움, 끝에서 앞으로 쏟음).</div>
+</section>
+<aside>
+<div class="kv" id="kv"></div>
+<table id="tb"></table>
+</aside>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const sd=a=>{if(a.length<2)return null;const m=a.reduce((s,v)=>s+v,0)/a.length;return Math.sqrt(a.reduce((s,v)=>s+(v-m)**2,0)/a.length)};
+const f=(v,d=2)=>v==null?'-':v.toFixed(d);
+let S=null;
+function draw(){
+ const sv=$('sv'),W=sv.clientWidth,H=sv.clientHeight;if(!W||!S)return;
+ const [X0,X1]=S.walls||[355,659],L=44,R=12,Tp=12,B=30;
+ const all=[];(S.before?.pts||[]).forEach(p=>p.z!=null&&all.push(p.z));['grid0','predict','now'].forEach(k=>S[k]&&all.push(...S[k]));
+ if(S.blade)all.push(S.blade.z+5);if(S.probe)all.push(S.probe.z+5);(S.after?.pts||[]).forEach(p=>p.z!=null&&all.push(p.z));
+ const zmin=Math.min(6,...all)-0.5,zmax=Math.max(16,...all)+1;
+ const xp=x=>L+(X1-x)/(X1-X0)*(W-L-R),zp=z=>Tp+(zmax-z)/(zmax-zmin)*(H-Tp-B);
+ const path=(g)=>g.map((z,i)=>`${i?'L':'M'}${xp(X0+i).toFixed(1)},${zp(z).toFixed(1)}`).join('');
+ let o='';
+ for(let z=Math.ceil(zmin);z<=zmax;z+=2)o+=`<line x1="${L}" x2="${W-R}" y1="${zp(z)}" y2="${zp(z)}" stroke="${css('--grid')}"/><text x="${L-6}" y="${zp(z)+4}" font-size="11" text-anchor="end" fill="${css('--mut')}">${z}</text>`;
+ for(let x=360;x<=650;x+=50)o+=`<line x1="${xp(x)}" x2="${xp(x)}" y1="${Tp}" y2="${H-B}" stroke="${css('--grid')}"/><text x="${xp(x)}" y="${H-B+16}" font-size="11" text-anchor="middle" fill="${css('--mut')}">${x}</text>`;
+ o+=`<line x1="${xp(X0)}" x2="${xp(X1)}" y1="${zp(6.2)}" y2="${zp(6.2)}" stroke="${css('--mut')}" stroke-dasharray="2 3"/><text x="${W-R}" y="${zp(6.2)-4}" font-size="11" text-anchor="end" fill="${css('--mut')}">바닥 6.2</text>`;
+ if(S.T!=null)o+=`<rect x="${xp(X1)}" width="${xp(X0)-xp(X1)}" y="${zp(S.T+0.5)}" height="${zp(S.T-0.5)-zp(S.T+0.5)}" fill="${css('--T')}" opacity=".08"/><line x1="${xp(X0)}" x2="${xp(X1)}" y1="${zp(S.T)}" y2="${zp(S.T)}" stroke="${css('--T')}" stroke-dasharray="5 4"/><text x="${L+4}" y="${zp(S.T)-4}" font-size="11" fill="${css('--T')}">T ${S.T.toFixed(2)}</text>`;
+ if(S.grid0)o+=`<path d="${path(S.grid0)}L${xp(X1)},${zp(zmin)}L${xp(X0)},${zp(zmin)}Z" fill="${css('--sand')}" opacity="${S.now?.12:.3}"/>`;
+ if(S.now)o+=`<path d="${path(S.now)}L${xp(X1)},${zp(zmin)}L${xp(X0)},${zp(zmin)}Z" fill="${css('--now')}" opacity=".35"/><path d="${path(S.now)}" fill="none" stroke="${css('--now')}" stroke-width="2"/>`;
+ if(S.predict)o+=`<path d="${path(S.predict)}" fill="none" stroke="${css('--pred')}" stroke-width="2" stroke-dasharray="6 4"/>`;
+ (S.before?.plan_xs||[]).forEach(x=>{if(!(S.before.pts||[]).some(p=>p.x===x))o+=`<line x1="${xp(x)}" x2="${xp(x)}" y1="${H-B-6}" y2="${H-B}" stroke="${css('--mut')}"/>`});
+ (S.before?.pts||[]).forEach(p=>{const z=p.z??6.2+1;o+=`<circle cx="${xp(p.x)}" cy="${zp(z)}" r="4" fill="${p.z==null?'none':css('--sand')}" stroke="${css('--sand')}" stroke-width="1.5"/>`});
+ (S.after?.pts||[]).forEach(p=>{const z=p.z??6.2+1;o+=`<rect x="${xp(p.x)-4}" y="${zp(z)-4}" width="8" height="8" fill="${p.z==null?'none':css('--aft')}" stroke="${css('--aft')}"/>`});
+ if(S.probe)o+=`<line x1="${xp(S.probe.x)}" x2="${xp(S.probe.x)}" y1="${zp(S.probe.z)}" y2="${zp(S.probe.z+4)}" stroke="${css('--blade')}" stroke-width="3"/><text x="${xp(S.probe.x)+6}" y="${zp(S.probe.z+4.6)}" font-size="11" fill="${css('--blade')}">재는 중 z ${S.probe.z.toFixed(1)}</text>`;
+ if(S.blade){const s=S.sweeps?.[S.blade.stroke-1];const dir=s&&s.x1<s.x0?1:-1;const bx=xp(S.blade.x);
+  o+=`<rect x="${bx-2}" y="${zp(S.blade.z+4)}" width="4" height="${zp(S.blade.z)-zp(S.blade.z+4)}" fill="${css('--blade')}"/><path d="M${bx},${zp(S.blade.z+2)} l${dir*16},0 l${-dir*5},-4 m${dir*5},4 l${-dir*5},4" fill="none" stroke="${css('--blade')}" stroke-width="2"/><text x="${bx+6}" y="${zp(S.blade.z+4.6)}" font-size="11" fill="${css('--blade')}">날 x ${S.blade.x.toFixed(0)} z ${S.blade.z.toFixed(1)}</text>`;}
+ sv.innerHTML=o;
+}
+function side(){
+ const b=S.before,kv=[];
+ const at=(g,x)=>g?Math.max(7.2,g[Math.round(x)-(S.walls?.[0]||355)]):null;
+ const bz=(b?.pts||[]).map(p=>p.z??7.2),xs=(b?.pts||[]).map(p=>p.x);
+ kv.push(['측정',b?`${b.dir} · ${b.pts.length}/${b.plan_xs.length||'?'}점${b.done?' (끝)':' (재는 중)'}`:'-']);
+ kv.push(['계획',S.sweeps?(S.plan_fixed?`${S.sweeps.length}번 쓸기 (확정)`:`${S.sweeps.length}번 쓸기 (임시: 측정 중)`):'-']);
+ kv.push(['σ 지금 지도',f(sd(bz))]);
+ if(S.predict)kv.push(['σ 예상',`${f(sd(xs.map(x=>at(S.predict,x))))} · 벽 밖 ${S.lost??0} mm²`]);
+ if(S.after){const az=S.after.pts.map(p=>p.z??7.2);kv.push(['σ 다시 잰',`${f(sd(az))} (${S.after.pts.length}점${S.after.done?'':' 재는 중'})`])}
+ if(S.drag)kv.push(['쓸기',`${S.drag.dir} · ${S.drag.result}`]);
+ if(S.scr)kv.push(['실행',`${S.scr} · ${S.scr_result||''}`]);
+ $('kv').innerHTML=kv.map(([k,v])=>`<b>${k}</b><span>${v}</span>`).join('');
+ const cur=S.blade?.stroke,run=S.drag?.result==='running';
+ $('tb').innerHTML='<tr><td>#</td><td>쓸기</td><td>x</td><td>날 z</td></tr>'+(S.sweeps||[]).map((s,i)=>{const c=run&&cur===i+1?'cur':(cur&&(i+1<cur||!run)?'done':'');
+  return `<tr class="${c}"><td>${i+1}</td><td>${s.label.split('_z')[0]}</td><td>${s.x0}→${s.x1}</td><td>${s.z}</td></tr>`}).join('');
+}
+async function poll(){
+ try{const r=await fetch('/api/state',{cache:'no-store'});S=await r.json();
+  $('st').textContent=`${S.t} 갱신${S.msg?' · '+S.msg:''}`;draw();side();}
+ catch(e){$('st').textContent='서버 응답 없음: '+e}
+ setTimeout(poll,1000);
+}
+new ResizeObserver(draw).observe($('sv'));poll();
+</script>
+</body>
+</html>
