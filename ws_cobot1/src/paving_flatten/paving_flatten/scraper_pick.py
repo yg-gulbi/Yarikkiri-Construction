@@ -58,6 +58,11 @@ DR_init.__dsr__model = ROBOT_MODEL
 from paving_flatten.params import PARAMS  # noqa: E402,F401  (설정값, 다른 도구가 scraper_pick.PARAMS 로도 읽음)
 
 
+def probe_xs(p):
+    """점 측정 x: flat_xs 에 양쪽 맨 끝(flat_far_x, flat_end_x)을 반드시 넣고 먼 쪽부터 (사용자 2026-12-14)."""
+    return sorted({round(float(v), 1) for v in p["flat_xs"]} | {float(p["flat_far_x"]), float(p["flat_end_x"])}, reverse=True)
+
+
 def check_start(p):
     """로봇을 움직이기 전에 설정 검사 (거부 사유 또는 None). action:=flatten 은 쓸기 범위, action:=sweep 은 drag_probe 인자도 만든다."""
     if p["mode"] != "flatten" or not p["run_drag"]:
@@ -66,6 +71,7 @@ def check_start(p):
         if not (360.0 <= p["flat_end_x"] < p["flat_mid_x"] < p["flat_far_x"] <= 660.0):
             return f"360 ≤ flat_end_x {p['flat_end_x']} < flat_mid_x {p['flat_mid_x']} < flat_far_x {p['flat_far_x']} ≤ 660"
         p["sweep_far_x"], p["sweep_end_x"] = p["flat_far_x"], p["flat_end_x"]
+        p["flat_xs"] = probe_xs(p)   # 측정·전후 비교 모두 양 끝 포함
     if p["action"] == "sweep":     # 단계 실험: 절대 높이 sweep_z 마다 먼 쪽 끝에서 한 번 당김
         zs = [float(v) for v in p["sweep_z"]]
         z_lo = p["floor_z"] + p["floor_margin"]
