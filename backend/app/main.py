@@ -277,6 +277,7 @@ class DashNode(Node):
             now = time.time()
             return {"time": time.strftime("%H:%M:%S"), "task_ok": now - self.status_time < LINK_TIMEOUT,
                     "robot_ok": now - self.joint_time < LINK_TIMEOUT, "status": self.status,
+                    "force_warn": P.FORCE_WARN_N, "force_danger": P.FORCE_DANGER_N,   # 힘 표시선 (2026-12-14, HMI 와 같음)
                     "hint": P.STATE_HINT.get(self.status["state"], "") if self.status else "",
                     "alarm_e": P.ALARM_E, "events": list(self.events)[-60:],
                     "result_time": self.result_time, "has_result": bool(self.last_result),

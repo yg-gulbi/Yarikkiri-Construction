@@ -78,7 +78,7 @@ function stock(d,s){
   $("alarm").className="bad"; $("alarm").innerHTML=`<b>${esc(t)}</b><br>${esc(a.msg)}<br><small>선택지 (HMI 에서 처리): ${(a.actions||[]).map(x=>ACT[x]||x).join(" · ")}</small>`;}
  else{$("alarm").className="ok";$("alarm").textContent="알람 없음";}
  $("robot").innerHTML=`상태 <b>${esc(s.robot_state)}</b><br>그리퍼 <b>${s.gripper_closed?"닫힘":"열림"}</b> · 속도 <b>${s.speed_pct??"-"} %</b><br>`+
-  `힘 <b>${s.force.toFixed(1)} N</b> (경고 ${s.force_warn} / 위험 ${s.force_limit} N) · 툴 높이 ${s.height.toFixed(1)} mm`+
+  `힘 <b class="${s.force>=d.force_danger?"ERROR":s.force>=d.force_warn?"WARN":""}">${s.force.toFixed(1)} N</b> (경고 ${d.force_warn} / 위험 ${d.force_danger} N) · 툴 높이 ${s.height.toFixed(1)} mm`+   // 힘 표시선 고정 (2026-12-14)
   (s.calib?`<br>바닥 Z ${s.calib.floor_z.toFixed(2)} mm · 블록 두께 ${s.calib.block_t.toFixed(2)} mm`:"<br>기준 미측정");
  $("events").innerHTML=d.events.slice().reverse().map(e=>`<div class="${e.level}">${e.t} ${e.by_user?"[사용자] ":""}${esc(e.text)}</div>`).join("");
  // 결과 (끝났을 때와 처음 한 번만 다시 받음)

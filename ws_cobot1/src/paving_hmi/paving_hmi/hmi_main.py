@@ -338,8 +338,8 @@ class ForceGraph(QWidget):
         super().__init__()
         self.setMinimumHeight(120)
         self.data = deque(maxlen=200)
-        self.limit = 30.0
-        self.warn = 21.0
+        self.limit = P.FORCE_DANGER_N      # 위험선 (2026-12-14: 9 N 고정)
+        self.warn = P.FORCE_WARN_N         # 경고선 (8 N 고정)
 
     def add(self, v, limit, warn=None):
         self.data.append(v)
@@ -1106,8 +1106,8 @@ class MainWindow(QMainWindow):
             self.sl_speed.setValue(int(sp))
             self.lbl_speed.setText(f"{int(sp)} %")
             self.sl_speed.blockSignals(False)
-        f, lim = s["force"], s["force_limit"]
-        warn = s.get("force_warn") or lim * P.FORCE_WARN_RATIO
+        # 힘 모니터 (2026-12-14): 단계마다 바뀌던 작업 노드 값 대신 고정선 경고 8 N / 위험 9 N (protocol)
+        f, lim, warn = s["force"], P.FORCE_DANGER_N, P.FORCE_WARN_N
         self.lbl_force.setText(f"현재 {f:.1f} N  /  경고 {warn:.1f} N  /  위험 {lim:.1f} N")
         self.lbl_force.setStyleSheet("color: #b9770e; font-weight: bold;" if warn <= f < lim
                                      else "color: #c0392b; font-weight: bold;" if f >= lim else "")

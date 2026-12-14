@@ -53,6 +53,11 @@ INSPECT_LINK_TIMEOUT = 30.0                 # 이 시간 동안 소식이 없으
 
 # 힘 경고선 = 정지선 x 이 비율 (넘으면 경고만, 멈추지 않음). 실물에서 조정
 FORCE_WARN_RATIO = 0.7
+# 힘 모니터 표시선 (2026-12-14, chan): 작업 힘을 6~7 N 으로 조정해서, 모든 단계에서 같은 선으로 보여 준다.
+#   HMI 힘 그래프·힘 글자·웹 로봇 칸이 이 값을 쓴다 (작업 노드가 보내는 force_limit·force_warn 은 표시에 안 씀).
+#   표시만 바꿈: 로봇을 멈추는 값(작업 노드 접촉 판단 힘, HMI 안전 감시 guard.py 40 N, 두산 한계)은 그대로.
+FORCE_WARN_N = 8.0       # 경고 (주황)
+FORCE_DANGER_N = 9.0     # 위험 (빨강)
 
 # 작업 상태
 IDLE, READY, CALIB, RUNNING, PAUSED, ALARM, STOPPED, DONE, ESTOP = (
