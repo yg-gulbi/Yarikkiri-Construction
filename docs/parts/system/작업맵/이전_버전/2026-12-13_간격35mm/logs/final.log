@@ -1,0 +1,28 @@
+2026-12-13T22:58:25+09:00
+START final
++ python3 -B -u cad/assemble.py
+roller [405, -203] 117 [83, 97.9, 112.8] agrees with CAD
+scraper [505, -222] 76.5 [42.5, 57.4, 72.3] agrees with CAD
+page 1 [297.0, 210.0]
+page 2 [297.0, 210.0]
+page 3 [210.0, 297.0]
+PASS, template unchanged, sha256 f86556e2ff8ca0d29044da40d9217cd15dba0504a596a802f1defb6bab6c41b7
++ pdftoppm -scale-to 1110 -png C1_docks.pdf tmp/pdfs/reopen
++ code=0
++ set +x
+END final exit=0
+2026-12-13T22:58:25+09:00
+2026-12-13T22:58:42+09:00
+START final
++ python3 -B -u cad/assemble.py
+roller [405, -203] 117 [83, 97.9, 112.8] agrees with CAD
+scraper [505, -222] 76.5 [42.5, 57.4, 72.3] agrees with CAD
+page 1 [297.0, 210.0]
+page 2 [297.0, 210.0]
+page 3 [210.0, 297.0]
+PASS, template unchanged, sha256 bfa27f4f1e6e353ff8ebb02a665370b33ad4e0820e70da3765933ff8c1c7251d
++ pdftoppm -scale-to 920 -png C1_docks.pdf tmp/pdfs/reopen
++ code=0
++ set +x
+END final exit=0
+2026-12-13T22:58:42+09:00

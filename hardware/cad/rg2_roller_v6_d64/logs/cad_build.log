@@ -1,0 +1,208 @@
+2026-12-13T22:36:03+09:00
+START cad_build
++ PYTHONPATH=/tmp/c1roller_ocp3
++ python3 -B -u cad/build.py
+2026-12-13 22:36:04,051 mm, RG2 V5 stem, X=0 Z=32 axis Y, wheel D64 W24 bores 6.3 / 6.4 / 6.5
+2026-12-13 22:36:04,051 Building fork
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+[32;1m******        Transferring Shape, ShapeType = 0                      ******
+[0m
+[32;1m** WorkSession : Sending all data
+[0m
+[32;1m Step File Name : /home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_roller_v6_d64/cad/fork.step(12142 ents)  Write  Done
+[0m
+Traceback (most recent call last):
+  File "/home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_roller_v6_d64/cad/build.py", line 221, in <module>
+    main()
+  File "/home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_roller_v6_d64/cad/build.py", line 205, in main
+    export(parts[key], OUT/key)
+  File "/home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_roller_v6_d64/cad/build.py", line 32, in export
+    export_v5(shape, stem)
+  File "/home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_scraper_v5/build_scraper.py", line 191, in export
+    raise RuntimeError(f"STEP volume changed from {volume} to {roundtrip}")
+RuntimeError: STEP volume changed from 39619.29421651867 to 39620.47633753902
++ result=1
++ set +x
+END cad_build status=1
+2026-12-13T22:36:05+09:00
+2026-12-13T22:36:22+09:00
+START cad_build
++ PYTHONPATH=/tmp/c1roller_ocp3
++ python3 -B -u cad/build.py
+2026-12-13 22:36:23,404 mm, RG2 V5 stem, X=0 Z=32 axis Y, wheel D64 W24 bores 6.3 / 6.4 / 6.5
+2026-12-13 22:36:23,404 Building fork
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+[32;1m******        Transferring Shape, ShapeType = 0                      ******
+[0m
+[32;1m** WorkSession : Sending all data
+[0m
+[32;1m Step File Name : /home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_roller_v6_d64/cad/fork.step(12142 ents)  Write  Done
+[0m
+2026-12-13 22:36:24,416 fork adaptive V before/after 39619.293024792 39620.475151517 mm3
+Traceback (most recent call last):
+  File "/home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_roller_v6_d64/cad/build.py", line 245, in <module>
+    main()
+  File "/home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_roller_v6_d64/cad/build.py", line 229, in main
+    export(parts[key], OUT/key)
+  File "/home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_roller_v6_d64/cad/build.py", line 51, in export
+    assert math.isclose(before,after,rel_tol=1e-6)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
++ result=1
++ set +x
+END cad_build status=1
+2026-12-13T22:36:24+09:00
+2026-12-13T22:36:36+09:00
+START cad_build
++ PYTHONPATH=/tmp/c1roller_ocp3
++ python3 -B -u cad/build.py
+2026-12-13 22:36:37,276 mm, RG2 V5 stem, X=0 Z=32 axis Y, wheel D64 W24 bores 6.3 / 6.4 / 6.5
+2026-12-13 22:36:37,277 Building fork
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+[32;1m******        Transferring Shape, ShapeType = 0                      ******
+[0m
+[32;1m** WorkSession : Sending all data
+[0m
+[32;1m Step File Name : /home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_roller_v6_d64/cad/fork.step(13015 ents)  Write  Done
+[0m
+2026-12-13 22:36:38,385 fork adaptive V before/after 39764.591318544 39764.591318546 mm3
+2026-12-13 22:36:38,583 Building pin
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+[32;1m******        Transferring Shape, ShapeType = 0                      ******
+[0m
+[32;1m** WorkSession : Sending all data
+[0m
+[32;1m Step File Name : /home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_roller_v6_d64/cad/pin.step(370 ents)  Write  Done
+[0m
+2026-12-13 22:36:38,601 pin adaptive V before/after 906.424828601 906.424828601 mm3
+2026-12-13 22:36:38,610 Building clip
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+[32;1m******        Transferring Shape, ShapeType = 0                      ******
+[0m
+[32;1m** WorkSession : Sending all data
+[0m
+[32;1m Step File Name : /home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_roller_v6_d64/cad/clip.step(2740 ents)  Write  Done
+[0m
+2026-12-13 22:36:38,795 clip adaptive V before/after 223.138102155 223.138032212 mm3
+2026-12-13 22:36:38,841 clip: omitted 8 zero-area STL triangles
+2026-12-13 22:36:38,850 Building roller63
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+[32;1m******        Transferring Shape, ShapeType = 2                      ******
+[0m
+[32;1m** WorkSession : Sending all data
+[0m
+[32;1m Step File Name : /home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_roller_v6_d64/cad/roller63.step(1004 ents)  Write  Done
+[0m
+2026-12-13 22:36:38,879 roller63 adaptive V before/after 68968.993572663 68968.993572661 mm3
+2026-12-13 22:36:39,042 Building roller64
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+[32;1m******        Transferring Shape, ShapeType = 2                      ******
+[0m
+[32;1m** WorkSession : Sending all data
+[0m
+[32;1m Step File Name : /home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_roller_v6_d64/cad/roller64.step(1004 ents)  Write  Done
+[0m
+2026-12-13 22:36:39,072 roller64 adaptive V before/after 68963.208853390 68963.208853388 mm3
+2026-12-13 22:36:39,233 Building roller65
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+[32;1m******        Transferring Shape, ShapeType = 2                      ******
+[0m
+[32;1m** WorkSession : Sending all data
+[0m
+[32;1m Step File Name : /home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_roller_v6_d64/cad/roller65.step(1004 ents)  Write  Done
+[0m
+2026-12-13 22:36:39,263 roller65 adaptive V before/after 68957.341405511 68957.341405509 mm3
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+[32;1m******        Transferring Shape, ShapeType = 0                      ******
+[0m
+[32;1m** WorkSession : Sending all data
+[0m
+[32;1m Step File Name : /home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_roller_v6_d64/cad/cutroller.step(1550 ents)  Write  Done
+[0m
+2026-12-13 22:36:39,479 cutroller adaptive V before/after 34484.496786332 34484.496786333 mm3
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+[32;1m******        Transferring Shape, ShapeType = 0                      ******
+[0m
+[32;1m** WorkSession : Sending all data
+[0m
+[32;1m Step File Name : /home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_roller_v6_d64/cad/cutpin.step(338 ents)  Write  Done
+[0m
+2026-12-13 22:36:39,562 cutpin adaptive V before/after 461.734352946 461.734352946 mm3
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+[32;1m******        Transferring Shape, ShapeType = 0                      ******
+[0m
+[32;1m** WorkSession : Sending all data
+[0m
+[32;1m Step File Name : /home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_roller_v6_d64/cad/assembly.step(17161 ents)  Write  Done
+[0m
+2026-12-13 22:36:39,613 Exported assembly.step
++ result=0
++ set +x
+END cad_build status=0
+2026-12-13T22:36:39+09:00

@@ -1,0 +1,15 @@
+START 2026-12-12T14:16:22+09:00 render_draft
+/tmp/rg2-scraper-design-4p3RaxpK/render_stand.py:28: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  scene.world.use_nodes=True
+/tmp/rg2-scraper-design-4p3RaxpK/render_stand.py:37: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes=True
+01 | Stand XYZ (5.599999904632568, 9.40000057220459, 3.5)
+02 | RG2 scraper v1 XYZ (2.799999952316284, 7.5, 6.900000095367432)
+Cycles 6 /home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_scraper_stand_v1 /home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_scraper_stand_v1/draft.png
+00:08.101  render           | Saved: '/home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_scraper_stand_v1/draft.png'
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:31:17)
+Timer 'STL Import' took 17.55 ms
+Timer 'STL Import' took 1.36 ms
+pa_write() failed while trying to wake up the mainloop: Operation not permitted
+Terminated
+END 2026-12-12T14:17:57+09:00 status=143

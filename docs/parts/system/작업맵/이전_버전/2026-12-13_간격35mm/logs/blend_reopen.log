@@ -1,0 +1,74 @@
+START 2026-12-13T22:54:47+09:00 HOME=/tmp/rg2roller_c1_user BLENDER_USER_RESOURCES=/tmp/rg2roller_c1_user /snap/blender/current/blender -b --factory-startup -t 10 --disable-autoexec C1_docks.blend --python-exit-code 1 --python blender/layout.py -- --verify
+00:01.013  blend            | Read blend: "/home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_docks_layout/C1_docks.blend"
+MODE REOPEN mm, BASE +X forward, +Y left; table datum 0; map Z illustrative
+STL 롤러 거치대 stand.stl (405, -203, 0)
+REOPEN verified original vertices, placement, world XYZ min/max [ 368. -231.    0.  442. -175.   42.]
+STL 포크 fork.stl (405, -203, 8)
+REOPEN verified original vertices, placement, world XYZ min/max [ 382.  -221.8   33.5  428.  -184.2  117. ]
+STL 롤러 Ø64 roller64.stl (405, -203, 8)
+REOPEN verified original vertices, placement, world XYZ min/max [ 373. -215.    8.  437. -191.   72.]
+STL 축 pin.stl (405, -203, 8)
+REOPEN verified original vertices, placement, world XYZ min/max [ 402.       -219.05       37.        407.7      -186.3        42.999996]
+STL 고정 키 clip.stl (405, -203, 8)
+REOPEN verified original vertices, placement, world XYZ min/max [ 398.75    -221.56      35.27767  411.25    -219.3       44.72233]
+STL 스크래퍼 거치대 rg2_scraper_stand_v1.stl (505, -222, 0)
+REOPEN verified original vertices, placement, world XYZ min/max [ 477. -269.    0.  533. -175.   35.]
+STL 스크래퍼 rg2_scraper_v5.stl (505, -222, 7.5)
+REOPEN verified original vertices, placement, world XYZ min/max [ 490.  -259.5    7.5  520.  -184.5   76.5]
+STL 블록 적재대 블럭 적재대 찐.stl [262.0, 98.0]
+REOPEN verified original vertices, placement, world XYZ min/max [194.       -25.000004   0.       330.       221.         5.      ]
+view ORTHO (418.0, -32.0, 0.0) 875.0 objects 42
+PASS both bases Y touch -175, X gap 35; board, rack, road, 10 walls; saved bytes 2635515
+END 2026-12-13T22:54:48+09:00 exit=0
+START 2026-12-13T22:56:15+09:00 Check individual RG2 grasp scenes. HOME=/tmp/rg2roller_c1_user BLENDER_USER_RESOURCES=/tmp/rg2roller_c1_user /snap/blender/current/blender -b --factory-startup -t 10 --disable-autoexec C1_docks.blend --python-exit-code 1 --python blender/layout.py -- --verify
+00:01.009  blend            | Read blend: "/home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_docks_layout/C1_docks.blend"
+MODE REOPEN mm, BASE +X forward, +Y left; table datum 0; map Z illustrative
+STL 롤러 거치대 stand.stl (405, -203, 0)
+REOPEN verified original vertices, placement, world XYZ min/max [ 368. -231.    0.  442. -175.   42.]
+STL 포크 fork.stl (405, -203, 8)
+REOPEN verified original vertices, placement, world XYZ min/max [ 382.  -221.8   33.5  428.  -184.2  117. ]
+STL 롤러 Ø64 roller64.stl (405, -203, 8)
+REOPEN verified original vertices, placement, world XYZ min/max [ 373. -215.    8.  437. -191.   72.]
+STL 축 pin.stl (405, -203, 8)
+REOPEN verified original vertices, placement, world XYZ min/max [ 402.       -219.05       37.        407.7      -186.3        42.999996]
+STL 고정 키 clip.stl (405, -203, 8)
+REOPEN verified original vertices, placement, world XYZ min/max [ 398.75    -221.56      35.27767  411.25    -219.3       44.72233]
+STL 스크래퍼 거치대 rg2_scraper_stand_v1.stl (505, -222, 0)
+REOPEN verified original vertices, placement, world XYZ min/max [ 477. -269.    0.  533. -175.   35.]
+STL 스크래퍼 rg2_scraper_v5.stl (505, -222, 7.5)
+REOPEN verified original vertices, placement, world XYZ min/max [ 490.  -259.5    7.5  520.  -184.5   76.5]
+STL 블록 적재대 블럭 적재대 찐.stl [262.0, 98.0]
+Traceback (most recent call last):
+  File "/home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_docks_layout/blender/layout.py", line 237, in <module>
+    check_picks()
+    ~~~~~~~~~~~^^
+  File "/home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_docks_layout/blender/layout.py", line 190, in check_picks
+    assert np.allclose([pads[0][2],pads[1][2]],tip,atol=.0001,rtol=0)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+REOPEN verified original vertices, placement, world XYZ min/max [194.       -25.000004   0.       330.       221.         5.      ]
+END 2026-12-13T22:56:16+09:00 exit=1
+START 2026-12-13T22:56:21+09:00 Check individual RG2 grasp scenes. HOME=/tmp/rg2roller_c1_user BLENDER_USER_RESOURCES=/tmp/rg2roller_c1_user /snap/blender/current/blender -b --factory-startup -t 10 --disable-autoexec C1_docks.blend --python-exit-code 1 --python blender/layout.py -- --verify
+00:01.078  blend            | Read blend: "/home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_docks_layout/C1_docks.blend"
+MODE REOPEN mm, BASE +X forward, +Y left; table datum 0; map Z illustrative
+STL 롤러 거치대 stand.stl (405, -203, 0)
+REOPEN verified original vertices, placement, world XYZ min/max [ 368. -231.    0.  442. -175.   42.]
+STL 포크 fork.stl (405, -203, 8)
+REOPEN verified original vertices, placement, world XYZ min/max [ 382.  -221.8   33.5  428.  -184.2  117. ]
+STL 롤러 Ø64 roller64.stl (405, -203, 8)
+REOPEN verified original vertices, placement, world XYZ min/max [ 373. -215.    8.  437. -191.   72.]
+STL 축 pin.stl (405, -203, 8)
+REOPEN verified original vertices, placement, world XYZ min/max [ 402.       -219.05       37.        407.7      -186.3        42.999996]
+STL 고정 키 clip.stl (405, -203, 8)
+REOPEN verified original vertices, placement, world XYZ min/max [ 398.75    -221.56      35.27767  411.25    -219.3       44.72233]
+STL 스크래퍼 거치대 rg2_scraper_stand_v1.stl (505, -222, 0)
+REOPEN verified original vertices, placement, world XYZ min/max [ 477. -269.    0.  533. -175.   35.]
+STL 스크래퍼 rg2_scraper_v5.stl (505, -222, 7.5)
+REOPEN verified original vertices, placement, world XYZ min/max [ 490.  -259.5    7.5  520.  -184.5   76.5]
+STL 블록 적재대 블럭 적재대 찐.stl [262.0, 98.0]
+REOPEN verified original vertices, placement, world XYZ min/max [194.       -25.000004   0.       330.       221.         5.      ]
+01 롤러 파지 · Z83 7 RG2 links, pad bottoms 83.0 83.0 inner planes Y -193.2 -212.8 gap 19.600006
+02 스크래퍼 파지 · Z42.5 7 RG2 links, pad bottoms 42.5 42.5 inner planes Y -212.2 -231.8 gap 19.600006
+view ORTHO (418.0, -32.0, 0.0) 875.0 objects 42
+PASS both bases Y touch -175, X gap 35; board, rack, road, 10 walls; saved bytes 4418312
+END 2026-12-13T22:56:24+09:00 exit=0

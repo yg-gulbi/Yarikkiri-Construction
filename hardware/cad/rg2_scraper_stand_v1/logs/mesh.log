@@ -1,0 +1,45 @@
+2026-12-12 14:15:47,617 INFO START v1 STL check
+2026-12-12 14:15:47,620 INFO Inputs Namespace(source=PosixPath('/home/yg-gulbi/workspace/rg2_scraper_v1'), stand=PosixPath('/home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_scraper_stand_v1/cad/rg2_scraper_stand_v1.stl')), scraper z +7.5 mm, dimensional tolerance 0.001 mm
+2026-12-12 14:15:47,791 INFO stand, closed and consistently oriented: {'triangles': 6340, 'edges': 9510, 'vertices': 3172, 'shells': 1, 'volume_mm3': 61399.049, 'min_mm': [-28.0, -47.0, 0.0], 'max_mm': [28.0, 47.0, 35.0]}
+2026-12-12 14:15:47,877 INFO seated scraper, closed and consistently oriented: {'triangles': 5892, 'edges': 8838, 'vertices': 2948, 'shells': 1, 'volume_mm3': 37359.597, 'min_mm': [-14.0, -37.5, 7.5], 'max_mm': [14.0, 37.5, 76.5]}
+2026-12-12 14:15:47,879 INFO x=0 y=-35: vertical gap under edge 2.50000 mm
+2026-12-12 14:15:47,880 INFO x=0 y=-15: vertical gap under edge 2.50000 mm
+2026-12-12 14:15:47,881 INFO x=0 y=0: vertical gap under edge 2.50000 mm
+2026-12-12 14:15:47,881 INFO x=0 y=15: vertical gap under edge 2.50000 mm
+2026-12-12 14:15:47,882 INFO x=0 y=35: vertical gap under edge 2.50000 mm
+2026-12-12 14:15:47,883 INFO x=0 z=10: end gaps -Y / +Y 0.60000 / 0.60000 mm
+2026-12-12 14:15:47,884 INFO x=0 z=12: end gaps -Y / +Y 0.60000 / 0.60000 mm
+2026-12-12 14:15:47,888 INFO y=-12 z=10,17,24,30,32: gaps -X / +X mm: [[1.55089, 1.55089], [1.09417, 1.09417], [1.04011, 1.04011], [-0.0, -0.0], [-0.0, -0.0]]
+2026-12-12 14:15:47,893 INFO y=12 z=10,17,24,30,32: gaps -X / +X mm: [[1.55089, 1.55089], [1.09417, 1.09417], [1.04011, 1.04011], [-0.0, -0.0], [-0.0, -0.0]]
+2026-12-12 14:15:47,893 INFO PASS sampled sections only. Nominal X seat contact; check printed fit and seating height.
+2026-12-12 14:15:47,893 INFO END v1 STL check
+2026-12-12 14:17:32,103 INFO START v1 STL check
+2026-12-12 14:17:32,108 INFO Inputs Namespace(source=PosixPath('/home/yg-gulbi/workspace/rg2_scraper_v1'), stand=PosixPath('/home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_scraper_stand_v1/cad/rg2_scraper_stand_v1.stl')), scraper z +7.5 mm, dimensional tolerance 0.001 mm
+2026-12-12 14:17:32,393 INFO stand, closed and consistently oriented: {'triangles': 6340, 'edges': 9510, 'vertices': 3172, 'shells': 1, 'volume_mm3': 61399.049, 'min_mm': [-28.0, -47.0, 0.0], 'max_mm': [28.0, 47.0, 35.0]}
+2026-12-12 14:17:32,507 INFO seated scraper, closed and consistently oriented: {'triangles': 5892, 'edges': 8838, 'vertices': 2948, 'shells': 1, 'volume_mm3': 37359.597, 'min_mm': [-14.0, -37.5, 7.5], 'max_mm': [14.0, 37.5, 76.5]}
+2026-12-12 14:17:32,508 INFO x=0 y=-35: vertical gap under edge 2.50000 mm
+2026-12-12 14:17:32,510 INFO x=0 y=-15: vertical gap under edge 2.50000 mm
+2026-12-12 14:17:32,511 INFO x=0 y=0: vertical gap under edge 2.50000 mm
+2026-12-12 14:17:32,512 INFO x=0 y=15: vertical gap under edge 2.50000 mm
+2026-12-12 14:17:32,513 INFO x=0 y=35: vertical gap under edge 2.50000 mm
+2026-12-12 14:17:32,514 INFO x=0 z=10: end gaps -Y / +Y 0.60000 / 0.60000 mm
+2026-12-12 14:17:32,516 INFO x=0 z=12: end gaps -Y / +Y 0.60000 / 0.60000 mm
+2026-12-12 14:17:32,521 INFO y=-12 z=10,17,24,30,32: gaps -X / +X mm: [[1.55089, 1.55089], [1.09417, 1.09417], [1.04011, 1.04011], [-0.0, -0.0], [-0.0, -0.0]]
+2026-12-12 14:17:32,526 INFO y=12 z=10,17,24,30,32: gaps -X / +X mm: [[1.55089, 1.55089], [1.09417, 1.09417], [1.04011, 1.04011], [-0.0, -0.0], [-0.0, -0.0]]
+2026-12-12 14:17:32,526 INFO PASS sampled sections only. Nominal X seat contact; check printed fit and seating height.
+2026-12-12 14:17:32,526 INFO END v1 STL check
+2026-12-12 14:18:58,579 INFO START v1 STL check
+2026-12-12 14:18:58,582 INFO Inputs Namespace(source=PosixPath('/home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_scraper_stand_v1/reference/rg2_scraper_v1'), stand=PosixPath('/home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_scraper_stand_v1/cad/rg2_scraper_stand_v1.stl')), scraper z +7.5 mm, dimensional tolerance 0.001 mm
+2026-12-12 14:18:58,814 INFO stand, closed and consistently oriented: {'triangles': 6340, 'edges': 9510, 'vertices': 3172, 'shells': 1, 'volume_mm3': 61399.049, 'min_mm': [-28.0, -47.0, 0.0], 'max_mm': [28.0, 47.0, 35.0]}
+2026-12-12 14:18:58,912 INFO seated scraper, closed and consistently oriented: {'triangles': 5892, 'edges': 8838, 'vertices': 2948, 'shells': 1, 'volume_mm3': 37359.597, 'min_mm': [-14.0, -37.5, 7.5], 'max_mm': [14.0, 37.5, 76.5]}
+2026-12-12 14:18:58,913 INFO x=0 y=-35: vertical gap under edge 2.50000 mm
+2026-12-12 14:18:58,914 INFO x=0 y=-15: vertical gap under edge 2.50000 mm
+2026-12-12 14:18:58,915 INFO x=0 y=0: vertical gap under edge 2.50000 mm
+2026-12-12 14:18:58,916 INFO x=0 y=15: vertical gap under edge 2.50000 mm
+2026-12-12 14:18:58,917 INFO x=0 y=35: vertical gap under edge 2.50000 mm
+2026-12-12 14:18:58,918 INFO x=0 z=10: end gaps -Y / +Y 0.60000 / 0.60000 mm
+2026-12-12 14:18:58,919 INFO x=0 z=12: end gaps -Y / +Y 0.60000 / 0.60000 mm
+2026-12-12 14:18:58,923 INFO y=-12 z=10,17,24,30,32: gaps -X / +X mm: [[1.55089, 1.55089], [1.09417, 1.09417], [1.04011, 1.04011], [-0.0, -0.0], [-0.0, -0.0]]
+2026-12-12 14:18:58,928 INFO y=12 z=10,17,24,30,32: gaps -X / +X mm: [[1.55089, 1.55089], [1.09417, 1.09417], [1.04011, 1.04011], [-0.0, -0.0], [-0.0, -0.0]]
+2026-12-12 14:18:58,928 INFO PASS sampled sections only. Nominal X seat contact; check printed fit and seating height.
+2026-12-12 14:18:58,928 INFO END v1 STL check

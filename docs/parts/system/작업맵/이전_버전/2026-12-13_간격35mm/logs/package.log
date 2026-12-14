@@ -1,0 +1,18 @@
+2026-12-13T22:59:25+09:00
+START package
++ python3 -B -u -
+check 검증.md 11
+check ../../작업맵_CAD/좌표_사용법.md 7
+롤러 confirmed [405, -203] 97.9
+스크래퍼 confirmed [505, -222] 57.4
+PASS local document links and center heights
++ test 0 = 0
++ zip -q -r C1_docks_package.zip C1_docks.pdf C1_docks.dxf C1_docks.blend C1_docks.json C1_docks.png C1_grip.png C1_docks.svg 검증.md logs/assemble_pages.log logs/dxf.log logs/blend_reopen.log logs/template.log logs/final.log
++ unzip -tq C1_docks_package.zip
+No errors detected in compressed data of C1_docks_package.zip.
++ ls -lh C1_docks_package.zip
+-rw-rw-r-- 1 yg-gulbi yg-gulbi 4.9M Dec 13 22:59 C1_docks_package.zip
++ code=0
++ set +x
+END package exit=0
+2026-12-13T22:59:25+09:00

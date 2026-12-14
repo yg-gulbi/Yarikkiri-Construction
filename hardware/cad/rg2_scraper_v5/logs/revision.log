@@ -1,0 +1,44 @@
+START 2026-12-12T15:34:00+09:00 V5 CAD derivation from V4.1. X 30 at height 34+, base width at 31 kept at 28, fit 22.2, upper/lower 0.6, end 69.
+--- ../rg2_scraper_v4_1/build_scraper.py	2026-12-12 15:18:28.485340985 +0900
++++ build_scraper.py	2026-12-12 15:34:00.648461813 +0900
+@@ -30,16 +30,17 @@
+     pad_width: float = 20.2
+     pad_length: float = 29.8
+     pad_back_radius: float = 2.0
+-    outline_clearance: float = 0.3
++    outline_clearance: float = 0.6
+     pocket_depth: float = 2.0
+     entry_chamfer: float = 0.3
+     grip_radius: float = 1.5
+-    stem_x: float = 28.0
++    stem_base_x: float = 28.0
++    stem_x: float = 30.0
+     stem_base_y: float = 22.0
+     seat_gap: float = 19.6
+     margin_below_tip: float = 4.0
+-    margin_above_pocket: float = 3.9
+-    lateral_extra: float = 0.3
++    margin_above_pocket: float = 3.6
++    lateral_extra: float = 0.4
+     top_lead_slope: float = 0.25
+ 
+     @property
+@@ -142,7 +143,7 @@
+         (13.0, 6.8, d.blade_width, 1.8),
+         (20.0, 9.6, 0.79 * d.blade_width, 2.2),
+     ]
+-    stations.extend([(d.stem_base, d.stem_x, d.stem_base_y, 2.5),
++    stations.extend([(d.stem_base, d.stem_base_x, d.stem_base_y, 2.5),
+                      (d.stem_base + 3.0, d.stem_x, d.stem_y, d.grip_radius),
+                      (d.stem_top, d.stem_x, d.stem_y, d.grip_radius)])
+     loft = BRepOffsetAPI_ThruSections(True, True, 1e-6)
+@@ -215,7 +216,7 @@
+         logging.info("Dimensions (mm): %s", asdict(d))
+         if not (0 < d.entry_chamfer < d.pocket_depth < d.stem_y/2) or d.outline_clearance < 0:
+             raise ValueError("Invalid pocket depth or outline clearance")
+-        for tag, coupon in [("rg2_grip_coupon_v4_1", True), ("rg2_scraper_v4_1", False)]:
++        for tag, coupon in [("rg2_grip_coupon_v5", True), ("rg2_scraper_v5", False)]:
+             export(build(d, coupon), args.output / tag)
+     except Exception:
+         logging.exception("Build failed")
+END 2026-12-12T15:34:00+09:00 status=0

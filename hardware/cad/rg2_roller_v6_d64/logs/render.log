@@ -1,0 +1,83 @@
+2026-12-13T22:37:13+09:00
+START render
++ env BLENDER_USER_RESOURCES=/tmp/rg2roller_c1_user HOME=/tmp/rg2roller_c1_user /snap/blender/current/blender -b --factory-startup -t 14 --python-exit-code 1 --python blender/studio.py -- --final
+2026-12-13T22:37:14+09:00 START Blender 5.3.1 ['/snap/blender/current/blender', '-b', '--factory-startup', '-t', '14', '--python-exit-code', '1', '--python', 'blender/studio.py', '--', '--final'] workspace /home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_roller_v6_d64
+/home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_roller_v6_d64/blender/studio.py:21: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes=True
+/home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_roller_v6_d64/blender/studio.py:50: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  sc.world.use_nodes=True
+2026-12-13T22:37:14+09:00 mesh 01 / E   Pick-up dock triangle count 12732 bounds [-37. -28.   0.] [37. 28. 42.]
+2026-12-13T22:37:14+09:00 mesh 01  /  A    V5 grip + fork triangle count 35482 bounds [-23.  -18.8  25.5] [ 23.   18.8 109. ]
+2026-12-13T22:37:14+09:00 mesh 01  /  B    Roller   64 × 24   •   bore 6.3 triangle count 26040 bounds [-32. -12.   0.] [32. 12. 64.]
+2026-12-13T22:37:14+09:00 mesh 01  /  C    Solid D pin   •   Ø6 triangle count 1510 bounds [ -3.       -16.05      29.000002] [ 2.7      16.7      34.999996]
+2026-12-13T22:37:14+09:00 mesh 01  /  D    Inset wedge triangle count 11454 bounds [ -6.25     -18.56      27.277672] [  6.25    -16.3      36.72233]
+2026-12-13T22:37:14+09:00 mesh 06  /  A    V5 grip + fork triangle count 35482 bounds [-23.  -18.8  25.5] [ 23.   18.8 109. ]
+2026-12-13T22:37:14+09:00 mesh 06  /  B    Roller   64 × 24   •   bore 6.3 triangle count 26040 bounds [-32. -12.   0.] [32. 12. 64.]
+2026-12-13T22:37:14+09:00 mesh 06  /  C    Solid D pin   •   Ø6 triangle count 1510 bounds [ -3.       -16.05      29.000002] [ 2.7      16.7      34.999996]
+2026-12-13T22:37:15+09:00 mesh 06  /  D    Inset wedge triangle count 11454 bounds [ -6.25     -18.56      27.277672] [  6.25    -16.3      36.72233]
+2026-12-13T22:37:15+09:00 mesh 02  /  A    V5 grip + fork triangle count 35482 bounds [-23.  -18.8  25.5] [ 23.   18.8 109. ]
+2026-12-13T22:37:15+09:00 mesh 02  /  B    Roller   64 × 24   •   bore 6.3 triangle count 26040 bounds [-32. -12.   0.] [32. 12. 64.]
+2026-12-13T22:37:15+09:00 mesh 02  /  C    Solid D pin   •   Ø6 triangle count 1510 bounds [ -3.       -16.05      29.000002] [ 2.7      16.7      34.999996]
+2026-12-13T22:37:15+09:00 mesh 02  /  D    Inset wedge triangle count 11454 bounds [ -6.25     -18.56      27.277672] [  6.25    -16.3      36.72233]
+2026-12-13T22:37:15+09:00 mesh Section  /  Bearing lands triangle count 13172 bounds [-32. -12.   0.] [1.959435e-15 1.200000e+01 6.400000e+01]
+2026-12-13T22:37:15+09:00 mesh Section  /  Ø6.0 triangle count 768 bounds [ -3.   -16.05  29.  ] [1.8369701e-16 1.6700001e+01 3.5000000e+01]
+2026-12-13T22:37:15+09:00 mesh Section  /  Cheeks & upper bridge triangle count 15148 bounds [-23.  -18.8  25.5] [8.881784e-16 1.880000e+01 6.800000e+01]
+2026-12-13T22:37:15+09:00 mesh Section  /  Inset wedge triangle count 25322 bounds [ -6.25     -18.56      27.277672] [ 1.9984014e-15 -1.6299999e+01  3.6722328e+01]
+2026-12-13T22:37:15+09:00 mesh 04  /  A    V5 grip + fork triangle count 35482 bounds [-23.  -18.8  25.5] [ 23.   18.8 109. ]
+2026-12-13T22:37:15+09:00 mesh 04  /  B    Roller   64 × 24   •   bore 6.3 triangle count 26040 bounds [-32. -12.   0.] [32. 12. 64.]
+2026-12-13T22:37:15+09:00 mesh 04  /  C    Solid D pin   •   Ø6 triangle count 1510 bounds [ -3.       -16.05      29.000002] [ 2.7      16.7      34.999996]
+2026-12-13T22:37:15+09:00 mesh 04  /  D    Inset wedge triangle count 11454 bounds [ -6.25     -18.56      27.277672] [  6.25    -16.3      36.72233]
+2026-12-13T22:37:15+09:00 Gravel bed built
+2026-12-13T22:37:15+09:00 mesh 05 / E   Pick-up dock triangle count 12732 bounds [-37. -28.   0.] [37. 28. 42.]
+2026-12-13T22:37:16+09:00 mesh 05  /  A    V5 grip + fork triangle count 35482 bounds [-23.  -18.8  25.5] [ 23.   18.8 109. ]
+2026-12-13T22:37:16+09:00 mesh 05  /  B    Roller   64 × 24   •   bore 6.3 triangle count 26040 bounds [-32. -12.   0.] [32. 12. 64.]
+2026-12-13T22:37:16+09:00 mesh 05  /  C    Solid D pin   •   Ø6 triangle count 1510 bounds [ -3.       -16.05      29.000002] [ 2.7      16.7      34.999996]
+2026-12-13T22:37:16+09:00 mesh 05  /  D    Inset wedge triangle count 11454 bounds [ -6.25     -18.56      27.277672] [  6.25    -16.3      36.72233]
+2026-12-13T22:37:16+09:00 mesh 07  /  E    Base & guide lips triangle count 12732 bounds [-37. -28.   0.] [37. 28. 42.]
+2026-12-13T22:37:16+09:00 activating assembly
+Info: Saved as "RG2_roller_v6_D64.blend"
+2026-12-13T22:37:16+09:00 SAVED model 1110 objects 9 scenes
+2026-12-13T22:37:16+09:00 RENDER 00   OVERVIEW 1900 1056 10
+00:16.435  render           | Saved: '/home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_roller_v6_d64/images/00_overview.png'
+2026-12-13T22:37:29+09:00 DONE 00_overview.png 1756153
+2026-12-13T22:37:29+09:00 RENDER 01   DOCK 1280 1174 10
+00:27.704  render           | Saved: '/home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_roller_v6_d64/images/01_dock.png'
+2026-12-13T22:37:40+09:00 DONE 01_dock.png 1321161
+2026-12-13T22:37:40+09:00 RENDER 02   EXPLODED 1280 1058 10
+00:37.145  render           | Saved: '/home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_roller_v6_d64/images/02_exploded.png'
+2026-12-13T22:37:50+09:00 DONE 02_exploded.png 1151201
+2026-12-13T22:37:50+09:00 RENDER 05   PICK 1280 1255 10
+00:48.620  render           | Saved: '/home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_roller_v6_d64/images/05_pick.png'
+2026-12-13T22:38:01+09:00 DONE 05_pick.png 1423880
+2026-12-13T22:38:01+09:00 RENDER 06   ASSEMBLY 1280 1267 10
+01:00.078  render           | Saved: '/home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_roller_v6_d64/images/06_assembly.png'
+2026-12-13T22:38:13+09:00 DONE 06_assembly.png 1405470
+2026-12-13T22:38:13+09:00 RENDER 03   SECTION 1280 1085 10
+01:10.152  render           | Saved: '/home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_roller_v6_d64/images/03_section.png'
+2026-12-13T22:38:23+09:00 DONE 03_section.png 1169444
+2026-12-13T22:38:23+09:00 RENDER 04   GRIP 1280 1208 10
+END first render: process status 143 (SIGTERM), partial images 00/01/02/03/05/06, timestamp 2026-12-13 13:38:50 UTC
+2026-12-13T22:38:50+09:00
+START render
++ env BLENDER_USER_RESOURCES=/tmp/rg2roller_c1_user HOME=/tmp/rg2roller_c1_user /snap/blender/current/blender -b --factory-startup -t 14 --python-exit-code 1 --disable-autoexec RG2_roller_v6_D64.blend --python-expr 'import bpy, pathlib,sys,os
+for sc in bpy.data.scenes:
+    if sc.name[:2] in ("04","07","08"):
+        print("resume render",sc.name,sc.render.filepath,flush=True)
+        sc.cycles.samples=8
+        bpy.ops.render.render(write_still=True,scene=sc.name)
+        assert pathlib.Path(bpy.path.abspath(sc.render.filepath)).stat().st_size>40000
+print("PASS resumed renders",flush=True)
+sys.stdout.flush()
+os._exit(0)'
+00:01.068  blend            | Read blend: "/home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_roller_v6_d64/RG2_roller_v6_D64.blend"
+resume render 04   GRIP //images/04_grip.png
+00:11.198  render           | Saved: '/home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_roller_v6_d64/images/04_grip.png'
+resume render 07   STAND //images/07_stand.png
+00:19.245  render           | Saved: '/home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_roller_v6_d64/images/07_stand.png'
+resume render 08   LANE //images/08_lane.png
+00:25.563  render           | Saved: '/home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_roller_v6_d64/images/08_lane.png'
+PASS resumed renders
++ result=0
++ set +x
+END render status=0
+2026-12-13T22:39:16+09:00

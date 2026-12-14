@@ -1,0 +1,61 @@
+START 2026-12-12T15:34:16+09:00 grasp run
+python3 -B -u grasp/grasp_check.py
+Read print STL in original CAD axes; finger visual STL from project; no controller commands
+print/rg2_scraper_v5.stl 2aa93d30aa01b0e9fef810842d7fb576cd48a120bac669106449071c5b589222
+../../ws_dsr/src/onrobot-ros2/onrobot_rg_description/meshes/rg2/visual/inner_finger.stl 45f3d2fe8a69b041fa1ebe36fb6c26a680799b19521bbcc013516f9b5c345897
+pad bounds (-10.49611, 35.0, 9.70388, 64.79883) center [(-0.3962070565213045, 50.85063143635809)] area 556.3320660871998
+gripping width 19.6; tip z above support base 42.5; top of stand 35; gap 7.5
+Centered initial w > 23.6; symmetric outer fit with ±0.60 y offset requires w > 24.8
+y offset +0.60: first side contacts at w=20.80, opposite side still 1.20 from floor
+RG2 base to edge 267.3645204760215 mm
+Closing with fixed wrist 26.0 (comparison only) through 19.6 by 0.02
+inner_knuckle min vertical plane clearance to top of handle -2.5307735548870056
+inner_knuckle YZ hull to handle/body box min gap 2.8533488552873805 mm
+outer_knuckle min vertical plane clearance to top of handle 13.768805821613455
+outer_knuckle YZ hull to handle/body box min gap 20.194942963298015 mm
+base link min vertical plane clearance 50.31723718420477
+side -1 floor area 636.0951180871003 mm2
+side 1 floor area 636.0951180871003 mm2
+nominal 402 of 402; gap 0.5964815249076149 final pad area outside (worse side) 0.0 first failed width None
+aligned_centers 402 of 402; gap 0.6000000000000014 final pad area outside (worse side) 0.0 first failed width None
+x-0.15 402 of 402; gap 0.45153298157268223 final pad area outside (worse side) 0.0 first failed width None
+x-0.20 402 of 402; gap 0.40154556023788135 final pad area outside (worse side) 0.0 first failed width None
+x-0.25 402 of 402; gap 0.3515581389030786 final pad area outside (worse side) 0.0 first failed width None
+x-0.50 402 of 402; gap 0.10162103222906865 final pad area outside (worse side) 0.0 first failed width None
+x-0.65 227 of 402; gap None final pad area outside (worse side) 0.95667 first failed width 23.080000000000002
+z-0.25 402 of 402; gap 0.34654441823360504 final pad area outside (worse side) 0.0 first failed width None
+z-0.35 402 of 402; gap 0.24656957556399955 final pad area outside (worse side) 0.0 first failed width None
+z-0.50 402 of 402; gap 0.09660731155959504 final pad area outside (worse side) 0.0 first failed width None
+z-0.65 352 of 402; gap None final pad area outside (worse side) 0.16604 first failed width 20.080000000000002
+center-0.5deg 402 of 402; gap 0.4882833321293454 final pad area outside (worse side) 0.0 first failed width None
+center-1.0deg 402 of 402; gap 0.37348916822555006 final pad area outside (worse side) 0.0 first failed width None
+center-2.0deg 402 of 402; gap 0.146339334465603 final pad area outside (worse side) 0.0 first failed width None
+center-3.0deg 224 of 402; gap None final pad area outside (worse side) 0.05481 first failed width 23.14
+edge-0.98deg 201 of 402; gap None final pad area outside (worse side) 6.96718 first failed width 23.6
+combined-1 402 of 402; gap 0.37476431264037496 final pad area outside (worse side) 0.0 first failed width None
+x+0.15 402 of 402; gap 0.4515329815726823 final pad area outside (worse side) 0.0 first failed width None
+x+0.20 402 of 402; gap 0.4015455602378814 final pad area outside (worse side) 0.0 first failed width None
+x+0.25 402 of 402; gap 0.35155813890307863 final pad area outside (worse side) 0.0 first failed width None
+x+0.50 402 of 402; gap 0.10162103222906865 final pad area outside (worse side) 0.0 first failed width None
+x+0.65 227 of 402; gap None final pad area outside (worse side) 0.95667 first failed width 23.080000000000002
+z+0.25 402 of 402; gap 0.3511640619441356 final pad area outside (worse side) 0.0 first failed width None
+z+0.35 402 of 402; gap 0.2511737972498054 final pad area outside (worse side) 0.0 first failed width None
+z+0.50 402 of 402; gap 0.10117379724979969 final pad area outside (worse side) 0.0 first failed width None
+z+0.65 58 of 402; gap None final pad area outside (worse side) 0.83209 first failed width 23.020000000000003
+center+0.5deg 402 of 402; gap 0.4882833321293454 final pad area outside (worse side) 0.0 first failed width None
+center+1.0deg 402 of 402; gap 0.37348916822555006 final pad area outside (worse side) 0.0 first failed width None
+center+2.0deg 402 of 402; gap 0.146339334465603 final pad area outside (worse side) 0.0 first failed width None
+center+3.0deg 224 of 402; gap None final pad area outside (worse side) 0.05481 first failed width 23.14
+edge+0.98deg 201 of 402; gap None final pad area outside (worse side) 6.96719 first failed width 23.6
+combined+1 402 of 402; gap 0.37476431264037496 final pad area outside (worse side) 0.0 first failed width None
+saddle_example 402 of 402; gap 0.362030886527813 final pad area outside (worse side) 0.0 first failed width None
+mix_-1_-1_-1 402 of 402; gap 0.1873848419683731 final pad area outside (worse side) 0.0 first failed width None
+mix_-1_-1_+1 402 of 402; gap 0.12348916822555012 final pad area outside (worse side) 0.0 first failed width None
+mix_-1_+1_-1 402 of 402; gap 0.20404477035054192 final pad area outside (worse side) 0.0 first failed width None
+mix_-1_+1_+1 402 of 402; gap 0.11870712179718947 final pad area outside (worse side) 0.0 first failed width None
+mix_+1_-1_-1 402 of 402; gap 0.12348916822555012 final pad area outside (worse side) 0.0 first failed width None
+mix_+1_-1_+1 402 of 402; gap 0.18738484196837313 final pad area outside (worse side) 0.0 first failed width None
+mix_+1_+1_-1 402 of 402; gap 0.11870712179718947 final pad area outside (worse side) 0.0 first failed width None
+mix_+1_+1_+1 402 of 402; gap 0.2040447703505419 final pad area outside (worse side) 0.0 first failed width None
+PASS geometric test incl negative controls. No real grip force, material compliance, holding or physical alignment established.
+END 2026-12-12T15:34:26+09:00 status=0

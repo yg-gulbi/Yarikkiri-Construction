@@ -1,0 +1,14 @@
+2026-12-12 15:34:10,091 INFO START nominal seated inner_finger jaw only, mm. Jaw file: ../../ws_dsr/src/onrobot-ros2/onrobot_rg_description/meshes/rg2/visual/inner_finger.stl
+2026-12-12 15:34:10,095 INFO Registration: pad center x -0.3961, most distal z 52.7986, pad face y 18.9500. Positive seat at +9.8, mirror for negative jaw.
+2026-12-12 15:34:10,150 INFO side=-1; nominal all jaw material between seating face and outer cheek inside floor polygon. min outline separation=0.6000 mm; distal z=35; stem starts at z=31
+2026-12-12 15:34:10,150 INFO side=-1; projection perturbation x=+0.15, z=+0.15, in-plane yaw=+0.0 deg, fits=True, separation=0.4512 mm
+2026-12-12 15:34:10,151 INFO side=-1; projection perturbation x=-0.15, z=-0.15, in-plane yaw=+0.0 deg, fits=True, separation=0.4500 mm
+2026-12-12 15:34:10,151 INFO side=-1; projection perturbation x=+0.00, z=+0.00, in-plane yaw=+1.0 deg, fits=True, separation=0.4621 mm
+2026-12-12 15:34:10,151 INFO side=-1; projection perturbation x=+0.00, z=+0.00, in-plane yaw=+2.0 deg, fits=True, separation=0.3275 mm
+2026-12-12 15:34:10,161 INFO side=+1; nominal all jaw material between seating face and outer cheek inside floor polygon. min outline separation=0.6000 mm; distal z=35; stem starts at z=31
+2026-12-12 15:34:10,162 INFO side=+1; projection perturbation x=+0.15, z=+0.15, in-plane yaw=+0.0 deg, fits=True, separation=0.4512 mm
+2026-12-12 15:34:10,162 INFO side=+1; projection perturbation x=-0.15, z=-0.15, in-plane yaw=+0.0 deg, fits=True, separation=0.4500 mm
+2026-12-12 15:34:10,163 INFO side=+1; projection perturbation x=+0.00, z=+0.00, in-plane yaw=+1.0 deg, fits=True, separation=0.4621 mm
+2026-12-12 15:34:10,163 INFO side=+1; projection perturbation x=+0.00, z=+0.00, in-plane yaw=+2.0 deg, fits=True, separation=0.3275 mm
+2026-12-12 15:34:10,163 INFO PASS fixed seated jaw mesh; no modeled overlap except intended face contact. Does not cover rubber compression, finger closing trajectory, other robot links, or fixture.
+2026-12-12 15:34:10,163 INFO END

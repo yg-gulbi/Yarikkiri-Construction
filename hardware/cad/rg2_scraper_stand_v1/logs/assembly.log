@@ -1,0 +1,52 @@
+2026-12-12 14:17:32,998 INFO START Namespace(source=PosixPath('/home/yg-gulbi/workspace/rg2_scraper_v1'), out=PosixPath('/home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_scraper_stand_v1/cad')) tip 7.50 mm
+2026-12-12 14:17:33,105 INFO /home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_scraper_stand_v1/cad/rg2_scraper_stand_v1.step: 1 valid solids
+2026-12-12 14:17:33,155 INFO /home/yg-gulbi/workspace/rg2_scraper_v1/out/rg2_scraper_v1.step: 1 valid solids
+2026-12-12 14:17:33,374 INFO /home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_scraper_stand_v1/cad/rg2_scraper_seated_v1.step: 2 valid solids
+2026-12-12 14:17:33,436 INFO volume=61400.37714 mm3 centroid=(-0.0, 0.0, 10.41632) mm
+2026-12-12 14:17:33,444 INFO volume=37359.81094 mm3 centroid=(0.0, 0.0, 44.40221) mm
+2026-12-12 14:17:34,054 INFO dy=+0.000 lift=+0.000 overlap=0.00000000 mm3
+2026-12-12 14:17:34,538 INFO dy=+0.000 lift=+0.050 overlap=0.00000000 mm3
+2026-12-12 14:17:35,017 INFO dy=+0.000 lift=+0.250 overlap=0.00000000 mm3
+2026-12-12 14:17:35,499 INFO dy=+0.000 lift=+0.500 overlap=0.00000000 mm3
+2026-12-12 14:17:35,943 INFO dy=+0.000 lift=+1.000 overlap=0.00000000 mm3
+2026-12-12 14:17:36,326 INFO dy=+0.000 lift=+2.000 overlap=0.00000000 mm3
+2026-12-12 14:17:36,685 INFO dy=+0.000 lift=+4.000 overlap=0.00000000 mm3
+2026-12-12 14:17:36,850 INFO dy=+0.000 lift=+8.000 overlap=0.00000000 mm3
+2026-12-12 14:17:36,979 INFO dy=+0.000 lift=+12.000 overlap=0.00000000 mm3
+2026-12-12 14:17:37,034 INFO dy=+0.000 lift=+18.000 overlap=0.00000000 mm3
+2026-12-12 14:17:37,076 INFO dy=+0.000 lift=+24.000 overlap=0.00000000 mm3
+2026-12-12 14:17:37,092 INFO dy=+0.000 lift=+27.500 overlap=0.00000000 mm3
+2026-12-12 14:17:37,108 INFO dy=+0.000 lift=+30.000 overlap=0.00000000 mm3
+2026-12-12 14:17:37,695 INFO dy=-0.590 lift=+0.000 overlap=0.00000000 mm3
+2026-12-12 14:17:38,317 INFO dy=-0.700 lift=+0.000 overlap=1.58640660 mm3
+2026-12-12 14:17:38,893 INFO dy=+0.590 lift=+0.000 overlap=0.00000000 mm3
+2026-12-12 14:17:39,515 INFO dy=+0.700 lift=+0.000 overlap=1.58640660 mm3
+2026-12-12 14:17:40,115 INFO dy=+0.000 lift=-0.200 overlap=43.42483393 mm3
+2026-12-12 14:17:40,117 INFO PASS nominal and offset checks; no dynamic or physical testing
+2026-12-12 14:17:40,117 INFO END
+2026-12-12 14:18:59,374 INFO START Namespace(source=PosixPath('/home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_scraper_stand_v1/reference/rg2_scraper_v1'), out=PosixPath('/home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_scraper_stand_v1/cad')) tip 7.50 mm
+2026-12-12 14:18:59,478 INFO /home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_scraper_stand_v1/cad/rg2_scraper_stand_v1.step: 1 valid solids
+2026-12-12 14:18:59,524 INFO /home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_scraper_stand_v1/reference/rg2_scraper_v1/out/rg2_scraper_v1.step: 1 valid solids
+2026-12-12 14:18:59,719 INFO /home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_scraper_stand_v1/cad/rg2_scraper_seated_v1.step: 2 valid solids
+2026-12-12 14:18:59,772 INFO volume=61400.37714 mm3 centroid=(-0.0, 0.0, 10.41632) mm
+2026-12-12 14:18:59,780 INFO volume=37359.81094 mm3 centroid=(0.0, 0.0, 44.40221) mm
+2026-12-12 14:19:00,353 INFO dy=+0.000 lift=+0.000 overlap=0.00000000 mm3
+2026-12-12 14:19:00,820 INFO dy=+0.000 lift=+0.050 overlap=0.00000000 mm3
+2026-12-12 14:19:01,276 INFO dy=+0.000 lift=+0.250 overlap=0.00000000 mm3
+2026-12-12 14:19:01,708 INFO dy=+0.000 lift=+0.500 overlap=0.00000000 mm3
+2026-12-12 14:19:02,127 INFO dy=+0.000 lift=+1.000 overlap=0.00000000 mm3
+2026-12-12 14:19:02,487 INFO dy=+0.000 lift=+2.000 overlap=0.00000000 mm3
+2026-12-12 14:19:02,827 INFO dy=+0.000 lift=+4.000 overlap=0.00000000 mm3
+2026-12-12 14:19:02,982 INFO dy=+0.000 lift=+8.000 overlap=0.00000000 mm3
+2026-12-12 14:19:03,105 INFO dy=+0.000 lift=+12.000 overlap=0.00000000 mm3
+2026-12-12 14:19:03,156 INFO dy=+0.000 lift=+18.000 overlap=0.00000000 mm3
+2026-12-12 14:19:03,198 INFO dy=+0.000 lift=+24.000 overlap=0.00000000 mm3
+2026-12-12 14:19:03,214 INFO dy=+0.000 lift=+27.500 overlap=0.00000000 mm3
+2026-12-12 14:19:03,230 INFO dy=+0.000 lift=+30.000 overlap=0.00000000 mm3
+2026-12-12 14:19:03,801 INFO dy=-0.590 lift=+0.000 overlap=0.00000000 mm3
+2026-12-12 14:19:04,414 INFO dy=-0.700 lift=+0.000 overlap=1.58640660 mm3
+2026-12-12 14:19:04,974 INFO dy=+0.590 lift=+0.000 overlap=0.00000000 mm3
+2026-12-12 14:19:05,571 INFO dy=+0.700 lift=+0.000 overlap=1.58640660 mm3
+2026-12-12 14:19:06,123 INFO dy=+0.000 lift=-0.200 overlap=43.42483393 mm3
+2026-12-12 14:19:06,124 INFO PASS nominal and offset checks; no dynamic or physical testing
+2026-12-12 14:19:06,125 INFO END
