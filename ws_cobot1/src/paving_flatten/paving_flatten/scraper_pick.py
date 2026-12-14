@@ -416,9 +416,14 @@ def main(args=None):
         """사용자 중단(Ctrl+C) 뒤 반납 (사용자 지시 2026-12-13): 멈춤 확인 → 수직으로 자갈 위로 뺌 →
         먼 쪽이면 x 620 으로 수평 이동(높은 채로 먼 쪽에서 올리면 특이점) → 평소 반납 순서."""
         say("WARN", "중단 → 스크래퍼 반납 시작 (반납 중 다시 Ctrl+C 하면 그 자리에서 멈춤)")
-        try:
-            from DSR_ROBOT2 import stop, DR_QSTOP
-            stop(DR_QSTOP)
+        try:   # DSR_ROBOT2 에는 stop 이 없음 (실기 191216 import 실패) → motion/move_stop 직접 (stop_mode 1 = QSTOP, robot.py 와 같음)
+            from dsr_msgs2.srv import MoveStop
+            cli = node.create_client(MoveStop, "motion/move_stop")
+            if not cli.wait_for_service(timeout_sec=1.0):
+                raise RuntimeError("motion/move_stop 서비스 없음")
+            fut = cli.call_async(MoveStop.Request(stop_mode=1))
+            rclpy.spin_until_future_complete(node, fut, timeout_sec=1.0)
+            say("INFO", f"정지 명령 (QSTOP) 결과 {fut.result() and fut.result().success}")
         except Exception as e:  # noqa: BLE001
             say("WARN", f"정지 명령 실패 ({e}) → 멈춤 확인만 함")
         t0 = time.monotonic()
