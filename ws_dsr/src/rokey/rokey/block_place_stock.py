@@ -59,9 +59,10 @@ DR_init.__dsr__model = ROBOT_MODEL
 
 # ===================================== 1. 적재대 (잡기) =====================================
 # 1번 칸: 그리퍼를 다문(DO1) 상태로 TP에서 읽은 값 (2026-12-11)
-SLOT1_X, SLOT1_Y = 277.70, 158.91
+SLOT1_X, SLOT1_Y = 280.01, 152.38   # 12-14 오후: 적재대 옮긴 뒤 새 값 (이전 277.70, 158.91)
 # 칸 배치: 1번 기준 Y -120mm, X -55mm, X -55mm & Y -120mm
-SLOT_DX, SLOT_DY = -55.0, -120.0
+# 12-14 오후: 실측 칸 간격 Y 111 (작업맵 STL 과 같음) -> 2, 4번 Y = 152.38 - 111 - 1.37 = 40.01 (사용자)
+SLOT_DX, SLOT_DY = -51.0, -112.37   # X 도 실측 51 (이전 55)
 SLOTS = [
     (SLOT1_X,           SLOT1_Y),              # 1번
     (SLOT1_X,           SLOT1_Y + SLOT_DY),    # 2번 (Y -120)
@@ -88,6 +89,24 @@ STACK_INIT = [6, 6, 6, 6]   # 시작할 때 칸마다 쌓여 있는 개수 (1~4�
 #   42.27(57.27 - 15)로도 2개를 잡음 -> 한 층 더 얕게. 실행할 때 -p grip_depth:=값 으로 바꿀 수 있음
 GRIP_DEPTH = 33.27      # 12-11~12-13 실기에서 쓴 값 (그때 57.27 - 2 * 12). BLOCK_H 와 떼어 냄
 PICK_DRZ = 90.0         # 잡을 때 그리퍼 회전 (놓는 자세 RZ 기준) [deg]
+
+# ---------- 잡기 하강 접촉 감지 (12-14) ----------
+# 예전: 잡는 Z 12 mm 위부터 순응으로 끝까지 내려감 -> 손가락이 블록 윗면/기둥에 얹혀도 계속 눌러서 안전 정지(복구 모드).
+# 지금: 윗면 + PICK_CLEAR_DZ 부터 접촉 감지 하강(적재대 측정과 같은 방식). 잡는 Z 까지 안 닿고 가면 정상.
+#       도중에 닿으면 멈추고, 그때 힘·모멘트(BASE 기준)로 닿은 점이 그리퍼 중심에서 어느 쪽인지 계산해서 로그에 남김
+#       -> 들어 올려 그 방향으로 PICK_RETRY_SHIFT 만큼 옮겨 다시 (최대 PICK_RETRIES 번) -> 그래도면 HMI 에 물어봄
+# 닿은 점 r 의 계산: 아래로 누르는 반력 Fz 가 r 에서 걸리면 M = r x F -> r_x = -dMy/dFz, r_y = dMx/dFz
+# !! 부호는 실기 로그로 확인 전 (두산 모멘트 기준점·부호 미확인). 반대로 가면 PICK_SHIFT_SIGN 을 -1 로
+#    손가락이 블록 윗면에 얹힘 = 블록이 그 손가락 쪽으로 치우침 -> 닿은 쪽(+r)으로 옮김 (PICK_SHIFT_SIGN = +1)
+PICK_CLEAR_DZ = 15.0        # 윗면보다 이만큼 위에서 접촉 감지 하강 시작 [mm]
+PICK_VEL = 15.0             # 잡기 하강 속도 [mm/s]
+PICK_STIFF_Z = 500.0        # 잡기 하강 중 Z 강성 [N/m]
+PICK_CONTACT_FORCE = 5.0    # 반력이 이만큼 늘면 걸림 [N] (윗면 측정 2 N 보다 크게: 기둥 가이드에 스치는 정도는 무시)
+PICK_TIMEOUT = 15.0         # [s]
+PICK_RETRIES = 2            # 걸렸을 때 옮겨서 다시 내려가는 최대 횟수
+PICK_RETRY_SHIFT = 3.0      # 한 번에 옮기는 거리 [mm]
+PICK_SHIFT_SIGN = +1        # +1: 닿은 쪽으로 옮김, -1: 반대쪽 (실기 로그로 정할 것)
+PICK_MIN_DFZ = 1.0          # 이보다 작은 Fz 변화면 방향 계산 안 함 [N]
 
 # 기둥(L자) 위로 지나가는 이동 높이: 바닥판 + 기둥 높이 + 여유 (chan: 기둥 170, 여유 30)
 POST_H, SAFE_DZ = 170.0, 30.0
@@ -377,7 +396,7 @@ def main(args=None):
         f = get_tool_force(DR_TOOL)
         return f[2] if isinstance(f, list) else None
 
-    def descend_contact(x, y, start_z, min_z, rz, vel, stiff_z, force_th, timeout, what):
+    def descend_contact(x, y, start_z, min_z, rz, vel, stiff_z, force_th, timeout, what, on_contact=None, on_base=None):
         """
         (x, y, start_z)에 있는 상태에서 순응 상태로 min_z 까지 천천히 내려가다 반력이 force_th 늘면 멈춘다.
         반환: (닿은 Z 또는 None, 안 닿은 이유 또는 None). 멈춘 자리에 그대로 있음 (순응은 풀고 나옴).
@@ -412,11 +431,15 @@ def main(args=None):
                     continue
                 if moving:
                     f0, moving = sum(moving) / len(moving), []      # 움직이는 중 기준 (한 번만)
+                    if on_base:                                 # 잡기 걸림 방향 계산의 기준 힘도 일정 속도일 때
+                        on_base()
                 if f is not None:
                     df = abs(f - f0)
                     link.force(df, force_th)
                     hits = hits + 1 if df >= force_th else 0
                 if hits >= CONTACT_HITS:
+                    if on_contact:                              # 닿은 그 순간의 힘 (잡기 걸림 방향). 12-14: 멈추고 0.3 s 뒤에
+                        on_contact()                            # 읽었더니 순응이라 힘이 풀려서 Fz 0.14 N 뿐 -> 멈추기 전에 읽음
                     move_stop(DR_SSTOP)
                     wait(0.3)                                   # 멈춘 뒤 안정화
                     z = get_current_posx(ref=DR_BASE)[0][2]
@@ -541,6 +564,74 @@ def main(args=None):
         log.info(f"[재고] 측정 끝: 칸마다 {slot_state['count']}개, 합계 {sum(slot_state['count'])}개")
         link.stock(current=-1, measuring=False)
 
+    def base_ft():
+        """BASE 기준 [Fx, Fy, Fz, Mx, My, Mz] (못 읽으면 None)."""
+        f = get_tool_force(DR_BASE)
+        return list(f) if isinstance(f, (list, tuple)) and len(f) >= 6 else None
+
+    def pick_descend(i, x, y, top, grip_z):
+        """벌린 그리퍼로 잡는 Z 까지 접촉 감지 하강. 걸리면 방향을 계산해 옮겨서 다시.
+        반환: 실제로 내려간 (x, y). 끝까지 걸리면 HMI 에 물음 (retry: 처음 자리에서 다시 / skip: 이 칸 건너뜀 -> None)."""
+        ox, oy = 0.0, 0.0                                       # 지금까지 옮긴 양
+        attempt = 0
+        while True:
+            px, py = x + ox, y + oy
+            start_z = top + PICK_CLEAR_DZ
+            move(px, py, start_z, DOWN_VEL, DOWN_ACC, rz=RZ_PICK)
+            wait(0.3)
+            f0 = base_ft()
+            hit = {}
+            z, why = descend_contact(px, py, start_z, grip_z, RZ_PICK, PICK_VEL, PICK_STIFF_Z,
+                                     PICK_CONTACT_FORCE, PICK_TIMEOUT, "잡기",
+                                     on_contact=lambda: hit.update(ft=base_ft()),
+                                     on_base=lambda: hit.update(base=base_ft()))
+            f0 = hit.get("base") or f0                          # 내려가는 중(일정 속도) 기준이 있으면 그것
+            if z is None:
+                if why and "까지 내려가도" not in why:          # 시간 초과 등
+                    log.warn(f"  잡기 하강: {why} -> 위치제어로 잡는 Z 까지")
+                move(px, py, grip_z, DOWN_VEL, DOWN_ACC, rz=RZ_PICK)
+                if ox or oy:
+                    log.info(f"  잡기: ({ox:+.1f}, {oy:+.1f}) mm 옮겨서 성공")
+                return px, py
+
+            # 걸림: 잡는 Z 보다 위에서 닿음
+            ft = hit.get("ft")
+            msg = f"적재대 {i + 1}번 칸 잡기: 잡는 Z {grip_z:.2f} 보다 {z - grip_z:.1f} mm 위(Z {z:.2f})에서 걸림"
+            dx = dy = 0.0
+            if f0 and ft:
+                d = [b - a for a, b in zip(f0, ft)]
+                log.warn(f"{msg}. 힘 변화 BASE Fx {d[0]:+.2f} Fy {d[1]:+.2f} Fz {d[2]:+.2f} N, "
+                         f"Mx {d[3]:+.3f} My {d[4]:+.3f} Mz {d[5]:+.3f} Nm "
+                         f"(시작 위치 ({px:.2f}, {py:.2f}), 이미 옮긴 양 ({ox:+.1f}, {oy:+.1f}))")
+                if abs(d[2]) >= PICK_MIN_DFZ:
+                    # 닿은 점 r (그리퍼 중심 기준) [mm]. 모멘트 단위가 Nm 이면 x1000
+                    rx, ry = -d[4] / d[2], d[3] / d[2]
+                    if max(abs(rx), abs(ry)) < 1.0:             # Nm 로 온 경우
+                        rx, ry = rx * 1000.0, ry * 1000.0
+                    n = (rx * rx + ry * ry) ** 0.5
+                    log.warn(f"  닿은 점 추정: 그리퍼 중심에서 X {rx:+.1f}, Y {ry:+.1f} mm (거리 {n:.1f})")
+                    if n > 1e-6:
+                        dx = PICK_SHIFT_SIGN * PICK_RETRY_SHIFT * rx / n
+                        dy = PICK_SHIFT_SIGN * PICK_RETRY_SHIFT * ry / n
+            else:
+                log.warn(f"{msg}. 힘 값을 못 읽음")
+            move(px, py, start_z, DOWN_VEL, DOWN_ACC, rz=RZ_PICK)   # 들어 올림 (누른 채로 두지 않음)
+
+            attempt += 1
+            if attempt <= PICK_RETRIES and (dx or dy):
+                ox, oy = ox + dx, oy + dy
+                log.warn(f"  -> ({dx:+.1f}, {dy:+.1f}) mm 옮겨서 다시 내려감 ({attempt}/{PICK_RETRIES})")
+                link.action(f"적재대 {i + 1}번 칸: 걸림 -> {PICK_RETRY_SHIFT:.0f} mm 옮겨서 다시 ({attempt}/{PICK_RETRIES})")
+                continue
+            go_travel(px, py, rz=RZ_PICK)
+            choice = link.ask("GRIP_FAIL", f"{msg}. 옮겨서 {attempt - 1}번 다시 해도 걸림. 블록 위치를 손으로 맞춘 뒤 "
+                                           "[재시도] / 이 칸 [건너뛰기] / [정지]", ["retry", "skip", "stop"])
+            if choice == "skip":
+                return None
+            if choice != "retry":                               # HMI 없음(NullLink) 등
+                raise StopJob("잡기 걸림")
+            ox, oy, attempt = 0.0, 0.0, 0                       # 재시도: 처음 자리에서
+
     def pick_block():
         """
         1 -> 2 -> 3 -> 4 순서로 블록이 남은 칸에서 잡는다 (다시 재지 않음).
@@ -561,7 +652,13 @@ def main(args=None):
             link.stock(current=i)
             go_travel(x, y, rz=RZ_PICK)                         # 기둥 위로 이동 + 90도 회전
             release(PICK_OPEN_WAIT)                             # 끝까지 벌어질 때까지 기다림
-            move_down(x, y, grip_z, rz=RZ_PICK)
+            got = pick_descend(i, x, y, top, grip_z)            # 12-14: 걸리면 멈추고 옮겨서 다시
+            if got is None:                                     # 작업자가 이 칸 건너뜀
+                slot_state["count"][i], slot_state["why"][i] = 0, "잡기 걸림 -> 작업자가 건너뜀"
+                link.stock(i, count=None, failed=True)
+                go_travel(x, y, rz=RZ_PICK)
+                continue
+            x, y = got
             grip()
             prog["holding"] = True                              # 여기서부터 블록을 들고 있음 (이어서 하기용)
 
