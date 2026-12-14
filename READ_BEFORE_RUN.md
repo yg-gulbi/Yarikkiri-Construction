@@ -90,3 +90,4 @@ ycs 테스트: `cd ws_cobot1 && python3 -m pytest src/paving_inspect -q` → 86 
 | `599ca59` | HMI 관절 토크 센서·TCP 읽기 뺌 |
 | (12-14) | 안전 감시 이벤트 처리 위치 버그 수정 (c33a971에서 생김), [안전 정지 해제] 작업자 허용 |
 | (12-14) | HMI 툴 힘·관절 외력은 작업 중(RUNNING)일 때만 읽고, 아닐 때는 0 N 표시 |
+| (12-14) | HMI [관절 조작] 창: J1~J6 슬라이더로 관절 각도 이동 (관리자, 대기·정지·완료). jhk `hmi_link.py`·`block_place_stock.py`에 `move_joint` 수동 명령 추가 |

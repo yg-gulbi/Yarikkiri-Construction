@@ -829,7 +829,11 @@ def main(args=None):
 
     def manual(what):
         """HMI 수동 조작 (대기·정지·완료 상태에서 serve_controls 가 부름)."""
-        if what == "home":
+        if isinstance(what, tuple) and what[0] == "move_joint":
+            # HMI 관절 조작 창 (2026-12-14, chan): 그 자세로 movej. 범위는 두산 한계 - 5° 로 한 번 더 자름
+            lim = [355.0, 90.0, 130.0, 355.0, 130.0, 355.0]
+            movej([max(-l, min(l, float(x))) for x, l in zip(what[1], lim)], vel=20, acc=20)
+        elif what == "home":
             go_travel(*get_current_posx(ref=DR_BASE)[0][:2])    # 수직으로 먼저 올라감
             movej(HOME_J, vel=30, acc=30)
         elif what == "gripper_open":

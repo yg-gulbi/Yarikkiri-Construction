@@ -129,6 +129,9 @@ STATE_HINT = {
 
 # 수동 조작 (Control: HOME, GRIPPER_OPEN, GRIPPER_CLOSE, SET_SPEED)
 MANUAL_STATES = (IDLE, READY, STOPPED, DONE)
+# 관절 조작 창 (2026-12-14): 슬라이더 범위 = 두산 관절 한계 - 5° (HMI 안전 감시 정지선과 같음) [°]
+JOG_LIMIT_DEG = [355.0, 90.0, 130.0, 355.0, 130.0, 355.0]
+JOG_VEL = 20.0        # 관절 이동 속도·가속도 [°/s, °/s²] (작업 노드 movej, 다시 HMI 속도 %가 곱해짐)
 HEARTBEAT_SEC = 1.0          # HMI → 작업 노드 연결 신호 주기
 HEARTBEAT_TIMEOUT = 3.0      # 이 시간 동안 신호가 없으면 작업 노드가 일시정지 (E14)
 

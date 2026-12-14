@@ -436,6 +436,88 @@ class LoginDialog(QDialog):
         self.accept()
 
 
+class JointDialog(QDialog):
+    """관절 각도 조작 창 (2026-12-14). J1~J6 세로 슬라이더를 위아래로 끌어 목표 각도를 정하고,
+    손을 떼면 그 자세로 이동 요청 (/paving/cmd control move_joint → 작업 노드가 movej).
+    관리자 로그인 + 대기·정지·완료 상태에서만 슬라이더가 움직인다. 움직이는 중이 아니면 슬라이더는 현재 각도를 따라간다."""
+
+    def __init__(self, win):
+        super().__init__(win)
+        self.win = win
+        self.setWindowTitle("관절 조작")
+        self.t_sent = 0.0
+        v = QVBoxLayout(self)
+        v.addWidget(QLabel("슬라이더를 위아래로 끌고 <b>손을 떼면</b> 그 각도로 이동합니다 (한 관절씩, "
+                           f"{P.JOG_VEL:.0f} °/s x 속도 %)."))
+        row = QHBoxLayout()
+        self.sl, self.lbl_tgt, self.lbl_cur = [], [], []
+        for i, lim in enumerate(P.JOG_LIMIT_DEG):
+            col = QVBoxLayout()
+            name = QLabel(f"<b>J{i + 1}</b>"); name.setAlignment(Qt.AlignCenter)
+            tgt, cur = QLabel("-"), QLabel("-")
+            for l in (tgt, cur):
+                l.setAlignment(Qt.AlignCenter); l.setFont(QFont("Monospace", 9))
+            s = QSlider(Qt.Vertical)
+            s.setRange(int(-lim), int(lim)); s.setMinimumHeight(260); s.setPageStep(5)
+            s.setToolTip(f"J{i + 1}: {-lim:.0f} ~ {lim:.0f}°")
+            s.valueChanged.connect(lambda x, l=tgt: l.setText(f"목표 {x:+d}"))
+            s.sliderReleased.connect(lambda i=i: self.send(i))
+            col.addWidget(name); col.addWidget(tgt); col.addWidget(s, 1, Qt.AlignHCenter); col.addWidget(cur)
+            row.addLayout(col)
+            self.sl.append(s); self.lbl_tgt.append(tgt); self.lbl_cur.append(cur)
+        v.addLayout(row)
+        self.lbl_msg = QLabel("")
+        v.addWidget(self.lbl_msg)
+        bb = QDialogButtonBox(); bb.addButton("닫기", QDialogButtonBox.RejectRole); bb.rejected.connect(self.reject)
+        v.addWidget(bb)
+        self.timer = QTimer(self); self.timer.timeout.connect(self.refresh); self.timer.start(200)
+        self.refresh(force=True)
+
+    def can_move(self):
+        s = self.win.node.status
+        if self.win.role != "admin":
+            return False, "관리자만 조작할 수 있습니다"
+        if not s or s.get("state") not in P.MANUAL_STATES:
+            return False, "대기·정지·완료 상태에서만 움직일 수 있습니다"
+        if self.win.node.joint_deg is None or time.time() - self.win.node.joint_time > LINK_TIMEOUT:
+            return False, "관절 값(joint_states)이 안 들어옵니다"
+        if self.win.node.guard.is_fault():
+            return False, "로봇이 안전 정지 상태입니다. 먼저 [안전 정지 해제]"
+        return True, ""
+
+    def refresh(self, force=False):
+        ok, why = self.can_move()
+        for s in self.sl:
+            s.setEnabled(ok)
+        jd = self.win.node.joint_deg
+        jv = self.win.node.guard.jvel
+        moving = bool(jv) and max(abs(x) for x in jv) > 0.5
+        if jd is not None:
+            for i, s in enumerate(self.sl):
+                self.lbl_cur[i].setText(f"현재 {jd[i]:+.1f}")
+                # 끄는 중·이동 중·보낸 직후가 아니면 슬라이더를 현재 각도에 맞춤
+                if force or not (s.isSliderDown() or moving or time.time() - self.t_sent < 1.5):
+                    s.blockSignals(True); s.setValue(int(round(jd[i]))); s.blockSignals(False)
+                    self.lbl_tgt[i].setText(f"목표 {s.value():+d}")
+        self.lbl_msg.setText(why or ("이동 중..." if moving else "준비"))
+        self.lbl_msg.setStyleSheet("color: #c0392b;" if why else "")
+
+    def send(self, i):
+        ok, why = self.can_move()
+        jd = self.win.node.joint_deg
+        if not ok or jd is None:
+            self.win.log("WARN", f"관절 조작 안 됨: {why}")
+            self.refresh(force=True)
+            return
+        pos = [round(x, 2) for x in jd]
+        lim = P.JOG_LIMIT_DEG[i]
+        pos[i] = float(max(-lim, min(lim, self.sl[i].value())))
+        if abs(pos[i] - jd[i]) < 0.5:
+            return
+        self.t_sent = time.time()
+        self.win.cmd("control", "INFO", f"수동: 관절 J{i + 1} {jd[i]:+.1f} → {pos[i]:+.1f}°", command="move_joint", pos=pos)
+
+
 class MainWindow(QMainWindow):
     def __init__(self, node):
         super().__init__()
@@ -607,6 +689,10 @@ class MainWindow(QMainWindow):
         self.btn_insp.setToolTip("단차 검사 노드가 설치한 블록 윗면을 눌러 높이를 잽니다 (대기·정지·완료 상태에서만)")
         self.btn_insp.clicked.connect(self.request_inspect)
         gl.addWidget(self.btn_insp, 3, 0, 1, 3)
+        self.btn_joint = QPushButton("관절 조작")      # 2026-12-14: J1~J6 슬라이더 창
+        self.btn_joint.setToolTip("J1~J6 각도를 슬라이더로 조작하는 창을 엽니다 (관리자, 대기·정지·완료 상태에서만)")
+        self.btn_joint.clicked.connect(self.open_joint)
+        gl.addWidget(self.btn_joint, 4, 0, 1, 3)
         v.addWidget(g4)
         v.addStretch(1)
         for w in (g0, g, g3, g4):
@@ -847,6 +933,14 @@ class MainWindow(QMainWindow):
         if not ok:
             self.log("WARN", f"권한 없음: {what} ({'관리자' if admin else '작업자 이상'} 로그인 필요)")
         return ok
+
+    def open_joint(self):
+        if not self.require("관절 조작"):
+            return
+        if getattr(self, "joint_dlg", None) is None:
+            self.joint_dlg = JointDialog(self)
+        self.joint_dlg.refresh(force=True)
+        self.joint_dlg.show(); self.joint_dlg.raise_()
 
     def cmd(self, cmd, level, text, **kw):
         if not self.allowed(cmd, kw.get("name")):
@@ -1522,6 +1616,7 @@ class MainWindow(QMainWindow):
             self.btn_stop: state in (P.RUNNING, P.PAUSED, P.ALARM, P.CALIB),
             self.btn_reset: state == P.ESTOP,
             self.btn_home: state in P.MANUAL_STATES,
+            self.btn_joint: state in P.MANUAL_STATES,
             self.btn_gopen: state in P.MANUAL_STATES,
             self.btn_gclose: state in P.MANUAL_STATES,
             self.btn_insp: self.inspect_alive() and (self.node.insp_meas or {}).get("state") not in ("measuring", "deciding")
@@ -1539,7 +1634,7 @@ class MainWindow(QMainWindow):
         for b in (self.btn_start, self.btn_pause, self.btn_resume, self.btn_reset):
             en[b] = en[b] and op
         for b in (self.btn_plan, self.btn_home, self.btn_gopen, self.btn_gclose, self.btn_insp, self.btn_stock,
-                  self.sl_speed):
+                  self.sl_speed, self.btn_joint):
             en[b] = en[b] and adm
         for b, e in en.items():
             b.setEnabled(e)

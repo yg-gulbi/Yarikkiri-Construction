@@ -251,11 +251,21 @@ class HmiLink:
                         return
                     self.speed_req = v
                     s["action"] = f"속도 {v:.0f}% (다음 동작부터)"
-                elif what in ("home", "gripper_open", "gripper_close", "stock_measure"):
-                    if s["state"] in (READY, STOPPED, DONE, IDLE):
+                elif what in ("home", "gripper_open", "gripper_close", "stock_measure", "move_joint"):
+                    if s["state"] not in (READY, STOPPED, DONE, IDLE):
+                        s["action"] = "수동 조작은 대기·정지·완료 상태에서만 됩니다"
+                    elif what != "move_joint":
                         self.controls.append(what)
                     else:
-                        s["action"] = "수동 조작은 대기·정지·완료 상태에서만 됩니다"
+                        # HMI 관절 조작 창 (2026-12-14, chan): {"pos": [J1..J6 °]} → ("move_joint", pos)
+                        try:
+                            pos = [float(x) for x in c.get("pos")]
+                        except (TypeError, ValueError):
+                            pos = []
+                        if len(pos) == 6:
+                            self.controls.append(("move_joint", pos))
+                        else:
+                            s["action"] = "관절 이동 요청이 잘못됨 (각도 6개 필요)"
 
     def _request_stop(self, why, state=STOPPED, alarm=None):
         """lock 잡은 상태에서 부름."""
@@ -289,8 +299,11 @@ class HmiLink:
         self.apply_speed()
         while handler and self.controls:
             what = self.controls.pop(0)
-            text = {"home": "수동: 홈 이동", "gripper_open": "수동: 그리퍼 열기",
-                    "gripper_close": "수동: 그리퍼 닫기", "stock_measure": "수동: 재고 측정"}[what]
+            if isinstance(what, tuple):         # ("move_joint", [J1..J6]) (2026-12-14, chan)
+                text = "수동: 관절 이동 " + " ".join(f"{x:.0f}" for x in what[1])
+            else:
+                text = {"home": "수동: 홈 이동", "gripper_open": "수동: 그리퍼 열기",
+                        "gripper_close": "수동: 그리퍼 닫기", "stock_measure": "수동: 재고 측정"}[what]
             self.action(text)
             with self.lock:
                 self.stop_reason = None         # 지난 정지 이유가 남아 있으면 수동 동작이 바로 멈춤
