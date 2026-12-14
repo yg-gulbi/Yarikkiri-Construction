@@ -1246,6 +1246,32 @@ class MainWindow(QMainWindow):
                            "이더넷 케이블과 컨트롤러 전원을 확인하고 bringup 을 다시 실행하세요.<br>"
                            "다시 연결되기 전에는 [재시도]하지 마세요.")
 
+    # ---------------------------------------------------------------- 종료 (2026-12-14)
+    def closeEvent(self, event):
+        """창을 닫으면 확인 → 로봇이 일하는 중이면 먼저 멈춤 → HMI 종료.
+        launch(block_place_hmi)로 띄웠으면 HMI 가 끝날 때 launch 가 다른 노드(작업·평탄화·검사·DB·웹)도 모두 끈다."""
+        s = self.node.status
+        busy = bool(s) and s.get("state") in (P.RUNNING, P.PAUSED, P.ALARM, P.CALIB)
+        ans = QMessageBox.question(
+            self, "HMI 종료",
+            "HMI를 끄면 같이 띄운 노드(작업·평탄화·검사·DB 기록·웹)가 모두 꺼집니다."
+            + ("\n\n지금 작업 중입니다. 로봇을 먼저 멈춘 뒤 끕니다." if busy else "") + "\n\n끌까요?",
+            QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
+        if ans != QMessageBox.Yes:
+            event.ignore()
+            return
+        if busy:
+            self.node.send("stop")                                   # 작업 노드: 하던 일 멈춤
+            sent = self.node.guard.stop_robot()                      # 두산: 지금 동작 급정지
+            self.log("WARN", "HMI 종료: 작업 정지 요청" + (" + 로봇 급정지" if sent else " (급정지 서비스 없음)"))
+        self.log("INFO", f"HMI 종료 ({self.node.user or '로그인 안 함'})")
+        self.node.send("hmi_exit")                                   # 기록용
+        t0 = time.time()
+        while time.time() - t0 < 0.5:                                # 위 메시지가 나가도록 잠깐 돌림
+            rclpy.spin_once(self.node, timeout_sec=0.05)
+        event.accept()
+        QApplication.instance().quit()
+
     # ---------------------------------------------------------------- 로그인 (2026-12-14)
     def login_toggle(self):
         if self.role:

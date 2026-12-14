@@ -33,7 +33,7 @@ import os
 from ament_index_python.packages import get_package_share_directory, PackageNotFoundError
 from launch import LaunchDescription
 from launch.actions import (DeclareLaunchArgument, ExecuteProcess, IncludeLaunchDescription, LogInfo,
-                            OpaqueFunction, TimerAction)
+                            OpaqueFunction, Shutdown, TimerAction)
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
@@ -51,7 +51,10 @@ def setup(context):
             "  cd ~/ws_cobot_pjt/c-1/ws_cobot1 && colcon build --packages-select paving_hmi\n"
             "  source ~/ws_cobot_pjt/c-1/ws_cobot1/install/setup.bash")
 
-    actions = [Node(package="paving_hmi", executable="paving_hmi", output="screen")]
+    # 2026-12-14 (chan): HMI 가 끝나면(창 닫기) 이 launch 로 띄운 노드를 모두 끈다 (bringup:=true 면 bringup 도).
+    #   HMI 는 닫을 때 확인을 받고, 작업 중이면 작업 정지·두산 급정지를 먼저 보낸다.
+    actions = [Node(package="paving_hmi", executable="paving_hmi", output="screen",
+                    on_exit=Shutdown(reason="HMI 종료 → 모든 노드 종료"))]
 
     if arg("web").lower() == "true":
         repo = arg("repo") or os.path.normpath(os.path.join(get_package_share_directory("rokey"), *[".."] * 5))

@@ -212,6 +212,13 @@ class Guard:
         elif self.torque is not None and self.torque > self.torque_stop:
             self.trip(f"관절 {self.torque_joint + 1} 외력", self.torque, self.torque_stop, "Nm")
 
+    def stop_robot(self):
+        """두산 급정지 요청만 보냄 (HMI 종료 때, 2026-12-14). 보냈으면 True."""
+        if self.available and self.cli_stop.service_is_ready():
+            self.cli_stop.call_async(MoveStop.Request(stop_mode=DR_QSTOP))
+            return True
+        return False
+
     def trip(self, reason, value, limit, unit):
         self.tripped = {"reason": reason, "value": value, "limit": limit, "unit": unit, "time": time.time()}
         sent = False

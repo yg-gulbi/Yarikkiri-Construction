@@ -242,6 +242,8 @@ class DbLogger(Node):
             text = f"알람 처리: {P.ACTIONS.get(c.get('name'), c.get('name'))}"
         elif cmd == "plan":
             text = "계획 적용: " + json.dumps({k: v for k, v in c.items() if k != "cmd"}, ensure_ascii=False)
+        elif cmd == "hmi_exit":
+            text = "HMI 종료"
         elif cmd in ("login", "logout"):    # HMI 로그인 기록 (2026-12-14)
             role = {"admin": "관리자", "operator": "작업자"}.get(c.get("role"), c.get("role"))
             text = f"{'로그인' if cmd == 'login' else '로그아웃'}" + (f" ({role})" if role else "")
