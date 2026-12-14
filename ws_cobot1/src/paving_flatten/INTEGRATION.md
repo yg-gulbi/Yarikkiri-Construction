@@ -1,0 +1,84 @@
+# 평탄화(파트1) 통합 안내
+
+HMI·관제 통합 담당자가 읽는 문서입니다. 브랜치는 `feat/part1-flatten-integration`(1차안)입니다.
+
+- 이 브랜치는 main에서 갈라졌고, 평탄화를 실행하는 데 필요한 코드만 담았습니다.
+- 원본은 `feat/part1-flatten`이고, 시험·분석 도구와 실기 기록은 그쪽에 있습니다.
+
+평탄화는 **`scraper_pick` 노드 하나**를 실행하면 끝까지 돕니다. 측정 노드와 쓸기 노드는 `scraper_pick`이 하위 프로세스로 직접 실행하므로 따로 띄우지 않습니다.
+
+## 1. 실행
+
+```bash
+source <ws_dsr>/install/setup.bash          # 먼저 (안 하면 dsr_msgs2 import 실패)
+source ws_cobot1/install/setup.bash
+ros2 run paving_flatten scraper_pick --ros-args -p action:=flatten -p interactive:=false
+```
+
+- `interactive:=false`를 주면 Enter를 한 번도 기다리지 않습니다. 생략되는 확인은 세 가지이고, 로그에는 "자동"으로 남습니다.
+  - 시작점 확인
+  - 쓸기 계획 승인
+  - 반납 전 쥠 확인
+- 쓸기 계획 승인은 호출하는 쪽(HMI)의 책임입니다.
+
+## 2. 흐름 (약 40분)
+
+받침에서 스크래퍼 집기 → 27점 높이 측정 → 쓸기 계획 → 쓸기 → 다시 측정 → 받침에 반납
+
+## 3. 실행 전 조건
+
+- 로봇 bringup이 같은 PC에서 돌고 있을 것
+- 그리퍼가 비어 있을 것
+- 스크래퍼가 받침에 놓여 있을 것
+- 펜던트에 툴 무게 `Sk Weight`, TCP `FLAT PLATE`가 등록되어 있을 것
+  - 새 스크래퍼 V5로 바꾸면 이 이름이 바뀝니다. 바뀔 때 이 문서를 갱신합니다.
+
+## 4. 중단
+
+- 프로세스에 **SIGINT**를 보냅니다(Ctrl+C와 같습니다). 쓸지 않고 스크래퍼를 반납한 뒤 끝납니다.
+- 반납하는 도중에 SIGINT를 한 번 더 보내면 그 자리에서 멈춥니다. 이 경우 스크래퍼는 펜던트로 회수합니다.
+
+## 5. 결과
+
+- 종료 코드로는 성공과 실패를 구분할 수 없습니다. 설정 오류로 시작을 거부할 때만 `2`이고, 그 밖에는 항상 `0`입니다.
+- 결과는 `<log_root>/<시각>_scr_flatten/run.json`의 `result` 값으로 판단합니다.
+
+| `result` | 의미 |
+|---|---|
+| `ok` | 정상 완료 |
+| `user_stop_returned` | 중단됨, 스크래퍼는 반납함 |
+| `user_stop` | 중단됨, 반납하지 못함 → 펜던트로 회수 |
+| `error: ...` | 오류로 정지 |
+
+- `run.json`의 `flatten` 항목:
+  - `before`, `after`: 쓸기 전후 높이(평균·σ·범위)
+  - `plan`: 쓸기 계획
+  - `drag_dir`: 하위 측정 로그 경로
+- `events.log`: 진행 중 기록이 시각과 함께 한 줄씩 쌓입니다.
+- `log_root` 기본값은 `~/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten`입니다. 다른 곳에 쓰려면 `-p log_root:=<경로>`를 줍니다.
+
+## 6. 코드 (`paving_flatten/`)
+
+| 파일 | 역할 | 통합 쪽에서 쓰는 방식 |
+|---|---|---|
+| `scraper_pick.py` | **진입점.** 집기 → 측정 → 계획 → 쓸기 → 재측정 → 반납 | 이것만 실행 |
+| `params.py` | `scraper_pick`의 기본 설정값(집는 위치, 쓸기 범위, `interactive` 등) | 바꿀 때 `-p 이름:=값` |
+| `surface_probe.py` | 높이 측정 노드 | `scraper_pick`이 하위 프로세스로 실행 |
+| `drag_probe.py` | 쓸기 노드 | `scraper_pick`이 하위 프로세스로 실행 |
+| `drag_analysis.py` | 쓸기 중 힘 기록 분석 | `drag_probe`가 불러 씀 |
+| `flatten_steps.py` | 측정값 요약과 쓸기 계획 | `scraper_pick`이 불러 씀 |
+| `plan_sweep.py` | 쓸기 계획 계산 | `scraper_pick`이 불러 씀 |
+| `sweep_model.py` | 쓸기 결과 예측 모델 | 계획에서 불러 씀 |
+| `surface_report.py` | 높이 측정값 정리 | 계획·측정 노드가 불러 씀 |
+| `robot.py` | 두산 서비스 호출 | 하위 노드가 불러 씀 |
+| `core.py` | 힘 계산 | 하위 노드가 불러 씀 |
+| `run_log.py` | 로그 기록(`run.json`, `events.log`) | 결과를 확인할 때 읽음 |
+| `../config/flatten.yaml` | 작업 영역, 툴·TCP 이름, 힘 한계 | 하위 노드가 읽음 |
+
+- 등록된 실행 노드는 `scraper_pick`, `surface_probe`, `drag_probe` 세 개입니다. 뒤의 둘은 `scraper_pick`이 실행합니다.
+- 시험과 분석에 쓰는 노드는 이 브랜치에 넣지 않았습니다(`map_check`, `roller_map`, `offset_report`, `diag_check` 등).
+- 테스트: `python3 -m pytest -q src/paving_flatten/test`
+
+## 7. 문의
+
+평탄화 담당은 파트1입니다. 실행 환경과 실기 기록은 `docs/parts/flatten/`에 있습니다.
