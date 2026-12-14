@@ -6,7 +6,8 @@ ros2 run paving_flatten scraper_pick --ros-args -p <이름>:=<값> 으로 바꾼
 
 PARAMS = {
     "mode": "flatten",       # flatten | test | return (쥐고 있는 스크래퍼를 지금 위치에서 반납만)
-    "pick_x": 582.0, "pick_y": -222.0, "pick_z": 7.50,       # 스크래퍼 V5 받침 V1 (작업맵 X480 정정본 tool_docks.scraper, main f1aef7d, 2026-12-14).
+    "pick_x": 572.0, "pick_y": -220.0, "pick_z": 10.50,      # 스크래퍼 V5 받침 실기 보정 (사용자 2026-12-14): 맵 (582, −222, 7.5) 에서 x −10, y +2, z +3.
+                             # 맵: 작업맵 X480 정정본 tool_docks.scraper (main f1aef7d).
                              # pick_z 7.5 = 받침 밑면 z 0 가정에서 꽂힌 날끝 높이. 실물 받침 위치·BASE z 미측정 → 티칭으로 확인
                              # 옛 테이프 스크래퍼(FLAT PLATE) 티칭값: 504.96, −226.99, 7.50 (2026-12-12)
     "roller_pick_x": 405.0, "roller_pick_y": -203.0, "roller_pick_z": 8.0,   # 롤러 V6 받침 (tool_docks.roller: 바퀴 바닥 z 8). 롤러 자동 집기 코드 전 — 티칭 기준값
