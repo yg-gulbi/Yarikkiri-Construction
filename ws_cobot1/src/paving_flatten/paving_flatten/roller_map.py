@@ -347,7 +347,11 @@ def run(r, log, c, mode, say=print):
                 pass
         prev = getattr(s, 'restore', None)
         if prev and None not in prev:   # 코드로 바꾼 툴·TCP 선택을 실행 전으로 되돌림 (공용 로봇)
-            ok = r.set_tool(prev[0]) and r.set_tcp(prev[1])
+            try:   # 수동→선택→자동 (robot.manual). 자동으로 못 돌리면 예외 → 기록만
+                ok = r.set_tool(prev[0]) and r.set_tcp(prev[1])
+            except Exception as e:  # noqa: BLE001
+                ok = False
+                say(f'[roll] 되돌리기 오류: {e}')
             say(f'[roll] 툴·TCP 선택 되돌림 {prev}: {"성공" if ok else "실패 — 펜던트에서 직접 선택"}')
     return result, rows
 

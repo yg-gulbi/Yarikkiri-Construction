@@ -431,9 +431,9 @@ def main(args=None):
         say("WARN", "중단 → 스크래퍼 반납 시작 (반납 중 다시 Ctrl+C 하면 그 자리에서 멈춤)")
         try:   # DSR_ROBOT2 에는 stop 이 없음 (실기 191216 import 실패) → motion/move_stop 직접 (stop_mode 1 = QSTOP, robot.py 와 같음)
             from dsr_msgs2.srv import MoveStop
-            cli = node.create_client(MoveStop, "motion/move_stop")
+            cli = node.create_client(MoveStop, "dsr_controller2/motion/move_stop")   # 노드 이름공간 dsr01 기준 (DSR_ROBOT2 접두사와 같음, 실기 212658: motion/move_stop 은 없음)
             if not cli.wait_for_service(timeout_sec=1.0):
-                raise RuntimeError("motion/move_stop 서비스 없음")
+                raise RuntimeError("dsr_controller2/motion/move_stop 서비스 없음")
             fut = cli.call_async(MoveStop.Request(stop_mode=1))
             rclpy.spin_until_future_complete(node, fut, timeout_sec=1.0)
             say("INFO", f"정지 명령 (QSTOP) 결과 {fut.result() and fut.result().success}")

@@ -10,8 +10,8 @@ import time
 import rclpy
 from rclpy.node import Node
 from dsr_msgs2.srv import (CheckMotion, ConfigCreateTcp, ConfigCreateTool, ConfigDeleteTcp, ConfigDeleteTool,
-                           GetCurrentTcp, GetCurrentTool, MoveLine, MoveStop, ReadDataRt,
-                           ReleaseComplianceCtrl, ReleaseForce, SetCurrentTcp, SetCurrentTool, SetDesiredForce,
+                           GetCurrentTcp, GetCurrentTool, GetRobotMode, MoveLine, MoveStop, ReadDataRt,
+                           ReleaseComplianceCtrl, ReleaseForce, SetCurrentTcp, SetCurrentTool, SetDesiredForce, SetRobotMode,
                            TaskComplianceCtrl)
 
 
@@ -47,6 +47,9 @@ class RealRobot:
             'delete_tool': mk(ConfigDeleteTool, f'{prefix}/tool/config_delete_tool'),
             'create_tcp': mk(ConfigCreateTcp, f'{prefix}/tcp/config_create_tcp'),
             'delete_tcp': mk(ConfigDeleteTcp, f'{prefix}/tcp/config_delete_tcp'),
+            # 컨트롤러는 툴·TCP 등록·선택을 수동 모드에서만 받는다 (실기 212654: 자동 모드 등록 실패, scraper_pick 은 수동→등록→자동)
+            'set_mode': mk(SetRobotMode, f'{prefix}/system/set_robot_mode'),
+            'get_mode': mk(GetRobotMode, f'{prefix}/system/get_robot_mode'),
         }
         self.fails = 0
 
@@ -112,12 +115,32 @@ class RealRobot:
         return None
 
     def set_tool(self, name):
-        r = self._call('set_tool', SetCurrentTool.Request(name=name), 2.0)
-        return bool(r and r.success)
+        return self.manual(lambda: self._set('set_tool', SetCurrentTool, name))
 
     def set_tcp(self, name):
-        r = self._call('set_tcp', SetCurrentTcp.Request(name=name), 2.0)
-        return bool(r and r.success)
+        return self.manual(lambda: self._set('set_tcp', SetCurrentTcp, name))
+
+    def manual(self, fn, settle=1.0):
+        """수동 모드(0)로 바꿔 fn() 을 하고 자동 모드(1)로 되돌린 뒤 settle 초 기다린다 (바로 move_line 하면 무시됨, params mode_settle).
+        자동으로 못 돌리면 ServiceError."""
+        if not self._ccall('set_mode', SetRobotMode.Request(robot_mode=0)):
+            raise ServiceError('수동 모드 전환 실패 (툴·TCP)')
+        try:
+            return fn()
+        finally:
+            back = self._ccall('set_mode', SetRobotMode.Request(robot_mode=1))
+            r = self._call_c('get_mode', GetRobotMode.Request())
+            if not back or r is None or r.robot_mode != 1:
+                raise ServiceError('자동 모드로 되돌리기 실패 — 펜던트에서 자동 모드 확인')
+            time.sleep(settle)
+
+    def _call_c(self, name, req):
+        cli = self.ccli[name]
+        if not cli.wait_for_service(timeout_sec=2.0):
+            return None
+        fut = cli.call_async(req)
+        rclpy.spin_until_future_complete(self.node, fut, timeout_sec=2.0)
+        return fut.result() if fut.done() else None
 
     def _ccall(self, name, req):
         cli = self.ccli[name]
@@ -134,26 +157,32 @@ class RealRobot:
         bad = tool_tcp_problem(tool, tcp)
         if bad:
             return bad
-        if tool:
-            req = ConfigCreateTool.Request(name=tool['name'], weight=float(tool['weight']),
-                                           cog=[float(v) for v in tool['cog']], inertia=[float(v) for v in tool['inertia']])
-            ok = self._ccall('create_tool', req)
-            if not ok and self._ccall('delete_tool', ConfigDeleteTool.Request(name=tool['name'])):
+        def job():   # 등록·선택을 한 번의 수동 모드 안에서
+            if tool:
+                req = ConfigCreateTool.Request(name=tool['name'], weight=float(tool['weight']),
+                                               cog=[float(v) for v in tool['cog']], inertia=[float(v) for v in tool['inertia']])
                 ok = self._ccall('create_tool', req)
-            if not ok:
-                return f'툴 등록 실패: {tool["name"]!r}'
-            if not self.set_tool(tool['name']):
-                return f'툴 선택 실패: {tool["name"]!r}'
-        if tcp:
-            req = ConfigCreateTcp.Request(name=tcp['name'], pos=[float(v) for v in tcp['pos']])
-            ok = self._ccall('create_tcp', req)
-            if not ok and self._ccall('delete_tcp', ConfigDeleteTcp.Request(name=tcp['name'])):
+                if not ok and self._ccall('delete_tool', ConfigDeleteTool.Request(name=tool['name'])):
+                    ok = self._ccall('create_tool', req)
+                if not ok:
+                    return f'툴 등록 실패: {tool["name"]!r}'
+                if not self._set('set_tool', SetCurrentTool, tool['name']):
+                    return f'툴 선택 실패: {tool["name"]!r}'
+            if tcp:
+                req = ConfigCreateTcp.Request(name=tcp['name'], pos=[float(v) for v in tcp['pos']])
                 ok = self._ccall('create_tcp', req)
-            if not ok:
-                return f'TCP 등록 실패: {tcp["name"]!r}'
-            if not self.set_tcp(tcp['name']):
-                return f'TCP 선택 실패: {tcp["name"]!r}'
-        return None
+                if not ok and self._ccall('delete_tcp', ConfigDeleteTcp.Request(name=tcp['name'])):
+                    ok = self._ccall('create_tcp', req)
+                if not ok:
+                    return f'TCP 등록 실패: {tcp["name"]!r}'
+                if not self._set('set_tcp', SetCurrentTcp, tcp['name']):
+                    return f'TCP 선택 실패: {tcp["name"]!r}'
+            return None
+        return self.manual(job)
+
+    def _set(self, cli, typ, name):
+        r = self._call(cli, typ.Request(name=name), 2.0)
+        return bool(r and r.success)
 
     def read(self, timeout=None):
         """(자세 6, ext_tcp_force 6). 응답이 없으면 (None, None). timeout 기본 self.timeout(0.5 s)."""
