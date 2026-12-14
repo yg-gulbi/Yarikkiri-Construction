@@ -46,6 +46,7 @@ PARAMS = {
     "restore_tool_tcp": True,       # 끝날 때(정상·오류·Ctrl+C) 시작 때의 툴 무게·TCP 선택으로 되돌림
     "start_x": 620.0, "start_y": -119.5,   # V5 실기 (사용자 2026-12-14): −121.5 에서 y +2 (받침 보정 y +2 와 같은 방향). 이전: 평탄화 시작점. 맵 가운데 −118.9 에서 날 +Y 면이 왼쪽 블록에 닿아 −2.6 (실기 2026-12-12). x 659 위로는 z 37 까지만 가능해 수직 접근 불가
     "start_z": 21.2,         # 계획 자갈 윗면(스터드 6.2 + 10) + 5 mm. 실측 윗면은 약 12 → 공중 약 9 mm
+    "flat_probe_z": 26.2,    # (flatten) 점 측정(surface_probe) 시작 높이. start_z 21.2 → +5 (사용자 2026-12-14). 측정 뒤 start_z 로 내려 쓸기
     "start_slow_dz": 30.0,   # 시작점 위 이 높이부터 down_vel 로 내려감
     "action": "sweep",       # sweep | probe | surface (자갈 윗면 높이 재기, surface_probe)
     "surface_args": '-p xs:="[610.0, 590.0, 545.0, 525.0]"',

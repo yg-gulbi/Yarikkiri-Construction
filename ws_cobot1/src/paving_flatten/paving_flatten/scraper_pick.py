@@ -310,8 +310,15 @@ def main(args=None):
 
     # ===== 단계: 측정 =====
     def measure():
-        """측정: surface_probe 로 flat_xs 27점 윗면 → (rc, 로그 폴더, 요약)."""
+        """측정: flat_probe_z 로 올린 뒤 surface_probe 로 flat_xs 윗면 → start_z 로 내림 → (rc, 로그 폴더, 요약).
+        surface_probe 는 지금 높이에서 내려가기 시작한다 (사용자 2026-12-14: 점 찍을 때 더 높게, 쓸기 시작 높이는 그대로)."""
+        c = list(get_current_posx(DR_BASE)[0])
+        if p["flat_probe_z"] - c[2] > 0.5:
+            line([c[0], c[1], p["flat_probe_z"], *c[3:]], p["down_vel"], "점 측정 높이로 올림")
         rc, d = run_node("surface_probe", f'-p xs:="{[float(v) for v in p["flat_xs"]]}" -p floor_z:={p["floor_z"]}', "s04_surf")
+        c = list(get_current_posx(DR_BASE)[0])
+        if c[2] - p["start_z"] > 0.5:
+            line([c[0], c[1], p["start_z"], *c[3:]], p["down_vel"], "쓸기 시작 높이(start_z)로 내림")
         return rc, d, fs.summarize_surface(d, p["floor_z"])
 
     # ===== 단계: 쓸기 (계획쓸기 + 기본쓸기를 drag_probe 한 번으로) =====
