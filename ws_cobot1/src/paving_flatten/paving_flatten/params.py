@@ -64,6 +64,7 @@ PARAMS = {
     # 4단계 깊이 시험: 실측 자갈 윗면 z ≈ 11.3~12.7 (surface_probe 2026-12-12) 기준. 깊이 10.2/11.2 → z 11.0/10.0 (윗면 1~2 mm 아래)
     "drag_args": '-p floor_z:=6.2 -p max_depth_mm:=11.3 -p length_mm:=100.0 -p depths:="[0.0, 10.2, 11.2, 10.2, 11.2, 10.2, 11.2]"',
     "pause_at_start": True,  # 시작점에서 멈추고 Enter 를 기다림 (날 양옆 벽 틈 확인, Ctrl+C 면 중단)
+    "interactive": True,     # False = 통합 실행: Enter 를 하나도 기다리지 않음 (시작점 확인·계획 승인·반납 전 확인 생략, 로그에 "자동"으로 남김). 중단은 SIGINT(Ctrl+C) 그대로
     "run_drag": True,        # False 면 시작점에 두고 drag_probe 없이 반납 단계로
     "return_scraper": True,
     "log_root": "~/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten",

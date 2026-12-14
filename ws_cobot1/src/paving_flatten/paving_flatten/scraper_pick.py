@@ -295,6 +295,9 @@ def main(args=None):
             line([p["start_x"], p["start_y"], p["start_z"], *r], p["down_vel"], "start_z 로 내림")
 
     def confirm_start(text=None, far=False):
+        if not p["interactive"]:
+            say("INFO", "시작점 확인 생략 (interactive:=false, 자동 진행)")
+            return
         input(text or ("[scr] 날 양옆 벽 틈(각 약 2.5 mm)" + (", 먼 쪽 끝 벽과의 틈" if far else "") + ", 높이 확인 후 Enter (Ctrl+C 중단) "))
         say("INFO", "사용자 시작점 확인")
 
@@ -326,8 +329,11 @@ def main(args=None):
             for ln_ in fs.approval_lines(pl, d):
                 print(ln_)
             try:   # Enter = 진행, Ctrl+C = 쓸지 않고 반납 (사용자 지시 2026-12-13)
-                input("[scr] 이대로 쓸까요? Enter = 진행, Ctrl+C = 쓸지 않고 스크래퍼 반납: ")
-                say("INFO", "사용자 쓸기 계획 승인 (Enter)")
+                if p["interactive"]:
+                    input("[scr] 이대로 쓸까요? Enter = 진행, Ctrl+C = 쓸지 않고 스크래퍼 반납: ")
+                    say("INFO", "사용자 쓸기 계획 승인 (Enter)")
+                else:
+                    say("INFO", "쓸기 계획 자동 승인 (interactive:=false, 승인은 호출한 쪽 책임)")
             except (KeyboardInterrupt, EOFError):
                 print()
                 say("WARN", "사용자가 쓸기 계획 거부 (Ctrl+C) → 쓸지 않고 반납")
@@ -397,7 +403,10 @@ def main(args=None):
         say("INFO", f"시작 툴 {get_tool()!r}, TCP {get_tcp()!r}, 위치 {[round(v, 1) for v in get_current_posx(DR_BASE)[0]]}")
         select("tcp", p["tcp_name"])
         if mode == "return":   # 오류로 스크래퍼를 쥔 채 멈췄을 때 (사용자 지시 2026-12-13). 그리퍼를 열기 전에 먼저 이 경로를 탄다
-            input("[scr] 지금 그리퍼가 스크래퍼를 쥐고 있는지 눈으로 확인 후 Enter (아니면 Ctrl+C) ")
+            if p["interactive"]:
+                input("[scr] 지금 그리퍼가 스크래퍼를 쥐고 있는지 눈으로 확인 후 Enter (아니면 Ctrl+C) ")
+            else:
+                say("WARN", "쥐고 있는지 확인 생략 (interactive:=false) → 쥐고 있다고 보고 반납")
             tool(p["tool_held"])
             held["v"] = True
             recover()
