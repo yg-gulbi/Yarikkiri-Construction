@@ -1,6 +1,6 @@
 # 파트1 바닥 평탄화 (SR-F06)
 
-담당: 파트1 박영광 · 코드: `ws_cobot1/src/paving_flatten/` ([구성·실행·모의 결과](code.md)) · 결정 기록: [decisions.md](decisions.md)
+담당: 파트1 박영광 · 코드: `ws_cobot1/src/paving_flatten/` ([구성·실행·모의 결과](code.md)) · 결정 기록: [decisions.md](decisions.md) · 트러블슈팅: [troubleshooting/](troubleshooting/README.md)
 
 ## 목표
 
