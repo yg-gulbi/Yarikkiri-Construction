@@ -64,6 +64,7 @@ class Guard:
         self.force_stop = DEFAULT_FORCE_STOP
         self.torque_stop = DEFAULT_TORQUE_STOP
         self.force = self.torque = None
+        self.force_vec, self.t_force = None, 0.0   # 툴 힘 [Fx, Fy, Fz] 원래 값과 받은 시각 (HMI 힘 그래프용, 2026-12-14)
         self.torque_joint = -1
         self.state = None
         self.t_data = 0.0
@@ -125,6 +126,7 @@ class Guard:
         self.t_data = time.time()
         if key == "force":
             f = r.tool_force
+            self.force_vec, self.t_force = [float(f[0]), float(f[1]), float(f[2])], time.time()
             self.force = math.sqrt(f[0] ** 2 + f[1] ** 2 + f[2] ** 2) + self.test_force
         elif key == "torque":
             t = [abs(x) for x in r.ext_torque]

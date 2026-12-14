@@ -638,13 +638,23 @@ class MainWindow(QMainWindow):
         f.addRow("그리퍼·속도", self.lbl_grip)
         v.addWidget(g)
 
-        g2 = QGroupBox("힘 (눌러서 재는 중)")
+        # 힘 (2026-12-14): 안전 감시가 20 Hz 로 읽는 두산 툴 힘을 상시 그린다. 값 = |F - 기준값| (축별로 뺀 뒤 크기).
+        #   기준값(영점) = 아무것도 안 누를 때의 힘 (툴·쥔 물건 무게, 센서 치우침). 잡는 때: 처음 값을 받을 때,
+        #   공정 단계가 바뀔 때 (쥔 물건이 바뀜), [영점] 버튼. 두산 패키지가 없으면 예전처럼 작업 노드가 보내는 접촉 힘.
+        g2 = QGroupBox("힘 (상시 측정, 기준값 뺀 값)")
         l2 = QVBoxLayout(g2)
         self.graph = ForceGraph()
         l2.addWidget(self.graph)
+        h2 = QHBoxLayout()
         self.lbl_force = QLabel("-")
-        l2.addWidget(self.lbl_force)
+        h2.addWidget(self.lbl_force, 1)
+        self.btn_fzero = QPushButton("영점")
+        self.btn_fzero.setToolTip("지금 힘을 기준값으로 (아무것도 누르지 않을 때 누르세요)")
+        self.btn_fzero.clicked.connect(lambda: self.force_rezero("작업자 [영점]"))
+        h2.addWidget(self.btn_fzero)
+        l2.addLayout(h2)
         v.addWidget(g2)
+        self.force_zero, self.force_seen, self.force_zero_why = None, 0.0, "처음 값"
 
         g4 = QGroupBox("안전 감시 (두산 충돌 판정 전에 먼저 정지)")
         gl = QGridLayout(g4)
@@ -901,6 +911,7 @@ class MainWindow(QMainWindow):
         self.stage_lbls[4].setStyleSheet(f"background: {'#1e8449' if done else bg}; "
                                          f"color: {'white' if done else fg}; border-radius: 8px;")
         if self.changed("stage", s["stage"]) and s["stage"] >= 0:
+            self.force_rezero(f"단계 시작: {P.STAGES[s['stage']]}")   # 쥔 물건이 바뀌므로 힘 기준값 다시 잡음
             self.tabs.setCurrentIndex(s["stage"])          # 진행 중인 단계 탭으로 자동 전환
             self.log("INFO", f"단계 시작: {P.STAGES[s['stage']]}")
 
@@ -1107,6 +1118,10 @@ class MainWindow(QMainWindow):
             self.lbl_speed.setText(f"{int(sp)} %")
             self.sl_speed.blockSignals(False)
         # 힘 모니터 (2026-12-14): 단계마다 바뀌던 작업 노드 값 대신 고정선 경고 8 N / 위험 9 N (protocol)
+        g = self.node.guard
+        if g.available and time.time() - g.t_force < 1.0:   # 상시 측정 값이 들어오는 중 → update_force_live 가 그림
+            return
+        # 두산 힘 값이 안 들어오면 (패키지 없음·서비스 없음) 예전처럼 작업 노드가 보내는 접촉 힘을 그림
         f, lim, warn = s["force"], P.FORCE_DANGER_N, P.FORCE_WARN_N
         self.lbl_force.setText(f"현재 {f:.1f} N  /  경고 {warn:.1f} N  /  위험 {lim:.1f} N")
         self.lbl_force.setStyleSheet("color: #b9770e; font-weight: bold;" if warn <= f < lim
@@ -1168,10 +1183,35 @@ class MainWindow(QMainWindow):
                            "이더넷 케이블과 컨트롤러 전원을 확인하고 bringup 을 다시 실행하세요.<br>"
                            "다시 연결되기 전에는 [재시도]하지 마세요.")
 
+    def force_rezero(self, why):
+        """다음에 받는 힘 값을 기준값으로 잡게 한다."""
+        self.force_zero, self.force_zero_why = None, why
+
+    def update_force_live(self):
+        """상시 힘 (2026-12-14): 새 두산 툴 힘이 들어올 때마다 |F - 기준값| 을 그래프·글자에 표시.
+        표시선은 경고 8 N / 위험 9 N (protocol). 이 값으로 로봇을 멈추지는 않는다 (안전 감시는 기준값 없이 40 N)."""
+        g = self.node.guard
+        if not g.available or g.force_vec is None or g.t_force <= self.force_seen:
+            return
+        self.force_seen = g.t_force
+        if self.force_zero is None:
+            self.force_zero = list(g.force_vec)
+            self.log("INFO", f"힘 기준값 잡음 ({self.force_zero_why}): Fx {self.force_zero[0]:+.1f} "
+                             f"Fy {self.force_zero[1]:+.1f} Fz {self.force_zero[2]:+.1f} N")
+        f = math.sqrt(sum((a - b) ** 2 for a, b in zip(g.force_vec, self.force_zero))) + g.test_force
+        lim, warn = P.FORCE_DANGER_N, P.FORCE_WARN_N
+        self.lbl_force.setText(f"현재 {f:.1f} N  /  경고 {warn:.1f} N  /  위험 {lim:.1f} N")
+        self.lbl_force.setStyleSheet("color: #b9770e; font-weight: bold;" if warn <= f < lim
+                                     else "color: #c0392b; font-weight: bold;" if f >= lim else "")
+        if self.changed("force_warn_on", f >= warn) and f >= warn:
+            self.log("WARN", f"힘 경고: {f:.1f} N (경고선 {warn:.1f} N, 위험선 {lim:.1f} N)")
+        self.graph.add(f, lim, warn)
+
     def guard_tick(self):
         self.dsr_tick()
         g = self.node.guard
         g.poll()
+        self.update_force_live()
         while g.events:
             kind, info = g.events.pop(0)
             if kind == "trip":
