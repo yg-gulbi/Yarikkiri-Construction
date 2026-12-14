@@ -62,11 +62,22 @@ J_NONE = 0
 FORCE_WARN_RATIO = 0.7
 
 
-def install_order(rows, cols):
-    """HMI 의 칸 번호 순서 (protocol.install_order, 인도 한 곳). n번째로 놓는 블록 -> HMI 칸 인덱스."""
+AREAS = ("upper", "lower", "both")           # 설치 구역 (protocol.AREAS). 위쪽 인도 = 1구역, 아래쪽 = Y -272.71mm
+AREA_KO = {"upper": "위쪽 인도", "lower": "아래쪽 인도", "both": "양쪽 인도"}
+
+
+def area_list(area):
+    """계획의 인도 목록 (protocol.plan_areas). 양쪽이면 위쪽 인도부터."""
+    return ["upper", "lower"] if area == "both" else [area]
+
+
+def install_order(rows, cols, n_areas=1):
+    """HMI 의 칸 번호 순서 (protocol.install_order). n번째로 놓는 블록 -> HMI 칸 인덱스."""
     order = []
-    for r in range(rows):                      # 먼 줄부터, 줄마다 오른쪽 → 왼쪽: 3 2 1 / 6 5 4 / 9 8 7
-        order += [r * cols + c for c in range(cols - 1, -1, -1)]
+    for a in range(n_areas):                   # 인도마다 (위쪽 먼저)
+        base = a * rows * cols
+        for r in range(rows):                  # 먼 줄부터, 줄마다 오른쪽 → 왼쪽: 3 2 1 / 6 5 4 / 9 8 7
+            order += [base + r * cols + c for c in range(cols - 1, -1, -1)]
     return order
 
 
@@ -76,7 +87,7 @@ class StopJob(Exception):
 
 class HmiLink:
     def __init__(self, robot_id, n_cells, rows, cols, stock_rows, stock_cols, max_stack,
-                 calib, wait_start, logger):
+                 calib, wait_start, logger, area="upper"):
         import rclpy
         self.log = logger
         self.lock = threading.Lock()
@@ -97,6 +108,7 @@ class HmiLink:
         self.speed_req = None           # 받은 속도 [%], 다음 checkpoint 에서 적용
         self.on_speed = None            # 작업 스크립트가 넣는 함수 (change_operation_speed)
         self.req_id = 0
+        self.area_locked = False        # 첫 블록을 놓기 시작하면 설치 구역을 못 바꿈 (12-14)
 
         # 비상정지용 move_stop (이 노드의 클라이언트, 이 스레드의 executor 가 응답을 받음)
         self.stop_cli = None
@@ -108,6 +120,7 @@ class HmiLink:
             self.log.warn("[HMI] dsr_msgs2 없음 -> 비상정지 때 move_stop 을 못 부름")
 
         self.order = install_order(rows, cols)
+        self.cells_per_area = rows * cols
         n_slot = stock_rows * stock_cols
         self.plan = {"area": "upper", "rows": rows, "cols": cols, "pattern": "grid",
                      "passes": 4, "flat_force": 20.0, "tol": 1.5}      # 평탄화 4회(1방향=1회), 단차 ±1.5 (ycs 기본)
@@ -126,6 +139,7 @@ class HmiLink:
             "alarm": None, "ok": 0, "fail": 0, "skip": 0, "robot_state": "STANDBY",
             "speed_pct": 100.0, "gripper_closed": False, "resume": None, "config_error": None,
         }
+        self._set_area(area)
         self.started = threading.Event()
         if not wait_start:
             self.started.set()
@@ -232,11 +246,23 @@ class HmiLink:
                     s["plan_result"] = {"accepted": False, "need": len(self.order),
                                         "msg": "평탄화 횟수(1~9)·단차 허용(0~5 mm) 값이 올바르지 않습니다"}
                     return
+                # 설치 구역 (12-14): 위쪽 / 아래쪽 / 양쪽 인도. 놓기 시작한 뒤에는 못 바꿈
+                area = c.get("area") or self.plan["area"]
+                if area not in AREAS:
+                    s["plan_result"] = {"accepted": False, "need": len(self.order), "msg": f"설치 구역 '{area}' 없음"}
+                    return
+                if area != self.plan["area"]:
+                    if self.area_locked:
+                        s["plan_result"] = {"accepted": False, "need": len(self.order),
+                                            "msg": "이미 블록을 놓기 시작해서 설치 구역을 바꿀 수 없습니다 (작업 노드를 다시 켜세요)"}
+                        return
+                    self._set_area(area)
                 self.plan.update(passes=passes, tol=tol, flat_force=ff)
                 s["flat"]["passes"] = passes
                 fixed = (c.get("rows"), c.get("cols")) != (self.plan["rows"], self.plan["cols"])
                 s["plan_result"] = {"accepted": True, "need": len(self.order),
-                                    "msg": f"계획 적용: 평탄화 {passes}회, 단차 ±{tol:.1f} mm"
+                                    "msg": f"계획 적용: {AREA_KO[self.plan['area']]} {len(self.order)}개, "
+                                           f"평탄화 {passes}회, 단차 ±{tol:.1f} mm"
                                            + (f" (배치는 티칭한 고정 {self.plan['rows']}줄 x {self.plan['cols']}칸"
                                               f" {len(self.order)}개)" if fixed else "")}
             elif cmd == "calibrate":
@@ -266,6 +292,28 @@ class HmiLink:
                             self.controls.append(("move_joint", pos))
                         else:
                             s["action"] = "관절 이동 요청이 잘못됨 (각도 6개 필요)"
+
+    def _set_area(self, area):
+        """설치 구역을 바꾸고 칸 수를 맞춤 (lock 잡은 상태 또는 시작 전에 부름)."""
+        n_areas = len(area_list(area))
+        n = self.cells_per_area * n_areas
+        self.plan["area"] = area
+        self.order = install_order(self.plan["rows"], self.plan["cols"], n_areas)
+        self.st["place"]["cells"] = [CELL_WAIT] * n
+        self.st["inspect"]["dz"] = [None] * n
+        self.st["inspect"]["judge"] = [J_NONE] * n
+        self.st["stock"]["need"] = n
+        self.log.info(f"[HMI] 설치 구역: {AREA_KO[area]} ({n}칸)")
+
+    def area(self):
+        """지금 계획의 설치 구역 (upper / lower / both)."""
+        with self.lock:
+            return self.plan["area"]
+
+    def lock_area(self):
+        """블록을 놓기 시작함 -> 이후 설치 구역 변경 거부."""
+        with self.lock:
+            self.area_locked = True
 
     def _request_stop(self, why, state=STOPPED, alarm=None):
         """lock 잡은 상태에서 부름."""
@@ -378,7 +426,11 @@ class HmiLink:
                 p["phase"] = phase
             if state == CELL_DONE:
                 self.st["ok"] += 1
-                self._pub(self.install_pub, {"cell_id": n + 1, "status": "PLACED"})
+                # 12-14: 검사 노드는 인도마다 1~12번. 양쪽이면 13번째부터 아래쪽 인도 1번
+                k, local = divmod(n, self.cells_per_area)
+                areas = area_list(self.plan["area"])
+                self._pub(self.install_pub, {"cell_id": local + 1, "area": areas[min(k, len(areas) - 1)],
+                                             "status": "PLACED"})
             elif state == CELL_FAIL:
                 self.st["fail"] += 1
 
@@ -412,9 +464,10 @@ class HmiLink:
         """② 평탄화를 평탄화 노드에 맡기고 끝날 때까지 기다림. 정지면 취소를 보내고 반납을 기다린 뒤 StopJob."""
         self.req_id += 1
         rid, passes = self.req_id, self.plan["passes"]
+        areas = area_list(self.plan["area"])         # 12-14: 설치 구역의 인도만 긁음
         old = (self.flat_msg or {}).get("seq", 0)
-        self._pub(self.flat_req_pub, {"id": rid, "passes": passes})
-        self.log.info(f"[HMI] 평탄화 요청 {passes}회 (id {rid})")
+        self._pub(self.flat_req_pub, {"id": rid, "passes": passes, "areas": areas})
+        self.log.info(f"[HMI] 평탄화 요청 {', '.join(AREA_KO[a] for a in areas)} {passes}회씩 (id {rid})")
         t0, cancel_t = time.monotonic(), None
         while True:
             stop = self._stop_now()
@@ -447,14 +500,25 @@ class HmiLink:
             time.sleep(0.1)
 
     def run_inspect(self):
-        """④ 단차 검사를 검사 노드에 맡기고 끝날 때까지 기다림. 결과는 HMI 상태 inspect 에 옮겨 담음."""
+        """④ 단차 검사: 설치 구역의 인도마다 검사 노드에 맡김 (양쪽이면 위쪽 → 아래쪽). 12-14"""
+        areas = area_list(self.plan["area"])
+        out = []
+        for k, area in enumerate(areas):
+            s = self._run_inspect_area(area, k * self.cells_per_area, len(areas) > 1)
+            if s:
+                out.append(f"{AREA_KO[area]}: {s}" if len(areas) > 1 else str(s))
+        return " / ".join(out) if out else None
+
+    def _run_inspect_area(self, area, offset, prefix):
+        """한 인도 검사. 결과는 HMI 상태 inspect 의 offset 부터 (인도 하나 = cells_per_area 칸) 옮겨 담음."""
         tol = self.plan["tol"]
         old = (self.insp_msg or {}).get("seq", 0)
         if time.monotonic() - self.insp_time > LINK_WAIT:
             self.alarm("INSPECT_LINK", "단차 검사 노드 응답 없음 (ros2 run paving_inspect inspect_node 확인)")
             raise StopJob("단차 검사 노드 없음")
-        self._pub(self.insp_req_pub, {"tol": tol})
-        self.log.info(f"[HMI] 단차 검사 요청 (±{tol:.1f} mm)")
+        self._pub(self.insp_req_pub, {"tol": tol, "area": area})
+        self.log.info(f"[HMI] 단차 검사 요청 {AREA_KO[area]} (±{tol:.1f} mm)")
+        n = self.cells_per_area
         t0, cancel_t = time.monotonic(), None
         while True:
             stop = self._stop_now()
@@ -468,10 +532,13 @@ class HmiLink:
             if m.get("seq", 0) > old:
                 with self.lock:
                     ins = self.st["inspect"]
-                    if len(m.get("dz", [])) == len(ins["dz"]):
-                        ins.update(dz=m["dz"], judge=m["judge"], current=m.get("current", -1))
+                    if len(m.get("dz", [])) == n and offset + n <= len(ins["dz"]):
+                        ins["dz"][offset:offset + n] = m["dz"]
+                        ins["judge"][offset:offset + n] = m["judge"]
+                        cur = m.get("current", -1)
+                        ins["current"] = cur + offset if cur >= 0 else -1
                     if not stop:
-                        self.st["action"] = "④ " + (m.get("msg") or "단차 검사 중")
+                        self.st["action"] = "④ " + (f"{AREA_KO[area]} " if prefix else "") + (m.get("msg") or "단차 검사 중")
                 if m.get("state") == "done":
                     if stop:
                         raise StopJob(stop)

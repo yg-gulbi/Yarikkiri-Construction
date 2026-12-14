@@ -5,7 +5,8 @@
 이동은 전부 movel (끝날 때까지 기다림), 위치 사이는 수직 올림 → 수평 Y → 수평 X → 수직 내림.
 
 토픽 (std_msgs/String JSON)
-  /paving/flat_request  관제 → 평탄화  {"id": 번호, "passes": 4}
+  /paving/flat_request  관제 → 평탄화  {"id": 번호, "passes": 4, "areas": ["upper", "lower"]}
+                        areas: 긁을 인도 (12-14). 없으면 ["lower"] (티칭한 자리). 인도마다 passes 회씩
   /paving/flat_cmd      관제 → 평탄화  {"id": 번호, "cmd": "cancel" | "pause" | "resume"}
                         cancel: 지금 긁기가 끝나면 멈추고 스크래퍼를 제자리에 내려놓음
                         pause/resume: 다음 동작 전에 멈춤 / 이어서
@@ -37,6 +38,15 @@ STATUS_TOPIC = "/paving/flat_status"
 
 PARAMS = {k: v for k, v in SWEEP_PARAMS.items() if k != "round_trips"}
 PARAMS["passes"] = 4          # 요청에 passes 가 없을 때 긁는 횟수 (1방향 = 1회)
+
+# 설치 구역 = 인도 (12-14). 아래쪽 인도 긁기 시작점은 PARAMS start_x / start_y / work_z (scraper_sweep 티칭값).
+# 위쪽 인도 시작점은 실측 (12-14 사용자 TP): X 660.09 Y 151.79 Z 80.61.
+#   처음엔 아래쪽 + Y 286 (블록 놓는 위치 차이)으로 계산했는데 (656.67, 168.30, 82.0) 이라 Y 가 16.5 mm 어긋나서
+#   다른 데를 긁으려 함 -> 실측값으로 바꿈. 끝 X(end_x 354.06)는 두 인도 같음
+PARAMS["upper_start_x"] = 660.09
+PARAMS["upper_start_y"] = 151.79
+PARAMS["upper_work_z"] = 80.61     # 위쪽 인도 TP 실측 (12-14 사용자: 82 로 했다가 80.61 로 되돌림)
+AREA_KO = {"upper": "위쪽 인도", "lower": "아래쪽 인도"}
 
 
 class Cancelled(Exception):
@@ -165,9 +175,12 @@ def main(args=None):
 
     def run(req):
         n = int(req.get("passes") or p["passes"])
+        areas = [a for a in (req.get("areas") or ["lower"]) if a in AREA_KO] or ["lower"]
+        total = n * len(areas)                       # 상태의 passes / pass_done 은 인도 전체 합
         ctl["cancel"], ctl["pause"] = False, False
-        set_state(state="running", id=req.get("id"), passes=n, pass_done=0, progress=0.0,
+        set_state(state="running", id=req.get("id"), passes=total, pass_done=0, progress=0.0,
                   tool="집는 중", msg="스크래퍼 집기", seq=st["seq"] + 1)
+        log.info(f"평탄화: {', '.join(AREA_KO[a] for a in areas)} 인도마다 {n}회")
         if set_tcp(p["tcp"]) != 0:
             log.warning(f"TCP '{p['tcp']}' 설정 실패 → TP 에 켜진 TCP 로 진행 (지금 '{get_tcp()}')")
         held = False
@@ -177,32 +190,43 @@ def main(args=None):
             line([px, py, pz, *pr], p["down_vel"], "1. 집으러 내려감")
             gripper(True); held = True
             line([px, py, pz + dz, *pr], p["down_vel"], "1. 집고 들어 올림")
-            set_state(tool="집음", msg="긁기 시작점으로")
-            go_u([sx, sy, wz + dz, *wr], "2. 시작점 위로")
-            line([sx, sy, wz, *wr], p["land_vel"], "2. 작업 높이로 내림")
-            length = abs(ex - sx)
-            for k in range(1, n + 1):
-                fwd = k % 2 == 1                     # 홀수 회: 시작 → 끝 (슥), 짝수 회: 끝 → 시작 (삭)
-                to_x = ex if fwd else sx
-                set_state(msg=f"평탄화 {k}/{n}회 ({'슥' if fwd else '삭'})")
-                gate()
-                stroke.update(t0=time.monotonic(), dur=length / max(p["stroke_vel"], 0.1))
-                line([to_x, sy, wz, *wr], p["stroke_vel"], f"[{k}/{n}] {'슥' if fwd else '삭'}")
-                stroke.update(t0=None)
-                set_state(pass_done=k, progress=0.0)
-                if p["lift_at_end"] and k < n:      # 다음 회 전에 끝에서 들었다 내림
-                    line([to_x, sy, wz + dz, *wr], p["lift_vel"], f"[{k}/{n}] 끝에서 들어 올림")
-                    line([to_x, sy, wz, *wr], p["lift_vel"], f"[{k}/{n}] 다시 내림")
+            done = 0
+            for ai, area in enumerate(areas):
+                ak = AREA_KO[area]
+                if area == "upper":
+                    ax, ay, az = p["upper_start_x"], p["upper_start_y"], p["upper_work_z"]
+                else:
+                    ax, ay, az = sx, sy, wz
+                length = abs(ex - ax)
+                set_state(tool="집음", msg=f"{ak} 긁기 시작점으로")
+                if ai > 0:                           # 앞 인도 끝에서 들어 올린 뒤 다음 인도로
+                    cur = list(get_current_posx(DR_BASE)[0])
+                    line([cur[0], cur[1], az + dz, *cur[3:]], p["lift_vel"], f"{ak}: 들어 올림")
+                go_u([ax, ay, az + dz, *wr], f"2. {ak} 시작점 위로")
+                line([ax, ay, az, *wr], p["land_vel"], f"2. {ak} 작업 높이로 내림")
+                for k in range(1, n + 1):
+                    fwd = k % 2 == 1                 # 홀수 회: 시작 → 끝 (슥), 짝수 회: 끝 → 시작 (삭)
+                    to_x = ex if fwd else ax
+                    set_state(msg=f"{ak} 평탄화 {k}/{n}회 ({'슥' if fwd else '삭'})")
+                    gate()
+                    stroke.update(t0=time.monotonic(), dur=length / max(p["stroke_vel"], 0.1))
+                    line([to_x, ay, az, *wr], p["stroke_vel"], f"{ak} [{k}/{n}] {'슥' if fwd else '삭'}")
+                    stroke.update(t0=None)
+                    done += 1
+                    set_state(pass_done=done, progress=0.0)
+                    if p["lift_at_end"] and k < n:  # 다음 회 전에 끝에서 들었다 내림
+                        line([to_x, ay, az + dz, *wr], p["lift_vel"], f"{ak} [{k}/{n}] 끝에서 들어 올림")
+                        line([to_x, ay, az, *wr], p["lift_vel"], f"{ak} [{k}/{n}] 다시 내림")
             if p["put_back"]:
                 put_back(); held = False
-            set_state(state="done", msg=f"평탄화 {n}회 완료")
-            log.info(f"결과: 완료 ({n}회)")
+            set_state(state="done", msg=f"평탄화 완료 ({', '.join(AREA_KO[a] for a in areas)} {n}회씩)")
+            log.info(f"결과: 완료 ({total}회)")
         except Cancelled:
             stroke.update(t0=None)
             try:
                 if held:
                     put_back(); held = False
-                set_state(state="stopped", msg=f"취소: {st['pass_done']}/{n}회 하고 멈춤, 스크래퍼 반납함")
+                set_state(state="stopped", msg=f"취소: {st['pass_done']}/{total}회 하고 멈춤, 스크래퍼 반납함")
             except Exception as e:
                 set_state(state="failed", msg=f"취소 후 반납 실패: {e} (스크래퍼 {'잡고 있음' if held else '안 잡음'})")
             log.warning(f"결과: {st['msg']}")

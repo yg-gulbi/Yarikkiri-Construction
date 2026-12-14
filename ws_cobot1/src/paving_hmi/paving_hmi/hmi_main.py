@@ -637,7 +637,7 @@ class MainWindow(QMainWindow):
 
         g3 = QGroupBox("운전 (자동)")
         grid = QGridLayout(g3)
-        self.btn_start = self.big_button("시작", "#28b463", lambda: self.cmd("start", "INFO", "자동 시공 시작"))
+        self.btn_start = self.big_button("시작", "#28b463", self.start_clicked)
         self.btn_pause = self.big_button("일시정지", "#d4ac0d", lambda: self.cmd("pause", "INFO", "일시정지"))
         self.btn_resume = self.big_button("재개", "#2e86c1", lambda: self.cmd("resume", "INFO", "재개"))
         self.btn_stop = self.big_button("정지", "#7f8c8d", lambda: self.cmd("stop", "INFO", "정지"))
@@ -977,6 +977,15 @@ class MainWindow(QMainWindow):
                  f"({P.plan_cells(kw)}칸) {P.PATTERNS[kw['pattern']]}, "
                  f"평탄화 {kw['passes']}회, 단차 ±{kw['tol']:.1f}mm", **kw)
 
+    def start_clicked(self):
+        """[시작]. 12-14: 설치 구역 콤보만 바꾸고 [계획 적용]을 안 누르면 작업 노드는 예전 구역으로 했음
+        (아래쪽 인도를 골랐는데 위쪽 인도를 평탄화). 콤보가 작업 노드 계획과 다르면 계획을 먼저 보낸다
+        (같은 토픽이라 작업 노드는 계획 → 시작 순서로 받음)."""
+        plan = (self.node.status or {}).get("plan") or {}
+        if self.cb_area.currentData() != plan.get("area"):
+            self.apply_plan()
+        self.cmd("start", "INFO", "자동 시공 시작")
+
     def send_speed(self):
         v = self.sl_speed.value()
         self.cmd("control", "INFO", f"속도 {v}%", command="set_speed", value=float(v))
@@ -1050,6 +1059,12 @@ class MainWindow(QMainWindow):
                 self.log("ERROR", pr["msg"])
                 self.popup("plan", QMessageBox.Warning, "계획 오류",
                            f"<b>계획을 적용하지 않았습니다</b><br>{pr['msg']}<br><br>값을 고친 뒤 다시 [계획 적용]을 누르세요.")
+        # 12-14: 작업 노드가 쓰는 설치 구역(launch area:= 또는 계획 적용 결과)을 콤보에 맞춤
+        area = (s.get("plan") or {}).get("area")
+        if area in P.AREAS and self.changed("plan_area", area):
+            i = self.cb_area.findData(area)
+            if i >= 0 and i != self.cb_area.currentIndex():
+                self.cb_area.setCurrentIndex(i)
         if self.changed("state", state):
             self.log("ERROR" if state == P.ESTOP else "INFO", f"상태: {P.STATE_TEXT.get(state, state)}")
             if state == P.DONE:
@@ -1175,7 +1190,8 @@ class MainWindow(QMainWindow):
             rows, cols, n_areas = m["rows"], m["cols"], 1
             dzs, judges, cur, skip = m["dz"], m["judge"], m.get("current", -1), [False] * (m["rows"] * m["cols"])
             tol = m.get("tol") or (plan["tol"] if plan else None)
-            areas, shift = None, bool(plan and plan["pattern"] == "running")
+            areas = [P.AREAS[m["area"]]] if m.get("area") in P.AREAS else None   # 12-14: 검사 중인 인도
+            shift = bool(plan and plan["pattern"] == "running")
             self.log_inspect(m)
         elif plan:
             rows, cols, n_areas = plan["rows"], plan["cols"], len(P.plan_areas(plan))

@@ -13,6 +13,7 @@
 #   ros2 launch rokey block_place_hmi.launch.py                       # bringup 은 따로 켜 둔 상태
 #   ros2 launch rokey block_place_hmi.launch.py bringup:=true         # bringup(real)까지 같이
 #   ros2 launch rokey block_place_hmi.launch.py grip_depth:=30.0      # 잡는 깊이 바꿔서
+#   ros2 launch rokey block_place_hmi.launch.py area:=lower           # 아래쪽 인도 (놓는 위치 Y -272.71mm)
 #   ros2 launch rokey block_place_hmi.launch.py web:=false            # 웹 대시보드 없이
 # 어느 폴더에서 실행해도 됨 (위 두 setup.bash 를 source 한 터미널이면 됨)
 #
@@ -21,6 +22,8 @@
 #   host        : 로봇 IP (기본 192.168.1.100)
 #   delay       : bringup 을 같이 띄울 때 작업 노드를 몇 초 뒤에 띄울지 (기본 15)
 #   grip_depth  : 잡는 깊이 [mm] (기본: block_place_stock.py 의 GRIP_DEPTH)
+#   area        : 설치 구역 기본값 upper / lower / both (기본 upper. HMI [계획 적용]의 설치 구역이 우선)
+#                 lower = 놓는 위치 전체 Y -272.71mm. 평탄화·단차 검사도 고른 인도에서 함
 #   web         : 관제 웹 대시보드(backend/app/main.py)도 띄울지 (기본 true)
 #   web_port    : 웹 포트 (기본 8000) -> 같은 Wi-Fi 에서 http://<노트북 IP>:8000
 #   repo        : 저장소(c-1) 경로. 비우면 이 패키지 설치 위치에서 찾음 (ws_dsr/install/rokey/share/rokey 에서 5단계 위)
@@ -81,6 +84,7 @@ def setup(context):
               "inspect": arg("inspect").lower() == "true"}
     if arg("grip_depth"):
         params["grip_depth"] = float(arg("grip_depth"))
+    params["area"] = arg("area")
     if arg("debug_task").lower() == "true":
         # 12-14: 작업 노드가 시작 2~3 s 만에 세그폴트 (C++ 쪽, 파이썬 기록 없음) -> gdb 로 띄워서 죽은 위치를 남김
         #        출력은 화면과 이 실행의 로그 폴더(~/.ros/log/<날짜>/block_place_stock-*-stdout.log) 둘 다
@@ -109,6 +113,7 @@ def generate_launch_description():
         DeclareLaunchArgument("host", default_value="192.168.1.100", description="로봇 IP"),
         DeclareLaunchArgument("delay", default_value="15", description="bringup 뒤 작업 노드 시작 지연 [s]"),
         DeclareLaunchArgument("grip_depth", default_value="", description="잡는 깊이 [mm], 비우면 코드 기본값"),
+        DeclareLaunchArgument("area", default_value="upper", description="설치 구역 기본값 upper/lower/both (HMI 계획이 우선)"),
         DeclareLaunchArgument("web", default_value="true", description="관제 웹 대시보드도 띄울지"),
         DeclareLaunchArgument("web_port", default_value="8000", description="관제 웹 포트"),
         DeclareLaunchArgument("repo", default_value="", description="c-1 저장소 경로 (비우면 자동)"),

@@ -20,6 +20,8 @@ Doosan M0609 + RG2, ROS2 Jazzy (DSR_ROBOT2)
   ros2 run rokey block_place_stock
   ros2 run rokey block_place_stock --ros-args -p grip_depth:=30.0   # 잡는 깊이만 바꿔서 실행
   ros2 run rokey block_place_stock --ros-args -p wait_hmi:=true     # HMI [시작]을 누르면 시작
+  ros2 run rokey block_place_stock --ros-args -p area:=lower        # 아래쪽 인도 (놓는 위치 전체 Y -272.71mm)
+  (HMI 를 쓰면 [계획 적용]의 설치 구역(위쪽/아래쪽/양쪽 인도)이 area 보다 우선)
 
 HMI 연동 (hmi_link.py, paving_hmi 의 /paving/status, /paving/cmd):
   기본으로 진행 상황을 HMI 에 보내고, HMI 의 일시정지/재개/정지/비상정지를 따른다 (동작 사이에서 멈춤).
@@ -69,12 +71,14 @@ SLOTS = [
 # 12-14: 12 -> 15 로 되돌림. 12-11 에 잡는 깊이를 얕게 하려고 12 로 줄였는데 개수 계산에도 쓰여서
 #        바닥판을 9 mm 높게 잡음 -> 1개 있는 칸을 0개로 셈 (계산 0.50 층). 잡는 깊이·이동 높이는 아래에서 숫자로 고정
 BLOCK_H = 15.0          # 블록 한 층 높이 [mm] (chan 실측 약 14.8)
-MAX_STACK = 3           # 칸당 최대 개수
-# 1번 칸에서 그리퍼 다물고(DO1) 읽은 Z 16.99 = 블록 3개가 쌓인 맨 위 윗면
+MAX_STACK = 6           # 칸당 최대 개수 (12-14: 3 -> 6. 4칸 x 6 = 24개 = 양쪽 인도 12 + 12)
+# 예전: 1번 칸에서 그리퍼 다물고(DO1) 읽은 Z 16.99 = 블록 3개가 쌓인 맨 위 윗면
 # (처음에 '빈 바닥판'으로 잘못 가정 -> 모든 칸을 0개로 계산해서 '모두 비었음'으로 중단됐음)
-SLOT_TOP3_Z = 16.99
-SLOT_BASE_Z = SLOT_TOP3_Z - MAX_STACK * BLOCK_H    # 빈 바닥판 윗면 = 16.99 - 45 = -28.01
-STACK_INIT = [3, 3, 3, 3]   # 시작할 때 칸마다 쌓여 있는 개수 (1~4번 칸) -> 합계 12개
+# 12-14: 6개 쌓은 맨 위 윗면 Z 58.11 (사용자 값) 기준으로 바꿈
+SLOT_TOP_Z = 58.11      # 블록 MAX_STACK(6)개가 쌓인 맨 위 윗면 (다문 그리퍼 기준)
+SLOT_BASE_Z = SLOT_TOP_Z - MAX_STACK * BLOCK_H     # 빈 바닥판 윗면 = 58.11 - 90 = -31.89
+#   실측 확인 (12-14 로그): 빈 칸 -30.49 -> 0.09층, 1개 -14.29 -> 1.17층, 2개 -0.3 -> 2.09층, 3개 14.0 -> 3.06층
+STACK_INIT = [6, 6, 6, 6]   # 시작할 때 칸마다 쌓여 있는 개수 (1~4번 칸) -> 합계 24개 (적게 있어도 측정 시작 높이만 높아짐)
 # 윗면(다문 그리퍼로 잰 높이)에서 이만큼 아래까지 내려가서 잡음 [mm]
 #   RG2는 벌리면 손가락 끝이 올라가므로, 다문 상태로 잰 윗면보다 깊이 내려가야 함
 #   57.27 (기존 잡는 위치의 chan 25.59 - 우리 -31.68)로 했더니 블록 2개를 한꺼번에 잡음 -> 한 층(15) 얕게
@@ -92,7 +96,7 @@ PROBE_CLEAR_DZ = 15.0   # 최대로 쌓인 윗면보다 이만큼 위에서 측�
 PROBE_VEL = 10.0        # 측정 하강 속도 [mm/s]
 PROBE_CONTACT_FORCE = 2.0   # 반력이 이만큼 늘면 닿음 [N]
 PROBE_STIFF_Z = 500.0   # 측정 하강 중 Z 강성 [N/m]
-PROBE_TIMEOUT = 15.0    # 칸 하나 최대 측정 시간 [s]
+PROBE_TIMEOUT = 20.0    # 칸 하나 최대 측정 시간 [s] (12-14: 15 -> 20. 6층 위 88 에서 빈 바닥 -38 까지 126 mm / 10 mm/s)
 PROBE_MIN_Z = SLOT_BASE_Z - 0.4 * BLOCK_H       # 바닥판보다 이만큼 더 내려가면 측정 실패
 # 닿음 판정 (윗면 측정·놓기 공통, 12-14): 순응을 켜고 이만큼 기다린 뒤 기준 힘을 잼, 기준을 넘는 값이 연속 몇 번이어야 닿음
 CONTACT_SETTLE = 0.3       # [s]
@@ -100,15 +104,23 @@ CONTACT_HITS = 3           # 20 ms 간격 -> 약 0.06 s
 CONTACT_BLIND = 0.45       # 하강 시작 뒤 이 시간 동안은 판정 안 하고, 끝 0.15 s 값으로 기준을 다시 잡음 [s] (약 3 mm)
 CONTACT_MIN_TRAVEL = 4.0   # 시작에서 이만큼도 안 내려가서 닿았다고 나오면 오판 의심 -> 한 번 다시 [mm]
 
+# 놓기 걸림 감지 (12-14): 블록을 중앙에서 벗어나게 잡아 옆 경계석(벽)에 걸치면 평소보다 높은 데서 닿음
+#   -> 내려놓지 않고 들어 올려 벽 반대쪽으로 옮겨서 다시 내림. 평소 닿는 높이는 기준 +3~+5.4 mm (12-14 실기)
+PLACE_HIGH_DZ = 9.0        # 닿은 Z 가 기준(PLACE_Z / ROW4_PLACE_Z)보다 이만큼 넘게 높으면 걸림으로 봄 [mm]
+PLACE_RETRY_SHIFT = 5.0    # 다시 놓을 때마다 벽 반대쪽으로 옮기는 거리 [mm] (+X, +Y 밀기 칸은 -Y 도)
+PLACE_RETRIES = 2          # 다시 놓기 최대 횟수 (그래도 높으면 경고만 남기고 그 자리에 놓음)
+
 # ===================================== 2. 놓기 (block_place_rows.py와 같음) =====================================
 PLACE_Z = -45.42                                    # 놓는 높이 (1~3줄)
+# 놓는 자세 RX, RY, RZ [deg] (12-14 고정, 예전엔 시작 자세에서 읽음). 실기 시작 자세 로그 값 (367.42, 3.11, 143.29) 에서
+PLACE_ORI = (131.15, 179.97, 131.66)
 
 # 1줄 X (한 줄 안에서는 X 통일). 2, 3줄 = ROW1_X + ROW_DX * (줄-1)
 ROW1_X = 415.00
 # 줄마다 같은 Y와 SHIFT_DY: (Y, SHIFT_DY). SHIFT_DY None 이면 +Y 밀기 안 함
 ROW1 = [
     (175.14, 40.0),     # 1번 (block_place.py)
-    (150.46, 30.0),     # 2번 (block_place_2.py)
+    (150.46, 28.0),     # 2번 (block_place_2.py). +Y 밀기 시작점이 -Y 경계석에 닿아 30 -> 28 (2026-12-14)
     (124.32, None),     # 3번 (block_place_3.py, X만 밀기)
 ]
 NUM_ROWS = 3
@@ -125,6 +137,17 @@ ROW4 = [
 ROW4_PULL_X, ROW4_PULL_Z = 701.53, -9.19
 ROW4_PULL_DY = 173.68 - 178.90
 ROW4_PUSH_MAX_DIST = 100.0
+
+# ---------- 설치 구역 = 인도 (2026-12-14) ----------
+# 위 놓는 위치는 위쪽 인도 기준. 아래쪽 인도는 놓는 위치(1~4줄) 전체를 Y로 -272.71mm. 적재대(SLOTS)는 그대로.
+# 12-14: -286 -> -272.71. 작업맵(AI_절대좌표.json) 두 인도 중심 차이 (153.85 - -118.85). 1번 칸이 +Y 벽에서
+#   떨어진 거리(위쪽 바깥 면 193.96 - 175.14 = 18.82)가 아래쪽 도로 쪽 면(-78.75)에서도 같음 -> 1번 칸 -97.57.
+#   평탄화 실측 두 인도 Y 차이 269.49 와도 비슷. -286 이면 3번 칸(-161.68)이 아래쪽 인도 바깥 면(-158.96) 밖
+# HMI [계획 적용]의 설치 구역 (위쪽 / 아래쪽 / 양쪽 인도), HMI 없으면 -p area:=lower.
+# 양쪽이면 위쪽 12개 -> 아래쪽 12개. 적재대는 12개만 들어가므로 넘어갈 때 보충을 물어봄.
+# 경계석/앞 블록 배치가 위쪽과 같다고 봄 (밀기 방향 -X, +Y 그대로)
+AREA_DY = {"upper": 0.0, "lower": -272.71}
+AREA_KO = {"upper": "위쪽 인도", "lower": "아래쪽 인도", "both": "양쪽 인도"}
 
 LIFT_DZ = 50.0
 SHIFT_DX = 60.0
@@ -219,6 +242,12 @@ def main(args=None):
     grip_depth = float(node.declare_parameter("grip_depth", GRIP_DEPTH).value)
     log.info(f"잡는 깊이 grip_depth = {grip_depth:.2f} mm (윗면 - 이 값에서 잡음)")
 
+    # 설치 구역 기본값 (HMI [계획 적용]으로 바꿀 수 있음)
+    area0 = str(node.declare_parameter("area", "upper").value)
+    if area0 not in AREA_KO:
+        raise ValueError(f"area={area0} 없음. 가능한 값: upper, lower, both")
+    log.info(f"설치 구역 기본값: {AREA_KO[area0]}")
+
     # HMI 연동 (hmi_link.py)
     use_hmi = bool(node.declare_parameter("hmi", True).value)
     wait_hmi = bool(node.declare_parameter("wait_hmi", False).value)
@@ -228,7 +257,8 @@ def main(args=None):
     if use_hmi:
         link = HmiLink(ROBOT_ID, n_cells=n_jobs, rows=NUM_ROWS + (1 if DO_ROW4 else 0), cols=len(ROW1),
                        stock_rows=2, stock_cols=2, max_stack=MAX_STACK,
-                       calib={"floor_z": PLACE_Z, "block_t": BLOCK_H}, wait_start=wait_hmi, logger=log)
+                       calib={"floor_z": PLACE_Z, "block_t": BLOCK_H}, wait_start=wait_hmi, logger=log,
+                       area=area0)
     else:
         link = NullLink()
 
@@ -253,11 +283,18 @@ def main(args=None):
 
     link.on_speed = lambda v: change_operation_speed(int(v))     # HMI 속도 % (다음 동작부터, 컨트롤러 전체)
 
-    # 현재 자세 = 놓는 자세. 잡는 자세는 RZ + PICK_DRZ
+    # 놓는 자세 (그리퍼 방향). 잡는 자세는 RZ + PICK_DRZ
+    # 12-14: 예전엔 '노드가 뜰 때의 현재 자세 = 놓는 자세'로 읽었음. HMI [홈]·관절 조작이 생긴 뒤 홈 자세(RY 138°)에서
+    #        띄웠더니 그리퍼가 42° 기운 채로 적재대를 재러 다님 (처음 보는 동작, 측정도 전부 실패).
+    #        -> 실기에서 쓰던 자세로 고정 (RY 180 = 그리퍼 수직 아래, RZ - RX = 0.5° 방향)
     current_pos, _ = get_current_posx(ref=DR_BASE)
-    RX, RY, RZ = current_pos[3], current_pos[4], current_pos[5]
+    RX, RY, RZ = PLACE_ORI
     RZ_PICK = wrap_deg(RZ + PICK_DRZ)
-    log.info(f"현재 위치: {[round(v, 2) for v in current_pos]} / 잡는 자세 RZ={RZ_PICK:.2f}")
+    log.info(f"현재 위치: {[round(v, 2) for v in current_pos]} / 놓는 자세 고정 {PLACE_ORI} / 잡는 자세 RZ={RZ_PICK:.2f}")
+    tilt = 180.0 - abs(current_pos[4])
+    if abs(tilt) > 3.0:
+        log.warn(f"지금 그리퍼가 수직에서 {abs(tilt):.0f}° 기울어 있음 (RY {current_pos[4]:.1f}) "
+                 f"-> 첫 이동에서 수직으로 돌리며 올라감. 주변을 확인할 것")
 
     # ===================================== 3. 그리퍼 =====================================
     def grip(wait_s=GRIP_WAIT):
@@ -592,15 +629,43 @@ def main(args=None):
         return hit
 
     # ===================================== 8. 블록 1개 놓기 (1~3줄) =====================================
-    def place_one(place_x, place_y):
-        """1~3줄 놓기: 놓는 위치 위 -> 누름 하강 -> 벌리기. 반환: 실제로 놓인 Z."""
+    def place_down_checked(place_x, place_y, z_nom, away_y):
+        """
+        블록을 든 채 누름 하강. 닿은 Z 가 기준보다 PLACE_HIGH_DZ 넘게 높으면 옆 경계석(벽)에 걸친 것으로 보고
+        놓지 않은 채 들어 올려 벽 반대쪽(+X, away_y 면 -Y 도)으로 PLACE_RETRY_SHIFT 옮겨 다시 내림.
+        반환: (닿은 Z, 실제로 놓은 X, Y). 블록은 아직 들고 있음 (벌리기 전).
+        """
+        x, y = place_x, place_y
+        for attempt in range(PLACE_RETRIES + 1):
+            landed = place_down(x, y, z_nom)
+            high = landed - z_nom
+            if high <= PLACE_HIGH_DZ:
+                if attempt:
+                    log.info(f"  다시 놓기 {attempt}번째에 정상 높이 (기준 대비 {high:+.2f}), "
+                             f"놓는 위치 X {x - place_x:+.1f}, Y {y - place_y:+.1f} mm 옮김")
+                return landed, x, y
+            if attempt == PLACE_RETRIES:
+                log.warn(f"  다시 놓기 {PLACE_RETRIES}번 해도 높게 닿음 (기준 대비 {high:+.2f}) -> 그 자리에 놓음")
+                link.action(f"놓기: 경계석에 걸친 것 같음 (기준 +{high:.1f} mm), 그 자리에 놓음 (로그 확인)")
+                return landed, x, y
+            log.warn(f"  놓기: 기준보다 {high:.2f} mm 높게 닿음 (> {PLACE_HIGH_DZ}) -> 경계석에 걸친 것으로 보고 "
+                     f"들어 올려 {PLACE_RETRY_SHIFT:.0f} mm 옮겨 다시 ({attempt + 1}/{PLACE_RETRIES})")
+            link.action(f"놓기: 경계석에 걸침 의심 (+{high:.1f} mm) -> 옮겨서 다시 내림 ({attempt + 1}/{PLACE_RETRIES})")
+            move(x, y, landed + APPROACH_DZ, DOWN_VEL, DOWN_ACC)        # 든 채로 수직 상승
+            x += PLACE_RETRY_SHIFT
+            if away_y:
+                y -= PLACE_RETRY_SHIFT
+            move(x, y, z_nom + APPROACH_DZ, DOWN_VEL, DOWN_ACC)
+
+    def place_one(place_x, place_y, away_y=False):
+        """1~3줄 놓기: 놓는 위치 위 -> 누름 하강(걸림이면 옮겨서 다시) -> 벌리기. 반환: (놓인 Z, 놓은 X, Y)."""
         go_travel(place_x, place_y)                             # 원래 자세로 돌려서 놓는 위치 위로
         move(place_x, place_y, PLACE_Z + APPROACH_DZ)
         link.phase("내려놓기")
-        landed_z = place_down(place_x, place_y, PLACE_Z)       # 자갈에 닿을 때까지 누름 하강
+        landed_z, x, y = place_down_checked(place_x, place_y, PLACE_Z, away_y)
         release()
         prog["holding"] = False
-        return landed_z
+        return landed_z, x, y
 
     def push_one(place_x, place_y, shift_dy, landed_z, resume=False, contact_force=PUSH_CONTACT_FORCE):
         """1~3줄 밀기: -X 벽까지, (1, 2번) +Y 벽까지. 이어서 하기 때 이것만 다시 해도 됨 (벽에 닿으면 멈춤)."""
@@ -637,15 +702,15 @@ def main(args=None):
 
     # ===================================== 8-1. 4줄 블록 1개 놓기 (block_place_only.py 위치 + X 밀기) =====================================
     def place_one_row4(place_x, place_y):
-        """4줄 놓기. 반환: 실제로 놓인 Z."""
+        """4줄 놓기 (걸림이면 +X 로 옮겨서 다시). 반환: (놓인 Z, 놓은 X, Y)."""
         go_travel(place_x, place_y)
         move(place_x, place_y, ROW4_PLACE_Z + APPROACH_DZ)
         link.phase("내려놓기")
-        landed_z = place_down(place_x, place_y, ROW4_PLACE_Z)  # 자갈에 닿을 때까지 누름 하강
+        landed_z, x, y = place_down_checked(place_x, place_y, ROW4_PLACE_Z, False)
         release()
         prog["holding"] = False
-        move(place_x, place_y, landed_z + APPROACH_DZ, DOWN_VEL, DOWN_ACC)
-        return landed_z
+        move(x, y, landed_z + APPROACH_DZ, DOWN_VEL, DOWN_ACC)
+        return landed_z, x, y
 
     def push_one_row4(place_x, place_y, resume=False):
         """4줄 밀기: 뒤쪽에서 -X 로 당기듯 밀기."""
@@ -664,20 +729,30 @@ def main(args=None):
         return hit_x
 
     # ===================================== 9. 작업 =====================================
-    # 놓을 순서: 1~3줄 (줄 x 칸), 그다음 4줄
-    jobs = []
-    for r in range(NUM_ROWS):
-        for c, (y1, shift_dy) in enumerate(ROW1):
-            jobs.append((f"{r + 1}줄 {c + 1}번", ROW1_X + r * ROW_DX, y1, shift_dy, False))
-    if DO_ROW4:
-        for c, (x4, y4) in enumerate(ROW4):
-            jobs.append((f"4줄 {c + 1}번", x4, y4, None, True))
+    # 놓을 순서: 인도마다 (양쪽이면 위쪽 먼저) 1~3줄 (줄 x 칸), 그다음 4줄
+    # 칸 하나 = (tag, X, Y, SHIFT_DY, 4줄인지, 줄 번호, 인도)
+    def build_jobs(area):
+        out = []
+        areas = ["upper", "lower"] if area == "both" else [area]
+        for a in areas:
+            dy, pre = AREA_DY[a], (AREA_KO[a] + " " if len(areas) > 1 or a != "upper" else "")
+            for r in range(NUM_ROWS):
+                for c, (y1, shift_dy) in enumerate(ROW1):
+                    out.append((f"{pre}{r + 1}줄 {c + 1}번", ROW1_X + r * ROW_DX, y1 + dy, shift_dy, False, r + 1, a))
+            if DO_ROW4:
+                for c, (x4, y4) in enumerate(ROW4):
+                    out.append((f"{pre}4줄 {c + 1}번", x4, y4 + dy, None, True, 4, a))
+        return out
+
+    jobs = build_jobs(area0)
+    cur_area = [area0]
 
     # 진행 상황 (이어서 하기용). 정지해도 노드가 살아 있는 동안 유지됨
     prog["done"] = [False] * len(jobs)   # 칸마다 끝났는지
     prog["cur"] = None                   # 하던 칸 (0부터), 없으면 None
     prog["step"] = None                  # 하던 칸의 단계: "pick" | "place" | "push"
     prog["landed"] = None                # 하던 칸 블록이 실제로 놓인 Z (밀기 다시 할 때)
+    prog["placed"] = None                # 하던 칸 블록을 실제로 놓은 (X, Y) (다시 놓기로 옮겼을 수 있음)
     prog["measured"] = False             # 적재대를 한 번이라도 다 쟀는지
     prog["flat_done"] = False            # ② 평탄화를 끝냈는지 (이어서 할 때 건너뜀)
     prog["inspected"] = False            # ④ 단차 검사를 끝냈는지
@@ -685,7 +760,8 @@ def main(args=None):
 
     def do_cell(n, resume=False):
         """n번째 블록: 집기 -> 놓기 -> 밀기. 이어서 할 때는 들고 있으면 집기를, 놓았으면 놓기까지 건너뜀."""
-        tag, px, py, shift_dy, row4 = jobs[n]
+        tag, px, py, shift_dy, row4, row_no, _ = jobs[n]
+        link.lock_area()                                        # 놓기 시작하면 설치 구역 못 바꿈
         prog["cur"] = n
         log.info(f"===== {tag}: 놓는 위치 ({px:.2f}, {py:.2f})" + (" (이어서)" if resume else "") + " =====")
         link.cell(n, CELL_DOING, "집기")
@@ -719,15 +795,19 @@ def main(args=None):
             prog["step"] = "place"
             link.phase("이동", f"{n + 1}번 칸 ({tag}): 놓는 위치로 이동"
                        + (" (들고 있던 블록)" if resume else ""))
-            prog["landed"] = place_one_row4(px, py) if row4 else place_one(px, py)
+            if row4:
+                prog["landed"], qx, qy = place_one_row4(px, py)
+            else:
+                prog["landed"], qx, qy = place_one(px, py, away_y=shift_dy is not None)
+            prog["placed"] = (qx, qy)
             prog["step"] = "push"
             resume = False                                      # 놓기까지 이어서 했으면 밀기는 평소대로
 
         link.action(f"{n + 1}번 칸 ({tag}): 밀기" + (" (다시)" if resume else ""))
+        px, py = prog["placed"] or (px, py)                     # 밀기 시작점은 실제로 놓은 자리 기준
         if row4:
             hit_x, hit_y = push_one_row4(px, py, resume=resume), None
         else:
-            row_no = n // len(ROW1) + 1                         # 1~3줄
             force = ROW_PUSH_FORCE.get(row_no, PUSH_CONTACT_FORCE)
             if force != PUSH_CONTACT_FORCE:
                 log.info(f"{tag}: 이 줄은 밀기 접촉 힘 {force:.1f} N (기본 {PUSH_CONTACT_FORCE} N)")
@@ -739,9 +819,33 @@ def main(args=None):
             link.action(f"{n + 1}번 칸 ({tag}): 밀기에서 벽/블록에 안 닿음 (로그 확인)")
 
         prog["done"][n] = True
-        prog["cur"], prog["step"], prog["landed"] = None, None, None
+        prog["cur"], prog["step"], prog["landed"], prog["placed"] = None, None, None, None
         link.cell(n, CELL_DONE, "")
         link.force(0.0)
+
+    def area_need():
+        """남은 칸 전체 개수 (12-14: 적재대 4칸 x 6 = 24개라 양쪽 인도도 한 번에 들어감. HMI 필요 개수와 같음)."""
+        return prog["done"].count(False)
+
+    def next_area_stock(area):
+        """다음 인도로 넘어가기 전: 적재대 남은 개수가 그 인도에 놓을 개수보다 적으면 보충을 물어봄."""
+        while True:
+            have, need = sum(slot_state["count"]), area_need()
+            if have >= need:
+                return
+            log.warn(f"{AREA_KO[area]}로 넘어감: 적재대 {have}개 < 필요 {need}개 -> HMI 에 물어봄")
+            go_travel(*get_current_posx(ref=DR_BASE)[0][:2])
+            choice = link.ask("STOCK_SHORT",
+                              f"{AREA_KO[area]} 차례: 블록 {need}개가 필요한데 적재대에 {have}개 있습니다. "
+                              "로봇이 멈춘 상태에서 블록을 채운 뒤 [보충 후 재측정]을 누르세요",
+                              ["remeasure", "partial", "stop"])
+            if choice == "partial":
+                log.warn("작업자 선택: 있는 만큼 진행")
+                return
+            link.stage(0, f"① 적재대 다시 확인 ({AREA_KO[area]} 전 보충)")
+            count_stock([MAX_STACK] * len(SLOTS))
+            link.stage_done(0, f"적재대 다시 확인: {sum(slot_state['count'])}개")
+            link.stage(2, f"③ 블록 설치 ({AREA_KO[area]})")
 
     def run_job(first):
         """처음 시작 또는 이어서 하기. 끝난 칸은 건너뛴다."""
@@ -763,7 +867,7 @@ def main(args=None):
             while True:
                 count_stock(expects)
                 prog["measured"] = True
-                have, need = sum(slot_state["count"]), prog["done"].count(False)
+                have, need = sum(slot_state["count"]), area_need()
                 if have >= need:
                     break
                 # 12-13: 부족하면 경고 로그만 남기고 진행하던 것을 HMI 팝업으로 물어보게 바꿈
@@ -792,11 +896,14 @@ def main(args=None):
             prog["flat_done"] = True
             link.stage_done(1, "② 바닥 평탄화 완료")
 
-        # 3) 남은 칸
+        # 3) 남은 칸. 양쪽 인도면 위쪽을 끝내고 아래쪽으로 넘어갈 때 적재대 개수를 확인
         link.stage(2, "③ 블록 설치")
         for n in range(len(jobs)):
-            if not prog["done"][n]:
-                do_cell(n)
+            if prog["done"][n]:
+                continue
+            if n > 0 and jobs[n][6] != jobs[n - 1][6]:
+                next_area_stock(jobs[n][6])
+            do_cell(n)
         link.stage_done(2)
 
         # ④ 단차 검사: 검사 노드(paving_inspect)가 홈으로 간 뒤 칸마다 눌러서 잼. 작업자 선택은 HMI 에서
@@ -830,8 +937,8 @@ def main(args=None):
     def manual(what):
         """HMI 수동 조작 (대기·정지·완료 상태에서 serve_controls 가 부름)."""
         if isinstance(what, tuple) and what[0] == "move_joint":
-            # HMI 관절 조작 창 (2026-12-14, chan): 그 자세로 movej. 범위는 두산 한계 - 5° 로 한 번 더 자름
-            lim = [355.0, 90.0, 130.0, 355.0, 130.0, 355.0]
+            # HMI 관절 조작 창 (2026-12-14, chan): 그 자세로 movej. 범위는 두산 한계 - 2.5° 로 한 번 더 자름
+            lim = [357.5, 92.5, 132.5, 357.5, 132.5, 357.5]   # protocol.JOG_LIMIT_DEG 와 같음
             movej([max(-l, min(l, float(x))) for x, l in zip(what[1], lim)], vel=20, acc=20)
         elif what == "home":
             go_travel(*get_current_posx(ref=DR_BASE)[0][:2])    # 수직으로 먼저 올라감
@@ -853,6 +960,13 @@ def main(args=None):
         while True:
             link.wait_start(manual)
             link.update(resume=None)
+            # HMI 에서 설치 구역을 바꿨으면 (아직 하나도 안 놓았을 때만) 놓을 칸을 다시 만듦
+            area = link.area() or area0
+            if area != cur_area[0] and not any(prog["done"]) and prog["cur"] is None and not prog["holding"]:
+                jobs[:] = build_jobs(area)
+                prog["done"] = [False] * len(jobs)
+                cur_area[0] = area
+            log.info(f"설치 구역: {AREA_KO[cur_area[0]]} ({len(jobs)}개)")
             try:
                 run_job(first)
                 first = False
