@@ -25,7 +25,7 @@ PARAMS = {
     "close_do": 1,           # 다무는 디지털 출력 번호 (DO1)
     "open_do": 3,            # 벌리는 디지털 출력 번호 (DO3: TP 에 설정한 벌림 폭)
     "repeat": 3,             # (test) 집기 → 들어 올림 → 내려놓기 반복 횟수
-    "tcp_name": "F1_V5_TCP",        # 스크래퍼 V5 날끝, 플랜지 Z 278.8 (실측 닫힌 손끝 245 − 1.21 + 35). 코드로 등록 (config/flatten.yaml plate)
+    "tcp_name": "F1_V5_TCP",        # 스크래퍼 V5 날끝, 플랜지 Z 267.3 (실측 닫힌 손끝 233.5 − 1.21 + 35). 코드로 등록 (config/flatten.yaml plate)
     "tool_empty": "Tool Weight",    # 스크래퍼 안 쥠 (팀 공용 툴 무게)
     "tool_held": "Tool Weight",     # 스크래퍼 쥠. V5 36 g 은 그리퍼 값(Tool Weight 질량·무게중심) 받은 뒤 합쳐 F1_ 로 등록 예정 — 그 전까지 빈 그리퍼 값
     "start_x": 620.0, "start_y": -121.5,   # 평탄화 시작점. 맵 가운데 −118.9 에서 날 +Y 면이 왼쪽 블록에 닿아 −2.6 (실기 2026-12-12). x 659 위로는 z 37 까지만 가능해 수직 접근 불가

@@ -17,11 +17,11 @@ plate:
   width: 75.0              # 스크래퍼 폭 (D-05)
   orientation: [0.0, 180.0, 0.0]   # 당길 때 툴 자세 rx ry rz (티칭 후 갱신)
   tool_mass_kg: 0.036      # V5 실측 36 g (사용자 2026-12-14)
-  tool_cog_mm: [0.0, 0.0, 241.35]  # V5 무게중심, 플랜지 기준 = 278.79 − 37.44 (STL 부피 중심, logs/flatten/20261214_v5_tool_values/cog.log·combined.log)
+  tool_cog_mm: [0.0, 0.0, 229.85]  # V5 무게중심, 플랜지 기준 = 267.29 − 37.44 (STL 부피 중심, logs/flatten/20261214_v5_tool_values/cog.log·combined.log)
   tool_name: "Tool Weight" # 툴 무게. V5 36 g 합친 값은 그리퍼 값 받은 뒤 F1_ 로 등록 예정 (옛 값 "Sk Weight")
   tcp_name: "F1_V5_TCP"    # 스크래퍼 V5 날끝 TCP, 코드 등록 (옛 값 "FLAT PLATE")
   tcp_offset_y: 0.0        # V5 는 홈 가운데 대칭이라 0 (형상 기준, 실기 EXP-F06-04 로 확인). 옛 테이프 스크래퍼 실측 −1.5
-  tcp_length_mm: 278.8     # 플랜지→V5 날끝 = 실측 플랜지→닫힌 손끝 245 (자, 사용자 2026-12-14) − 1.21 (폭 0→19.6 손끝 올라감, RG2 모델) + 35. 날끝 접촉으로 ±1 확인. 옛 453.5
+  tcp_length_mm: 267.3     # 플랜지→V5 날끝 = 실측 플랜지→닫힌 손끝 233.5 (사용자 2026-12-14, 모델 233.57 과 일치 → M≈0) − 1.21 (폭 0→19.6 손끝 올라감, RG2 모델) + 35. 날끝 접촉으로 ±1 확인. 옛 453.5
   measured: false
 
 force:
