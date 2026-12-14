@@ -51,6 +51,7 @@ FLAT_FORCE_FIXED = 20.0   # 평탄화 힘 (화면에서 없앰, 작업 노드 pl
 from paving_hmi.guard import Guard
 from paving_hmi import auth
 from paving_hmi.view3d import DualView, Flat3D, Inspect3D, Place3D, Stock3D      # V2: 단계별 탭 2D/3D 전환
+from paving_hmi import view3d                                                    # V3: 관절값 연동 (JOINT_SOURCE)
 
 # 로그인 권한 (2026-12-14, chan). 역할은 auth.py. 비상정지·정지는 로그인 없이도 항상 된다.
 #   작업자(operator): 자동 운전 + 알람 선택 + 힘 영점 + 두산 안전 정지 해제.  관리자(admin): 전부 (시공 계획, 수동 조작, 안전 감시 설정·해제)
@@ -605,7 +606,10 @@ class MainWindow(QMainWindow):
     def __init__(self, node):
         super().__init__()
         self.node = node
-        # V2: 3D 장면의 M0609 는 홈 자세로 고정 (관절값 실시간 연동은 V3, 브랜치 chan-hmi-v3. 12-14 사용자)
+        # V3 (브랜치 chan-hmi-v3): 3D 장면의 M0609 가 로봇 관절값(/dsr01/joint_states)을 따라 실시간으로 움직임.
+        # 값이 1초(LINK_TIMEOUT) 넘게 끊기면 홈 자세. V2 는 이 줄이 없어서 홈 자세 고정
+        view3d.JOINT_SOURCE = lambda: (node.joint_deg if node.joint_deg and time.time() - node.joint_time < LINK_TIMEOUT
+                                       else None)
         self.role = None          # 로그인 역할 (None = 로그인 안 함)
         self.last = {}            # 로그용 이전 값
         self.alarm_key = None
