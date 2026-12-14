@@ -22,8 +22,7 @@ import math
 import time
 
 try:
-    from dsr_msgs2.srv import (GetCurrentPosx, GetExternalTorque, GetJointTorque, GetRobotState, GetToolForce,
-                               MoveStop, SetRobotControl)
+    from dsr_msgs2.srv import GetExternalTorque, GetRobotState, GetToolForce, MoveStop, SetRobotControl
     HAVE_DSR = True
 except ImportError:          # 두산 패키지가 없는 PC 에서도 UI 는 뜨게
     HAVE_DSR = False
@@ -66,7 +65,7 @@ class Guard:
         self.torque_stop = DEFAULT_TORQUE_STOP
         self.force = self.torque = None
         self.force_vec, self.t_force = None, 0.0   # 툴 힘 [Fx, Fy, Fz] 원래 값과 받은 시각 (HMI 힘 그래프용, 2026-12-14)
-        # 기록용 (2026-12-14, DB 성능 지표): 관절별 외력 [Nm], 관절 토크 센서 JTS [Nm], TCP 위치 [mm, °] (BASE)
+        # 기록용 (2026-12-14, DB 성능 지표): 관절별 외력 [Nm]. jts·tcp 는 읽지 않아 항상 None
         self.ext_torque = self.jts = self.tcp = None
         self._t_extra = 0.0
         self.torque_joint = -1
@@ -91,11 +90,9 @@ class Guard:
             "torque": (c(GetExternalTorque, prefix + "aux_control/get_external_torque"), GetExternalTorque.Request),
             "state": (c(GetRobotState, prefix + "system/get_robot_state"), GetRobotState.Request),
         }
-        # 기록용으로만 읽는 값 (10 Hz, 안전 판단에는 안 씀). 정지·판단 로직은 그대로
-        self.cli_extra = {
-            "jts": (c(GetJointTorque, prefix + "aux_control/get_joint_torque"), GetJointTorque.Request),
-            "posx": (c(GetCurrentPosx, prefix + "aux_control/get_current_posx"), lambda: GetCurrentPosx.Request(ref=0)),
-        }
+        # 기록용 관절 토크 센서·TCP 읽기는 뺐다 (2026-12-14 c33a971 에 넣었다가 같은 날 제거: 실기에서 작업 노드가
+        # 시작 직후 죽는 문제(exit -6)를 보는 동안 컨트롤러에 새로 더한 요청을 없앰). 다시 넣으려면 READ 기록 참고.
+        self.cli_extra = {}
         self.cli_stop = c(MoveStop, prefix + "motion/move_stop")
         self.cli_ctrl = c(SetRobotControl, prefix + "system/set_robot_control")
 
@@ -119,7 +116,7 @@ class Guard:
         if not self.available:
             return
         items = list(self.cli.items())
-        if time.time() - self._t_extra >= 0.1:               # 기록용 값은 10 Hz 로만 (컨트롤러 부담)
+        if self.cli_extra and time.time() - self._t_extra >= 0.1:    # 기록용 값 (지금은 없음)
             self._t_extra = time.time()
             items += list(self.cli_extra.items())
         for key, (cli, req) in items:
