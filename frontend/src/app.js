@@ -24,7 +24,7 @@ function render(d){
  if(!s)return;
  const [bg,fg]=SC[s.state]||["#7f8c8d","#fff"]; $("state").textContent=ST[s.state]||s.state; $("state").style.background=d.task_ok?bg:"#7f8c8d"; $("state").style.color=d.task_ok?fg:"#fff";
  $("action").textContent=s.action||"-"; $("hint").textContent=d.hint||"";
- $("stages").innerHTML=STAGES.map((n,i)=>{const[b,f]=STG[s.stage_st[i]];return `<div style="background:${b};color:${f}">${"①②③④"[i]} ${n}</div>`}).join("")
+ $("stages").innerHTML=STAGES.map((n,i)=>{const[b,f]=STG[s.stage_st[i]];return `<div style="background:${b};color:${f}">${"①②③④"[i]} ${n} <span class="pct">${(d.stage_pct||[])[i]??0}%</span><i class="sbar" style="width:${(d.stage_pct||[])[i]??0}%"></i></div>`}).join("")   // 공정별 진행도 (2026-12-14)
   +`<div style="background:${s.state=="DONE"?"#1e8449":"#eaecee"};color:${s.state=="DONE"?"#fff":"#5d6d7e"}">완료</div>`;
  const p=s.plan, n=p?s.place.cells.length:0, done=s.ok+s.skip;
  $("bar").style.width=(n?100*done/n:0)+"%";

@@ -35,7 +35,8 @@
 
 | 파일 | 내용 |
 | --- | --- |
-| `src/index.html` · `src/app.js` · `src/style.css` | 관제 웹 화면 (읽기 전용): 진행 상태, 칸 맵, 적재 기둥, 현재 알람과 이력, 마지막 완료 작업의 칸별 단차 결과와 CSV 받기 |
+| `src/index.html` · `src/app.js` · `src/style.css` | 관제 웹 화면 (읽기 전용): 진행 상태, 칸 맵, 적재 기둥, 현재 알람과 이력, 마지막 완료 작업의 칸별 단차 결과와 CSV 받기, 단계 칸마다 공정별 진행도 % |
+| `src/history.html` · `src/history.js` | 작업 이력 화면 `/history` (2026-12-14): 지난 시공 목록, 시공 상세(칸별 결과·알람과 작업자 선택·주요 이벤트·로봇 데이터 요약), CSV 받기 |
 
 빌드 과정 없이 [Backend](../backend/README.md)의 `app/main.py`가 이 파일을 그대로 내려 줍니다. 주소 끝에 `?poll=1`을 붙이면 SSE 대신 0.5초마다 다시 받아옵니다.
 

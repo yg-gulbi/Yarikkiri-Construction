@@ -32,7 +32,7 @@
 
 | 파일 | 내용 |
 | --- | --- |
-| `app/main.py` | 관제 웹 백엔드 (ROS 2 노드 `/paving_web`, 읽기 전용). `/paving/status`를 받아 `/api/snapshot`, `/events`(SSE), `/api/results`(CSV·JSON), `/api/alarms`로 전달하고 `frontend/src` 화면을 서빙 |
+| `app/main.py` | 관제 웹 백엔드 (ROS 2 노드 `/paving_web`, 읽기 전용). `/paving/status`를 받아 `/api/snapshot`, `/events`(SSE), `/api/results`(CSV·JSON), `/api/alarms`로 전달하고 `frontend/src` 화면을 서빙. 2026-12-14: 작업 이력 `/history`, `/api/runs`, `/api/runs/<번호>`, `/api/runs/<번호>/blocks.csv`·`samples.csv` (DB 기록 노드의 SQLite를 읽기 전용으로 엶, `-p db_path:=`), snapshot에 공정별 진행도 `stage_pct` |
 
 ```bash
 cd ws_cobot1 && colcon build --packages-select paving_hmi && source install/setup.bash && cd ..

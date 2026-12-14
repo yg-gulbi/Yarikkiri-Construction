@@ -132,6 +132,8 @@ class DbLogger(Node):
         except json.JSONDecodeError:
             return
         cmd = c.get("cmd")
+        if cmd == "heartbeat":      # HMI 연결 신호 (1초마다) 는 명령이 아님 → 기록 안 함 (2026-12-14: 이벤트의 대부분을 차지했음)
+            return
         if cmd == "action":
             self.last_action_cmd = c.get("name")
             text = f"알람 처리: {P.ACTIONS.get(c.get('name'), c.get('name'))}"

@@ -890,9 +890,12 @@ class MainWindow(QMainWindow):
         self.update_alarm(s["alarm"] or self.inspect_ask_alarm())   # 작업 노드 알람이 먼저
 
     def update_stages(self, s):
+        # 공정별 진행도 % (2026-12-14, chan): 단계 칸 글자 뒤에 붙임. 계산은 protocol.stage_progress (웹과 같음)
+        pct = P.stage_progress(s, self.node.insp_meas)
         for i, l in enumerate(self.stage_lbls[:4]):
             bg, fg = STAGE_STYLE[s["stage_st"][i]]
             l.setStyleSheet(f"background: {bg}; color: {fg}; border-radius: 8px;")
+            l.setText(f"{'①②③④'[i]} {P.STAGES[i]}  {pct[i]}%")
         done = s["state"] == P.DONE
         bg, fg = STAGE_STYLE[P.S_DONE if done else P.S_WAIT]
         self.stage_lbls[4].setStyleSheet(f"background: {'#1e8449' if done else bg}; "

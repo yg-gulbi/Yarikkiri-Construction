@@ -170,3 +170,52 @@ def install_order(rows, cols, n_areas=1):
 
 def plan_order(plan):
     return install_order(plan["rows"], plan["cols"], len(plan_areas(plan))) if plan else []
+
+
+def stage_progress(s, insp=None):
+    """공정별 진행도 [%] x4 (① 적재대 ② 평탄화 ③ 설치 ④ 검사). HMI 단계 칸과 웹 단계 칸이 같이 쓴다.
+    추가 (2026-12-14, chan): 단계 칸에 퍼센트를 붙이려고. 작업 노드·검사 노드가 이미 보내는 값만 쓴다 (새 토픽 없음).
+      ① 잰 기둥 수 / 기둥 수 (stock.measured)
+      ② (끝난 긁기 + 지금 긁기 진행 비율) / 긁기 횟수 (flat.pass_done, flat.progress, flat.passes)
+      ③ (완료 + 건너뜀 + 지금 칸의 동작 단계 비율) / 계획 칸 수 (ok, skip, place.phase)
+      ④ 검사 노드(/paving/inspect_result)가 있으면: 측정 중 = 지금 재는 칸 번호 기준, 그 뒤 = 결론 난 칸 수
+         (검사 노드는 12칸을 다 잰 뒤 판정하므로 측정 중에는 dz 가 비어 있다). 없으면 dz 가 채워진 칸 수.
+    끝난 단계(S_DONE)는 100, 시작 안 한 단계는 0. 값은 0~100 정수."""
+    st_list = s.get("stage_st") or [S_WAIT] * 4
+    out = []
+    for i, st in enumerate(st_list[:4]):
+        if st == S_DONE:
+            out.append(100)
+            continue
+        p = 0.0
+        if st in (S_DOING, S_ALARM) or s.get("stage") == i:
+            try:
+                p = _stage_ratio(i, s, insp)
+            except (KeyError, TypeError, ValueError, ZeroDivisionError):
+                p = 0.0
+        out.append(int(max(0.0, min(0.99, p)) * 100))      # 끝나기 전에는 100 을 안 보여 줌
+    return out
+
+
+def _stage_ratio(i, s, insp):
+    if i == 0:
+        m = s["stock"].get("measured") or []
+        return sum(1 for v in m if v) / len(m)
+    if i == 1:
+        f = s["flat"]
+        return (f["pass_done"] + (f.get("progress") or 0.0)) / max(f["passes"], 1)
+    n = plan_cells(s.get("plan"))
+    if i == 2:
+        cur = 0.0
+        ph = s["place"].get("phase")
+        if CELL_DOING in s["place"]["cells"] and ph in PLACE_PHASES:
+            cur = PLACE_PHASES.index(ph) / len(PLACE_PHASES)
+        return (s["ok"] + s["skip"] + cur) / n
+    if insp and insp.get("seq", 0) > 0:
+        m = len(insp.get("status") or []) or n
+        if insp.get("state") == "measuring":
+            order = install_order(insp["rows"], insp["cols"])
+            cur = insp.get("current", -1)
+            return (order.index(cur) if cur in order else 0) / m
+        return sum(1 for v in insp.get("status") or [] if v) / m
+    return sum(1 for v in s["inspect"]["dz"] if v is not None) / n

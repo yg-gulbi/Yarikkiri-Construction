@@ -8,11 +8,18 @@ ROS 2 노드로 /paving/status, /paving/cmd, /dsr01/joint_states 를 받아 브�
   GET /events                실시간 갱신 SSE (W2 대체: websockets 미설치). 끊기면 브라우저가 다시 연결
   GET /api/results           마지막으로 끝난 작업의 칸별 단차·판정 CSV (?format=json 이면 JSON) (W3)
   GET /api/alarms            알람·사용자 선택 이력 JSON
+  GET /history               작업 이력 화면 (frontend/src/history.html)
+  GET /api/runs              지난 시공 목록 JSON (DB 기록 노드 paving_db_logger 의 SQLite 를 읽기 전용으로 엶)
+  GET /api/runs/<번호>        시공 1회 상세: 칸별 결과, 알람과 작업자 선택, 주요 이벤트, 로봇 데이터 요약
+  GET /api/runs/<번호>/blocks.csv   칸별 결과 CSV
+  GET /api/runs/<번호>/samples.csv  로봇 데이터(관절 6축, 힘, 툴 높이) CSV
 
 실행 (ws_cobot1 을 빌드하고 source 한 뒤, paving_hmi.protocol 을 쓴다):
   python3 backend/app/main.py                       # http://<노트북 IP>:8000
   python3 backend/app/main.py --ros-args -p port:=8077 -p host:=127.0.0.1
 웹이 끊겨도 작업은 계속된다 (E15).
+변경 (2026-12-14, chan): 작업 이력 화면 /history 와 /api/runs 추가. DB 경로는 -p db_path:= (기본은 DB 기록 노드와 같은
+  ~/ws_cobot_pjt/paving_logs/paving.db). 웹은 DB 를 읽기만 한다 (mode=ro). 공정별 진행도 snapshot.stage_pct 추가.
 변경 (2026-12-13, chan): 단차 검사 노드 /paving/inspect_result·/paving/inspect_decision 도 받아
   snapshot 의 insp_meas·insp_ok 와 이벤트 이력에 넣는다 (화면은 칸 맵·알람에 표시).
 """
@@ -20,6 +27,8 @@ import csv
 import io
 import json
 import os
+import re
+import sqlite3
 import threading
 import time
 from collections import deque
@@ -38,7 +47,80 @@ DEFAULT_STATIC = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(_
 STATIC = {"/": ("index.html", "text/html; charset=utf-8"),
           "/index.html": ("index.html", "text/html; charset=utf-8"),
           "/app.js": ("app.js", "text/javascript; charset=utf-8"),
-          "/style.css": ("style.css", "text/css; charset=utf-8")}
+          "/style.css": ("style.css", "text/css; charset=utf-8"),
+          "/history": ("history.html", "text/html; charset=utf-8"),
+          "/history.html": ("history.html", "text/html; charset=utf-8"),
+          "/history.js": ("history.js", "text/javascript; charset=utf-8")}
+DEFAULT_DB = "~/ws_cobot_pjt/paving_logs/paving.db"   # paving_db_logger 기본 db_path 와 같게
+RUN_PATH = re.compile(r"^/api/runs/(\d+)(/blocks\.csv|/samples\.csv)?$")
+# 이력 화면에 보일 이벤트 종류 (action·link 는 너무 많아서 뺌)
+HIST_KINDS = ("run", "state", "stage", "alarm", "command")
+
+
+class History:
+    """DB 기록 노드가 쓰는 SQLite 를 읽기 전용으로 열어 작업 이력을 돌려준다 (쓰는 쪽과 동시에 열어도 됨)."""
+
+    def __init__(self, path):
+        self.path = os.path.expanduser(path)
+
+    def query(self, sql, args=()):
+        if not os.path.isfile(self.path):
+            raise FileNotFoundError(f"DB 없음: {self.path} (DB 기록 노드 paving_db_logger 가 켜져 있어야 쌓임)")
+        con = sqlite3.connect(f"file:{self.path}?mode=ro", uri=True, timeout=2.0)
+        try:
+            con.row_factory = sqlite3.Row
+            return [dict(r) for r in con.execute(sql, args)]
+        finally:
+            con.close()
+
+    def runs(self):
+        rows = self.query(
+            "SELECT r.id, r.started_at, r.ended_at, r.result, r.plan, r.ok, r.fail, r.skip, r.duration_s, "
+            "(SELECT COUNT(*) FROM alarms a WHERE a.run_id = r.id) AS alarms, "
+            "(SELECT COUNT(*) FROM block_results b WHERE b.run_id = r.id AND b.judge IN ('합격', '통과(작업자)')) AS pass_n, "
+            "(SELECT COUNT(*) FROM block_results b WHERE b.run_id = r.id AND b.judge = '불합격') AS fail_n "
+            "FROM runs r ORDER BY r.id DESC LIMIT 200")
+        for r in rows:
+            r["plan"] = json.loads(r["plan"]) if r["plan"] else None
+        return rows
+
+    def run(self, rid):
+        run = self.query("SELECT * FROM runs WHERE id = ?", (rid,))
+        if not run:
+            return None
+        run = run[0]
+        for k in ("plan", "calib"):
+            run[k] = json.loads(run[k]) if run[k] else None
+        q = ",".join("?" * len(HIST_KINDS))
+        alarms = self.query("SELECT raised_at, cleared_at, code, message, action, stage FROM alarms "
+                            "WHERE run_id = ? ORDER BY id", (rid,))
+        for a in alarms:                       # 예전 기록에 키(refill 등)로 남은 선택을 버튼 글자로
+            a["action"] = P.ACTIONS.get(a["action"], a["action"])
+        return {
+            "run": run,
+            "blocks": self.query("SELECT install_no, state, dz_mm, judge, updated_at FROM block_results "
+                                 "WHERE run_id = ? ORDER BY install_no", (rid,)),
+            "alarms": alarms,
+            "events": self.query(f"SELECT ts, level, kind, message FROM events WHERE run_id = ? "
+                                 f"AND (kind IN ({q}) OR level != 'INFO') AND message != '[작업자] heartbeat' "   # 예전 DB 에 남은 연결 신호 제외
+                                 f"ORDER BY id LIMIT 2000", (rid, *HIST_KINDS)),
+            "samples": self.query("SELECT COUNT(*) AS n, MIN(j3) AS j3_min, MAX(j3) AS j3_max, MAX(ABS(j6)) AS j6_abs_max, "
+                                  "MAX(force_n) AS force_max FROM robot_samples WHERE run_id = ?", (rid,))[0],
+        }
+
+    def csv(self, rid, kind):
+        buf = io.StringIO()
+        w = csv.writer(buf)
+        if kind == "blocks":
+            cols = ["install_no", "state", "dz_mm", "judge", "updated_at"]
+            rows = self.query("SELECT * FROM block_results WHERE run_id = ? ORDER BY install_no", (rid,))
+        else:
+            cols = ["ts", "state", "stage", "j1", "j2", "j3", "j4", "j5", "j6", "force_n", "height_mm"]
+            rows = self.query("SELECT * FROM robot_samples WHERE run_id = ? ORDER BY id", (rid,))
+        w.writerow(cols)
+        for r in rows:
+            w.writerow(["" if r[c] is None else r[c] for c in cols])
+        return "\ufeff" + buf.getvalue()
 
 
 class DashNode(Node):
@@ -47,6 +129,7 @@ class DashNode(Node):
         self.host = str(self.declare_parameter("host", "0.0.0.0").value)
         self.port = int(self.declare_parameter("port", 8000).value)
         self.static_dir = str(self.declare_parameter("static_dir", DEFAULT_STATIC).value)
+        self.history = History(str(self.declare_parameter("db_path", DEFAULT_DB).value))
         self.create_subscription(String, P.STATUS_TOPIC, self.on_status, 10)
         self.create_subscription(String, P.CMD_TOPIC, self.on_cmd, 10)
         self.create_subscription(JointState, P.JOINT_TOPIC, self.on_joint, 10)
@@ -200,7 +283,9 @@ class DashNode(Node):
                     "stock_meas": self.stock_meas if self.stock_meas and self.stock_meas.get("seq", 0) > 0 else None,
                     "stock_ok": now - self.stock_time < P.STOCK_LINK_TIMEOUT,
                     "insp_meas": self.insp_meas if self.insp_meas and self.insp_meas.get("seq", 0) > 0 else None,
-                    "insp_ok": now - self.insp_time < P.INSPECT_LINK_TIMEOUT}
+                    "insp_ok": now - self.insp_time < P.INSPECT_LINK_TIMEOUT,
+                    # 공정별 진행도 % (2026-12-14): HMI 와 같은 계산 (protocol.stage_progress)
+                    "stage_pct": P.stage_progress(self.status, self.insp_meas) if self.status else [0, 0, 0, 0]}
 
     def result_rows(self):
         with self.lock:
@@ -258,6 +343,8 @@ def make_handler(node):
                 name = "paving_result_" + (t or "live").replace(" ", "_").replace(":", "") + ".csv"
                 self.send_body(200, "text/csv; charset=utf-8", "﻿" + buf.getvalue(),
                                {"Content-Disposition": f'attachment; filename="{name}"'})
+            elif path == "/api/runs" or RUN_PATH.match(path):
+                self.send_history(path)
             elif path == "/events":
                 self.send_response(200)
                 self.send_header("Content-Type", "text/event-stream")
@@ -275,6 +362,27 @@ def make_handler(node):
                 self.close_connection = True
             else:
                 self.send_body(404, "text/plain; charset=utf-8", "없음")
+
+        def send_history(self, path):
+            js = "application/json; charset=utf-8"
+            try:
+                if path == "/api/runs":
+                    self.send_body(200, js, json.dumps(node.history.runs(), ensure_ascii=False))
+                    return
+                m = RUN_PATH.match(path)
+                rid, sub = int(m.group(1)), m.group(2)
+                if sub:
+                    kind = "blocks" if "blocks" in sub else "samples"
+                    self.send_body(200, "text/csv; charset=utf-8", node.history.csv(rid, kind),
+                                   {"Content-Disposition": f'attachment; filename="paving_run{rid}_{kind}.csv"'})
+                    return
+                d = node.history.run(rid)
+                if d is None:
+                    self.send_body(404, js, json.dumps({"error": f"{rid}번 시공 기록 없음"}, ensure_ascii=False))
+                else:
+                    self.send_body(200, js, json.dumps(d, ensure_ascii=False))
+            except (OSError, sqlite3.Error) as e:      # DB 없음·잠김 → 화면에 이유를 보여 줌 (작업에는 영향 없음)
+                self.send_body(503, js, json.dumps({"error": str(e)}, ensure_ascii=False))
 
         def do_POST(self):          # 읽기 전용: 명령 경로 없음
             self.send_body(405, "text/plain; charset=utf-8", "읽기 전용 대시보드입니다")
