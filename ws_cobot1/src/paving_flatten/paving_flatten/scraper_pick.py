@@ -67,6 +67,8 @@ def check_start(p):
     """로봇을 움직이기 전에 설정 검사 (거부 사유 또는 None). action:=flatten 은 쓸기 범위, action:=sweep 은 drag_probe 인자도 만든다."""
     if p["mode"] != "flatten" or not p["run_drag"]:
         return None
+    if p["action"] == "roll" and p["tool"] != "roller":
+        return "action:=roll 은 tool:=roller 와 함께"
     if p["action"] == "flatten":   # 인도 전체 길이
         if not (360.0 <= p["flat_end_x"] < p["flat_mid_x"] < p["flat_far_x"] <= 660.0):
             return f"360 ≤ flat_end_x {p['flat_end_x']} < flat_mid_x {p['flat_mid_x']} < flat_far_x {p['flat_far_x']} ≤ 660"
@@ -162,9 +164,8 @@ def main(args=None):
     # 서비스가 발견되기 전에 부르면 요청이 사라져 영원히 기다린다 → 먼저 기다린다
     need = ["movel", "get_current_posx", "set_digital_output", "check_motion",
             "set_current_tcp", "set_current_tool", "get_current_tcp", "get_current_tool",
-            "set_robot_mode", "get_robot_mode"]
-    if p["register_tool_tcp"]:
-        need += ["config_create_tcp", "config_delete_tcp", "config_create_tool", "config_delete_tool"]
+            "set_robot_mode", "get_robot_mode",
+            "config_create_tcp", "config_delete_tcp", "config_create_tool", "config_delete_tool"]   # 선택 실패 시 등록에 씀
     say("INFO", "로봇 컨트롤러 서비스 기다리는 중 (안 뜨면 bringup·dson·도메인 확인)")
     missing = [n for n in need if not getattr(DSR_ROBOT2, "_ros2_" + n).wait_for_service(timeout_sec=10.0)]
     if missing:
@@ -172,12 +173,12 @@ def main(args=None):
         log.finish(f"error: 서비스 없음 {missing}")
         node.destroy_node(); rclpy.shutdown(); return
 
-    def run_node(node_name, args_, suffix):
-        """하위 노드를 이 터미널에서 실행하고 (종료 코드, 새로 생긴 로그 폴더)를 돌려준다."""
+    def run_node(node_name, args_, suffix, fmax=None):
+        """하위 노드를 이 터미널에서 실행하고 (종료 코드, 새로 생긴 로그 폴더)를 돌려준다. fmax: 힘 한계 (기본 force_max_n)."""
         root = os.path.expanduser(p["log_root"])
         t0 = time.time()
         cmd = ["ros2", "run", "paving_flatten", node_name, "--ros-args", *shlex.split(args_),
-               "-p", f"log_root:={root}", "-p", f"force_max_n:={float(p['force_max_n'])}"]   # 힘 한계는 params 한 곳에서   # 하위 노드 로그도 같은 곳에 (다른 PC·폴더에서 실행할 때, 2026-12-13)
+               "-p", f"log_root:={root}", "-p", f"force_max_n:={float(fmax or p['force_max_n'])}"]   # 힘 한계는 params 한 곳에서   # 하위 노드 로그도 같은 곳에 (다른 PC·폴더에서 실행할 때, 2026-12-13)
         say("INFO", f"{node_name} 실행: {' '.join(cmd)}")
         proc = subprocess.Popen(cmd)   # 줄 사이 Enter 는 이 터미널에서 받는다
         try:
@@ -236,26 +237,34 @@ def main(args=None):
         set_digital_output(on, 1)
         wait(p["grip_settle"])
 
-    def select(kind, name):
-        """TCP·툴 무게 선택. 컨트롤러가 수동 모드에서만 받아서 수동 → 선택 → 자동으로 돌린다
-        (가상 로봇 2026-12-12 확인: 자동 모드에서 set_current_tcp/tool 은 success=False)."""
-        setf, getf = (set_tcp, get_tcp) if kind == "tcp" else (set_tool, get_tool)
+    def select(*pairs):
+        """TCP·툴 무게 선택 [(kind, name), ...]. 컨트롤러가 수동 모드에서만 받아서 수동 → 선택 → 자동으로 돌린다
+        (가상 로봇 2026-12-12 확인: 자동 모드에서 set_current_tcp/tool 은 success=False).
+        이미 선택된 것은 건너뛰고, 나머지를 수동 모드 한 번 안에서 바꾼다 (2026-12-14: 전환 1번 ≈ 1.2 s, 실패 지점)."""
+        fn = {"tcp": (set_tcp, get_tcp, "TCP"), "tool": (set_tool, get_tool, "툴 무게")}
+        todo = [(k, n) for k, n in pairs if n and fn[k][1]() != n]
+        if not todo:
+            return
         if set_robot_mode(0) != 0:
             raise RuntimeError("수동 모드 전환 실패")
-        rc_set = setf(name)
-        now = getf()
-        ok = rc_set == 0 and now == name
-        if not ok:
-            say("WARN", f"{kind} 선택: set 결과 {rc_set}, 다시 읽은 이름 {now!r}, 원한 이름 {name!r}")
+        bad = []
+        for k, n in todo:
+            setf, getf, label = fn[k]
+            rc_set = setf(n)
+            now = getf()
+            if rc_set == 0 and now == n:
+                say("INFO", f"{label} → {n!r}")
+            else:
+                say("WARN", f"{label} 선택: set 결과 {rc_set}, 다시 읽은 이름 {now!r}, 원한 이름 {n!r}")
+                bad.append(f"{label} {n!r}")
         if set_robot_mode(1) != 0 or get_robot_mode() != 1:
             raise RuntimeError("자동 모드로 되돌리기 실패 — 펜던트에서 자동 모드 확인")
         wait(p["mode_settle"])   # 자동 모드로 돌린 직후 보낸 movel 은 success 로 돌아와도 실행되지 않았다 (가상 로봇 2026-12-12)
-        if not ok:
-            raise RuntimeError(f"{'TCP' if kind == 'tcp' else '툴 무게'} 선택 실패: {name!r} (펜던트에 이름이 있는지 확인)")
-        say("INFO", f"{'TCP' if kind == 'tcp' else '툴 무게'} → {name!r}")
+        if bad:
+            raise RuntimeError(f"선택 실패: {', '.join(bad)} (컨트롤러에 이름이 있는지 확인)")
 
     def tool(name):
-        select("tool", name)
+        select(("tool", name))
 
     def transit(tx, ty, tz, vel_down, slow_dz=0.0, vel=None):
         """지금 위치 → 수직으로 travel_z (위든 아래든) → 수평 → 수직 내림 (마지막 slow_dz 는 vel_down).
@@ -409,6 +418,9 @@ def main(args=None):
             confirm_start(far=far)
         if action == "surface":
             rc, _ = run_node("surface_probe", p["surface_args"], "s04_surf")
+        elif action == "roll":   # 롤러 측정 (ROLL 시험). 툴·TCP 는 이미 F1_ROLL 로 선택됨 → roller_map 은 등록·선택·되돌리기 안 함
+            rc, _ = run_node("roller_map", p["roll_args"] + " -p register:=false -p select:=false", "s05_roll",
+                             fmax=p["roll_force_max_n"])
         else:
             rc, _ = run_node("drag_probe", p["drag_args"], "s04_drag")
         if far:
@@ -464,17 +476,27 @@ def main(args=None):
         say("INFO", f"등록: TCP {p['tcp_name']!r} {list(p['tcp_pos'])}, 툴 무게 {p['tool_held']!r} {p['tool_held_kg']} kg cog {list(p['tool_held_cog'])}")
 
     def restore(prev):
-        """시작 때 선택으로 되돌림. 실패해도 예외를 내지 않고 기록만 (펜던트에서 확인)."""
-        for kind, name in prev:
-            if not name:
-                continue
+        """시작 때 선택으로 되돌림 (수동 모드 한 번). 실패해도 예외를 내지 않고 기록만 (펜던트에서 확인)."""
+        try:
+            select(*prev)
+        except Exception as e:  # noqa: BLE001
+            say("ERROR", f"되돌리기 실패 ({e}) → 펜던트에서 {prev} 로 선택")
+
+    def select_or_register(*pairs):
+        """F1_ 이름 선택. register_tool_tcp 면 먼저 등록하고, 아니면 선택이 실패할 때만(컨트롤러에 없음) 등록 후 다시 선택."""
+        if p["register_tool_tcp"]:
+            register()
+        else:
             try:
-                if (get_tcp() if kind == "tcp" else get_tool()) == name:   # 이미 선택됨 (184421: 같은 이름 다시 set 이 −1)
-                    say("INFO", f"{kind} 이미 {name!r} → 되돌릴 필요 없음")
-                    continue
-                select(kind, name)
-            except Exception as e:  # noqa: BLE001
-                say("ERROR", f"{kind} 되돌리기 실패 ({e}) → 펜던트에서 {name!r} 로 선택")
+                select(*pairs)
+                say("INFO", "등록 생략: 컨트롤러에 있는 값 사용 (값을 바꿨으면 register_tool_tcp:=true)")
+                return
+            except RuntimeError as e:
+                if "선택 실패" not in str(e):
+                    raise
+                say("WARN", f"{e} → 등록 후 다시 선택")
+                register()
+        select(*pairs)
 
     # ===== 순서 =====
     result = "error"
@@ -484,21 +506,17 @@ def main(args=None):
         say("INFO", f"시작 툴 {t0_!r}, TCP {c0_!r}, 위치 {[round(v, 1) for v in get_current_posx(DR_BASE)[0]]}")
         if p["restore_tool_tcp"]:
             prev = [("tool", t0_), ("tcp", c0_)]
-        if p["register_tool_tcp"]:
-            register()
-        select("tcp", p["tcp_name"])
+        select_or_register(("tcp", p["tcp_name"]), ("tool", p["tool_held"] if mode == "return" else p["tool_empty"]))
         if mode == "return":   # 오류로 스크래퍼를 쥔 채 멈췄을 때 (사용자 지시 2026-12-13). 그리퍼를 열기 전에 먼저 이 경로를 탄다
             if p["interactive"]:
                 input("[scr] 지금 그리퍼가 스크래퍼를 쥐고 있는지 눈으로 확인 후 Enter (아니면 Ctrl+C) ")
             else:
                 say("WARN", "쥐고 있는지 확인 생략 (interactive:=false) → 쥐고 있다고 보고 반납")
-            tool(p["tool_held"])
             held["v"] = True
             recover()
             result = "ok"
             say("INFO", "결과: 반납만 완료 (mode:=return)")
             return
-        tool(p["tool_empty"])
         to_pick_open()
         if mode == "test":
             n = grip_test()

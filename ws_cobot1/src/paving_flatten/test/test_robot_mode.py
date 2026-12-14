@@ -46,3 +46,15 @@ def test_auto_back_fail_raises(monkeypatch):
     monkeypatch.setattr(robot.time, 'sleep', lambda s: None)
     with pytest.raises(robot.ServiceError):
         fake(mode_back=0).set_tcp('F1_V5_TCP')
+
+
+def test_select_both_one_manual_skip_current(monkeypatch):
+    # 2026-12-14: 툴·TCP 를 수동 모드 한 번 안에서, 이미 선택된 것은 건너뜀
+    monkeypatch.setattr(robot.time, 'sleep', lambda s: None)
+    r = fake()
+    cur = {'tool': 'Tool Weight', 'tcp': 'F1_V5_TCP'}
+    r.get_tool, r.get_tcp = (lambda: cur['tool']), (lambda: cur['tcp'])
+    assert r.select('F1_ROLL_W', 'F1_ROLL_TCP') is None
+    assert [n for n, m in r.log if n == 'set_mode'] == ['set_mode', 'set_mode']   # 수동 1번 + 자동 1번
+    r.log.clear()
+    assert r.select('Tool Weight', 'F1_V5_TCP') is None and r.log == []            # 이미 선택됨 → 전환 없음

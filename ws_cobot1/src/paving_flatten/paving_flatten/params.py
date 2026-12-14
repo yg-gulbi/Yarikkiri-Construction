@@ -38,7 +38,7 @@ PARAMS = {
     "tcp_name": "F1_V5_TCP",        # 스크래퍼 V5 날끝, 플랜지 Z 275.3 (실기 정정, tcp_pos). 코드로 등록 (config/flatten.yaml plate)
     "tool_empty": "Tool Weight",    # 스크래퍼 안 쥠 (팀 공용 툴 무게)
     "tool_held": "F1_V5_W",         # 스크래퍼 V5 쥠 = 그리퍼(Tool Weight 1.170 kg, (7.26, 10.82, 41.71)) + V5 0.036 kg → 코드로 등록
-    "register_tool_tcp": True,      # 시작할 때 tcp_name·tool_held 를 아래 값으로 컨트롤러에 등록 (F1_ 이름만, 팀 공용 값은 안 건드림)
+    "register_tool_tcp": False,     # True: 시작할 때 tcp_name·tool_held 를 아래 값으로 등록 (값을 바꿨을 때만). False: 선택만, 컨트롤러에 없으면 그때 등록 (2026-12-14, F1_ 이름만)
     "tcp_pos": [0.0, 0.0, 275.3, 0.0, 0.0, 0.0],      # F1_V5_TCP, 플랜지 기준 mm·deg. 267.3(닫힌 손끝 233.5 + 33.8) → +8: 받침 z +8·시작점 날 낮음 (실기 2026-12-14)
     "tool_held_kg": 1.206,
     "tool_held_cog": [7.043, 10.497, 47.565],          # 합친 무게중심 mm (logs/flatten/20261214_v5_tool_values/combined.log)
@@ -48,7 +48,9 @@ PARAMS = {
     "start_z": 21.2,         # 계획 자갈 윗면(스터드 6.2 + 10) + 5 mm. 실측 윗면은 약 12 → 공중 약 9 mm
     "flat_probe_z": 26.2,    # (flatten) 점 측정(surface_probe) 시작 높이. start_z 21.2 → +5 (사용자 2026-12-14). 측정 뒤 start_z 로 내려 쓸기
     "start_slow_dz": 30.0,   # 시작점 위 이 높이부터 down_vel 로 내려감
-    "action": "sweep",       # sweep | probe | surface (자갈 윗면 높이 재기, surface_probe)
+    "action": "sweep",       # sweep | probe | surface (자갈 윗면 높이 재기, surface_probe) | roll (tool:=roller, roller_map 을 roll_args 로)
+    "roll_args": "-p mode:=air",   # (roll) roller_map 인자. 예 "-p mode:=hold -p force_n:=1.0". 툴·TCP 는 이 노드가 선택해 둠
+    "roll_force_max_n": 20.0,      # (roll) roller_map 힘 한계 N (스크래퍼 force_max_n 30 과 따로)
     "surface_args": '-p xs:="[610.0, 590.0, 545.0, 525.0]"',
     "flat_xs": [640.0, 630.0, 620.0, 610.0, 600.0, 590.0, 580.0, 570.0, 560.0, 550.0, 540.0, 530.0, 520.0, 510.0, 500.0, 490.0, 480.0, 470.0, 460.0, 450.0, 440.0, 430.0, 420.0, 410.0, 400.0, 390.0, 380.0, 370.0],   # (flatten) 윗면 재는 x, 10 mm 간격 28점. V5 IK: 옛 Fx 계단 구간의 q3 53.6~57.9° 가 x 643~660 으로 옮겨짐 → 650 뺌, 560·570 다시 넣음 (logs/flatten/20261214_v5_ik/run.log, 계단 원인은 가설)
     "flat_far_x": 654.0,     # (flatten) 쓸기 시작 x. 실제 먼 벽 ≈ 659.4. V5 날 반두께 (날끝 위 17~20 mm, 벽 윗면 높이) ≈ 4.5~4.8 → 틈 약 0.6~0.9. 사용자 2026-12-14 "양쪽 끝을 더 잘 가게" 652 → 654

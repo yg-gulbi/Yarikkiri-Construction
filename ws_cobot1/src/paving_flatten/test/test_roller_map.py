@@ -169,9 +169,18 @@ from paving_flatten.core import tool_tcp_problem  # noqa: E402
 class RegRobot(FakeRobot):
     """등록·선택 호출을 기록. fail=True 면 등록 실패."""
 
-    def __init__(self, fail=False, **kw):
+    def __init__(self, fail=False, known=(), **kw):
         super().__init__(**kw)
         self.fail, self.sel = fail, ['Sk Weight', 'FLAT PLATE']
+        self.known = {'Sk Weight', 'FLAT PLATE', *known}   # 컨트롤러에 이미 있는 이름
+
+    def select(self, tool_name=None, tcp_name=None):
+        self.calls.append(('select', tool_name, tcp_name))
+        bad = [n for n in (tool_name, tcp_name) if n and n not in self.known]
+        if bad:
+            return f'선택 실패: {bad}'
+        self.sel = [tool_name or self.sel[0], tcp_name or self.sel[1]]
+        return None
 
     def get_tool(self):
         return self.sel[0]
@@ -183,6 +192,7 @@ class RegRobot(FakeRobot):
         self.calls.append(('register', tool and tool['name'], tcp and tcp['name']))
         if self.fail:
             return '툴 등록 실패'
+        self.known |= {tool['name'] if tool else None, tcp['name'] if tcp else None}
         self.sel = [tool['name'] if tool else self.sel[0], tcp['name'] if tcp else self.sel[1]]
         return None
 
@@ -228,6 +238,28 @@ def test_register_fail_stops_before_motion():
     r = RegRobot(fail=True)
     res, _ = rm.run(r, FakeLog(), cfg(**SPEC), 'roll', say=lambda m: None)
     assert res.startswith('error') and '등록 실패' in res and 'comp_on' not in r.calls and r.sel == ['Sk Weight', 'FLAT PLATE']
+
+
+def test_known_names_select_only():
+    # 2026-12-14: 컨트롤러에 이미 있으면 등록하지 않고 선택만 (모드 전환 줄이기)
+    r = RegRobot(known=('F1_ROLLER_W', 'F1_ROLLER'))
+    res, _ = rm.run(r, FakeLog(), cfg(**SPEC), 'air', say=lambda m: None)
+    assert res == 'ok' and not any(c[0] == 'register' for c in r.calls if isinstance(c, tuple))
+    assert r.sel == ['Sk Weight', 'FLAT PLATE']
+
+
+def test_register_flag_forces_register():
+    r = RegRobot(known=('F1_ROLLER_W', 'F1_ROLLER'))
+    res, _ = rm.run(r, FakeLog(), cfg(register=True, **SPEC), 'air', say=lambda m: None)
+    assert res == 'ok' and ('register', 'F1_ROLLER_W', 'F1_ROLLER') in r.calls
+
+
+def test_select_false_only_checks():
+    # scraper_pick action:=roll 이 이미 선택해 둔 경우: 선택·등록·되돌리기 없음
+    r = RegRobot(known=('F1_ROLLER_W', 'F1_ROLLER'))
+    r.sel = ['F1_ROLLER_W', 'F1_ROLLER']
+    res, _ = rm.run(r, FakeLog(), cfg(select=False, **SPEC), 'air', say=lambda m: None)
+    assert res == 'ok' and not [c for c in r.calls if isinstance(c, tuple)] and r.sel == ['F1_ROLLER_W', 'F1_ROLLER']
 
 
 # ---------- 로그에 관절 각도·B 힘 (2026-12-14) ----------

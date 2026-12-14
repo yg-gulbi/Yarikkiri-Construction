@@ -238,13 +238,16 @@ def run(r, log, c, mode, say=print):
         if missing:
             raise RuntimeError(f'서비스 없음: {missing}')
         tool, tcp = spec_from(c)
-        if tool or tcp:   # 값을 준 경우만 코드로 등록·선택. 끝나면 원래 선택으로 되돌린다
+        if c.get('select', True) and (tool or tcp):   # 선택(필요하면 등록)하고 끝나면 원래 선택으로 되돌린다. scraper_pick 이 부를 땐 select:=false
             prev = (r.get_tool(), r.get_tcp())
-            bad = r.register_tool_tcp(tool, tcp)
-            if bad:
-                raise RuntimeError(bad)
+            bad = 'register' if c.get('register', False) else r.select(c['tool_name'], c['tcp_name'])
+            if bad:   # register:=true 이거나 컨트롤러에 이름이 없으면 등록 (값을 바꿨을 때만 register:=true)
+                bad = r.register_tool_tcp(tool, tcp)
+                if bad:
+                    raise RuntimeError(bad)
+                say(f'[roll] 등록: 툴 {tool}, TCP {tcp}')
             s.restore = prev
-            say(f'[roll] 등록·선택: 툴 {tool}, TCP {tcp} (이전 선택 {prev})')
+            say(f'[roll] 선택: 툴 {c["tool_name"]!r}, TCP {c["tcp_name"]!r} (이전 선택 {prev})')
         bad = r.check_tool_tcp(c['tool_name'], c['tcp_name'])
         if bad:
             raise RuntimeError(bad)
@@ -347,8 +350,8 @@ def run(r, log, c, mode, say=print):
                 pass
         prev = getattr(s, 'restore', None)
         if prev and None not in prev:   # 코드로 바꾼 툴·TCP 선택을 실행 전으로 되돌림 (공용 로봇)
-            try:   # 수동→선택→자동 (robot.manual). 자동으로 못 돌리면 예외 → 기록만
-                ok = r.set_tool(prev[0]) and r.set_tcp(prev[1])
+            try:   # 수동 한 번 → 둘 다 선택 → 자동 (robot.select). 자동으로 못 돌리면 예외 → 기록만
+                ok = r.select(prev[0], prev[1]) is None
             except Exception as e:  # noqa: BLE001
                 ok = False
                 say(f'[roll] 되돌리기 오류: {e}')
@@ -401,7 +404,10 @@ def main(args=None):
         # 툴 무게·TCP 코드 등록 (2026-12-14): 주면 tool_name·tcp_name(F1_ 로 시작)으로 등록·선택, 끝나면 원래 선택으로 되돌림.
         # 무게 = 플랜지 아래 전체(RG2 + 롤러) kg, cog = 플랜지 기준 mm, tcp_pos = 플랜지 기준 [x, y, z mm, rx, ry, rz deg]
         tool_weight_kg=float(p('tool_weight_kg', P['roller_tool_kg'])), tool_cog_mm=[float(v) for v in p('tool_cog_mm', P['roller_tool_cog'])],
-        tool_inertia=[float(v) for v in p('tool_inertia', [0.0] * 6)], tcp_pos=tcp_pos if len(tcp_pos) == 6 else [])
+        tool_inertia=[float(v) for v in p('tool_inertia', [0.0] * 6)], tcp_pos=tcp_pos if len(tcp_pos) == 6 else [],
+        # 2026-12-14: 등록은 값을 바꿨을 때만(register:=true). 아니면 선택만, 컨트롤러에 없으면 그때 등록.
+        # select:=false 면 선택·되돌리기도 안 함 (scraper_pick action:=roll 이 이미 선택해 둠), 지금 선택 이름만 확인
+        register=bool(p('register', False)), select=bool(p('select', True)))
     log_root = os.path.expanduser(p('log_root', '~/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten'))
     cfg = core.load_config(p('config', '') or None)
     tid = {'air': 'EXP-F06-ROLL-1a', 'hold': 'EXP-F06-ROLL-1b', 'air_roll': 'EXP-F06-ROLL-1c',

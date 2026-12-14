@@ -88,3 +88,10 @@ def test_probe_xs_always_has_both_ends():
     p = {**PARAMS, 'mode': 'flatten', 'action': 'flatten', 'run_drag': True}
     assert check_start(p) is None and p['flat_xs'][0] == 654.0 and p['flat_xs'][-1] == 361.0
     assert len(probe_xs({**PARAMS, 'flat_xs': [654.0, 500.0]})) == 3   # 이미 있는 끝은 중복 안 됨
+
+
+def test_roll_needs_roller():
+    from paving_flatten.scraper_pick import check_start
+    p = dict(PARAMS, mode='flatten', run_drag=True, action='roll', tool='scraper')
+    assert 'roller' in check_start(p)
+    assert check_start(dict(p, tool='roller')) is None

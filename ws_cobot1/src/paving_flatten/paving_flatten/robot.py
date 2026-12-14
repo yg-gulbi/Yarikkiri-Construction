@@ -120,6 +120,17 @@ class RealRobot:
     def set_tcp(self, name):
         return self.manual(lambda: self._set('set_tcp', SetCurrentTcp, name))
 
+    def select(self, tool_name=None, tcp_name=None):
+        """툴 무게·TCP 선택을 수동 모드 한 번 안에서. 이미 선택된 것은 건너뜀 (모두 선택돼 있으면 모드 전환 없음). 문제 없으면 None."""
+        todo = [(k, n) for k, n in (('tool', tool_name), ('tcp', tcp_name))
+                if n and (self.get_tool() if k == 'tool' else self.get_tcp()) != n]
+        if not todo:
+            return None
+        def job():
+            bad = [n for k, n in todo if not self._set(f'set_{k}', SetCurrentTool if k == 'tool' else SetCurrentTcp, n)]
+            return f'선택 실패: {bad}' if bad else None
+        return self.manual(job)
+
     def manual(self, fn, settle=1.0):
         """수동 모드(0)로 바꿔 fn() 을 하고 자동 모드(1)로 되돌린 뒤 settle 초 기다린다 (바로 move_line 하면 무시됨, params mode_settle).
         자동으로 못 돌리면 ServiceError."""
