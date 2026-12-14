@@ -439,6 +439,9 @@ def main(args=None):
             if not name:
                 continue
             try:
+                if (get_tcp() if kind == "tcp" else get_tool()) == name:   # 이미 선택됨 (184421: 같은 이름 다시 set 이 −1)
+                    say("INFO", f"{kind} 이미 {name!r} → 되돌릴 필요 없음")
+                    continue
                 select(kind, name)
             except Exception as e:  # noqa: BLE001
                 say("ERROR", f"{kind} 되돌리기 실패 ({e}) → 펜던트에서 {name!r} 로 선택")
@@ -500,6 +503,10 @@ def main(args=None):
     except Exception as e:
         result = f"error: {e}"
         say("ERROR", f"결과: 정지 ({e})")
+        try:   # 멈춘 위치 기록 (184421: 거부된 내림이 어디서 멈췄는지 알 수 없었음)
+            say("INFO", f"멈춘 위치 {[round(v, 2) for v in get_current_posx(DR_BASE)[0]]}, 움직임 {check_motion()}")
+        except Exception as e2:  # noqa: BLE001
+            say("WARN", f"멈춘 위치 읽기 실패 ({e2})")
     finally:
         if prev and rclpy.ok():
             restore(prev)
