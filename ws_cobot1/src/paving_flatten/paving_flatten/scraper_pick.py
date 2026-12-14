@@ -80,6 +80,18 @@ def check_start(p):
     return None
 
 
+def apply_tool(p):
+    """tool:=roller 면 집는 위치·TCP·툴 무게를 roller_* 값으로 바꾼다 (자세 pick_a/b/c 는 같음: 둘 다 손가락 Y 닫힘). 오류 사유 또는 None."""
+    if p["tool"] == "scraper":
+        return None
+    if p["tool"] != "roller":
+        return f"tool 은 scraper | roller: {p['tool']!r}"
+    p.update(pick_x=p["roller_pick_x"], pick_y=p["roller_pick_y"], pick_z=p["roller_pick_z"],
+             tcp_name=p["roller_tcp_name"], tcp_pos=p["roller_tcp_pos"],
+             tool_held=p["roller_tool_name"], tool_held_kg=p["roller_tool_kg"], tool_held_cog=p["roller_tool_cog"])
+    return None
+
+
 def register_tool_tcp(p, api):
     """F1_ 이름 TCP·툴 무게를 컨트롤러에 등록. api: add_tcp·del_tcp·add_tool·del_tool (DSR_ROBOT2, 0 = 성공).
     같은 이름이 이미 있어 만들기가 실패하면 지우고 다시 만든다. 문제 없으면 None, 아니면 사유."""
@@ -106,7 +118,7 @@ def main(args=None):
     DR_init.__dsr__node = node
     p = {k: node.declare_parameter(k, v).value for k, v in PARAMS.items()}
     mode = p["mode"]
-    err = check_start(p)
+    err = apply_tool(p) or check_start(p)
     if err:   # 로봇을 움직이기 전에 거부
         print(f"[scr] 거부: {err}")
         rclpy.shutdown()
