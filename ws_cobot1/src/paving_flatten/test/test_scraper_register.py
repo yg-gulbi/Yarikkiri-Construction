@@ -1,0 +1,67 @@
+"""scraper_pick.register_tool_tcp: F1_ 이름 TCP·툴 무게 등록 (2026-12-14, 스크래퍼 V5)."""
+from paving_flatten.params import PARAMS
+from paving_flatten.scraper_pick import register_tool_tcp
+
+
+class FakeApi(dict):
+    """add_* 는 이름이 이미 있으면 -1, del_* 는 지움. calls 에 순서 기록."""
+
+    def __init__(self, existing=(), fail=()):
+        super().__init__()
+        self.have, self.fail, self.calls = set(existing), set(fail), []
+        self.store = {}
+        for kind in ('tcp', 'tool'):
+            self[f'add_{kind}'] = self._add(kind)
+            self[f'del_{kind}'] = self._del(kind)
+
+    def _add(self, kind):
+        def f(name, *vals):
+            self.calls.append(('add', kind, name))
+            if name in self.have or name in self.fail:
+                return -1
+            self.have.add(name)
+            self.store[name] = vals
+            return 0
+        return f
+
+    def _del(self, kind):
+        def f(name):
+            self.calls.append(('del', kind, name))
+            self.have.discard(name)
+            return 0
+        return f
+
+
+def test_params_register_v5_values():
+    p = dict(PARAMS)
+    api = FakeApi()
+    assert register_tool_tcp(p, api) is None
+    assert api.store['F1_V5_TCP'] == ([0.0, 0.0, 267.3, 0.0, 0.0, 0.0],)
+    w, cog, inertia = api.store['F1_V5_W']
+    assert w == 1.206 and cog == [7.043, 10.497, 47.326] and inertia == [0.0] * 6
+    assert [c[0] for c in api.calls] == ['add', 'add']
+
+
+def test_existing_name_is_deleted_and_recreated():
+    api = FakeApi(existing={'F1_V5_TCP', 'F1_V5_W'})
+    assert register_tool_tcp(dict(PARAMS), api) is None
+    assert api.calls == [('add', 'tcp', 'F1_V5_TCP'), ('del', 'tcp', 'F1_V5_TCP'), ('add', 'tcp', 'F1_V5_TCP'),
+                         ('add', 'tool', 'F1_V5_W'), ('del', 'tool', 'F1_V5_W'), ('add', 'tool', 'F1_V5_W')]
+
+
+def test_add_failure_returns_reason():
+    api = FakeApi(fail={'F1_V5_W'})
+    err = register_tool_tcp(dict(PARAMS), api)
+    assert err and 'F1_V5_W' in err
+
+
+def test_team_names_refused_before_any_call():
+    for key, name in (('tcp_name', 'GripperDA_v1'), ('tool_held', 'Tool Weight')):
+        api = FakeApi()
+        err = register_tool_tcp({**PARAMS, key: name}, api)
+        assert err and 'F1_' in err and api.calls == []
+
+
+def test_bad_values_refused():
+    assert register_tool_tcp({**PARAMS, 'tool_held_kg': 0.0}, FakeApi())
+    assert register_tool_tcp({**PARAMS, 'tcp_pos': [0.0, 0.0, 267.3]}, FakeApi())

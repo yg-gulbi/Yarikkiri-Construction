@@ -27,7 +27,13 @@ PARAMS = {
     "repeat": 3,             # (test) 집기 → 들어 올림 → 내려놓기 반복 횟수
     "tcp_name": "F1_V5_TCP",        # 스크래퍼 V5 날끝, 플랜지 Z 267.3 (실측 닫힌 손끝 233.5 − 1.21 + 35). 코드로 등록 (config/flatten.yaml plate)
     "tool_empty": "Tool Weight",    # 스크래퍼 안 쥠 (팀 공용 툴 무게)
-    "tool_held": "Tool Weight",     # 스크래퍼 쥠. V5 36 g 은 그리퍼 값(Tool Weight 질량·무게중심) 받은 뒤 합쳐 F1_ 로 등록 예정 — 그 전까지 빈 그리퍼 값
+    "tool_held": "F1_V5_W",         # 스크래퍼 V5 쥠 = 그리퍼(Tool Weight 1.170 kg, (7.26, 10.82, 41.71)) + V5 0.036 kg → 코드로 등록
+    "register_tool_tcp": True,      # 시작할 때 tcp_name·tool_held 를 아래 값으로 컨트롤러에 등록 (F1_ 이름만, 팀 공용 값은 안 건드림)
+    "tcp_pos": [0.0, 0.0, 267.3, 0.0, 0.0, 0.0],      # F1_V5_TCP, 플랜지 기준 mm·deg
+    "tool_held_kg": 1.206,
+    "tool_held_cog": [7.043, 10.497, 47.326],          # 합친 무게중심 mm (logs/flatten/20261214_v5_tool_values/combined.log)
+    "tool_held_inertia": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+    "restore_tool_tcp": True,       # 끝날 때(정상·오류·Ctrl+C) 시작 때의 툴 무게·TCP 선택으로 되돌림
     "start_x": 620.0, "start_y": -121.5,   # 평탄화 시작점. 맵 가운데 −118.9 에서 날 +Y 면이 왼쪽 블록에 닿아 −2.6 (실기 2026-12-12). x 659 위로는 z 37 까지만 가능해 수직 접근 불가
     "start_z": 21.2,         # 계획 자갈 윗면(스터드 6.2 + 10) + 5 mm. 실측 윗면은 약 12 → 공중 약 9 mm
     "start_slow_dz": 30.0,   # 시작점 위 이 높이부터 down_vel 로 내려감
