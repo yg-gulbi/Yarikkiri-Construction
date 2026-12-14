@@ -6,11 +6,12 @@ ros2 run paving_flatten scraper_pick --ros-args -p <이름>:=<값> 으로 바꾼
 
 PARAMS = {
     "mode": "flatten",       # flatten | test | return (쥐고 있는 스크래퍼를 지금 위치에서 반납만)
-    "pick_x": 504.96, "pick_y": -226.99, "pick_z": 7.50,     # 지금 스크래퍼(FLAT PLATE) 실기 티칭값 (2026-12-12), 지금 받침 위치
-                             # V5 로 바꿀 때: 작업맵 main 93def59 tool_docks.scraper (505, −222, 7.5) — 받침을 맵대로 놓은 뒤
+    "pick_x": 582.0, "pick_y": -222.0, "pick_z": 7.50,       # 스크래퍼 V5 받침 V1 (작업맵 X480 정정본 tool_docks.scraper, main f1aef7d, 2026-12-14).
+                             # pick_z 7.5 = 받침 밑면 z 0 가정에서 꽂힌 날끝 높이. 실물 받침 위치·BASE z 미측정 → 티칭으로 확인
+                             # 옛 테이프 스크래퍼(FLAT PLATE) 티칭값: 504.96, −226.99, 7.50 (2026-12-12)
     "roller_pick_x": 405.0, "roller_pick_y": -203.0, "roller_pick_z": 8.0,   # 롤러 V6 받침 (tool_docks.roller: 바퀴 바닥 z 8). 롤러 자동 집기 코드 전 — 티칭 기준값
     "roller_clear_z": 50.0,  # 롤러를 들고 옆으로 옮기기 전 바퀴 바닥이 넘어야 할 z (받침 높이 42 + 8)
-    "pick_a": 171.80, "pick_b": 179.02, "pick_c": 172.32,
+    "pick_a": 171.80, "pick_b": 179.02, "pick_c": 172.32,   # 옛 FLAT PLATE 티칭 자세. V5 는 홈(손가락 닫힘)이 Y 방향 → 실기에서 rz 재티칭 필요
     "approach_dz": 70.0,     # 접근 높이 = pick_z + approach_dz (77.5 ≤ travel_z). 여기서부터 수직으로 천천히 내려감
     "lift_dz": 70.0,         # 집은 뒤 들어 올리는 높이 (pick_z 기준, travel_z 보다 높으면 시작점 쪽에서 특이점)
     "travel_z": 80.0,        # 수평 이동 높이. 날 453.5 mm 를 든 채로는 높이 올리면 팔이 다 펴져 특이점에 걸린다
@@ -24,9 +25,9 @@ PARAMS = {
     "close_do": 1,           # 다무는 디지털 출력 번호 (DO1)
     "open_do": 3,            # 벌리는 디지털 출력 번호 (DO3: TP 에 설정한 벌림 폭)
     "repeat": 3,             # (test) 집기 → 들어 올림 → 내려놓기 반복 횟수
-    "tcp_name": "FLAT PLATE",
+    "tcp_name": "F1_V5_TCP",        # 스크래퍼 V5 날끝, 플랜지 Z 267.4 (RG2 폭 19.6 손끝 232.36 + 35). 코드로 등록 (config/flatten.yaml plate)
     "tool_empty": "Tool Weight",    # 스크래퍼 안 쥠 (팀 공용 툴 무게)
-    "tool_held": "Sk Weight",       # 스크래퍼 쥠
+    "tool_held": "Tool Weight",     # 스크래퍼 쥠. V5 36 g 은 그리퍼 값(Tool Weight 질량·무게중심) 받은 뒤 합쳐 F1_ 로 등록 예정 — 그 전까지 빈 그리퍼 값
     "start_x": 620.0, "start_y": -121.5,   # 평탄화 시작점. 맵 가운데 −118.9 에서 날 +Y 면이 왼쪽 블록에 닿아 −2.6 (실기 2026-12-12). x 659 위로는 z 37 까지만 가능해 수직 접근 불가
     "start_z": 21.2,         # 계획 자갈 윗면(스터드 6.2 + 10) + 5 mm. 실측 윗면은 약 12 → 공중 약 9 mm
     "start_slow_dz": 30.0,   # 시작점 위 이 높이부터 down_vel 로 내려감
