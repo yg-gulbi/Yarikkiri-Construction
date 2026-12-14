@@ -31,17 +31,28 @@ function show(id){
    <div class="kv"><span>시작</span><b>${dt(r.started_at)}</b><span>끝</span><b>${dt(r.ended_at)}</b>
     <span>걸린 시간</span><b>${dur(r.duration_s)}</b><span>계획</span><b>${esc(plan(r.plan))}</b>
     <span>기준 보정</span><b>${r.calib?`바닥 Z ${r.calib.floor_z} mm · 블록 두께 ${r.calib.block_t} mm`:"-"}</b>
-    <span>로봇 데이터</span><b>${s.n||0}개 · J3 ${f(s.j3_min)}~${f(s.j3_max)}° · |J6| 최대 ${f(s.j6_abs_max)}° · 힘 최대 ${f(s.force_max)} N</b></div>
+    <span>로봇 데이터</span><b>${s.n||0}개 · J3 ${f(s.j3_min)}~${f(s.j3_max)}° · |J6| 최대 ${f(s.j6_abs_max)}° · 접촉 힘 최대 ${f(s.force_max)} N${s.force_rel_max!=null?` · 툴 힘 최대 ${f(s.force_rel_max)} N · 관절 외력 최대 ${f(s.tq_max)} Nm`:""}</b></div>
    <p><a class="btn" href="/api/runs/${r.id}/blocks.csv" download>칸별 결과 CSV</a> <a class="btn" href="/api/runs/${r.id}/samples.csv" download>로봇 데이터 CSV</a></p>
    <h2>칸별 결과</h2><table><thead><tr><th>칸</th><th>설치</th><th>단차 dz (mm)</th><th>판정</th><th>시각</th></tr></thead><tbody>
    ${d.blocks.map(b=>`<tr><td>${b.install_no??"-"}</td><td>${esc(b.state)}</td><td>${b.dz_mm==null?"-":(+b.dz_mm).toFixed(2)}</td>
     <td class="${b.judge=="불합격"?"ERROR":b.judge=="합격"?"":"WARN"}">${esc(b.judge||"-")}</td><td>${dt(b.updated_at).slice(11)}</td></tr>`).join("")||`<tr><td colspan="5">없음</td></tr>`}</tbody></table>
+   ${cycleHtml(d.cycles||[])}
    <h2 style="margin-top:12px">알람과 작업자 선택</h2><table><thead><tr><th>발생</th><th>단계</th><th>코드</th><th>내용</th><th>선택</th><th>해제</th></tr></thead><tbody>
    ${d.alarms.map(a=>`<tr><td>${dt(a.raised_at).slice(11)}</td><td>${esc(a.stage)}</td><td class="ERROR">${esc(a.code)}</td>
     <td style="text-align:left">${esc(a.message)}</td><td>${esc(a.action||"-")}</td><td>${dt(a.cleared_at).slice(11)}</td></tr>`).join("")||`<tr><td colspan="6">알람 없음</td></tr>`}</tbody></table>
    <h2 style="margin-top:12px">주요 이벤트 (${d.events.length})</h2>
    <div id="events" style="max-height:320px">${d.events.map(e=>`<div class="${e.level}">${dt(e.ts).slice(11)} ${esc(e.message)}</div>`).join("")}</div>`;
  }).catch(e=>{$("detail").innerHTML=`<h2>시공 #${id}</h2><p class="hint">불러오기 실패: ${esc(e)}</p>`;});
+}
+
+// 걸린 시간 (2026-12-14, 성능 지표): 단계별 시간과 칸별 설치 시간 평균·최소·최대
+function cycleHtml(cy){
+ if(!cy.length)return "";
+ const st=cy.filter(c=>c.kind=="stage"), cell=cy.filter(c=>c.kind=="cell"&&c.duration_s!=null), t=v=>v==null?"진행 중":dur(v);
+ const ds=cell.map(c=>c.duration_s), avg=ds.length?ds.reduce((a,b)=>a+b,0)/ds.length:null;
+ return `<h2 style="margin-top:12px">걸린 시간</h2><table><thead><tr><th>단계</th><th>시작</th><th>걸린 시간</th></tr></thead><tbody>
+  ${st.map(c=>`<tr><td>${esc(c.name)}</td><td>${dt(c.started_at).slice(11)}</td><td>${t(c.duration_s)}</td></tr>`).join("")}</tbody></table>
+  ${ds.length?`<p class="hint">블록 설치 ${ds.length}칸 · 칸당 평균 ${avg.toFixed(1)} s · 최소 ${Math.min(...ds).toFixed(1)} s · 최대 ${Math.max(...ds).toFixed(1)} s</p>`:""}`;
 }
 
 $("reload").onclick=e=>{e.preventDefault();loadRuns();if(cur!=null)show(cur);};

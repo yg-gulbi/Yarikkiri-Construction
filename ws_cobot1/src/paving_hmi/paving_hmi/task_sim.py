@@ -60,7 +60,8 @@ class PavingTaskSim(Node):
         self.create_subscription(String, P.CMD_TOPIC, self.on_cmd, 10)
 
         self.dt = 0.1
-        self.calib = None
+        # 2026-12-14: HMI 에서 [기준 측정]을 없앴으므로 실제 작업 노드(jhk)처럼 고정값으로 시작 ([calibrate] 명령은 그대로 받음)
+        self.calib = {"floor_z": -45.42, "block_t": 12.0}
         self.plan = None
         self.plan_result = None
         self.state = P.IDLE

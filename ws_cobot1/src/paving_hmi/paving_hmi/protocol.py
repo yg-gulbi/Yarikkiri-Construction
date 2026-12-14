@@ -38,6 +38,10 @@ HMI 는 화면만 담당하고, 실제 로봇 노드든 가상 검증 노드(tas
 """
 
 CMD_TOPIC = "/paving/cmd"
+# 기록용 (2026-12-14, DB 성능 지표). HMI → DB 기록 노드. std_msgs/String JSON
+MONITOR_TOPIC = "/paving/robot_monitor"   # 10 Hz: {"force_vec": [Fx,Fy,Fz], "force": 크기, "force_rel": 기준값 뺀 크기,
+                                          #  "ext_torque": [6], "jts": [6], "tcp": [x,y,z,rx,ry,rz], "robot_state": 번호}
+HMI_LOG_TOPIC = "/paving/hmi_log"         # HMI 로그 한 줄마다: {"level", "text", "user"}
 STATUS_TOPIC = "/paving/status"
 JOINT_TOPIC = "/dsr01/joint_states"
 STOCK_REQ_TOPIC = "/paving/stock_request"   # 관제 → 재고 측정 노드(paving_stock): {"need": N}

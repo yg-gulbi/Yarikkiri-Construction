@@ -22,7 +22,8 @@ import math
 import time
 
 try:
-    from dsr_msgs2.srv import GetExternalTorque, GetRobotState, GetToolForce, MoveStop, SetRobotControl
+    from dsr_msgs2.srv import (GetCurrentPosx, GetExternalTorque, GetJointTorque, GetRobotState, GetToolForce,
+                               MoveStop, SetRobotControl)
     HAVE_DSR = True
 except ImportError:          # 두산 패키지가 없는 PC 에서도 UI 는 뜨게
     HAVE_DSR = False
@@ -65,6 +66,9 @@ class Guard:
         self.torque_stop = DEFAULT_TORQUE_STOP
         self.force = self.torque = None
         self.force_vec, self.t_force = None, 0.0   # 툴 힘 [Fx, Fy, Fz] 원래 값과 받은 시각 (HMI 힘 그래프용, 2026-12-14)
+        # 기록용 (2026-12-14, DB 성능 지표): 관절별 외력 [Nm], 관절 토크 센서 JTS [Nm], TCP 위치 [mm, °] (BASE)
+        self.ext_torque = self.jts = self.tcp = None
+        self._t_extra = 0.0
         self.torque_joint = -1
         self.state = None
         self.t_data = 0.0
@@ -86,6 +90,11 @@ class Guard:
             "force": (c(GetToolForce, prefix + "aux_control/get_tool_force"), lambda: GetToolForce.Request(ref=0)),
             "torque": (c(GetExternalTorque, prefix + "aux_control/get_external_torque"), GetExternalTorque.Request),
             "state": (c(GetRobotState, prefix + "system/get_robot_state"), GetRobotState.Request),
+        }
+        # 기록용으로만 읽는 값 (10 Hz, 안전 판단에는 안 씀). 정지·판단 로직은 그대로
+        self.cli_extra = {
+            "jts": (c(GetJointTorque, prefix + "aux_control/get_joint_torque"), GetJointTorque.Request),
+            "posx": (c(GetCurrentPosx, prefix + "aux_control/get_current_posx"), lambda: GetCurrentPosx.Request(ref=0)),
         }
         self.cli_stop = c(MoveStop, prefix + "motion/move_stop")
         self.cli_ctrl = c(SetRobotControl, prefix + "system/set_robot_control")
@@ -109,7 +118,11 @@ class Guard:
         """주기적으로 부른다. 앞의 요청이 끝난 서비스만 다시 요청 (막히지 않음)."""
         if not self.available:
             return
-        for key, (cli, req) in self.cli.items():
+        items = list(self.cli.items())
+        if time.time() - self._t_extra >= 0.1:               # 기록용 값은 10 Hz 로만 (컨트롤러 부담)
+            self._t_extra = time.time()
+            items += list(self.cli_extra.items())
+        for key, (cli, req) in items:
             if self._busy.get(key) or not cli.service_is_ready():
                 continue
             self._busy[key] = True
@@ -123,6 +136,9 @@ class Guard:
             return
         if r is None or not r.success:
             return
+        if key in ("jts", "posx"):              # 기록용 값은 연결 판단·안전 판단에 안 씀
+            self._on_extra(key, r)
+            return
         self.t_data = time.time()
         if key == "force":
             f = r.tool_force
@@ -132,6 +148,7 @@ class Guard:
             t = [abs(x) for x in r.ext_torque]
             self.torque_joint = max(range(6), key=lambda i: t[i])
             self.torque = t[self.torque_joint] + self.test_torque
+            self.ext_torque = [float(x) for x in r.ext_torque]
         else:
             prev, self.state = self.state, r.robot_state
             if self.state in FAULT_STATES and prev not in FAULT_STATES:
@@ -139,6 +156,12 @@ class Guard:
             elif prev in FAULT_STATES and self.state not in FAULT_STATES:
                 self.events.append(("fault_clear", self.state_text()))
         self.check()
+
+    def _on_extra(self, key, r):
+        if key == "jts":
+            self.jts = [float(x) for x in r.jts]
+        elif r.task_pos_info:
+            self.tcp = [float(x) for x in r.task_pos_info[0].data[:6]]
 
     def on_joint(self, deg, t=None):
         """관절 각도 [°] 를 받을 때마다 부른다 (HMI 의 joint_states 콜백)."""

@@ -104,9 +104,32 @@ class History:
             "events": self.query(f"SELECT ts, level, kind, message FROM events WHERE run_id = ? "
                                  f"AND (kind IN ({q}) OR level != 'INFO') AND message != '[작업자] heartbeat' "   # 예전 DB 에 남은 연결 신호 제외
                                  f"ORDER BY id LIMIT 2000", (rid, *HIST_KINDS)),
-            "samples": self.query("SELECT COUNT(*) AS n, MIN(j3) AS j3_min, MAX(j3) AS j3_max, MAX(ABS(j6)) AS j6_abs_max, "
-                                  "MAX(force_n) AS force_max FROM robot_samples WHERE run_id = ?", (rid,))[0],
+            "samples": self.query(
+                "SELECT COUNT(*) AS n, MIN(j3) AS j3_min, MAX(j3) AS j3_max, MAX(ABS(j6)) AS j6_abs_max, "
+                "MAX(force_n) AS force_max" + self._opt_cols(
+                    ", MAX(force_rel) AS force_rel_max, "
+                    "MAX(MAX(ABS(tq1)), MAX(ABS(tq2)), MAX(ABS(tq3)), MAX(ABS(tq4)), MAX(ABS(tq5)), MAX(ABS(tq6))) AS tq_max")
+                + " FROM robot_samples WHERE run_id = ?", (rid,))[0],
+            # 걸린 시간 (2026-12-14): 단계별·칸별. 예전 DB 에는 표가 없을 수 있음
+            "cycles": self._cycles(rid),
         }
+
+    def _has(self, sql):
+        try:
+            self.query(sql)
+            return True
+        except sqlite3.Error:
+            return False
+
+    def _opt_cols(self, extra):
+        """robot_samples 에 2026-12-14 칸이 있으면 extra 를 붙임 (예전 DB 호환)."""
+        return extra if self._has("SELECT force_rel, tq1 FROM robot_samples LIMIT 0") else ""
+
+    def _cycles(self, rid):
+        if not self._has("SELECT 1 FROM cycle_times LIMIT 0"):
+            return []
+        return self.query("SELECT kind, name, started_at, ended_at, duration_s FROM cycle_times "
+                          "WHERE run_id = ? ORDER BY id", (rid,))
 
     def csv(self, rid, kind):
         buf = io.StringIO()
@@ -114,9 +137,9 @@ class History:
         if kind == "blocks":
             cols = ["install_no", "state", "dz_mm", "judge", "updated_at"]
             rows = self.query("SELECT * FROM block_results WHERE run_id = ? ORDER BY install_no", (rid,))
-        else:
-            cols = ["ts", "state", "stage", "j1", "j2", "j3", "j4", "j5", "j6", "force_n", "height_mm"]
+        else:       # 로봇 데이터: 있는 칸 전부 (관절·속도·힘·외력·토크 센서·TCP·진행도, 2026-12-14)
             rows = self.query("SELECT * FROM robot_samples WHERE run_id = ? ORDER BY id", (rid,))
+            cols = [c for c in (rows[0].keys() if rows else ["ts"]) if c not in ("id", "run_id")]
         w.writerow(cols)
         for r in rows:
             w.writerow(["" if r[c] is None else r[c] for c in cols])
@@ -220,7 +243,10 @@ class DashNode(Node):
         text = {"action": f"알람 처리: {P.ACTIONS.get(c.get('name'), c.get('name'))}",
                 "control": f"수동/속도: {c.get('command')} {c.get('value') or ''}".strip(),
                 "plan": f"계획 적용 요청: {P.AREAS.get(c.get('area'), c.get('area'))} {c.get('rows')}x{c.get('cols')}",
+                "login": "HMI 로그인", "logout": "HMI 로그아웃",
                 }.get(cmd, cmd)
+        if c.get("user"):                    # HMI 로그인 사용자 (2026-12-14)
+            text += f" ({c['user']})"
         with self.lock:
             auto = ("guard_stop", "robot_fault", "robot_error", "robot_disconnected")
             if cmd in auto:

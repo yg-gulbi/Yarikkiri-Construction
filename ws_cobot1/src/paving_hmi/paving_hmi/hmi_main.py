@@ -36,14 +36,19 @@ from std_msgs.msg import String
 from PyQt5.QtCore import QRectF, Qt, QTimer
 from PyQt5.QtGui import QColor, QFont, QPainter, QPen
 from PyQt5.QtWidgets import (
-    QApplication, QCheckBox, QComboBox, QDoubleSpinBox, QFormLayout, QGridLayout, QGroupBox, QHBoxLayout,
-    QLabel, QMainWindow, QMessageBox, QProgressBar, QPushButton, QSpinBox, QTabWidget, QTextEdit,
+    QApplication, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFormLayout, QGridLayout,
+    QGroupBox, QHBoxLayout, QLabel, QLineEdit, QMainWindow, QMessageBox, QProgressBar, QPushButton, QSpinBox, QTabWidget, QTextEdit,
     QSlider, QVBoxLayout, QWidget,
 )
 
 from paving_hmi import protocol as P
 FLAT_FORCE_FIXED = 20.0   # 평탄화 힘 (화면에서 없앰, 작업 노드 plan 형식 호환용)
 from paving_hmi.guard import Guard
+from paving_hmi import auth
+
+# 로그인 권한 (2026-12-14, chan). 역할은 auth.py. 비상정지·정지는 로그인 없이도 항상 된다.
+#   작업자(operator): 자동 운전 + 알람 선택 + 힘 영점.  관리자(admin): 전부 (시공 계획, 수동 조작, 안전 감시 설정·해제)
+OPERATOR_CMDS = ("start", "pause", "resume", "reset", "action")
 
 try:                                        # 두산 오류(E08)·연결 끊김(E09) 토픽
     from dsr_msgs2.msg import RobotDisconnection, RobotError
@@ -81,6 +86,9 @@ class HmiNode(Node):
     def __init__(self):
         super().__init__("paving_hmi")
         self.cmd_pub = self.create_publisher(String, P.CMD_TOPIC, 10)
+        self.user = None                  # 로그인한 사용자 (명령 메시지에 "user" 로 실어 보냄 → DB·웹 기록)
+        self.mon_pub = self.create_publisher(String, P.MONITOR_TOPIC, 10)     # DB 기록용 로봇 값 (2026-12-14)
+        self.log_pub = self.create_publisher(String, P.HMI_LOG_TOPIC, 100)    # DB 기록용 HMI 로그
         self.create_subscription(String, P.STATUS_TOPIC, self.on_status, 10)
         self.create_subscription(JointState, P.JOINT_TOPIC, self.on_joint, 10)
         self.status, self.status_time = None, 0.0
@@ -105,6 +113,8 @@ class HmiNode(Node):
 
     def send(self, cmd, **kw):
         msg = String()
+        if self.user and cmd != "heartbeat":
+            kw.setdefault("user", self.user)
         msg.data = json.dumps({"cmd": cmd, **kw}, ensure_ascii=False)
         self.cmd_pub.publish(msg)
 
@@ -392,10 +402,45 @@ def alarm_title(a):
     return t
 
 
+class LoginDialog(QDialog):
+    """아이디·비밀번호 로그인 (2026-12-14). 맞으면 self.user, self.role 이 채워진다."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle("로그인")
+        self.user = self.role = None
+        f = QFormLayout(self)
+        self.ed_id, self.ed_pw = QLineEdit(), QLineEdit()
+        self.ed_pw.setEchoMode(QLineEdit.Password)
+        self.lbl_err = QLabel("")
+        self.lbl_err.setStyleSheet("color: #c0392b;")
+        f.addRow(QLabel("<b>보도블럭 자동 시공 HMI</b>"))
+        f.addRow("아이디", self.ed_id)
+        f.addRow("비밀번호", self.ed_pw)
+        f.addRow(self.lbl_err)
+        bb = QDialogButtonBox()
+        bb.addButton("로그인", QDialogButtonBox.AcceptRole)
+        bb.addButton("취소", QDialogButtonBox.RejectRole)
+        bb.accepted.connect(self.try_login)
+        bb.rejected.connect(self.reject)
+        f.addRow(bb)
+        self.setMinimumWidth(320)
+
+    def try_login(self):
+        role = auth.check(self.ed_id.text(), self.ed_pw.text())
+        if role is None:
+            self.lbl_err.setText("아이디 또는 비밀번호가 틀립니다")
+            self.ed_pw.clear()
+            return
+        self.user, self.role = self.ed_id.text().strip(), role
+        self.accept()
+
+
 class MainWindow(QMainWindow):
     def __init__(self, node):
         super().__init__()
         self.node = node
+        self.role = None          # 로그인 역할 (None = 로그인 안 함)
         self.last = {}            # 로그용 이전 값
         self.alarm_key = None
         self.popups = {}          # 종류별로 떠 있는 팝업 (alarm / link / done)
@@ -468,6 +513,17 @@ class MainWindow(QMainWindow):
 
     def build_left(self):
         v = QVBoxLayout()
+        # 사용자 (2026-12-14): 왼쪽 맨 위. 그 아래 시공 계획 (기준 보정 칸은 없앰: 작업 노드가 고정값만 써서 실제로 재지 않았음)
+        g0 = QGroupBox("사용자")
+        h0 = QHBoxLayout(g0)
+        self.lbl_user = QLabel("로그인 안 됨")
+        self.lbl_user.setFont(QFont(FONT, 12, QFont.Bold))
+        self.btn_login = QPushButton("로그인")
+        self.btn_login.clicked.connect(self.login_toggle)
+        h0.addWidget(self.lbl_user, 1)
+        h0.addWidget(self.btn_login)
+        v.addWidget(g0)
+
         g = QGroupBox("시공 계획")
         f = QFormLayout(g)
         self.cb_area = QComboBox()
@@ -496,17 +552,6 @@ class MainWindow(QMainWindow):
         f.addRow(self.btn_plan)
         self.update_need()
         v.addWidget(g)
-
-        g2 = QGroupBox("기준 보정 (높이 판단의 기준)")
-        f2 = QFormLayout(g2)
-        self.lbl_floor, self.lbl_thick = QLabel("미측정"), QLabel("미측정")
-        self.btn_calib = QPushButton("기준 측정")
-        self.btn_calib.clicked.connect(lambda: self.cmd("calibrate", "INFO", "기준 측정 시작"))
-        cw = QWidget(); cl = QHBoxLayout(cw); cl.setContentsMargins(0, 0, 0, 0)
-        cl.addWidget(QLabel("바닥 Z")); cl.addWidget(self.lbl_floor); cl.addWidget(QLabel("두께")); cl.addWidget(self.lbl_thick)
-        f2.addRow(cw)
-        f2.addRow(self.btn_calib)
-        v.addWidget(g2)
 
         g3 = QGroupBox("운전 (자동)")
         grid = QGridLayout(g3)
@@ -564,7 +609,7 @@ class MainWindow(QMainWindow):
         gl.addWidget(self.btn_insp, 3, 0, 1, 3)
         v.addWidget(g4)
         v.addStretch(1)
-        for w in (g, g2, g3, g4):
+        for w in (g0, g, g3, g4):
             w.setFixedWidth(250)
         return v
 
@@ -735,6 +780,8 @@ class MainWindow(QMainWindow):
 
     # ---------------------------------------------------------------- 동작
     def request_stock(self):
+        if not self.require("재고 측정"):
+            return
         s = self.node.status
         need = s["stock"]["need"] if s and s.get("plan") else 0
         if self.stock_alive():
@@ -745,6 +792,8 @@ class MainWindow(QMainWindow):
         self.log("INFO", "[사용자] 재고 측정 요청" + (f" (필요 {need}개)" if need else ""))
 
     def request_inspect(self):
+        if not self.require("단차 검사"):
+            return
         s = self.node.status
         tol = s["plan"]["tol"] if s and s.get("plan") else None
         self.node.request_inspect(tol)
@@ -774,6 +823,8 @@ class MainWindow(QMainWindow):
     def answer(self, alarm, name):
         """알람 버튼: 작업 노드 알람이면 /paving/cmd, 단차 검사 질문이면 /paving/inspect_decision."""
         if alarm and alarm.get("source") == "inspect":
+            if name != "stop" and not self.require("단차 검사 선택", admin=False):
+                return
             self.node.send_inspect_decision(alarm["id"], alarm.get("cell"), name)
             self.log("WARN", f"[사용자] 단차 검사 {alarm.get('cell')}번 칸: {P.ACTIONS.get(name, name)}")
         else:
@@ -782,7 +833,25 @@ class MainWindow(QMainWindow):
     def stock_alive(self):
         return time.time() - self.node.stock_time < P.STOCK_LINK_TIMEOUT
 
+    def allowed(self, cmd, name=None):
+        """이 명령을 지금 로그인한 역할로 보낼 수 있나. 비상정지·정지는 항상."""
+        if cmd in ("estop", "stop") or (cmd == "action" and name == "stop"):
+            return True
+        if self.role == "admin":
+            return True
+        return self.role == "operator" and cmd in OPERATOR_CMDS
+
+    def require(self, what, admin=True):
+        """권한이 있으면 True. 없으면 로그만 남기고 False."""
+        ok = self.role == "admin" or (not admin and self.role == "operator")
+        if not ok:
+            self.log("WARN", f"권한 없음: {what} ({'관리자' if admin else '작업자 이상'} 로그인 필요)")
+        return ok
+
     def cmd(self, cmd, level, text, **kw):
+        if not self.allowed(cmd, kw.get("name")):
+            self.log("WARN", f"권한 없음: {text} ({'로그인 필요' if not self.role else '관리자만'})")
+            return
         g = self.node.guard
         if cmd == "action" and kw.get("name") != "stop" and g.is_fault():
             self.log("WARN", "로봇이 안전 정지 상태입니다. 먼저 [안전 정지 해제]를 하세요")
@@ -820,6 +889,8 @@ class MainWindow(QMainWindow):
 
     def log(self, level, text):
         self.logs.append((level, time.strftime("%H:%M:%S"), text))
+        self.node.log_pub.publish(String(data=json.dumps({"level": level, "text": text, "user": self.node.user},
+                                                         ensure_ascii=False)))    # DB 에도 남김 (2026-12-14)
         self.redraw_log()
 
     def redraw_log(self):
@@ -893,7 +964,6 @@ class MainWindow(QMainWindow):
             self.log("WARN" if s["action"].startswith("[E") else "INFO", s["action"])
 
         self.update_stages(s)
-        self.update_calib(s["calib"])
         self.update_flat(s)
         self.update_place(s)
         self.update_robot(s)
@@ -914,14 +984,6 @@ class MainWindow(QMainWindow):
             self.force_rezero(f"단계 시작: {P.STAGES[s['stage']]}")   # 쥔 물건이 바뀌므로 힘 기준값 다시 잡음
             self.tabs.setCurrentIndex(s["stage"])          # 진행 중인 단계 탭으로 자동 전환
             self.log("INFO", f"단계 시작: {P.STAGES[s['stage']]}")
-
-    def update_calib(self, c):
-        if c:
-            self.lbl_floor.setText(f"{c['floor_z']:.2f} mm")
-            self.lbl_thick.setText(f"{c['block_t']:.2f} mm")
-        else:
-            self.lbl_floor.setText("미측정")
-            self.lbl_thick.setText("미측정")
 
     def stock_measured_view(self, s):
         """재고 측정 노드 결과가 있으면 그것을 적재대 그림 형식으로 바꿔 준다 (없으면 None)."""
@@ -1155,6 +1217,7 @@ class MainWindow(QMainWindow):
             b.setMinimumHeight(40)
             b.setFont(QFont(FONT, 11, QFont.Bold))
             b.setStyleSheet("QPushButton { background: #fdebd0; border: 1px solid #e67e22; border-radius: 6px; }")
+            b.setEnabled(name == "stop" or self.role is not None)      # 로그인 전에는 정지만
             b.clicked.connect(lambda _, n=name, a=alarm: self.answer(a, n))
             self.alarm_btns.addWidget(b)
 
@@ -1183,6 +1246,44 @@ class MainWindow(QMainWindow):
                            "이더넷 케이블과 컨트롤러 전원을 확인하고 bringup 을 다시 실행하세요.<br>"
                            "다시 연결되기 전에는 [재시도]하지 마세요.")
 
+    # ---------------------------------------------------------------- 로그인 (2026-12-14)
+    def login_toggle(self):
+        if self.role:
+            self.set_user(None, None)
+        else:
+            self.login_dialog()
+
+    def login_dialog(self):
+        dlg = LoginDialog(self)
+        if dlg.exec_() == QDialog.Accepted:
+            self.set_user(dlg.user, dlg.role)
+
+    def set_user(self, user, role):
+        prev = self.node.user
+        self.role, self.node.user = role, user
+        if user:
+            self.lbl_user.setText(f"{user} ({auth.ROLE_TEXT[role]})")
+            self.lbl_user.setStyleSheet("color: #1b4f72;" if role == "admin" else "color: #1e8449;")
+            self.btn_login.setText("로그아웃")
+            self.log("INFO", f"로그인: {user} ({auth.ROLE_TEXT[role]})")
+            self.node.send("login", role=role)                 # 기록용 (작업 노드는 무시)
+        else:
+            self.lbl_user.setText("로그인 안 됨")
+            self.lbl_user.setStyleSheet("color: #7f8c8d;")
+            self.btn_login.setText("로그인")
+            self.log("INFO", f"로그아웃: {prev}")
+            self.node.send("logout", user=prev)
+        self.apply_role()
+
+    def apply_role(self):
+        """역할에 따라 상태와 상관없는 위젯을 잠근다 (상태에 따라 바뀌는 버튼은 update_buttons)."""
+        adm = self.role == "admin"
+        for w in (self.cb_area, self.sp_rows, self.sp_cols, self.cb_pattern, self.sp_passes, self.sp_tol,
+                  self.chk_guard, self.sp_gforce, self.sp_gtorque):
+            w.setEnabled(adm)
+        self.btn_fzero.setEnabled(self.role is not None)
+        self.alarm_key = None                                  # 알람 버튼을 새 권한으로 다시 만듦
+
     def force_rezero(self, why):
         """다음에 받는 힘 값을 기준값으로 잡게 한다."""
         self.force_zero, self.force_zero_why = None, why
@@ -1199,6 +1300,7 @@ class MainWindow(QMainWindow):
             self.log("INFO", f"힘 기준값 잡음 ({self.force_zero_why}): Fx {self.force_zero[0]:+.1f} "
                              f"Fy {self.force_zero[1]:+.1f} Fz {self.force_zero[2]:+.1f} N")
         f = math.sqrt(sum((a - b) ** 2 for a, b in zip(g.force_vec, self.force_zero))) + g.test_force
+        self.force_rel = f
         lim, warn = P.FORCE_DANGER_N, P.FORCE_WARN_N
         self.lbl_force.setText(f"현재 {f:.1f} N  /  경고 {warn:.1f} N  /  위험 {lim:.1f} N")
         self.lbl_force.setStyleSheet("color: #b9770e; font-weight: bold;" if warn <= f < lim
@@ -1212,6 +1314,18 @@ class MainWindow(QMainWindow):
         g = self.node.guard
         g.poll()
         self.update_force_live()
+        self.publish_monitor()
+
+    def publish_monitor(self):
+        """DB 기록용 로봇 값 10 Hz (2026-12-14, 성능 지표): 툴 힘(축별·크기·기준값 뺀 값), 관절 외력, 관절 토크 센서, TCP."""
+        g = self.node.guard
+        now = time.time()
+        if not g.available or now - getattr(self, "_t_mon", 0.0) < 0.1 or now - g.t_data > 1.0:
+            return
+        self._t_mon = now
+        self.node.mon_pub.publish(String(data=json.dumps({
+            "force_vec": g.force_vec, "force": g.force, "force_rel": getattr(self, "force_rel", None),
+            "ext_torque": g.ext_torque, "jts": g.jts, "tcp": g.tcp, "robot_state": g.state})))
         while g.events:
             kind, info = g.events.pop(0)
             if kind == "trip":
@@ -1263,19 +1377,27 @@ class MainWindow(QMainWindow):
             lines.append("관절 각도 / 속도: 값 없음")
         self.lbl_gval.setText("\n".join(lines))
         self.lbl_gval.setStyleSheet("color: #b9770e;" if am and am[1] < 0 else "")
-        self.btn_rearm.setEnabled(bool(g.tripped))
-        self.btn_safe_reset.setEnabled(g.is_fault())
+        self.btn_rearm.setEnabled(bool(g.tripped) and self.role == "admin")       # 관리자만 (2026-12-14)
+        self.btn_safe_reset.setEnabled(g.is_fault() and self.role == "admin")
 
     def guard_enable(self, on):
+        if not on and self.role != "admin":             # 관리자만 끔 (위젯도 잠기지만 한 번 더 막음)
+            self.chk_guard.blockSignals(True); self.chk_guard.setChecked(True); self.chk_guard.blockSignals(False)
+            self.require("안전 감시 끄기")
+            return
         self.node.guard.enabled = on
         self.log("WARN" if not on else "INFO", "안전 감시 " + ("켬" if on else "끔"))
 
     def guard_rearm(self):
+        if not self.require("재무장"):
+            return
         self.node.guard.rearm()
         self.close_popup("guard")
         self.log("INFO", "[사용자] 안전 감시 재무장")
 
     def guard_safe_reset(self):
+        if not self.require("안전 정지 해제"):
+            return
         if self.node.guard.safe_reset():
             self.log("WARN", "[사용자] 두산 안전 정지 해제 요청")
         else:
@@ -1341,7 +1463,6 @@ class MainWindow(QMainWindow):
         idle_like = state in (P.IDLE, P.READY, P.STOPPED, P.DONE)
         en = {
             self.btn_plan: idle_like,
-            self.btn_calib: idle_like,
             self.btn_start: state in (P.READY, P.STOPPED) and ready,
             self.btn_pause: state == P.RUNNING,
             self.btn_resume: state == P.PAUSED,
@@ -1358,8 +1479,15 @@ class MainWindow(QMainWindow):
             self.sl_speed: bool(s) and state != P.ESTOP,
         }
         if s and s.get("config_error"):                  # E13: 계획·보정·시작 잠금
-            for b in (self.btn_plan, self.btn_calib, self.btn_start):
+            for b in (self.btn_plan, self.btn_start):
                 en[b] = False
+        # 로그인 권한 (2026-12-14): 운전 버튼은 작업자 이상, 계획·수동은 관리자. 정지는 항상
+        op, adm = self.role in ("operator", "admin"), self.role == "admin"
+        for b in (self.btn_start, self.btn_pause, self.btn_resume, self.btn_reset):
+            en[b] = en[b] and op
+        for b in (self.btn_plan, self.btn_home, self.btn_gopen, self.btn_gclose, self.btn_insp, self.btn_stock,
+                  self.sl_speed):
+            en[b] = en[b] and adm
         for b, e in en.items():
             b.setEnabled(e)
         if not s:
@@ -1368,8 +1496,6 @@ class MainWindow(QMainWindow):
             hint = "[E13] 설정 파일 오류: 파일을 고친 뒤 작업 노드를 다시 실행하세요"
         elif not s["plan"]:
             hint = "① 시공 계획을 적용하세요"
-        elif not s["calib"]:
-            hint = "② [기준 측정]을 먼저 하세요"
         else:
             hint = P.STATE_HINT.get(state, "")
             rp = s.get("resume")
@@ -1388,6 +1514,8 @@ def main(args=None):
     signal.signal(signal.SIGINT, lambda *_: app.quit())    # 터미널 Ctrl+C 로 종료
     win = MainWindow(node)
     win.show()
+    win.apply_role()                                        # 로그인 전: 비상정지·정지만
+    QTimer.singleShot(300, win.login_dialog)                # 켜자마자 로그인 창 (취소하면 보기만)
 
     spin = QTimer()
     spin.timeout.connect(lambda: rclpy.spin_once(node, timeout_sec=0.0))
