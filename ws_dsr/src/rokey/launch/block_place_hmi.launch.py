@@ -24,8 +24,8 @@
 #   web         : 관제 웹 대시보드(backend/app/main.py)도 띄울지 (기본 true)
 #   web_port    : 웹 포트 (기본 8000) -> 같은 Wi-Fi 에서 http://<노트북 IP>:8000
 #   repo        : 저장소(c-1) 경로. 비우면 이 패키지 설치 위치에서 찾음 (ws_dsr/install/rokey/share/rokey 에서 5단계 위)
-#   flat        : 평탄화 노드도 띄울지 (기본 true, 끄면 ② 에서 '평탄화 노드 응답 없음' 알람)
-#   inspect     : 단차 검사 노드도 띄울지 (기본 true, 끄면 ④ 에서 '검사 노드 응답 없음' 알람)
+#   flat        : ② 평탄화를 할지 (기본 true, false 면 평탄화 노드를 안 띄우고 ② 를 건너뜀)
+#   inspect     : ④ 단차 검사를 할지 (기본 true, false 면 검사 노드를 안 띄우고 ④ 를 건너뜀)
 #   db          : DB 기록 노드(paving_db_logger)도 띄울지 (기본 true)
 
 import os
@@ -75,10 +75,19 @@ def setup(context):
     if arg("inspect").lower() == "true":
         robot_nodes.append(Node(package="paving_inspect", executable="inspect_node", output="screen"))
 
-    params = {"wait_hmi": True}
+    # flat/inspect 를 작업 노드에도 넘김: false 면 그 단계를 건너뜀 (안 넘기면 노드가 없어서 거기서 멈춤)
+    params = {"wait_hmi": True,
+              "flat": arg("flat").lower() == "true",
+              "inspect": arg("inspect").lower() == "true"}
     if arg("grip_depth"):
         params["grip_depth"] = float(arg("grip_depth"))
-    task = Node(package="rokey", executable="block_place_stock", output="screen", parameters=[params])
+    if arg("debug_task").lower() == "true":
+        # 12-14: 작업 노드가 시작 2~3 s 만에 세그폴트 (C++ 쪽, 파이썬 기록 없음) -> gdb 로 띄워서 죽은 위치를 남김
+        #        출력은 화면과 이 실행의 로그 폴더(~/.ros/log/<날짜>/block_place_stock-*-stdout.log) 둘 다
+        task = Node(package="rokey", executable="block_place_stock", output="both", parameters=[params],
+                    prefix="gdb -q -batch -ex run -ex 'info threads' -ex 'thread apply all bt 25' --args /usr/bin/python3")   # 실행 파일이 파이썬 스크립트라 python3 로 감쌈
+    else:
+        task = Node(package="rokey", executable="block_place_stock", output="screen", parameters=[params])
 
     if arg("bringup").lower() == "true":
         bringup_launch = get_package_share_directory("m0609_rg2_bringup") + "/launch/bringup.launch.py"
@@ -106,5 +115,6 @@ def generate_launch_description():
         DeclareLaunchArgument("flat", default_value="true", description="평탄화 노드도 띄울지"),
         DeclareLaunchArgument("inspect", default_value="true", description="단차 검사 노드도 띄울지"),
         DeclareLaunchArgument("db", default_value="true", description="DB 기록 노드도 띄울지"),
+        DeclareLaunchArgument("debug_task", default_value="false", description="작업 노드를 gdb 로 띄울지 (죽는 위치 찾기)"),
         OpaqueFunction(function=setup),
     ])

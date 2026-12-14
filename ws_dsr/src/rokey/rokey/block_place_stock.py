@@ -9,7 +9,7 @@ Doosan M0609 + RG2, ROS2 Jazzy (DSR_ROBOT2)
      반력이 2N 늘면 멈춤 -> 칸마다 맨 위 윗면 Z와 개수 ("눌러보니 3개 있습니다")
   [블록마다] 칸 순서 1 -> 2 -> 3 -> 4 -> 1 ... 한 장씩 (모든 칸이 한 층씩 같이 내려감)
   1) 높은 이동 높이(TRAVEL_Z)로 칸 위로 이동, 그리퍼를 90도 돌린 자세(PICK_DRZ)로 바꿈
-  2) 그리퍼 벌림 -> 그 칸 윗면 - grip_depth(기본 27.27mm, -p grip_depth:=값 으로 조정)까지 내려가 잡기 -> TRAVEL_Z로 상승
+  2) 그리퍼 벌림 -> 그 칸 윗면 - grip_depth(기본 33.27mm, -p grip_depth:=값 으로 조정)까지 내려가 잡기 -> TRAVEL_Z로 상승
   3) 다시 재지 않고, 그 칸 윗면을 BLOCK_H(15mm) 낮춰 둠 (다음 층)
 놓기 (기존 block_place_rows.py와 같음): 그리퍼를 원래 자세로 돌려서
   (자갈 위라서 내려놓을 때는 윗면 측정처럼 순응 상태로 천천히 눌러 바닥에 닿으면 멈추고 놓음)
@@ -36,6 +36,7 @@ HMI 연동 (hmi_link.py, paving_hmi 의 /paving/status, /paving/cmd):
   적재대 부족 (12-13): 측정 합계가 남은 칸보다 적으면 HMI 팝업(STOCK_SHORT)으로 물어봄
     [있는 만큼 진행] 진행 (다 쓰면 NO_STOCK 팝업) / [보충 후 재측정] 다시 잼 / [정지]
     HMI 없이(-p hmi:=false) 돌리면 예전처럼 있는 만큼 진행. 동작·좌표는 바꾸지 않음
+  flat / inspect 파라미터 (12-14): false 면 ②·④ 를 건너뜀 (launch 의 flat:=false / inspect:=false 가 넘겨 줌)
   적재대 빔 (12-13): 설치 중 블록이 떨어지면 NO_STOCK 팝업 [보충 후 재개] / [정지]
     재개: 적재대를 다시 재고 그 칸부터 계속. HMI 없으면 예전처럼 멈춤
 """
@@ -65,7 +66,9 @@ SLOTS = [
     (SLOT1_X + SLOT_DX, SLOT1_Y),              # 3번 (X -55)
     (SLOT1_X + SLOT_DX, SLOT1_Y + SLOT_DY),    # 4번 (X -55, Y -120)
 ]
-BLOCK_H = 12.0          # 블록 한 층 높이 [mm] (chan 실측 약 14.8)
+# 12-14: 12 -> 15 로 되돌림. 12-11 에 잡는 깊이를 얕게 하려고 12 로 줄였는데 개수 계산에도 쓰여서
+#        바닥판을 9 mm 높게 잡음 -> 1개 있는 칸을 0개로 셈 (계산 0.50 층). 잡는 깊이·이동 높이는 아래에서 숫자로 고정
+BLOCK_H = 15.0          # 블록 한 층 높이 [mm] (chan 실측 약 14.8)
 MAX_STACK = 3           # 칸당 최대 개수
 # 1번 칸에서 그리퍼 다물고(DO1) 읽은 Z 16.99 = 블록 3개가 쌓인 맨 위 윗면
 # (처음에 '빈 바닥판'으로 잘못 가정 -> 모든 칸을 0개로 계산해서 '모두 비었음'으로 중단됐음)
@@ -77,12 +80,12 @@ STACK_INIT = [3, 3, 3, 3]   # 시작할 때 칸마다 쌓여 있는 개수 (1~4�
 #   57.27 (기존 잡는 위치의 chan 25.59 - 우리 -31.68)로 했더니 블록 2개를 한꺼번에 잡음 -> 한 층(15) 얕게
 #   !! 임시값. 3개 쌓인 칸에서 맨 위 1개만 잡히는 높이를 TP로 읽어서 GRIP_DEPTH = 16.99 - (그 Z) 로 바꿀 것
 #   42.27(57.27 - 15)로도 2개를 잡음 -> 한 층 더 얕게. 실행할 때 -p grip_depth:=값 으로 바꿀 수 있음
-GRIP_DEPTH = 57.27 - 2 * BLOCK_H     # = 27.27
+GRIP_DEPTH = 33.27      # 12-11~12-13 실기에서 쓴 값 (그때 57.27 - 2 * 12). BLOCK_H 와 떼어 냄
 PICK_DRZ = 90.0         # 잡을 때 그리퍼 회전 (놓는 자세 RZ 기준) [deg]
 
 # 기둥(L자) 위로 지나가는 이동 높이: 바닥판 + 기둥 높이 + 여유 (chan: 기둥 170, 여유 30)
 POST_H, SAFE_DZ = 170.0, 30.0
-TRAVEL_Z = SLOT_BASE_Z + POST_H + SAFE_DZ
+TRAVEL_Z = 180.99       # 12-11~12-13 실기에서 쓴 값 (그때 바닥판 -19.01 + 200). BLOCK_H 를 15 로 바꿔도 이동 높이는 그대로
 
 # 윗면 누름 측정 (chan stock_probe.py 실기 확인 값)
 PROBE_CLEAR_DZ = 15.0   # 최대로 쌓인 윗면보다 이만큼 위에서 측정 하강 시작 [mm]
@@ -91,6 +94,11 @@ PROBE_CONTACT_FORCE = 2.0   # 반력이 이만큼 늘면 닿음 [N]
 PROBE_STIFF_Z = 500.0   # 측정 하강 중 Z 강성 [N/m]
 PROBE_TIMEOUT = 15.0    # 칸 하나 최대 측정 시간 [s]
 PROBE_MIN_Z = SLOT_BASE_Z - 0.4 * BLOCK_H       # 바닥판보다 이만큼 더 내려가면 측정 실패
+# 닿음 판정 (윗면 측정·놓기 공통, 12-14): 순응을 켜고 이만큼 기다린 뒤 기준 힘을 잼, 기준을 넘는 값이 연속 몇 번이어야 닿음
+CONTACT_SETTLE = 0.3       # [s]
+CONTACT_HITS = 3           # 20 ms 간격 -> 약 0.06 s
+CONTACT_BLIND = 0.45       # 하강 시작 뒤 이 시간 동안은 판정 안 하고, 끝 0.15 s 값으로 기준을 다시 잡음 [s] (약 3 mm)
+CONTACT_MIN_TRAVEL = 4.0   # 시작에서 이만큼도 안 내려가서 닿았다고 나오면 오판 의심 -> 한 번 다시 [mm]
 
 # ===================================== 2. 놓기 (block_place_rows.py와 같음) =====================================
 PLACE_Z = -45.42                                    # 놓는 높이 (1~3줄)
@@ -173,6 +181,16 @@ def wrap_deg(a):
 
 
 def main(args=None):
+    # 12-14: 작업 노드가 시작 2~3 s 만에 스레드 안에서 죽음 (exit -6 / -11, 커널 로그: libc 안 NULL 참조).
+    #        로그 파일이 비어서 어디서 죽는지 모름 -> 죽을 때 모든 스레드의 파이썬 위치를 파일에 남김
+    import faulthandler
+    import os
+    crash_log = os.path.expanduser("~/.ros/log/block_place_stock_crash.log")
+    _crash_f = open(crash_log, "a")
+    _crash_f.write(f"\n===== 시작 {time.strftime('%Y-%m-%d %H:%M:%S')} pid {os.getpid()} =====\n")
+    _crash_f.flush()
+    faulthandler.enable(file=_crash_f, all_threads=True)
+
     rclpy.init(args=args)
     node = rclpy.create_node("block_place_stock", namespace=ROBOT_ID)
     DR_init.__dsr__node = node
@@ -204,6 +222,8 @@ def main(args=None):
     # HMI 연동 (hmi_link.py)
     use_hmi = bool(node.declare_parameter("hmi", True).value)
     wait_hmi = bool(node.declare_parameter("wait_hmi", False).value)
+    use_flat = bool(node.declare_parameter("flat", True).value)        # false: ② 평탄화 건너뜀
+    use_inspect = bool(node.declare_parameter("inspect", True).value)  # false: ④ 단차 검사 건너뜀
     n_jobs = NUM_ROWS * len(ROW1) + (len(ROW4) if DO_ROW4 else 0)
     if use_hmi:
         link = HmiLink(ROBOT_ID, n_cells=n_jobs, rows=NUM_ROWS + (1 if DO_ROW4 else 0), cols=len(ROW1),
@@ -211,6 +231,17 @@ def main(args=None):
                        calib={"floor_z": PLACE_Z, "block_t": BLOCK_H}, wait_start=wait_hmi, logger=log)
     else:
         link = NullLink()
+
+    # 12-14: DSR_ROBOT2 는 서비스를 찾기 전에 바로 요청을 보냄 -> 디스커버리 서버를 쓰면 찾는 데 약 0.8 s 걸려서
+    #        첫 요청(set_robot_mode)이 사라지고 응답을 영원히 기다림 ([시작]을 눌러도 안 움직임).
+    #        두산 서비스를 다 찾을 때까지 먼저 기다린다
+    t_wait, dsr_clients = time.monotonic(), list(node.clients)
+    missing = [c.srv_name for c in dsr_clients if not c.wait_for_service(
+        timeout_sec=max(0.1, 20.0 - (time.monotonic() - t_wait)))]
+    if missing:
+        log.warn(f"두산 서비스 {len(missing)}개를 20 s 안에 못 찾음 (bringup 확인): {missing[:5]}")
+    else:
+        log.info(f"두산 서비스 {len(dsr_clients)}개 찾음 ({time.monotonic() - t_wait:.1f} s)")
 
     # 브링업이 모드를 자동으로 바꾸므로: 수동 -> 툴/TCP 설정 -> 자동
     set_robot_mode(ROBOT_MODE_MANUAL)
@@ -307,6 +338,80 @@ def main(args=None):
         f = get_tool_force(DR_TOOL)
         return f[2] if isinstance(f, list) else None
 
+    def descend_contact(x, y, start_z, min_z, rz, vel, stiff_z, force_th, timeout, what):
+        """
+        (x, y, start_z)에 있는 상태에서 순응 상태로 min_z 까지 천천히 내려가다 반력이 force_th 늘면 멈춘다.
+        반환: (닿은 Z 또는 None, 안 닿은 이유 또는 None). 멈춘 자리에 그대로 있음 (순응은 풀고 나옴).
+
+        12-14 오판 수정: 기준 힘(f0)을 순응을 켜기 '전'에 재서, 켜는 순간 튀는 힘이 그대로 '닿음'이 됐음
+          (적재대 4번 기둥: 시작 0.16 mm 만에 2.11 N -> 5개로 셈 / 1줄 2번 놓기: 0.2 mm 만에 4.39 N
+           -> 12 mm 떠서 놓고 X 밀기도 그만큼 덜 내려감)
+          -> 순응을 켜고 CONTACT_SETTLE 기다린 뒤 f0 를 잼, 기준 넘는 값이 CONTACT_HITS 번 연속일 때만 닿음
+        """
+        set_ref_coord(DR_BASE)
+        task_compliance_ctrl(stx=[3000, 3000, stiff_z, 200, 200, 200])
+        z, why = None, None
+        try:
+            wait(CONTACT_SETTLE)                                # 순응 켤 때 튀는 힘이 가라앉도록
+            f0 = [v for v in (tool_fz() for _ in range(5)) if v is not None]
+            if not f0:
+                return None, "툴 힘 값을 읽지 못함"
+            f0 = sum(f0) / len(f0)
+            amovel(posx(x, y, min_z, RX, RY, rz), vel=vel, acc=vel * 4, ref=DR_BASE, mod=DR_MV_MOD_ABS)
+            t0, hits, df, moving = time.monotonic(), 0, 0.0, []
+            while True:
+                f = tool_fz()
+                dt = time.monotonic() - t0
+                if f is not None and dt < CONTACT_BLIND:
+                    # 12-14: 가속하는 동안(약 0.25 s) 힘 추정이 멈춰 있을 때보다 2 N 쯤 밀려서 1.8 mm 에서 '닿음' 오판
+                    #        (적재대 1·2번 기둥, 두 번 다). 가속이 끝나고 일정 속도일 때의 값을 기준으로 다시 잡음.
+                    #        이 동안은 판정 안 함 (시작 높이가 윗면보다 15 mm 이상 위라서 여기서 닿을 일 없음)
+                    if dt >= CONTACT_BLIND - 0.15:
+                        moving.append(f)
+                    link.force(abs(f - f0), force_th)
+                    time.sleep(0.02)
+                    continue
+                if moving:
+                    f0, moving = sum(moving) / len(moving), []      # 움직이는 중 기준 (한 번만)
+                if f is not None:
+                    df = abs(f - f0)
+                    link.force(df, force_th)
+                    hits = hits + 1 if df >= force_th else 0
+                if hits >= CONTACT_HITS:
+                    move_stop(DR_SSTOP)
+                    wait(0.3)                                   # 멈춘 뒤 안정화
+                    z = get_current_posx(ref=DR_BASE)[0][2]
+                    log.info(f"  {what} 닿음: 반력 {df:.2f} N ({CONTACT_HITS}번 연속), Z {z:.2f} "
+                             f"(시작에서 {start_z - z:.2f} mm 내려감)")
+                    break
+                if time.monotonic() - t0 > 0.5 and check_motion() == 0:
+                    why = f"Z {min_z:.1f} 까지 내려가도 닿지 않음"
+                    break
+                if time.monotonic() - t0 >= timeout:
+                    move_stop(DR_SSTOP)
+                    why = f"{timeout:.0f}s 안에 닿지 않음"
+                    break
+                time.sleep(0.02)
+        finally:
+            wait(0.2)
+            release_compliance_ctrl()
+            set_ref_coord(DR_BASE)
+        return z, why
+
+    def descend_checked(x, y, start_z, min_z, rz, vel, stiff_z, force_th, timeout, what):
+        """descend_contact + 시작하자마자(CONTACT_MIN_TRAVEL 안) 닿았다고 나오면 시작 높이로 돌아가서 한 번 더.
+        반환: (닿은 Z 또는 None, 이유 또는 None, 두 번 다 바로 닿았는지)."""
+        for attempt in (1, 2):
+            if attempt == 2:
+                log.warn(f"  {what}: 시작하자마자 닿았다고 나옴 (오판 의심) -> 시작 높이로 올라가서 다시")
+                move(x, y, start_z, DOWN_VEL, DOWN_ACC, rz=rz)
+            wait(0.3)
+            z, why = descend_contact(x, y, start_z, min_z, rz, vel, stiff_z, force_th, timeout, what)
+            if z is None or start_z - z >= CONTACT_MIN_TRAVEL:
+                return z, why, False
+        log.warn(f"  {what}: 두 번 다 시작하자마자 닿음 (Z {z:.2f})")
+        return z, why, True
+
     def probe_top(x, y, expect_n):
         """
         다문 그리퍼로 (x, y)를 순응 상태로 천천히 눌러 맨 위 윗면 Z를 잰다 (chan stock_probe.tap 과 같은 방식).
@@ -316,42 +421,12 @@ def main(args=None):
         # 예상보다 한 층 더 높아도 위치제어로 박지 않게 한 층(BLOCK_H) 여유를 더함
         start_z = SLOT_BASE_Z + (min(expect_n, MAX_STACK) + 1) * BLOCK_H + PROBE_CLEAR_DZ
         move(x, y, start_z, DOWN_VEL, DOWN_ACC, rz=RZ_PICK)
-        wait(0.3)                                               # 멈춘 상태의 힘을 기준으로
-        f0 = [v for v in (tool_fz() for _ in range(3)) if v is not None]
-        if not f0:
-            return None, "툴 힘 값을 읽지 못함"
-        f0 = sum(f0) / len(f0)
-
-        top, why = None, None
-        set_ref_coord(DR_BASE)
-        task_compliance_ctrl(stx=[3000, 3000, PROBE_STIFF_Z, 200, 200, 200])
         try:
-            wait(0.2)
-            amovel(posx(x, y, PROBE_MIN_Z, RX, RY, RZ_PICK), vel=PROBE_VEL, acc=PROBE_VEL * 4,
-                   ref=DR_BASE, mod=DR_MV_MOD_ABS)
-            t0 = time.monotonic()
-            while True:
-                f = tool_fz()
-                if f is not None:
-                    link.force(abs(f - f0), PROBE_CONTACT_FORCE)
-                if f is not None and abs(f - f0) >= PROBE_CONTACT_FORCE:
-                    move_stop(DR_SSTOP)
-                    wait(0.3)                                   # 멈춘 뒤 안정화
-                    top = get_current_posx(ref=DR_BASE)[0][2]
-                    log.info(f"  윗면 닿음: 반력 {abs(f - f0):.2f} N, Z {top:.2f}")
-                    break
-                if time.monotonic() - t0 > 0.5 and check_motion() == 0:
-                    why = f"Z {PROBE_MIN_Z:.1f} 까지 내려가도 닿지 않음"
-                    break
-                if time.monotonic() - t0 >= PROBE_TIMEOUT:
-                    move_stop(DR_SSTOP)
-                    why = f"{PROBE_TIMEOUT:.0f}s 안에 닿지 않음"
-                    break
-                time.sleep(0.02)
+            top, why, instant = descend_checked(x, y, start_z, PROBE_MIN_Z, RZ_PICK, PROBE_VEL, PROBE_STIFF_Z,
+                                                PROBE_CONTACT_FORCE, PROBE_TIMEOUT, "윗면")
+            if instant:     # 시작 높이는 최대로 쌓인 윗면보다 한 층 + 15 mm 위라서 바로 닿을 수 없음
+                top, why = None, "두 번 다 시작하자마자 닿음 (오판)"
         finally:
-            wait(0.2)
-            release_compliance_ctrl()
-            set_ref_coord(DR_BASE)
             move(x, y, start_z, DOWN_VEL, DOWN_ACC, rz=RZ_PICK)
         return top, why
 
@@ -360,51 +435,24 @@ def main(args=None):
         블록을 든 채로 (x, y)에서 순응 상태로 천천히 내려가다 반력이 PLACE_CONTACT_FORCE 늘면 멈춘다 (probe_top과 같은 방식).
         z_nom(티칭한 놓는 높이) + PLACE_CLEAR_DZ 에서 시작, z_nom - PLACE_MAX_SINK 까지.
         반환: 멈춘 Z (닿은 높이, 안 닿았으면 하한 Z). 멈춘 자리에 그대로 있음 (아직 놓지 않음).
+        이 Z 가 X·Y 밀기 높이의 기준 (push_z = 닿은 Z + LIFT_DZ - PUSH_DOWN_DZ).
         """
         start_z = z_nom + PLACE_CLEAR_DZ
         min_z = z_nom - PLACE_MAX_SINK
         move(x, y, start_z, DOWN_VEL, DOWN_ACC)
-        wait(0.3)                                               # 멈춘 상태의 힘을 기준으로 (블록 무게 포함)
-        f0 = [v for v in (tool_fz() for _ in range(3)) if v is not None]
-        if not f0:
+        log.info(f"놓기 누름 하강 -> Z {start_z:.2f} 에서 최대 {min_z:.2f} 까지 (기준 Z {z_nom:.2f})")
+        landed, why, instant = descend_checked(x, y, start_z, min_z, RZ, PLACE_VEL, PLACE_STIFF_Z,
+                                               PLACE_CONTACT_FORCE, PLACE_TIMEOUT, "바닥")
+        if landed is None and why == "툴 힘 값을 읽지 못함":
             log.warn("놓기: 툴 힘 값을 읽지 못함 -> 기존 방식(move_down)으로 놓음")
             move_down(x, y, z_nom)
             return get_current_posx(ref=DR_BASE)[0][2]
-        f0 = sum(f0) / len(f0)
-
-        log.info(f"놓기 누름 하강 -> Z {start_z:.2f} 에서 최대 {min_z:.2f} 까지 (기준 Z {z_nom:.2f})")
-        landed = None
-        set_ref_coord(DR_BASE)
-        task_compliance_ctrl(stx=[3000, 3000, PLACE_STIFF_Z, 200, 200, 200])
-        try:
-            wait(0.2)
-            amovel(posx(x, y, min_z, RX, RY, RZ), vel=PLACE_VEL, acc=PLACE_VEL * 4,
-                   ref=DR_BASE, mod=DR_MV_MOD_ABS)
-            t0 = time.monotonic()
-            while True:
-                f = tool_fz()
-                if f is not None:
-                    link.force(abs(f - f0), PLACE_CONTACT_FORCE)
-                if f is not None and abs(f - f0) >= PLACE_CONTACT_FORCE:
-                    move_stop(DR_SSTOP)
-                    wait(0.3)                                   # 멈춘 뒤 안정화
-                    landed = get_current_posx(ref=DR_BASE)[0][2]
-                    log.info(f"  바닥 닿음: 반력 {abs(f - f0):.2f} N, Z {landed:.2f} (기준 대비 {landed - z_nom:+.2f})")
-                    break
-                if time.monotonic() - t0 > 0.5 and check_motion() == 0:
-                    log.warn(f"  Z {min_z:.2f} 까지 내려가도 안 닿음 -> 여기서 놓음")
-                    break
-                if time.monotonic() - t0 >= PLACE_TIMEOUT:
-                    move_stop(DR_SSTOP)
-                    log.warn(f"  {PLACE_TIMEOUT:.0f}s 안에 안 닿음 -> 여기서 놓음")
-                    break
-                time.sleep(0.02)
-        finally:
-            wait(0.2)
-            release_compliance_ctrl()
-            set_ref_coord(DR_BASE)
         if landed is None:
+            log.warn(f"  놓기: {why} -> 여기서 놓음")
             landed = get_current_posx(ref=DR_BASE)[0][2]
+        elif instant:
+            log.warn(f"  놓기: 자갈이 시작 높이까지 높거나 힘 오판 -> 닿은 Z {landed:.2f} 로 진행 (밀기도 이 높이 기준)")
+        log.info(f"  놓는 Z {landed:.2f} (기준 대비 {landed - z_nom:+.2f})")
         return landed
 
     prog = {"holding": False}            # 이어서 하기용 진행 상황 (9. 작업에서 채움)
@@ -426,6 +474,11 @@ def main(args=None):
             go_travel(x, y, rz=RZ_PICK)                         # 기둥 위로 이동 + 90도 회전
             grip()                                              # 다문 채로 누름 측정
             top, why = probe_top(x, y, expect)
+            if top is not None and (top - SLOT_BASE_Z) / BLOCK_H > MAX_STACK + 0.4:
+                log.warn(f"{i + 1}번 칸: {(top - SLOT_BASE_Z) / BLOCK_H:.1f}층으로 나옴 (최대 {MAX_STACK}) -> 다시 잼")
+                top, why = probe_top(x, y, MAX_STACK)
+                if top is not None and (top - SLOT_BASE_Z) / BLOCK_H > MAX_STACK + 0.4:
+                    top, why = None, f"두 번 다 {MAX_STACK}개보다 많게 나옴 (윗면 Z {top:.2f})"
             if top is None:
                 log.warn(f"{i + 1}번 칸 측정 실패: {why} -> 이 칸은 쓰지 않음")
                 slot_state["why"][i] = f"측정 실패 ({why})"
@@ -728,6 +781,10 @@ def main(args=None):
             link.stage_done(0, f"적재대 확인 완료: {have}개 (필요 {need}개)")
 
         # ② 바닥 평탄화: 평탄화 노드(paving_scraper scraper_node)가 스크래퍼를 집어 긁고 제자리에 놓음
+        if not prog["flat_done"] and not use_flat:            # launch flat:=false -> 건너뜀
+            link.stage(1, "② 바닥 평탄화")
+            prog["flat_done"] = True
+            link.stage_done(1, "② 바닥 평탄화: flat:=false -> 건너뜀")
         if not prog["flat_done"]:
             go_travel(*get_current_posx(ref=DR_BASE)[0][:2])    # 이동 높이로 올라간 뒤 넘김
             link.stage(1, "② 바닥 평탄화")
@@ -744,6 +801,10 @@ def main(args=None):
 
         # ④ 단차 검사: 검사 노드(paving_inspect)가 홈으로 간 뒤 칸마다 눌러서 잼. 작업자 선택은 HMI 에서
         go_travel(*get_current_posx(ref=DR_BASE)[0][:2])        # 이동 높이로 올라간 뒤 넘김
+        if not prog["inspected"] and not use_inspect:         # launch inspect:=false -> 건너뜀
+            link.stage(3, "④ 단차 검사")
+            prog["inspected"] = True
+            link.stage_done(3, "④ 단차 검사: inspect:=false -> 건너뜀")
         if not prog["inspected"]:
             link.stage(3, "④ 단차 검사")
             summary = link.run_inspect()
