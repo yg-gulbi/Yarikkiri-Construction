@@ -11,7 +11,8 @@ PARAMS = {
                              # 옛 테이프 스크래퍼(FLAT PLATE) 티칭값: 504.96, −226.99, 7.50 (2026-12-12)
     "roller_pick_x": 405.0, "roller_pick_y": -203.0, "roller_pick_z": 8.0,   # 롤러 V6 받침 (tool_docks.roller: 바퀴 바닥 z 8). 롤러 자동 집기 코드 전 — 티칭 기준값
     "roller_clear_z": 50.0,  # 롤러를 들고 옆으로 옮기기 전 바퀴 바닥이 넘어야 할 z (받침 높이 42 + 8)
-    "pick_a": 171.80, "pick_b": 179.02, "pick_c": 172.32,   # 옛 FLAT PLATE 티칭 자세. V5 는 홈(손가락 닫힘)이 Y 방향 → 실기에서 rz 재티칭 필요
+    "pick_a": 171.80, "pick_b": 179.02, "pick_c": 82.32,    # V5: 옛 FLAT PLATE 티칭 자세(C 172.32)는 손가락이 X 로 닫힘 (실기 184421 사용자 확인) → 툴 z 로 −90° (C 82.32).
+                             # V5 모델: 홈(패드 자리)이 손잡이 ±Y 면 = 날 폭 75 방향, 맵 grasp.closing_axis Y. 홈 맞춤은 실기 확인
     "approach_dz": 70.0,     # 접근 높이 = pick_z + approach_dz (77.5 ≤ travel_z). 여기서부터 수직으로 천천히 내려감
     "lift_dz": 70.0,         # 집은 뒤 들어 올리는 높이 (pick_z 기준, travel_z 보다 높으면 시작점 쪽에서 특이점)
     "travel_z": 80.0,        # 수평 이동 높이. 날 453.5 mm 를 든 채로는 높이 올리면 팔이 다 펴져 특이점에 걸린다
