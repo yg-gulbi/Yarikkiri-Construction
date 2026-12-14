@@ -171,7 +171,7 @@ def main(args=None):
         root = os.path.expanduser(p["log_root"])
         t0 = time.time()
         cmd = ["ros2", "run", "paving_flatten", node_name, "--ros-args", *shlex.split(args_),
-               "-p", f"log_root:={root}"]   # 하위 노드 로그도 같은 곳에 (다른 PC·폴더에서 실행할 때, 2026-12-13)
+               "-p", f"log_root:={root}", "-p", f"force_max_n:={float(p['force_max_n'])}"]   # 힘 한계는 params 한 곳에서   # 하위 노드 로그도 같은 곳에 (다른 PC·폴더에서 실행할 때, 2026-12-13)
         say("INFO", f"{node_name} 실행: {' '.join(cmd)}")
         proc = subprocess.Popen(cmd)   # 줄 사이 Enter 는 이 터미널에서 받는다
         try:
