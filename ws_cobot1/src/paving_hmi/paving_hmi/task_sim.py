@@ -18,9 +18,9 @@
 파라미터
   speed       : 진행 속도 배율 (기본 1.0). HMI 속도 슬라이더(%)가 여기에 곱해진다
   fail_rate   : 실패 확률 배율 (기본 1.0, 0 이면 실패 없음)
-  stock_rows / stock_cols : 적재대 기둥 배치, 세로 x 가로 (기본 4 x 1)
+  stock_rows / stock_cols : 적재대 기둥 배치, 세로 x 가로 (기본 2 x 2, 12-14 실제 적재대와 같게. 그 전엔 4 x 1)
   stock_start : 처음 적재대에 있는 블록 수 (기본 12, 부족 알람 시험은 10)
-  max_stack   : 한 기둥에 쌓을 수 있는 최대 개수 (기본 6, 12-14: 실제 작업 노드 MAX_STACK 과 같게)
+  max_stack   : 한 기둥에 쌓을 수 있는 최대 개수 (기본 6, 12-14: 실제 작업 노드 MAX_STACK 과 같게. 0 = 제한 없음)
   heartbeat   : HMI 연결 신호 감시 (기본 true, 끊기면 일시정지 E14)
   config_error: 설정 파일 오류 흉내 (E13). 문구를 주면 IDLE 에 머물고 계획·보정·시작을 거부
 """
@@ -49,9 +49,9 @@ class PavingTaskSim(Node):
         dp = self.declare_parameter
         self.speed = float(dp("speed", 1.0).value)
         self.fail_rate = float(dp("fail_rate", 1.0).value)
-        self.stock_rows = int(dp("stock_rows", 4).value)
-        self.stock_cols = int(dp("stock_cols", 1).value)
-        self.max_stack = int(dp("max_stack", 6).value)
+        self.stock_rows = int(dp("stock_rows", 2).value)
+        self.stock_cols = int(dp("stock_cols", 2).value)
+        self.max_stack = int(dp("max_stack", 6).value)          # 0 = 제한 없음
         self.use_heartbeat = bool(dp("heartbeat", True).value)
         self.config_error = str(dp("config_error", "").value) or None
         self.stock_true = self.fill_stock(int(dp("stock_start", 12).value))
@@ -84,7 +84,7 @@ class PavingTaskSim(Node):
     def fill_stock(self, n, base=None):
         s = list(base) if base else [0] * (self.stock_rows * self.stock_cols)
         for _ in range(n):
-            free = [i for i, c in enumerate(s) if c < self.max_stack]
+            free = [i for i, c in enumerate(s) if self.max_stack <= 0 or c < self.max_stack]   # 칸당 max_stack 까지 (0 이면 제한 없음)
             if not free:
                 break
             s[random.choice(free)] += 1
@@ -412,7 +412,7 @@ class PavingTaskSim(Node):
                 i += 1
             self.stock_cur = -1
             have, need = sum(c or 0 for c in self.counts), self.need_blocks()
-            cap = len(self.stock_true) * self.max_stack     # 적재대에 한 번에 올릴 수 있는 최대 개수
+            cap = len(self.stock_true) * self.max_stack if self.max_stack > 0 else need   # 제한 없으면 필요한 만큼 다 올릴 수 있음
             if have >= min(need, cap):
                 extra = f", 모자란 {need - have}개는 설치 중 보충" if have < need else ""
                 self.action = f"적재대 확인 완료: {have}개 (필요 {need}개{extra})"
@@ -617,7 +617,7 @@ class PavingTaskSim(Node):
                       "counts": self.counts, "current": self.stock_cur, "need": self.need_blocks(),
                       "measured": [self.heights[i] is not None for i in range(n_slot)],
                       "failed": self.slot_fail, "measuring": self.stock_cur >= 0 and self.stage == 0,
-                      "max_stack": self.max_stack, "next": self.next_slot() if self.stage == 2 or
+                      "max_stack": self.max_stack or 3, "next": self.next_slot() if self.stage == 2 or   # max_stack: HMI 그림 기준 높이 (더 쌓이면 그림이 그만큼 늘어남)
                       (self.stage_st[1] == P.S_DONE and self.stage_st[2] != P.S_DONE) else None},
             "flat": {"pass_done": self.pass_done, "passes": self.plan["passes"] if self.plan else 0,
                      "progress": round(self.flat_prog, 3), "tool": self.tool},

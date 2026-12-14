@@ -20,6 +20,11 @@ ROS2: 발행 /paving/cmd, 구독 /paving/status, /dsr01/joint_states  (형식은
   - 단차 검사 노드 연동: [단차 검사] 버튼, ④ 맵에 검사 결과(칸 번호 + 단차), 검사 노드의 질문(ask)을 알람 패널에 띄우고
     버튼을 누르면 /paving/inspect_decision 으로 답함 (작업 노드 알람이 있으면 그것이 먼저)
   - [재고 측정]: 재고 측정 노드가 없으면 작업 노드에 control stock_measure 를 보냄
+
+V2 (2026-12-14, 브랜치 chan-hmi-v2. V1 = 태그 hmi-v1)
+  - 단계별 탭마다 오른쪽 위 [2D | 3D] 전환. 3D 는 view3d.py (pyqtgraph OpenGL, 없으면 2D 만).
+    각 그림을 view3d.DualView 로 감싸서 set_data 가 2D·3D 둘 다에 간다. 3D 전용 값은 set_extra (설치: 칸 상태·동작 단계,
+    단차: dz·판정·허용값). 그 밖의 화면 동작은 V1 과 같음.
 """
 import json
 import math
@@ -45,6 +50,7 @@ from paving_hmi import protocol as P
 FLAT_FORCE_FIXED = 20.0   # 평탄화 힘 (화면에서 없앰, 작업 노드 plan 형식 호환용)
 from paving_hmi.guard import Guard
 from paving_hmi import auth
+from paving_hmi.view3d import DualView, Flat3D, Inspect3D, Place3D, Stock3D      # V2: 단계별 탭 2D/3D 전환
 
 # 로그인 권한 (2026-12-14, chan). 역할은 auth.py. 비상정지·정지는 로그인 없이도 항상 된다.
 #   작업자(operator): 자동 운전 + 알람 선택 + 힘 영점 + 두산 안전 정지 해제.  관리자(admin): 전부 (시공 계획, 수동 조작, 안전 감시 설정·해제)
@@ -170,7 +176,9 @@ class Led(QLabel):
 
 
 class GridView(QWidget):
-    """칸 격자 그림 (적재대 / 설치 / 단차 공용). 아래쪽이 로봇 쪽."""
+    """칸 격자 그림 (적재대 / 설치 / 단차 공용). 아래쪽이 로봇 쪽.
+    12-14: 줄 r=0(처음 까는 줄 = jhk 1줄 X 415 mm, 로봇에서 가장 가까움)을 맨 아래에 그림 (그 전엔 맨 위라 실제와 반대였음).
+    번호: 아래 줄부터 1 2 3 / 4 5 6 / ... (왼쪽이 1). 칸 인덱스·설치 순서(protocol.install_order)는 그대로."""
 
     def __init__(self, empty_text):
         super().__init__()
@@ -181,7 +189,7 @@ class GridView(QWidget):
         self.cells = []        # [(색, 글자)]
         self.current = -1
 
-        self.areas = [""]      # 인도 이름 (양쪽이면 2개, 위쪽이 로봇에서 먼 쪽)
+        self.areas = [""]      # 인도 이름 (양쪽이면 2개, 위쪽 인도 = 로봇 왼쪽, 아래쪽 = 오른쪽)
 
     def set_data(self, rows, cols, cells, current=-1, shift=False, areas=None):
         """rows x cols 는 인도 한 곳 크기. cells 는 인도 순서대로 rows*cols 씩."""
@@ -190,6 +198,9 @@ class GridView(QWidget):
         self.update()
 
     def paintEvent(self, _):
+        """12-14 (사용자): 블록은 로봇 기준 세로(긴 쪽이 로봇 앞뒤)로 그림. 로봇에 가까운 줄(r=0)이 아래,
+        그 줄의 왼쪽이 1번 (jhk 1번 칸 Y 175 = 로봇 왼쪽). 양쪽 인도는 옆으로 나란히 (위쪽 인도 = 로봇 왼쪽, 아래쪽 = 오른쪽,
+        jhk AREA_DY lower -272 mm). 칸 인덱스·설치 순서는 그대로, 그림 위치만."""
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
         p.fillRect(self.rect(), QColor("#f4f6f7"))
@@ -198,34 +209,41 @@ class GridView(QWidget):
             p.setPen(QColor("#7f8c8d"))
             p.drawText(self.rect(), Qt.AlignCenter, self.empty_text)
             return
-        m, gap, band = 14, 6, (18 if any(self.areas) else 0)
+        m, gap, band, agap = 14, 6, (18 if any(self.areas) else 0), 28
         extra = 0.5 if self.shift else 0.0
-        w = (self.width() - 2 * m - (self.cols - 1) * gap) / (self.cols + extra)
-        free = self.height() - 2 * m - 24 - na * band - (na - 1) * 14 - (self.rows * na - 1) * gap
-        h = min(free / (self.rows * na), w * 0.65)
+        free_w = self.width() - 2 * m - (na - 1) * agap - na * (self.cols - 1) * gap
+        free_h = self.height() - 2 * m - 24 - band - (self.rows - 1) * gap
+        w = free_w / (na * (self.cols + extra))
+        h = free_h / self.rows
+        if h > 2 * w:                    # 블록 비율 세로 2 : 가로 1
+            h = 2 * w
+        else:
+            w = h / 2
+        area_w = (self.cols + extra) * w + (self.cols - 1) * gap
+        x0 = (self.width() - (na * area_w + (na - 1) * agap)) / 2
+        y0 = m + band
+        bottom = y0 + self.rows * h + (self.rows - 1) * gap
         p.setPen(QColor("#5d6d7e"))
-        p.drawText(QRectF(0, self.height() - 22, self.width(), 20), Qt.AlignCenter, "▼ 로봇 쪽")
-        y = m
+        p.drawText(QRectF(0, bottom + 4, self.width(), 20), Qt.AlignCenter, "▼ 로봇 쪽")
         for a, name in enumerate(self.areas):
+            ax = x0 + a * (area_w + agap)
             if band:
                 p.setPen(QColor("#5d6d7e"))
                 p.setFont(QFont(FONT, 9, QFont.Bold))
-                p.drawText(QRectF(m, y, 300, band), Qt.AlignLeft | Qt.AlignVCenter, name)
+                p.drawText(QRectF(ax, m, area_w, band), Qt.AlignCenter, name)
                 p.setFont(QFont(FONT, 10))
-                y += band
             for r in range(self.rows):
+                y = bottom - (r + 1) * h - r * gap                  # r=0 (가까운 줄) 이 맨 아래
                 sx = (w + gap) / 2 if (self.shift and r % 2) else 0
                 for c in range(self.cols):
                     i = a * self.rows * self.cols + r * self.cols + c
-                    x = m + sx + c * (w + gap)
+                    x = ax + sx + (self.cols - 1 - c) * (w + gap)   # c 큰 쪽(먼저 놓는 칸)이 왼쪽
                     color, text = self.cells[i]
                     p.setBrush(QColor(color))
                     p.setPen(QPen(QColor("#1b4f72"), 4) if i == self.current else QPen(QColor("#909497"), 1))
                     p.drawRoundedRect(QRectF(x, y, w, h), 5, 5)
                     p.setPen(QColor("#17202a"))
-                    p.drawText(QRectF(x, y, w, h), Qt.AlignCenter, text)
-                y += h + gap
-            y += 14
+                    p.drawText(QRectF(x, y, w, h), Qt.AlignCenter | Qt.TextWordWrap, text)
 
 
 class StockView(QWidget):
@@ -522,6 +540,7 @@ class MainWindow(QMainWindow):
     def __init__(self, node):
         super().__init__()
         self.node = node
+        # V2: 3D 장면의 M0609 는 홈 자세로 고정 (관절값 실시간 연동은 V3, 브랜치 chan-hmi-v3. 12-14 사용자)
         self.role = None          # 로그인 역할 (None = 로그인 안 함)
         self.last = {}            # 로그용 이전 값
         self.alarm_key = None
@@ -611,8 +630,8 @@ class MainWindow(QMainWindow):
         self.cb_area = QComboBox()
         for k, t in P.AREAS.items():
             self.cb_area.addItem(t, k)
-        self.sp_rows = self.spin(1, P.MAX_ROWS, 3)
-        self.sp_cols = self.spin(1, P.MAX_COLS, 4)
+        self.sp_rows = self.spin(1, P.MAX_ROWS, 4)       # 12-14: 기본 4줄 x 3칸 = 실제 작업 노드(jhk 1~3줄 + 4줄, 줄마다 3칸)
+        self.sp_cols = self.spin(1, P.MAX_COLS, 3)
         self.lbl_need = QLabel("-")
         for w in (self.cb_area, self.sp_rows, self.sp_cols):
             (w.currentIndexChanged if isinstance(w, QComboBox) else w.valueChanged).connect(self.update_need)
@@ -627,7 +646,7 @@ class MainWindow(QMainWindow):
         rc = QWidget(); rl = QHBoxLayout(rc); rl.setContentsMargins(0, 0, 0, 0)
         rl.addWidget(self.sp_rows); rl.addWidget(QLabel("x")); rl.addWidget(self.sp_cols)
         rl.addWidget(self.lbl_need, 1)
-        self.sp_rows.setToolTip("줄 (세로, 로봇에서 먼 줄부터)"); self.sp_cols.setToolTip("칸 (가로)")
+        self.sp_rows.setToolTip("줄 (세로, 로봇에서 가까운 줄부터)"); self.sp_cols.setToolTip("칸 (가로)")
         for label, w in [("설치 구역", self.cb_area), ("줄 x 칸", rc), ("패턴", self.cb_pattern),
                          ("평탄화 횟수", self.sp_passes), ("단차 허용", self.sp_tol)]:
             f.addRow(label, w)
@@ -705,7 +724,7 @@ class MainWindow(QMainWindow):
 
         # ① 적재대
         w = QWidget(); l = QVBoxLayout(w)
-        self.stock_view = StockView()
+        self.stock_view = DualView(StockView(), lambda: Stock3D())
         l.addWidget(self.stock_view, 1)
         self.lbl_stock = QLabel("-"); self.lbl_stock.setFont(QFont(FONT, 12, QFont.Bold))
         l.addWidget(self.lbl_stock)
@@ -713,13 +732,13 @@ class MainWindow(QMainWindow):
 
         # ② 평탄화
         w = QWidget(); l = QVBoxLayout(w)
-        self.flat_view = FlatView()
+        self.flat_view = DualView(FlatView(), lambda: Flat3D())
         l.addWidget(self.flat_view, 1)
         self.tabs.addTab(w, "② 평탄화")
 
         # ③ 설치
         w = QWidget(); l = QVBoxLayout(w)
-        self.place_view = GridView("시공 계획을 적용하세요")
+        self.place_view = DualView(GridView("시공 계획을 적용하세요"), lambda: Place3D("시공 계획을 적용하세요"))
         l.addWidget(self.place_view, 1)
         l.addWidget(self.legend([(CELL_COLOR[k], t) for k, t in [
             (P.CELL_WAIT, "대기"), (P.CELL_DOING, "작업 중"), (P.CELL_DONE, "완료"),
@@ -732,7 +751,7 @@ class MainWindow(QMainWindow):
 
         # ④ 단차
         w = QWidget(); l = QVBoxLayout(w)
-        self.insp_view = GridView("설치 후 검사합니다")
+        self.insp_view = DualView(GridView("설치 후 검사합니다"), lambda: Inspect3D("설치 후 검사합니다"))
         l.addWidget(self.insp_view, 1)
         l.addWidget(self.legend([(GRAY, "미검사"), (GREEN, "합격"), (RED, "불합격"), (ACCEPT_C, "통과(작업자)"),
                                  (MEASFAIL_C, "측정 실패"), (DARK, "미설치")]))
@@ -1065,9 +1084,11 @@ class MainWindow(QMainWindow):
             i = self.cb_area.findData(area)
             if i >= 0 and i != self.cb_area.currentIndex():
                 self.cb_area.setCurrentIndex(i)
+        prev_state = self.last.get("state")
         if self.changed("state", state):
             self.log("ERROR" if state == P.ESTOP else "INFO", f"상태: {P.STATE_TEXT.get(state, state)}")
-            if state == P.DONE:
+            # 12-14: HMI 를 켰을 때 이미 완료 상태면 팝업 안 띄움 (작업 중 → 완료로 바뀔 때만)
+            if state == P.DONE and prev_state is not None:
                 self.popup_done(s)
         if self.changed("action", s["action"]) and s["action"]:
             self.log("WARN" if s["action"].startswith("[E") else "INFO", s["action"])
@@ -1163,6 +1184,9 @@ class MainWindow(QMainWindow):
     def update_flat(self, s):
         f, plan = s["flat"], s["plan"]
         ratio = plan["rows"] / plan["cols"] * 0.6 if plan else 0.75
+        if plan:
+            self.flat_view.set_extra(rows=plan["rows"], cols=plan["cols"],      # 3D: 시공 구역 크기·인도 (V2)
+                                     sides=P.plan_areas(plan))
         self.flat_view.set_data(f["passes"], f["pass_done"], f["progress"], f["tool"], ratio)
 
     def update_place(self, s):
@@ -1174,6 +1198,7 @@ class MainWindow(QMainWindow):
         areas = [P.AREAS[a] for a in P.plan_areas(plan)]
         no = {idx: n + 1 for n, idx in enumerate(P.plan_order(plan))}
         cells = [(CELL_COLOR[c], str(no[i])) for i, c in enumerate(pl["cells"])]
+        self.place_view.set_extra(states=pl["cells"], phase=pl["phase"])      # 3D: 칸 상태·지금 동작 (V2)
         self.place_view.set_data(rows, cols, cells, pl["current"], plan["pattern"] == "running", areas)
         self.progress.setMaximum(max(P.plan_cells(plan), 1))
         self.progress.setValue(s["ok"] + s["skip"])
@@ -1216,6 +1241,7 @@ class MainWindow(QMainWindow):
                 cells.append((ACCEPT_C, f"{head}\n통과" + (f" {dz:+.2f}" if dz is not None else "")))
             else:
                 cells.append((JUDGE_COLOR.get(j, GRAY), f"{head}\n" + ("-" if dz is None else f"{dz:+.2f}")))
+        self.insp_view.set_extra(dz=dzs, judges=judges, tol=tol, skip=skip)    # 3D: 단차 막대 높이·색 (V2)
         self.insp_view.set_data(rows, cols, cells, cur, shift, areas)
         vals = [abs(d) for d in dzs if d is not None]
         judged = [j for j in judges if j != P.J_NONE]
@@ -1583,6 +1609,10 @@ class MainWindow(QMainWindow):
             b = box.addButton(label, QMessageBox.AcceptRole)
             b.setObjectName(f"pop_{kind}_{label}")
             actions[b] = fn
+            if fn is None:
+                # 12-14: 그냥 닫는 버튼이 있으면 창의 X·Esc 로도 닫히게 (없으면 QMessageBox 가 X 를 무시해서
+                # "시공 완료" 창이 안 닫혔음). 고르기 전에는 진행 안 하는 알람 팝업(닫는 버튼 없음)은 그대로
+                box.setEscapeButton(b)
         box.buttonClicked.connect(lambda b: actions.get(b) and actions[b]())
         box.finished.connect(lambda _: self.popups.get(kind) is box and self.popups.pop(kind))
         self.popups[kind] = box
