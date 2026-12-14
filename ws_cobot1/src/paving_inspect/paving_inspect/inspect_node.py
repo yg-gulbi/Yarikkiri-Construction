@@ -10,6 +10,7 @@ HMI 연동 (재고 노드 paving_stock 과 같은 방식, 토픽 이름은 topic
 실행 예:
   ros2 run paving_inspect inspect_node                                        # 요청 대기 (HMI 연동)
   ros2 run paving_inspect inspect_node --ros-args -p once:=true -p cells:="[9,10,11,12]"   # 한 번 실행 (터미널 선택)
+  ros2 run paving_inspect inspect_node --ros-args -p once:=true -p area:=lower          # 아래쪽 인도 한 번 검사
   ros2 run paving_inspect inspect_node --ros-args -p mode:=calibrate
   ros2 run paving_inspect inspect_node --ros-args -p decision_source:=terminal   # hmi | terminal | auto
 
@@ -147,6 +148,7 @@ def main(args=None):
     cells = list(tmp.declare_parameter('cells', [0]).value)
     decision_source = tmp.declare_parameter('decision_source', '').value
     once = bool(tmp.declare_parameter('once', False).value)
+    once_area = str(tmp.declare_parameter('area', 'upper').value)   # once:=true 일 때 검사할 인도 (upper | lower)
     tmp.destroy_node()
 
     cfg = load_config(cfg_path)
@@ -285,7 +287,7 @@ def main(args=None):
             t_end = time.monotonic() + 1.0
             while time.monotonic() < t_end and rclpy.ok():
                 rclpy.spin_once(node, timeout_sec=0.1)
-            run([i for i in cells if i > 0] or None, None)
+            run([i for i in cells if i > 0] or None, None, once_area if once_area in offsets else 'upper')
             time.sleep(0.5)  # 결과 토픽이 나가도록
             return
 
