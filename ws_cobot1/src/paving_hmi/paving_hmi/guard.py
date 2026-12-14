@@ -60,6 +60,8 @@ class Guard:
     def __init__(self, node, prefix=SRV_PREFIX):
         self.node = node
         self.available = HAVE_DSR
+        # 2026-12-14: 툴 힘·관절 외력은 작업 중(RUNNING)일 때만 읽음. 아닐 때는 로봇 상태만 읽어 두산 요청을 1/3 로 줄임
+        self.force_on = True
         self.enabled = True
         self.force_stop = DEFAULT_FORCE_STOP
         self.torque_stop = DEFAULT_TORQUE_STOP
@@ -119,6 +121,8 @@ class Guard:
         if self.cli_extra and time.time() - self._t_extra >= 0.1:    # 기록용 값 (지금은 없음)
             self._t_extra = time.time()
             items += list(self.cli_extra.items())
+        if not self.force_on:                                  # 작업 중이 아니면 힘·외력은 안 읽음
+            items = [kv for kv in items if kv[0] not in ("force", "torque")]
         for key, (cli, req) in items:
             if self._busy.get(key) or not cli.service_is_ready():
                 continue
@@ -132,6 +136,8 @@ class Guard:
         except Exception:      # noqa: BLE001  서비스가 죽어도 UI 는 계속
             return
         if r is None or not r.success:
+            return
+        if key in ("force", "torque") and not self.force_on:    # 끄기 전에 보낸 요청의 늦은 답은 버림
             return
         if key in ("jts", "posx"):              # 기록용 값은 연결 판단·안전 판단에 안 씀
             self._on_extra(key, r)
@@ -208,6 +214,13 @@ class Guard:
             self.trip("툴 힘", self.force, self.force_stop, "N")
         elif self.torque is not None and self.torque > self.torque_stop:
             self.trip(f"관절 {self.torque_joint + 1} 외력", self.torque, self.torque_stop, "Nm")
+
+    def set_force_on(self, on):
+        """툴 힘·관절 외력 읽기 켜고 끄기 (작업 중일 때만 켬, 2026-12-14). 끌 때는 옛 값을 지움."""
+        self.force_on = bool(on)
+        if not on:
+            self.force = self.torque = self.force_vec = self.ext_torque = None
+            self.t_force = 0.0
 
     def stop_robot(self):
         """두산 급정지 요청만 보냄 (HMI 종료 때, 2026-12-14). 보냈으면 True."""

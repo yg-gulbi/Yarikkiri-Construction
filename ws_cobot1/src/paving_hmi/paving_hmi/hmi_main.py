@@ -47,7 +47,7 @@ from paving_hmi.guard import Guard
 from paving_hmi import auth
 
 # 로그인 권한 (2026-12-14, chan). 역할은 auth.py. 비상정지·정지는 로그인 없이도 항상 된다.
-#   작업자(operator): 자동 운전 + 알람 선택 + 힘 영점.  관리자(admin): 전부 (시공 계획, 수동 조작, 안전 감시 설정·해제)
+#   작업자(operator): 자동 운전 + 알람 선택 + 힘 영점 + 두산 안전 정지 해제.  관리자(admin): 전부 (시공 계획, 수동 조작, 안전 감시 설정·해제)
 OPERATOR_CMDS = ("start", "pause", "resume", "reset", "action")
 
 try:                                        # 두산 오류(E08)·연결 끊김(E09) 토픽
@@ -1181,7 +1181,7 @@ class MainWindow(QMainWindow):
             self.sl_speed.blockSignals(False)
         # 힘 모니터 (2026-12-14): 단계마다 바뀌던 작업 노드 값 대신 고정선 경고 8 N / 위험 9 N (protocol)
         g = self.node.guard
-        if g.available and time.time() - g.t_force < 1.0:   # 상시 측정 값이 들어오는 중 → update_force_live 가 그림
+        if g.available and (time.time() - g.t_force < 1.0 or not g.force_on):   # 상시 값이 그림 / 작업 중 아님 → 0 N
             return
         # 두산 힘 값이 안 들어오면 (패키지 없음·서비스 없음) 예전처럼 작업 노드가 보내는 접촉 힘을 그림
         f, lim, warn = s["force"], P.FORCE_DANGER_N, P.FORCE_WARN_N
@@ -1335,23 +1335,39 @@ class MainWindow(QMainWindow):
             self.log("WARN", f"힘 경고: {f:.1f} N (경고선 {warn:.1f} N, 위험선 {lim:.1f} N)")
         self.graph.add(f, lim, warn)
 
+    def working(self):
+        """작업 노드가 작업 중(RUNNING·CALIB)이고 연결돼 있음."""
+        s = self.node.status
+        return bool(s) and s.get("state") in (P.RUNNING, P.CALIB) and time.time() - self.node.status_time < LINK_TIMEOUT
+
+    def force_idle(self):
+        """작업 중이 아닐 때 힘 표시: 0 N (두산 힘 값을 읽지 않음, 2026-12-14)."""
+        self.force_rel = None
+        if self.changed("force_idle_lbl", True):
+            self.lbl_force.setText(f"현재 0.0 N (작업 중일 때만 측정)  /  경고 {P.FORCE_WARN_N:.1f} N  /  위험 {P.FORCE_DANGER_N:.1f} N")
+            self.lbl_force.setStyleSheet("color: #7f8c8d;")
+            self.changed("force_warn_on", False)
+        now = time.time()
+        if now - getattr(self, "_t_idle_graph", 0.0) >= 0.1:
+            self._t_idle_graph = now
+            self.graph.add(0.0, P.FORCE_DANGER_N, P.FORCE_WARN_N)
+
     def guard_tick(self):
         self.dsr_tick()
         g = self.node.guard
+        # 툴 힘·관절 외력은 작업 중일 때만 읽음 (2026-12-14: 두산 컨트롤러 요청 줄이기). 로봇 상태는 항상 읽음
+        on = self.working()
+        if self.changed("force_on", on):
+            g.set_force_on(on)
+            self.changed("force_idle_lbl", False)
+            if on:
+                self.force_rezero("작업 시작 (힘 측정 켬)")
+            self.log("INFO", "힘 측정 켬 (작업 중)" if on else "힘 측정 끔 (작업 중 아님, 0 N 표시)")
         g.poll()
+        if g.available and not on:
+            self.force_idle()
         self.update_force_live()
-        self.publish_monitor()
-
-    def publish_monitor(self):
-        """DB 기록용 로봇 값 10 Hz (2026-12-14, 성능 지표): 툴 힘(축별·크기·기준값 뺀 값), 관절 외력, 관절 토크 센서, TCP."""
-        g = self.node.guard
-        now = time.time()
-        if not g.available or now - getattr(self, "_t_mon", 0.0) < 0.1 or now - g.t_data > 1.0:
-            return
-        self._t_mon = now
-        self.node.mon_pub.publish(String(data=json.dumps({
-            "force_vec": g.force_vec, "force": g.force, "force_rel": getattr(self, "force_rel", None),
-            "ext_torque": g.ext_torque, "jts": g.jts, "tcp": g.tcp, "robot_state": g.state})))
+        self.publish_monitor()      # 12-14 수정: 아래 처리가 publish_monitor 안(10 Hz, 값 없으면 건너뜀)에 잘못 들어가 있었음
         while g.events:
             kind, info = g.events.pop(0)
             if kind == "trip":
@@ -1404,7 +1420,18 @@ class MainWindow(QMainWindow):
         self.lbl_gval.setText("\n".join(lines))
         self.lbl_gval.setStyleSheet("color: #b9770e;" if am and am[1] < 0 else "")
         self.btn_rearm.setEnabled(bool(g.tripped) and self.role == "admin")       # 관리자만 (2026-12-14)
-        self.btn_safe_reset.setEnabled(g.is_fault() and self.role == "admin")
+        self.btn_safe_reset.setEnabled(g.is_fault() and self.role in ("operator", "admin"))   # 작업자도 (12-14 변경)
+
+    def publish_monitor(self):
+        """DB 기록용 로봇 값 10 Hz (2026-12-14, 성능 지표): 툴 힘(축별·크기·기준값 뺀 값), 관절 외력, 관절 토크 센서, TCP."""
+        g = self.node.guard
+        now = time.time()
+        if not g.available or now - getattr(self, "_t_mon", 0.0) < 0.1 or now - g.t_data > 1.0:
+            return
+        self._t_mon = now
+        self.node.mon_pub.publish(String(data=json.dumps({
+            "force_vec": g.force_vec, "force": g.force, "force_rel": getattr(self, "force_rel", None),
+            "ext_torque": g.ext_torque, "jts": g.jts, "tcp": g.tcp, "robot_state": g.state})))
 
     def guard_enable(self, on):
         if not on and self.role != "admin":             # 관리자만 끔 (위젯도 잠기지만 한 번 더 막음)
@@ -1422,7 +1449,7 @@ class MainWindow(QMainWindow):
         self.log("INFO", "[사용자] 안전 감시 재무장")
 
     def guard_safe_reset(self):
-        if not self.require("안전 정지 해제"):
+        if not self.require("안전 정지 해제", admin=False):     # 작업자도 누를 수 있음 (2026-12-14 팀 결정)
             return
         if self.node.guard.safe_reset():
             self.log("WARN", "[사용자] 두산 안전 정지 해제 요청")
