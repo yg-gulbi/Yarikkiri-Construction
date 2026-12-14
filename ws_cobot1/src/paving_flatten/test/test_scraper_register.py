@@ -36,9 +36,9 @@ def test_params_register_v5_values():
     p = dict(PARAMS)
     api = FakeApi()
     assert register_tool_tcp(p, api) is None
-    assert api.store['F1_V5_TCP'] == ([0.0, 0.0, 267.3, 0.0, 0.0, 0.0],)
+    assert api.store['F1_V5_TCP'] == ([0.0, 0.0, 275.3, 0.0, 0.0, 0.0],)
     w, cog, inertia = api.store['F1_V5_W']
-    assert w == 1.206 and cog == [7.043, 10.497, 47.326] and inertia == [0.0] * 6
+    assert w == 1.206 and cog == [7.043, 10.497, 47.565] and inertia == [0.0] * 6
     assert [c[0] for c in api.calls] == ['add', 'add']
 
 
@@ -71,10 +71,10 @@ def test_apply_tool_roller_swaps_pick_tcp_tool():
     from paving_flatten.scraper_pick import apply_tool
     p = {**PARAMS, 'tool': 'roller'}
     assert apply_tool(p) is None
-    assert (p['pick_x'], p['pick_y'], p['pick_z']) == (508.2, -201.0, 16.0)
-    assert p['tcp_name'] == 'F1_ROLL_TCP' and p['tcp_pos'][2] == 307.3 and p['tool_held'] == 'F1_ROLL_W'
+    assert (p['pick_x'], p['pick_y'], p['pick_z']) == (508.2, -201.0, 8.0)
+    assert p['tcp_name'] == 'F1_ROLL_TCP' and p['tcp_pos'][2] == 315.3 and p['tool_held'] == 'F1_ROLL_W'
     api = FakeApi()
     assert register_tool_tcp(p, api) is None and api.store['F1_ROLL_W'][0] == 1.22
     s = dict(PARAMS)
-    assert apply_tool(s) is None and (s['pick_x'], s['pick_z'], s['tcp_name']) == (572.2, 15.5, 'F1_V5_TCP')
+    assert apply_tool(s) is None and (s['pick_x'], s['pick_z'], s['tcp_name']) == (572.2, 7.5, 'F1_V5_TCP')
     assert apply_tool({**PARAMS, 'tool': 'brush'})
