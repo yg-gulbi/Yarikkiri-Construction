@@ -1,6 +1,7 @@
 """롤러(V6 Ø64 × 24) 로 윗면 높이 재기 — 시험 ROLL-1·2·3 용 (2026-12-13, 실기 미검증).
 
-롤러는 손으로 그리퍼에 쥐여 주고(거치대·자동 집기 아직 없음), 로봇을 시작 x·y 의 공중에 둔 뒤 실행한다.
+롤러는 scraper_pick tool:=roller (run_drag:=false return_scraper:=false) 로 집어 시작점 공중에 둔 뒤 실행하고,
+끝나면 scraper_pick tool:=roller mode:=return 으로 반납한다 (2026-12-14). 툴·TCP 는 기본으로 params 의 roller_* 값을 등록한다.
 x 는 위치제어, z 는 힘제어 (두산 task_compliance_ctrl → set_desired_force). 굴리는 동안 TCP z = 바퀴 맨 아래 높이.
 
 mode
@@ -375,10 +376,11 @@ def main(args=None):
     rclpy.init(args=args, signal_handler_options=SignalHandlerOptions.NO)
     pn = Node('flatten_roller_map')
     p = lambda n, v: pn.declare_parameter(n, v).value  # noqa: E731
+    from paving_flatten.params import PARAMS as P   # 롤러 집기 실기값 (2026-12-14): F1_ROLL_TCP 315.3, F1_ROLL_W 1.22 kg
     mode = p('mode', 'air')
-    tcp_pos = [float(v) for v in p('tcp_pos', [0.0])]   # 6개일 때만 등록 (기본 [0.0] = 등록 안 함)
+    tcp_pos = [float(v) for v in p('tcp_pos', P['roller_tcp_pos'])]   # 6개일 때만 등록 ([0.0] 주면 등록 안 함)
     c = dict(
-        tool_name=p('tool_name', 'Roller Weight'), tcp_name=p('tcp_name', 'ROLLER'),   # 펜던트에 이 이름으로 등록 (실측 질량, TCP = 바퀴 맨 아래)
+        tool_name=p('tool_name', P['roller_tool_name']), tcp_name=p('tcp_name', P['roller_tcp_name']),   # 코드 등록 이름 (TCP = 바퀴 맨 아래)
         force_n=float(p('force_n', 1.0)), fz_sign=float(p('fz_sign', -1.0)),          # 두산 예제: 베이스 −Z 로 누름. hold 로 먼저 확인
         stx=[float(v) for v in p('stx', [3000.0, 3000.0, 500.0, 200.0, 200.0, 200.0])],
         vel=float(p('vel', 5.0)), vel_down=float(p('vel_down', 1.0)), vel_move=float(p('vel_move', 40.0)),
@@ -388,13 +390,13 @@ def main(args=None):
         force_max_n=float(p('force_max_n', 20.0)), sink_mm=float(p('sink_mm', 4.0)), lift_mm=float(p('lift_mm', 3.0)),
         floor_z=float(p('floor_z', 6.2)), floor_margin=float(p('floor_margin', 1.0)),
         gap_s=float(p('gap_s', 0.1)), gap_abort_s=float(p('gap_abort_s', 5.0)),
-        tcp_mm=float(p('tcp_mm', 307.4)),
+        tcp_mm=float(p('tcp_mm', P['roller_tcp_pos'][2])),
         # ROLL-1c 공중 굴리기 (2026-12-14): x air_x_from → air_x_to 왕복 air_repeat 번, 시작 z ≥ 바닥 한계 + air_clear_mm
         air_x_from=float(p('air_x_from', 600.0)), air_x_to=float(p('air_x_to', 530.0)),
         air_repeat=int(p('air_repeat', 3)), air_clear_mm=float(p('air_clear_mm', 10.0)),   # B 계산용 플랜지→TCP 길이 (롤러 바퀴 바닥, 실기_준비 D). 힘 3축에는 영향 없음
         # 툴 무게·TCP 코드 등록 (2026-12-14): 주면 tool_name·tcp_name(F1_ 로 시작)으로 등록·선택, 끝나면 원래 선택으로 되돌림.
         # 무게 = 플랜지 아래 전체(RG2 + 롤러) kg, cog = 플랜지 기준 mm, tcp_pos = 플랜지 기준 [x, y, z mm, rx, ry, rz deg]
-        tool_weight_kg=float(p('tool_weight_kg', 0.0)), tool_cog_mm=[float(v) for v in p('tool_cog_mm', [0.0, 0.0, 0.0])],
+        tool_weight_kg=float(p('tool_weight_kg', P['roller_tool_kg'])), tool_cog_mm=[float(v) for v in p('tool_cog_mm', P['roller_tool_cog'])],
         tool_inertia=[float(v) for v in p('tool_inertia', [0.0] * 6)], tcp_pos=tcp_pos if len(tcp_pos) == 6 else [])
     log_root = os.path.expanduser(p('log_root', '~/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten'))
     cfg = core.load_config(p('config', '') or None)

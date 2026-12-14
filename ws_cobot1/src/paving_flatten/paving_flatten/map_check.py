@@ -13,7 +13,7 @@ z 는 보지 않는다(공중 hover_z). 점마다 실제 표지와 그리퍼 끝
   studs     도로 스터드 C17R3·C17R20·C8R3·C8R20·C12R12 (자갈이 없어 보이는 곳)
   sidewalk  인도 벽 안쪽 면: 가까운 벽 x 362.1, 먼 벽 x 666.9, 오른쪽 벽 y −159.0, 왼쪽 벽 y −78.8
             (가까운 벽은 2026-12-13 실측으로 x 354.6 추정 → 맵 −7.5)
-  docks     롤러 받침 (405, −203), 스크래퍼 받침 (505, −222) — 받침을 맵대로 놓았는지 확인. 높이 dock_hover_z
+  docks     롤러 받침 (517, −203), 스크래퍼 받침 (582, −222) (X480 정정본, main f1aef7d) — 받침을 맵대로 놓았는지 확인. 높이 dock_hover_z
 로그: logs/flatten/<시각>_s00_mapchk/ (points.csv, summary.json, events.log)
 
 ros2 run paving_flatten map_check --ros-args -p groups:="[board, studs, sidewalk]"

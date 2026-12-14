@@ -16,10 +16,12 @@ area:                      # 오른쪽 인도 안쪽 (작업맵 W07~W10, main fa
 plate:
   width: 75.0              # 스크래퍼 폭 (D-05)
   orientation: [0.0, 180.0, 0.0]   # 당길 때 툴 자세 rx ry rz (티칭 후 갱신)
-  tool_name: "Sk Weight"   # 펜던트 툴 무게 이름 (3단계, 2026-12-12 등록)
-  tcp_name: "FLAT PLATE"   # 펜던트 TCP 이름 (3단계, 2026-12-12 등록, 띄어쓰기 확인 필요)
-  tcp_offset_y: -1.5       # 판 중심의 TCP 기준 Y 위치 (3단계 EXP-F06-04, 2026-12-12: 가운데 −1.1, 모서리 중점 −1.9)
-  tcp_length_mm: 453.5     # 플랜지→날 끝 (3단계 TCP z 73.5, 플랜지 z 527). 관절 토크 힘 계산(선택지 B)에 사용
+  tool_mass_kg: 0.036      # V5 실측 36 g (사용자 2026-12-14)
+  tool_cog_mm: [0.0, 0.0, 237.86]  # V5 무게중심, 플랜지 기준 = 275.3 − 37.44 (STL 부피 중심, logs/flatten/20261214_v5_tool_values/cog.log·combined.log)
+  tool_name: "F1_V5_W"     # 툴 무게 = 그리퍼 + V5, scraper_pick 이 코드로 등록 (params tool_held_*). 옛 값 "Sk Weight"
+  tcp_name: "F1_V5_TCP"    # 스크래퍼 V5 날끝 TCP, 코드 등록 (옛 값 "FLAT PLATE")
+  tcp_offset_y: 0.0        # V5 는 홈 가운데 대칭이라 0 (형상 기준, 실기 EXP-F06-04 로 확인). 옛 테이프 스크래퍼 실측 −1.5
+  tcp_length_mm: 275.3     # 플랜지→V5 날끝. 계산 267.3 (닫힌 손끝 233.5 − 1.21 + 35) 에 실기 +8 (받침 z +8, 시작점 날 낮음, 2026-12-14). 날끝 접촉으로 ±1 확인. 옛 453.5
   measured: false
 
 force:

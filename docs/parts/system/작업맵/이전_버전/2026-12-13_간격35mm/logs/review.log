@@ -1,0 +1,8 @@
+2026-12-13T22:57:42+09:00
+START review
++ pdftoppm -scale-to 1240 -singlefile -png tmp/pdfs/grip.pdf tmp/pdfs/g
++ pdftoppm -scale-to 1140 -singlefile -png tmp/pdfs/plan.pdf tmp/pdfs/p
++ code=0
++ set +x
+END review exit=0
+2026-12-13T22:57:42+09:00

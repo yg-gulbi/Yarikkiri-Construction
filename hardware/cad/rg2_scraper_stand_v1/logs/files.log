@@ -1,0 +1,31 @@
+START 2026-12-12T14:18:37+09:00 files
+Checking the final PNG, CAD and original v1 references
+  Geometry: 1800x948+0+0
+  Colorspace: sRGB
+  Type: TrueColorAlpha
+    signature: c0324f040fb44dce66be5229ac5846e6fbbbe05eea63b3c40434f2da7b71e8ad
+5982fd286252496258eb0074270918348cd7a3137909153eddffc0b44f719be9  cad/rg2_scraper_seated_v1.step
+4803e0fcf20751351be0f973c951f1f356a5cfd37a4b061e91583aba41d9f481  cad/rg2_scraper_stand_v1.step
+0a7e151468f22f39cd9be36f5d65d3db96216ad6de251576b14fdc735290f067  cad/rg2_scraper_stand_v1.stl
+9c976e680ebd12b558baf0fc33bf281ef7b35ab803e6dba9a7481c1997e65950  /home/yg-gulbi/workspace/rg2_scraper_v1/out/rg2_scraper_v1.step
+d44d7dad66bd48f748c6c2be8b210f4842583d21cf804995fdad831c10aebbea  /home/yg-gulbi/workspace/rg2_scraper_v1/out/rg2_scraper_v1.stl
+dedbaf01d6ffd5a0e2b4d876900e956ce6434a67345fc4c6d196164171bd54c4  preview.png
+#7 = PRODUCT('RG2 scraper dock v1','RG2 scraper dock v1','',(#8));
+#33 = PRODUCT('Stand v1','Stand v1','',(#34));
+#10072 = PRODUCT('RG2 scraper v1','RG2 scraper v1','',(#10073));
+#14667 = COLOUR_RGB('',0.945276898204,0.504254294367,0.155948850578);
+#14678 = COLOUR_RGB('',0.202850919771,0.403027482256,0.463738960743);
+2026-12-12 11:10:29,231 INFO side=-1; nominal all jaw material between seating face and outer cheek inside floor polygon. min outline separation=0.2963 mm; distal z=35; stem starts at z=31
+END 2026-12-12T14:18:37+09:00 status=0
+START 2026-12-12T14:19:41+09:00 files
+FINAL CAD and reference consistency, v1 mm
+c20dd9045405c3dc0c17d68da42d1f985fce79f9ee9826e52b6cd3020055825a  cad/rg2_scraper_seated_v1.step
+826848195458410610c8af98c2ea0beee9f5dcba3a13d36ea4208457e7fbba71  cad/rg2_scraper_stand_v1.step
+0a7e151468f22f39cd9be36f5d65d3db96216ad6de251576b14fdc735290f067  cad/rg2_scraper_stand_v1.stl
+9c976e680ebd12b558baf0fc33bf281ef7b35ab803e6dba9a7481c1997e65950  reference/rg2_scraper_v1/out/rg2_scraper_v1.step
+d44d7dad66bd48f748c6c2be8b210f4842583d21cf804995fdad831c10aebbea  reference/rg2_scraper_v1/out/rg2_scraper_v1.stl
+dedbaf01d6ffd5a0e2b4d876900e956ce6434a67345fc4c6d196164171bd54c4  preview.png
+PASS originals unchanged
+PASS notes
+PASS markdown links
+END 2026-12-12T14:19:41+09:00 status=0

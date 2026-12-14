@@ -118,8 +118,12 @@ XY는 로봇 BASE 설계 좌표, Z는 **각 받침 밑면** 기준이다. 모든
 |---|---|---|
 | 1차 | 첫 구조 (정리 전 코드) | 태그 `flatten-v1-first-structure` (`f3db587`) |
 | 2차 | 정리한 구조 + robust 계획 + 통합 실행(`interactive:=false`). 높이는 스크래퍼로 27점 눌러 잼 | 개발 `feat/part1-flatten` (`af59150`), 통합 브랜치 `feat/part1-flatten-integration` · 태그 `flatten-v2-integration` (`4017034`) |
-| 3차 | 롤러로 높이 재기 (롤러 3줄 + 끝 스크래퍼), 스크래퍼 V5·롤러 V6 | `feat/part1-flatten-v3` (기준 `af59150`) |
+| 2차-새 스크래퍼 | 2차 방식(스크래퍼만, 롤러 없음)을 새 스크래퍼로 진행. 툴 무게·TCP 는 F1_ 이름 코드 등록(v3 `1b545e9` cherry-pick) | `feat/part1-flatten-v2-scraper` (기준 `af59150`, 2026-12-14) |
+| 2차-새 스크래퍼 통합 | 위 브랜치에서 평탄화 실행에 필요한 코드만 (scraper_pick 진입점, INTEGRATION.md). 기준 main `f1aef7d`, 원본 `28ca68d` | `feat/part1-flatten-v2-scraper-integration` (`b579b89`, 2026-12-14). 이전 1차안 `feat/part1-flatten-integration` 은 그대로 |
+| 3차 | 롤러로 높이 재기 (롤러 3줄 + 끝 스크래퍼), 스크래퍼 V5·롤러 V6 | `feat/part1-flatten-v3` (기준 `af59150`, 2026-12-14 v2-scraper 합침) |
 
+- 2차-새 스크래퍼 (2026-12-14 마감): V5 치수·TCP 275.3·툴 무게 코드 등록, 받침·시작점 실기 보정, 측정 30점·오프셋 0·힘 한계 30 N.
+  실기 확인: 스크래퍼·롤러 집기, 시작점 이동, 반납. 남은 일: V5 로 평탄화 전체 1회, 거짓 닿음(높게 찍힘) 원인 분석 — 서버 로그 필요, 기울기 판정 검토.
 - 2차 통합 브랜치는 통합 담당자가 쓰는 기준이다. 3차는 실기 검증(ROLL-1~5) 전까지 통합 브랜치에 올리지 않는다.
 
 ## 남은 일 (팀 합의)

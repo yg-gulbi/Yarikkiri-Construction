@@ -1,0 +1,38 @@
+START 2026-12-12T15:39:30+09:00 final_check run
+python3 -B -u - <<'PY'
+import csv, re, json
+from pathlib import Path
+q=Path('../../출력견적_20261212_V5_블럭')
+for file in (Path('검증.md'),q/'주문내역.md'):
+    links=[x.split('#')[0] for x in re.findall(r'\]\(([^)]+)\)',file.read_text()) if not x.startswith('http')]
+    missing=[x for x in links if not (file.parent/x).is_file()]
+    print('check',file,'links',len(links),'missing',missing)
+    assert not missing
+s=list(csv.DictReader(Path('grasp/logs/summary.csv').open()))
+d=list(csv.DictReader(Path('grasp/logs/detail.csv').open()))
+assert len(d)==16482 and len(s)==41
+for r in s:
+    seq=[x for x in d if x['scenario']==r['scenario']]
+    assert len(seq)==402 and sum(int(x['fits']) for x in seq)==int(r['pass_count_of_402'])
+comb=[float(x['min_gap_if_pass_mm']) for x in s if x['scenario'].startswith('mix_')]
+print('combined cases min gap',len(comb),min(comb))
+assert len(comb)==8 and min(comb)>.118
+for origin,readback,quote,dimensions in [('print/rg2_scraper_v5.stl','v5-vendor.stl','scraper-quote.json',[75,69,30]), ('../../블럭 적재대 찐.stl','rack/vendor.stl','rack/quote.json',[246,136,5])]:
+    assert Path(origin).read_bytes()==(q/readback).read_bytes()
+    data=json.loads((q/quote).read_text())
+    assert data['quantity']==1 and data['printable'] and [data['dimensions'][k] for k in 'xyz']==dimensions
+    print('vendor model',data['fileName'],dimensions,'ok')
+cart=(q/'checkout-verified.txt').read_text()
+assert all(s in cart for s in ['9,135원 결제하기','직접 수령 무료 구로에서 받아요" checked','2건, 모두 2개','3,053','6,082'])
+assert cart.count('"블랙"')==2 and 3053+6082==9135
+for file in ['build','revision','verify','stand','print','finger','grasp','drawing']:
+    assert Path('logs',file+'.log').read_text().splitlines()[-1].endswith('status=0')
+print('PASS 2 exact copies, 2x qty 1, pickup, no payment, V5 conditions and local links')
+PY
+check 검증.md links 16 missing []
+check ../../출력견적_20261212_V5_블럭/주문내역.md links 6 missing []
+combined cases min gap 8 0.11870712179718947
+vendor model rg2_scraper_v5.stl [75, 69, 30] ok
+vendor model block_rack_print.stl [246, 136, 5] ok
+PASS 2 exact copies, 2x qty 1, pickup, no payment, V5 conditions and local links
+END 2026-12-12T15:39:30+09:00 status=0

@@ -12,8 +12,8 @@ def test_map_points_from_main_map():
     pts = {p['name']: p for p in map_points(m, ['board', 'studs', 'sidewalk', 'docks'])}
     assert (pts['near_right']['x'], pts['near_right']['y']) == (330.0, -175.0)
     assert pts['near_wall_W07']['x'] == 362.083 and pts['far_wall_W10']['x'] == 666.875
-    assert (pts['dock_roller']['x'], pts['dock_roller']['y']) == (405.0, -203.0)
-    assert (pts['dock_scraper']['x'], pts['dock_scraper']['y']) == (505.0, -222.0)
+    assert (pts['dock_roller']['x'], pts['dock_roller']['y']) == (517.0, -203.0)
+    assert (pts['dock_scraper']['x'], pts['dock_scraper']['y']) == (582.0, -222.0)   # X480 정정본 (main f1aef7d)
     assert len(pts) == 2 + 5 + 4 + 2
 
 

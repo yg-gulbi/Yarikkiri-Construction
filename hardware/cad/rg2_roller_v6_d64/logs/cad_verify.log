@@ -1,0 +1,39 @@
+2026-12-13T22:36:52+09:00
+START cad_verify
++ PYTHONPATH=/tmp/c1roller_ocp3
++ python3 -B -u cad/verify.py
+World millimetres, spindle through (0,0,32), along Y, grip comparison with V5 STEP
+fork STEP V=39764.5925 mm3, STL V=39764.4682, 35482 triangles, open/nonmanifold edges=0 bounds [-23.         -18.79999924  25.5       ] [ 23.          18.79999924 109.        ]
+pin STEP V=906.4248 mm3, STL V=906.1519, 1510 triangles, open/nonmanifold edges=0 bounds [ -3.         -16.04999924  29.00000191] [ 2.70000005 16.70000076 34.99999619]
+clip STEP V=223.1413 mm3, STL V=223.1373, 11454 triangles, open/nonmanifold edges=0 bounds [ -6.25       -18.55999947  27.27767181] [  6.25       -16.29999924  36.72232819]
+roller63 STEP V=68968.9936 mm3, STL V=68945.5387, 26040 triangles, open/nonmanifold edges=0 bounds [-32. -12.   0.] [32. 12. 64.]
+roller64 STEP V=68963.2089 mm3, STL V=68939.7569, 26040 triangles, open/nonmanifold edges=0 bounds [-32. -12.   0.] [32. 12. 64.]
+roller65 STEP V=68957.3414 mm3, STL V=68933.8923, 26040 triangles, open/nonmanifold edges=0 bounds [-32. -12.   0.] [32. 12. 64.]
+cutroller STEP V=34484.4968 mm3, STL V=34472.7680, 13172 triangles, open/nonmanifold edges=0 bounds [-32. -12.   0.] [1.95943496e-15 1.20000000e+01 6.40000000e+01]
+cutpin STEP V=461.7344 mm3, STL V=461.5750, 768 triangles, open/nonmanifold edges=0 bounds [ -3.         -16.04999924  29.        ] [1.83697015e-16 1.67000008e+01 3.50000000e+01]
+assembly.step: 4 solids, V=109863.14775 mm3
+Adaptive STEP volume delta mm3 -9.21543687582016e-07
+V5 upper stem symmetric difference -0.00000000 mm3
+pin vs D48 +8 symmetric difference mm3 4.547473508864641e-13
+clip vs D48 +8 symmetric difference mm3 0.0
+fork/pin: intersection 0.000000 mm3, minimum gap 0.190000 mm
+fork/clip: intersection 0.000000 mm3, minimum gap 0.000000 mm
+fork/roller63: intersection 0.000000 mm3, minimum gap 0.500000 mm
+pin/clip: intersection 0.000000 mm3, minimum gap 0.250000 mm
+pin/roller63: intersection 0.000000 mm3, minimum gap 0.150000 mm
+clip/roller63: intersection 0.000000 mm3, minimum gap 4.300000 mm
+fork/roller64: intersection 0.000000 mm3, minimum gap 0.500000 mm
+pin/roller64: intersection 0.000000 mm3, minimum gap 0.200000 mm
+clip/roller64: intersection 0.000000 mm3, minimum gap 4.300000 mm
+fork/roller65: intersection 0.000000 mm3, minimum gap 0.500000 mm
+pin/roller65: intersection 0.000000 mm3, minimum gap 0.250000 mm
+clip/roller65: intersection 0.000000 mm3, minimum gap 4.300000 mm
+35 roller insertion positions z=-68..0 clear; side gaps 0.5, ceiling gap 2.0
+21 pin insertion positions y=-40..0 clear through fork + tightest roller
+19 keeper insertion positions along +X; dovetail contacts at centred fit.
+Overtravel +X of key, and both signs of pin overtravel geometrically blocked at 0.5 mm. Key withdrawal force untested.
+PASS nominal CAD, STL and sampled insertion. Layer adhesion, strength, actual grip and retention NOT validated.
++ result=0
++ set +x
+END cad_verify status=0
+2026-12-13T22:37:19+09:00

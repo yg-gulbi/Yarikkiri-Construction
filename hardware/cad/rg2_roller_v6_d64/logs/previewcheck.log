@@ -1,0 +1,70 @@
+2026-12-13T22:37:42+09:00
+START previewcheck
++ gdk-pixbuf-thumbnailer -s 860 images/00_overview.png /tmp/D64_00_overview.png
++ result=0
++ set +x
+END previewcheck status=0
+2026-12-13T22:37:42+09:00
+2026-12-13T22:37:42+09:00
+START previewcheck
++ gdk-pixbuf-thumbnailer -s 490 images/10_width.png /tmp/D64_10_width.png
++ result=0
++ set +x
+END previewcheck status=0
+2026-12-13T22:37:42+09:00
+2026-12-13T22:37:42+09:00
+START previewcheck
++ gdk-pixbuf-thumbnailer -s 760 images/09_clearance.png /tmp/D64_09_clearance.png
++ result=0
++ set +x
+END previewcheck status=0
+2026-12-13T22:37:42+09:00
+2026-12-13T22:37:43+09:00
+START previewcheck
++ gdk-pixbuf-thumbnailer -s 500 images/layout.png /tmp/D64_layout.png
++ result=0
++ set +x
+END previewcheck status=0
+2026-12-13T22:37:43+09:00
+2026-12-13T22:38:19+09:00
+START previewcheck
++ gdk-pixbuf-thumbnailer -s 435 images/01_dock.png /tmp/D64_01_dock.png
++ result=0
++ set +x
+END previewcheck status=0
+2026-12-13T22:38:19+09:00
+2026-12-13T22:38:19+09:00
+START previewcheck
++ gdk-pixbuf-thumbnailer -s 435 images/06_assembly.png /tmp/D64_06_assembly.png
++ result=0
++ set +x
+END previewcheck status=0
+2026-12-13T22:38:20+09:00
+2026-12-13T22:38:20+09:00
+START previewcheck
++ gdk-pixbuf-thumbnailer -s 435 images/05_pick.png /tmp/D64_05_pick.png
++ result=0
++ set +x
+END previewcheck status=0
+2026-12-13T22:38:20+09:00
+2026-12-13T22:39:17+09:00
+START previewcheck
++ gdk-pixbuf-thumbnailer -s 415 images/03_section.png /tmp/D64_03_section.png
++ result=0
++ set +x
+END previewcheck status=0
+2026-12-13T22:39:17+09:00
+2026-12-13T22:39:17+09:00
+START previewcheck
++ gdk-pixbuf-thumbnailer -s 415 images/04_grip.png /tmp/D64_04_grip.png
++ result=0
++ set +x
+END previewcheck status=0
+2026-12-13T22:39:17+09:00
+2026-12-13T22:39:17+09:00
+START previewcheck
++ gdk-pixbuf-thumbnailer -s 415 images/08_lane.png /tmp/D64_08_lane.png
++ result=0
++ set +x
+END previewcheck status=0
+2026-12-13T22:39:17+09:00

@@ -1,0 +1,12 @@
+부품,규격_mm,수량,상태,대안그룹,재료후보,질량_g,가격_원,근거
+본체 및 포크,46×37.6×83.5,1,공통,,PLA+,,,FDM/04_grip_fork.stl
+D형 핀,Ø6×32.75,1,공통,,PLA+,,,FDM/01_pin_horizontal.stl
+매립 쐐기 키,12.5×9.445×2.26,1,기준,키 1개 선택,PLA+,,,FDM/02_inset_key.stl
+롤러 6.3,Ø64×24 내경6.3,1,기준,롤러 1개 선택,PLA+,,,FDM/03_roller_6p3.stl
+롤러 6.4,Ø64×24 내경6.4,1,비교용,롤러 1개 선택,PLA+,,,FDM/03_roller_6p4.stl
+롤러 6.5,Ø64×24 내경6.5,1,비교용,롤러 1개 선택,PLA+,,,FDM/03_roller_6p5.stl
+1구 적재대,74×56×42,1,공통,,PLA+,,,FDM/05_stand.stl
+작은 키,총 높이 -0.2,1,시험,키 1개 선택,PLA+,,,FDM/test_key_small.stl
+큰 키,총 높이 +0.2,1,시험,키 1개 선택,PLA+,,,FDM/test_key_large.stl
+축공 시험편,Ø6.3~6.5,1,시험,,PLA+,,,FDM/00a_bore_test_6p3_6p4_6p5.stl
+키 홈 시험편,한쪽 포크 단면,1,시험,,PLA+,,,FDM/00b_gate_test.stl

@@ -1,0 +1,3 @@
+START 2026-12-12T15:34:09+09:00 finger run
+python3 -B -u finger_fit.py ../../ws_dsr/src/onrobot-ros2/onrobot_rg_description/meshes/rg2/visual/inner_finger.stl out
+END 2026-12-12T15:34:10+09:00 status=0

@@ -1104,17 +1104,17 @@
     "C24R24": [706.979167, -166.979167]
   },
   "source_sha256": {
-    "layout.dxf": "0a6f5e5b4844b38655e4f9671eb868bcc32a26ad3b03c32e2a9af3a6522909af",
+    "layout.dxf": "f603ad646ba6b1ce76dbb707c7db24f8022cf260e689295116dcbd27741c9a57",
     "stud-centers.csv": "5bb0a547dea28d05e207772d26b89e5c708543acd67a39c2b14d818e3b61227c"
   },
   "tool_docks": {
-    "status": "설계 배치. 실측 및 로봇 티칭 좌표가 아님.",
+    "status": "X480 연속 배치 · CAD 설계 좌표 · 실측 및 로봇 티칭 전",
     "frame": "robot_base",
     "units": "mm",
     "z_reference": "각 받침 밑면 Z=0. 실제 BASE Z 미확인.",
     "orientation": "X 진행, Y 그리퍼 개폐 및 롤러 축·날 폭, Z 위",
     "board_edge_y_mm": -175.0,
-    "gap_x_mm": 35,
+    "gap_x_mm": 0,
     "required_right_strip_mm": 94,
     "layers": [
       "DOCK_ROLLER",
@@ -1129,7 +1129,7 @@
       "stand": "rg2_roller_v6_d64/stand",
       "tool": "rg2_roller_v6_d64",
       "center_xy_mm": [
-        405,
+        517,
         -203
       ],
       "size_xyz_mm": [
@@ -1140,18 +1140,18 @@
       "corner_radius_mm": 6,
       "rotation_z_deg": 0,
       "bounds_mm": {
-        "x_min": 368.0,
-        "x_max": 442.0,
+        "x_min": 480,
+        "x_max": 554,
         "y_min": -231.0,
         "y_max": -175.0
       },
       "board_contact_xy_mm": [
         [
-          374.0,
+          486,
           -175.0
         ],
         [
-          436.0,
+          548,
           -175.0
         ]
       ],
@@ -1162,7 +1162,7 @@
       "mount_holes": [
         {
           "center_xy_mm": [
-            374,
+            486,
             -225
           ],
           "through_diameter_mm": 4.5,
@@ -1171,7 +1171,7 @@
         },
         {
           "center_xy_mm": [
-            374,
+            486,
             -181
           ],
           "through_diameter_mm": 4.5,
@@ -1180,7 +1180,7 @@
         },
         {
           "center_xy_mm": [
-            436,
+            548,
             -225
           ],
           "through_diameter_mm": 4.5,
@@ -1189,7 +1189,7 @@
         },
         {
           "center_xy_mm": [
-            436,
+            548,
             -181
           ],
           "through_diameter_mm": 4.5,
@@ -1200,7 +1200,7 @@
       "axle_z_mm": 40,
       "grasp": {
         "center_xy_mm": [
-          405,
+          517,
           -203
         ],
         "pad_bottom_z_mm": 83,
@@ -1216,7 +1216,7 @@
       "stand": "rg2_scraper_stand_v1",
       "tool": "rg2_scraper_v5",
       "center_xy_mm": [
-        505,
+        582,
         -222
       ],
       "size_xyz_mm": [
@@ -1227,18 +1227,18 @@
       "corner_radius_mm": 8,
       "rotation_z_deg": 0,
       "bounds_mm": {
-        "x_min": 477.0,
-        "x_max": 533.0,
+        "x_min": 554,
+        "x_max": 610,
         "y_min": -269.0,
         "y_max": -175.0
       },
       "board_contact_xy_mm": [
         [
-          485.0,
+          562,
           -175.0
         ],
         [
-          525.0,
+          602,
           -175.0
         ]
       ],
@@ -1249,7 +1249,7 @@
       "mount_holes": [],
       "grasp": {
         "center_xy_mm": [
-          505,
+          582,
           -222
         ],
         "pad_bottom_z_mm": 42.5,
@@ -1283,6 +1283,22 @@
         "다른 공구 위로 지나가지 않습니다."
       ]
     },
-    "dxf_sha256": "24ca9c9da0ae7256d45ca617258cb56b29584fe2a83bbe17f40aae2c7d84edad"
+    "dxf_sha256": "f603ad646ba6b1ce76dbb707c7db24f8022cf260e689295116dcbd27741c9a57",
+    "near_edge_offset_x_mm": 150,
+    "sequence_positive_x": [
+      "roller",
+      "scraper"
+    ],
+    "shared_edge_xy_mm": [
+      [
+        554,
+        -225
+      ],
+      [
+        554,
+        -183
+      ]
+    ],
+    "shared_edge_length_mm": 42
   }
 }

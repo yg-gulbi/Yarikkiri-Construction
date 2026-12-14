@@ -1,0 +1,26 @@
+2026-12-13T21:58:53+09:00
+START Blender V5 scraper standalone
+START 2026-12-13T21:58:54.659608+09:00 /home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_scraper_v5/out/rg2_scraper_v5.stl mm, original axes, factory window
+Traceback (most recent call last):
+  File "<string>", line 16, in <module>
+RuntimeError: Operator bpy.ops.wm.stl_import.poll() failed, context is incorrect
+register_class(...):
+Info: Registering key-config preferences class: 'Prefs', bl_idname 'Blender' has been registered before, unregistering previous
+END 2026-12-13T21:58:54.809404+09:00 status=ERROR
+2026-12-13T21:59:08+09:00
+START Blender V5 scraper standalone
+START 2026-12-13T21:59:09.373310+09:00 /home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_scraper_v5/out/rg2_scraper_v5.stl mm, original axes, factory window
+IMPORTED RG2 Scraper V5 (30.0, 75.0, 69.0) 5996 faces
+OPENED 1 WINDOWS 1520 901 VIEWPORT C-1  |  RG2 Scraper V5 True
+END 2026-12-13T21:59:09.994708+09:00 status=OK
+01:04.661  blend            | Saved session recovery to "/tmp/quit.blend"
+Timer 'STL Import' took 4.65 ms
+
+Blender quit
+Blender exit 0
+2026-12-13T22:00:12+09:00
+01:21.497  blend            | Saved session recovery to "/tmp/quit.blend"
+
+Blender quit
+Blender exit 0
+2026-12-13T22:00:14+09:00

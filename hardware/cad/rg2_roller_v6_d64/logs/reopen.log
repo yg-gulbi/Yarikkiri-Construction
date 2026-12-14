@@ -1,0 +1,34 @@
+2026-12-13T22:37:29+09:00
+START reopen
++ env BLENDER_USER_RESOURCES=/tmp/rg2roller_c1_user HOME=/tmp/rg2roller_c1_user /snap/blender/current/blender -b --factory-startup -t 14 --python-exit-code 1 --disable-autoexec RG2_roller_v6_D64.blend --python-exit-code 1 --python blender/verify_blend.py
+00:02.282  blend            | Read blend: "/home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_roller_v6_d64/RG2_roller_v6_D64.blend"
+OPEN /home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_roller_v6_d64/RG2_roller_v6_D64.blend 5.3.1
+00   OVERVIEW CAD meshes 9 objects 14
+01   DOCK CAD meshes 5 objects 10
+stand.stl 6360 max_error mm 0.0
+fork.stl 17739 max_error mm 1.9073486328125e-06
+roller63.stl 13020 max_error mm 3.814697265625e-06
+pin.stl 757 max_error mm 1.9073486328125e-06
+clip.stl 5729 max_error mm 1.9073486328125e-06
+02   EXPLODED CAD meshes 4 objects 9
+03   SECTION CAD meshes 4 objects 9
+04   GRIP CAD meshes 4 objects 1020
+05   PICK CAD meshes 5 objects 17
+stand.stl 6360 max_error mm 0.0
+fork.stl 17739 max_error mm 1.9073486328125e-06
+roller63.stl 13020 max_error mm 3.814697265625e-06
+pin.stl 757 max_error mm 1.9073486328125e-06
+clip.stl 5729 max_error mm 1.9073486328125e-06
+06   ASSEMBLY CAD meshes 4 objects 9
+fork.stl 17739 max_error mm 1.9073486328125e-06
+roller63.stl 13020 max_error mm 9.5367431640625e-07
+pin.stl 757 max_error mm 0.0
+clip.stl 5729 max_error mm 0.0
+07   STAND CAD meshes 1 objects 6
+stand.stl 6360 max_error mm 0.0
+08   LANE CAD meshes 8 objects 16
+PASS 9 scenes, no linked libraries, RG2 pairs, units, pivots, vertices, poses
++ result=0
++ set +x
+END reopen status=0
+2026-12-13T22:37:33+09:00

@@ -1,0 +1,85 @@
+2026-12-12 15:34:09,921 INFO START stand v1 and scraper v5 | /tmp/rg2-scraper-design-4p3RaxpK/venv/bin/python
+2026-12-12 15:34:10,625 INFO tip Z 7.500, stand height 35.000, no rotation, gap tolerance 0.001 mm, overlap tolerance 1e-5 mm^3
+2026-12-12 15:34:10,626 INFO /home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_scraper_stand_v1/cad/rg2_scraper_stand_v1.step SHA-256 826848195458410610c8af98c2ea0beee9f5dcba3a13d36ea4208457e7fbba71
+2026-12-12 15:34:10,627 INFO /home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_scraper_stand_v1/cad/rg2_scraper_stand_v1.stl SHA-256 0a7e151468f22f39cd9be36f5d65d3db96216ad6de251576b14fdc735290f067
+2026-12-12 15:34:10,627 INFO /home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_scraper_v5/out/rg2_scraper_v5.step SHA-256 e628d299f8e05c56d53f587735d49ebe9a33c7817082425d8f6228d3170cb422
+2026-12-12 15:34:10,627 INFO /home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_scraper_v5/out/rg2_scraper_v5.stl SHA-256 adfc813e8189797ea529368b4b73da3e3ca805cbe44aa0de228d8d1361c6f4a1
+2026-12-12 15:34:10,627 INFO /home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_scraper_v3/out/rg2_scraper_v3.step SHA-256 1b32f988df29386b846923fed6077055ef0babde93cbab6e7df43ac5689a54ad
+2026-12-12 15:34:10,628 INFO /home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_scraper_v3/out/rg2_scraper_v3.stl SHA-256 46a6af08c967c21d0675c5696ba8bbf2173a61d74e627955fd4bd6633fb8892a
+2026-12-12 15:34:10,758 INFO /home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_scraper_stand_v1/cad/rg2_scraper_stand_v1.step: 1 valid solids
+2026-12-12 15:34:10,831 INFO /home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_scraper_v5/out/rg2_scraper_v5.step: 1 valid solids
+2026-12-12 15:34:10,895 INFO /home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_scraper_v3/out/rg2_scraper_v3.step: 1 valid solids
+2026-12-12 15:34:12,048 INFO STEP h <= 27.500 mm, volumes v3=13515.18653273 v5=13515.18653273 shared=13515.18653273 symmetric difference=0.000000000 mm^3
+2026-12-12 15:34:12,625 INFO dy=+0.000 lift=+0.000 overlap=0.00000000 mm^3
+2026-12-12 15:34:13,100 INFO dy=+0.000 lift=+0.050 overlap=0.00000000 mm^3
+2026-12-12 15:34:13,568 INFO dy=+0.000 lift=+0.250 overlap=0.00000000 mm^3
+2026-12-12 15:34:14,013 INFO dy=+0.000 lift=+0.500 overlap=0.00000000 mm^3
+2026-12-12 15:34:14,447 INFO dy=+0.000 lift=+1.000 overlap=0.00000000 mm^3
+2026-12-12 15:34:14,817 INFO dy=+0.000 lift=+2.000 overlap=0.00000000 mm^3
+2026-12-12 15:34:15,165 INFO dy=+0.000 lift=+4.000 overlap=0.00000000 mm^3
+2026-12-12 15:34:15,330 INFO dy=+0.000 lift=+8.000 overlap=0.00000000 mm^3
+2026-12-12 15:34:15,458 INFO dy=+0.000 lift=+12.000 overlap=0.00000000 mm^3
+2026-12-12 15:34:15,511 INFO dy=+0.000 lift=+18.000 overlap=0.00000000 mm^3
+2026-12-12 15:34:15,555 INFO dy=+0.000 lift=+24.000 overlap=0.00000000 mm^3
+2026-12-12 15:34:15,573 INFO dy=+0.000 lift=+27.500 overlap=0.00000000 mm^3
+2026-12-12 15:34:15,590 INFO dy=+0.000 lift=+30.000 overlap=0.00000000 mm^3
+2026-12-12 15:34:16,152 INFO dy=-0.590 lift=+0.000 overlap=0.00000000 mm^3
+2026-12-12 15:34:16,807 INFO dy=-0.700 lift=+0.000 overlap=1.91838437 mm^3
+2026-12-12 15:34:17,437 INFO dy=+0.590 lift=+0.000 overlap=0.00000000 mm^3
+2026-12-12 15:34:18,059 INFO dy=+0.700 lift=+0.000 overlap=1.91838437 mm^3
+2026-12-12 15:34:18,647 INFO dy=+0.000 lift=-0.200 overlap=43.42483384 mm^3
+2026-12-12 15:34:18,760 INFO STL {'triangles': 6340, 'edges': 9510, 'vertices': 3172, 'shells': 1, 'volume_mm3': 61399.049, 'min_mm': [-28.0, -47.0, 0.0], 'max_mm': [28.0, 47.0, 35.0]}
+2026-12-12 15:34:18,831 INFO STL {'triangles': 5996, 'edges': 8994, 'vertices': 3000, 'shells': 1, 'volume_mm3': 40038.327, 'min_mm': [-15.0, -37.5, 7.5], 'max_mm': [15.0, 37.5, 76.5]}
+2026-12-12 15:34:18,833 INFO Y=-12 h=21.0 gaps -X/+X v3=0.326738/0.326738 v5=0.326738/0.326738 mm
+2026-12-12 15:34:18,857 INFO Y=-12 h=21.5 gaps -X/+X v3=0.000000/0.000000 v5=0.000000/0.000000 mm
+2026-12-12 15:34:18,859 INFO Y=-12 h=22.0 gaps -X/+X v3=-0.000000/-0.000000 v5=-0.000000/-0.000000 mm
+2026-12-12 15:34:18,861 INFO Y=-12 h=23.0 gaps -X/+X v3=-0.000000/-0.000000 v5=-0.000000/-0.000000 mm
+2026-12-12 15:34:18,864 INFO Y=-12 h=24.0 gaps -X/+X v3=-0.000000/-0.000000 v5=-0.000000/-0.000000 mm
+2026-12-12 15:34:18,865 INFO Y=-12 h=25.0 gaps -X/+X v3=-0.000000/-0.000000 v5=-0.000000/-0.000000 mm
+2026-12-12 15:34:18,867 INFO Y=-12 h=26.0 gaps -X/+X v3=-0.000000/-0.000000 v5=-0.000000/-0.000000 mm
+2026-12-12 15:34:18,869 INFO Y=-12 h=26.5 gaps -X/+X v3=0.392424/0.392424 v5=0.392424/0.392424 mm
+2026-12-12 15:34:18,870 INFO Y=-12 h=27.5 gaps -X/+X v3=1.177273/1.177273 v5=1.177273/1.177273 mm
+2026-12-12 15:34:18,872 INFO Y=+12 h=21.0 gaps -X/+X v3=0.326738/0.326738 v5=0.326738/0.326738 mm
+2026-12-12 15:34:18,874 INFO Y=+12 h=21.5 gaps -X/+X v3=0.000000/0.000000 v5=0.000000/0.000000 mm
+2026-12-12 15:34:18,875 INFO Y=+12 h=22.0 gaps -X/+X v3=-0.000000/-0.000000 v5=-0.000000/-0.000000 mm
+2026-12-12 15:34:18,878 INFO Y=+12 h=23.0 gaps -X/+X v3=-0.000000/-0.000000 v5=-0.000000/-0.000000 mm
+2026-12-12 15:34:18,880 INFO Y=+12 h=24.0 gaps -X/+X v3=-0.000000/-0.000000 v5=-0.000000/-0.000000 mm
+2026-12-12 15:34:18,882 INFO Y=+12 h=25.0 gaps -X/+X v3=-0.000000/-0.000000 v5=-0.000000/-0.000000 mm
+2026-12-12 15:34:18,884 INFO Y=+12 h=26.0 gaps -X/+X v3=-0.000000/-0.000000 v5=-0.000000/-0.000000 mm
+2026-12-12 15:34:18,885 INFO Y=+12 h=26.5 gaps -X/+X v3=0.392424/0.392424 v5=0.392424/0.392424 mm
+2026-12-12 15:34:18,887 INFO Y=+12 h=27.5 gaps -X/+X v3=1.177273/1.177273 v5=1.177273/1.177273 mm
+2026-12-12 15:34:18,888 INFO Y=-35 vertical clearance 2.50000 mm
+2026-12-12 15:34:18,890 INFO Y=-15 vertical clearance 2.50000 mm
+2026-12-12 15:34:18,891 INFO Y=0 vertical clearance 2.50000 mm
+2026-12-12 15:34:18,892 INFO Y=15 vertical clearance 2.50000 mm
+2026-12-12 15:34:18,893 INFO Y=35 vertical clearance 2.50000 mm
+2026-12-12 15:34:18,895 INFO Z=10 end gaps -Y/+Y 0.60000/0.60000 mm
+2026-12-12 15:34:18,896 INFO Z=12 end gaps -Y/+Y 0.60000/0.60000 mm
+2026-12-12 15:34:18,897 INFO h=7 Z=14.5 Y=-21 thickness 4.50000 gaps -X/+X 0.95000/0.95000 mm
+2026-12-12 15:34:18,899 INFO h=7 Z=14.5 Y=-18 thickness 4.50000 gaps -X/+X 0.95000/0.95000 mm
+2026-12-12 15:34:18,901 INFO h=7 Z=14.5 Y=-12 thickness 4.50000 gaps -X/+X 0.95000/0.95000 mm
+2026-12-12 15:34:18,902 INFO h=7 Z=14.5 Y=-8 thickness 4.50000 gaps -X/+X 0.95000/0.95000 mm
+2026-12-12 15:34:18,904 INFO h=7 Z=14.5 Y=+8 thickness 4.50000 gaps -X/+X 0.95000/0.95000 mm
+2026-12-12 15:34:18,905 INFO h=7 Z=14.5 Y=+12 thickness 4.50000 gaps -X/+X 0.95000/0.95000 mm
+2026-12-12 15:34:18,907 INFO h=7 Z=14.5 Y=+18 thickness 4.50000 gaps -X/+X 0.95000/0.95000 mm
+2026-12-12 15:34:18,909 INFO h=7 Z=14.5 Y=+21 thickness 4.50000 gaps -X/+X 0.95000/0.95000 mm
+2026-12-12 15:34:18,910 INFO h=8 Z=15.5 Y=-21 thickness 4.88333 gaps -X/+X 0.75833/0.75833 mm
+2026-12-12 15:34:18,912 INFO h=8 Z=15.5 Y=-18 thickness 4.88333 gaps -X/+X 0.75833/0.75833 mm
+2026-12-12 15:34:18,914 INFO h=8 Z=15.5 Y=-12 thickness 4.88333 gaps -X/+X 0.75833/0.75833 mm
+2026-12-12 15:34:18,915 INFO h=8 Z=15.5 Y=-8 thickness 4.88333 gaps -X/+X 0.75833/0.75833 mm
+2026-12-12 15:34:18,917 INFO h=8 Z=15.5 Y=+8 thickness 4.88333 gaps -X/+X 0.75833/0.75833 mm
+2026-12-12 15:34:18,918 INFO h=8 Z=15.5 Y=+12 thickness 4.88333 gaps -X/+X 0.75833/0.75833 mm
+2026-12-12 15:34:18,920 INFO h=8 Z=15.5 Y=+18 thickness 4.88333 gaps -X/+X 0.75833/0.75833 mm
+2026-12-12 15:34:18,921 INFO h=8 Z=15.5 Y=+21 thickness 4.88333 gaps -X/+X 0.75833/0.75833 mm
+2026-12-12 15:34:18,923 INFO h=13 Z=20.5 Y=-21 thickness 6.80000 gaps -X/+X 1.10000/1.10000 mm
+2026-12-12 15:34:18,924 INFO h=13 Z=20.5 Y=-18 thickness 6.80000 gaps -X/+X 1.10000/1.10000 mm
+2026-12-12 15:34:18,926 INFO h=13 Z=20.5 Y=-12 thickness 6.80000 gaps -X/+X 1.10000/1.10000 mm
+2026-12-12 15:34:18,927 INFO h=13 Z=20.5 Y=-8 thickness 6.80000 gaps -X/+X 1.10000/1.10000 mm
+2026-12-12 15:34:18,929 INFO h=13 Z=20.5 Y=+8 thickness 6.80000 gaps -X/+X 1.10000/1.10000 mm
+2026-12-12 15:34:18,930 INFO h=13 Z=20.5 Y=+12 thickness 6.80000 gaps -X/+X 1.10000/1.10000 mm
+2026-12-12 15:34:18,932 INFO h=13 Z=20.5 Y=+18 thickness 6.80000 gaps -X/+X 1.10000/1.10000 mm
+2026-12-12 15:34:18,933 INFO h=13 Z=20.5 Y=+21 thickness 6.80000 gaps -X/+X 1.10000/1.10000 mm
+2026-12-12 15:34:18,938 INFO Y=-12 Z=10,17,24,30,32, gaps -X/+X mm [[1.47232, 1.47232], [0.86083, 0.86083], [1.04011, 1.04011], [-0.0, -0.0], [-0.0, -0.0]]
+2026-12-12 15:34:18,942 INFO Y=12 Z=10,17,24,30,32, gaps -X/+X mm [[1.47232, 1.47232], [0.86083, 0.86083], [1.04011, 1.04011], [-0.0, -0.0], [-0.0, -0.0]]
+2026-12-12 15:34:18,942 INFO PASS sampled CAD seating, 13 lift positions and offset checks. Physical fit and robot motions untested.
+2026-12-12 15:34:18,943 INFO END stand v1 and scraper v5

@@ -56,7 +56,7 @@ def _sd(v):
 
 def predict_ens(xs, zs, sweeps, T, p):
     """12가지 가정(δ 1~2.5 × η 1·0.5·0.2, ROBUST_ENS)마다 잰 점 위치의 예상 σ → 평균·가장 나쁜 값·잃음 평균.
-    실제 δ(날 아래 끌림)·η(구멍 채움)를 모르므로 이상 모델(δ = flat_drag_mm, η 1) 하나보다 이 범위가 승인 판단에 맞다."""
+    실제 δ(날이 더 들어가는 깊이)·η(구멍 채움)를 모르므로 이상 모델(δ = flat_drag_mm, η 1) 하나보다 이 범위가 승인 판단에 맞다."""
     sds, lost = [], []
     for dl, e in ROBUST_ENS:
         g = grid(xs, zs)
