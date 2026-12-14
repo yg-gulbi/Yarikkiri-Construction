@@ -389,7 +389,7 @@ def main(args=None):
         stx=[float(v) for v in p('stx', [3000.0, 3000.0, 500.0, 200.0, 200.0, 200.0])],
         vel=float(p('vel', 5.0)), vel_down=float(p('vel_down', 1.0)), vel_move=float(p('vel_move', 40.0)),
         x_end=float(p('x_end', 420.0)), lanes=[float(v) for v in p('lanes', [0.0])], repeat=int(p('repeat', 1)),
-        hold_s=float(p('hold_s', 5.0)), x_min=float(p('x_min', 392.0)), x_max=float(p('x_max', 638.0)),
+        hold_s=float(p('hold_s', 5.0)), x_min=float(p('x_min', 385.0)), x_max=float(p('x_max', 630.0)),   # X480 실측 벽 354.6·659.4 − 바퀴 반지름 32 − 여유 (2026-12-14)
         stop_n=float(p('stop_n', 1.0)), n_stop=int(p('n_stop', 3)), air_mm=float(p('air_mm', 2.0)),
         force_max_n=float(p('force_max_n', 20.0)), sink_mm=float(p('sink_mm', 4.0)), lift_mm=float(p('lift_mm', 3.0)),
         floor_z=float(p('floor_z', 6.2)), floor_margin=float(p('floor_margin', 1.0)),
