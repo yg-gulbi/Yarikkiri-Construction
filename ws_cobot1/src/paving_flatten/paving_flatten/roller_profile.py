@@ -34,3 +34,13 @@ def stats(v):
     if not v:
         return None
     return dict(n=len(v), mean=round(st.mean(v), 3), sd=round(st.pstdev(v), 3), min=round(min(v), 3), max=round(max(v), 3))
+
+
+def step_size(xs, vals, before=(580.0, 600.0), after=(530.0, 550.0)):
+    """관절3 약 57.6° 계단 크기 (2026-12-14): after 구간 중앙값 − before 구간 중앙값 (x mm). 한쪽이라도 5개 미만이면 None.
+    계단은 x 약 558~574 (E13). before = 계단 앞(x 큰 쪽), after = 계단 뒤."""
+    a = [v for x, v in zip(xs, vals) if before[0] <= x <= before[1]]
+    b = [v for x, v in zip(xs, vals) if after[0] <= x <= after[1]]
+    if len(a) < 5 or len(b) < 5:
+        return None
+    return round(st.median(b) - st.median(a), 3)

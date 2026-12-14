@@ -160,3 +160,166 @@ def test_guard_and_bins():
     assert rp.guard(7.0, 1.0, 9.0, lim).startswith('z_low')
     assert rp.guard(12.0, 25.0, 12.0, lim).startswith('force')
     assert rp.bin_profile([1.04, 0.96, 2.2], [1.0, 3.0, 5.0]) == [dict(x=1.0, z=2.0, n=2), dict(x=2.0, z=5.0, n=1)]
+
+
+# ---------- 툴 무게·TCP 코드 등록 (2026-12-14) ----------
+from paving_flatten.core import tool_tcp_problem  # noqa: E402
+
+
+class RegRobot(FakeRobot):
+    """등록·선택 호출을 기록. fail=True 면 등록 실패."""
+
+    def __init__(self, fail=False, **kw):
+        super().__init__(**kw)
+        self.fail, self.sel = fail, ['Sk Weight', 'FLAT PLATE']
+
+    def get_tool(self):
+        return self.sel[0]
+
+    def get_tcp(self):
+        return self.sel[1]
+
+    def register_tool_tcp(self, tool=None, tcp=None):
+        self.calls.append(('register', tool and tool['name'], tcp and tcp['name']))
+        if self.fail:
+            return '툴 등록 실패'
+        self.sel = [tool['name'] if tool else self.sel[0], tcp['name'] if tcp else self.sel[1]]
+        return None
+
+    def set_tool(self, name):
+        self.sel[0] = name
+        return True
+
+    def set_tcp(self, name):
+        self.sel[1] = name
+        return True
+
+
+SPEC = dict(tool_name='F1_ROLLER_W', tcp_name='F1_ROLLER', tool_weight_kg=1.2, tool_cog_mm=[0.0, 0.0, 90.0],
+            tool_inertia=[0.0] * 6, tcp_pos=[0.0, 0.0, 300.0, 0.0, 0.0, 0.0])
+
+
+def test_tool_tcp_problem_checks():
+    ok_tool = dict(name='F1_A', weight=1.0, cog=[0, 0, 50], inertia=[0] * 6)
+    ok_tcp = dict(name='F1_T', pos=[0, 0, 300, 0, 0, 0])
+    assert tool_tcp_problem(ok_tool, ok_tcp) is None
+    assert '이름' in tool_tcp_problem(dict(ok_tool, name='Sk Weight'), None)      # 팀·기존 항목 덮어쓰기 막음
+    assert '이름' in tool_tcp_problem(None, dict(ok_tcp, name='FLAT PLATE'))
+    assert '무게' in tool_tcp_problem(dict(ok_tool, weight=7.0), None)
+    assert 'cog' in tool_tcp_problem(dict(ok_tool, cog=[0, 0]), None)
+    assert 'pos' in tool_tcp_problem(None, dict(ok_tcp, pos=[0, 0, 300]))
+    assert 'TCP z' in tool_tcp_problem(None, dict(ok_tcp, pos=[0, 0, 900, 0, 0, 0]))
+
+
+def test_no_values_no_register():
+    r = RegRobot()
+    res, _ = rm.run(r, FakeLog(), cfg(), 'air', say=lambda m: None)
+    assert res == 'ok' and not any(isinstance(c, tuple) for c in r.calls) and r.sel == ['Sk Weight', 'FLAT PLATE']
+
+
+def test_register_then_restore_selection():
+    r = RegRobot()
+    res, _ = rm.run(r, FakeLog(), cfg(**SPEC), 'air', say=lambda m: None)
+    assert res == 'ok' and ('register', 'F1_ROLLER_W', 'F1_ROLLER') in r.calls
+    assert r.sel == ['Sk Weight', 'FLAT PLATE']   # 끝나면 원래 선택으로
+
+
+def test_register_fail_stops_before_motion():
+    r = RegRobot(fail=True)
+    res, _ = rm.run(r, FakeLog(), cfg(**SPEC), 'roll', say=lambda m: None)
+    assert res.startswith('error') and '등록 실패' in res and 'comp_on' not in r.calls and r.sel == ['Sk Weight', 'FLAT PLATE']
+
+
+# ---------- 로그에 관절 각도·B 힘 (2026-12-14) ----------
+class RowLog(FakeLog):
+    def __init__(self):
+        self.rows = []
+
+    def add(self, row):
+        self.rows.append(row)
+
+
+class JointRobot(FakeRobot):
+    """read 때마다 last_joint 를 채움 (x 600 근처 IK 자세, 관절 외력 토크는 Fz 2 N 에 해당하는 값)."""
+    Q = [-11.76, 38.32, 46.06, 0.21, 96.6, -11.62]
+
+    def read(self, timeout=None):
+        out = super().read(timeout)
+        import numpy as np
+        from paving_flatten import core
+        # joint_wrench(τ) 는 τ 에 선형 → 단위 τ 6개로 행렬을 만들어 Fz = 2 N 이 되는 τ 를 푼다
+        A = np.array([core.joint_wrench(self.Q, np.eye(6)[i], 307.4) for i in range(6)]).T
+        t = np.linalg.solve(A, np.array([0, 0, 2.0, 0, 0, 0]))
+        self.last_joint = [*self.Q, *([0.0] * 6), *t]
+        return out
+
+
+def test_log_has_joint_and_b_columns():
+    log = RowLog()
+    res, _ = rm.run(JointRobot(), log, cfg(), 'air', say=lambda m: None)
+    assert res == 'ok' and log.rows and all(len(r) == len(rm.COLS) for r in log.rows)
+    row = dict(zip(rm.COLS, log.rows[-1]))
+    assert row['q3'] == 46.06 and abs(row['jw_fz'] - 2.0) < 1e-3 and abs(row['jw_fx']) < 1e-3
+
+
+def test_log_blank_when_no_joint():
+    log = RowLog()
+    res, _ = rm.run(FakeRobot(), log, cfg(), 'air', say=lambda m: None)
+    row = dict(zip(rm.COLS, log.rows[-1]))
+    assert res == 'ok' and len(log.rows[-1]) == len(rm.COLS) and row['q1'] == '' and row['jw_fz'] == ''
+
+
+# ---------- ROLL-1c 공중 굴리기 (2026-12-14) ----------
+from paving_flatten import roller_profile as rp  # noqa: E402
+
+
+class StepRobot(FakeRobot):
+    """공중에서 A Fz 가 x < 565 에서 +3 N (관절3 계단 흉내). hit_x 근처면 30 N (부딪힘), stop_at 번째 읽기에서 Ctrl+C."""
+
+    def __init__(self, hit_x=None, stop_at=None, z=30.0):
+        super().__init__()
+        self.p[0], self.p[2] = 600.0, z
+        self.target = list(self.p)
+        self.hit_x, self.stop_at = hit_x, stop_at
+
+    def read(self, timeout=None):
+        pose, ext = super().read(timeout)
+        if self.stop_at and self.n >= self.stop_at:
+            raise KeyboardInterrupt
+        ext[2] = 3.0 if pose[0] < 565 else 0.0
+        if self.hit_x and abs(pose[0] - self.hit_x) < 1.0:
+            ext[2] = 30.0
+        return pose, ext
+
+
+def test_step_size():
+    xs = [600 - i for i in range(71)]
+    assert rp.step_size(xs, [3.0 if x < 565 else 0.0 for x in xs]) == 3.0
+    assert rp.step_size(xs[:10], [0.0] * 10) is None   # 계단 뒤 구간 없음
+
+
+def test_air_roll_ok():
+    r = StepRobot()
+    res, rows = rm.run(r, FakeLog(), cfg(air_x_from=600.0, air_x_to=530.0, air_repeat=2, air_clear_mm=10.0,
+                                         tcp_mm=307.4), 'air_roll', say=lambda m: None)
+    assert res == 'ok' and len(rows) == 4 and all(w['stop'] == 'done' for w in rows)
+    assert all(w['step_a'] == 3.0 and w['step_b'] is None for w in rows)
+    assert 'comp_on' not in r.calls and 'force_on' not in r.calls and abs(r.p[0] - 600.0) < 1e-6 and r.p[2] == 30.0
+
+
+def test_air_roll_rejects_low_start_and_range():
+    c = dict(air_x_from=600.0, air_x_to=530.0, air_repeat=1, air_clear_mm=10.0, tcp_mm=307.4)
+    res, _ = rm.run(StepRobot(z=15.0), FakeLog(), cfg(**c), 'air_roll', say=lambda m: None)
+    assert res.startswith('error') and '낮음' in res
+    res, _ = rm.run(StepRobot(), FakeLog(), cfg(**dict(c, air_x_to=380.0)), 'air_roll', say=lambda m: None)
+    assert res.startswith('error') and '안이어야' in res
+
+
+def test_air_roll_hit_and_ctrl_c_go_up():
+    c = dict(air_x_from=600.0, air_x_to=530.0, air_repeat=1, air_clear_mm=10.0, tcp_mm=307.4)
+    r = StepRobot(hit_x=560.0)
+    res, _ = rm.run(r, FakeLog(), cfg(**c), 'air_roll', say=lambda m: None)
+    assert res.startswith('error') and 'force' in res and 'stop' in r.calls and r.p[2] >= 30.0
+    r = StepRobot(stop_at=40)
+    res, _ = rm.run(r, FakeLog(), cfg(**c), 'air_roll', say=lambda m: None)
+    assert res == 'user_stop' and r.p[2] >= 30.0

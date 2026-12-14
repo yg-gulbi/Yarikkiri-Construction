@@ -22,11 +22,14 @@ import statistics as st
 import sys
 import time
 
+from paving_flatten import core
 from paving_flatten import roller_profile as rp
 
 FT = ['fx', 'fy', 'fz', 'mx', 'my', 'mz']
 POSE = ['x', 'y', 'z', 'rx', 'ry', 'rz']
-COLS = ['t', 'lane', 'pass', 'phase', *[f'tcp_{a}' for a in POSE], *[f'ext_{a}' for a in FT], 'dfz', 'force_on']
+# q1~q6·jw_*: 관절 각도와 관절 외력 토크로 직접 계산한 힘 B (2026-12-14). 컨트롤러 힘 A(ext_*)의 관절3 약 57.6° 계단 비교용.
+COLS = ['t', 'lane', 'pass', 'phase', *[f'tcp_{a}' for a in POSE], *[f'ext_{a}' for a in FT], 'dfz', 'force_on',
+        *[f'q{i}' for i in range(1, 7)], 'jw_fx', 'jw_fy', 'jw_fz']
 
 
 class Session:
@@ -37,14 +40,26 @@ class Session:
         self.t0 = time.monotonic()
         self.comp = self.force = False   # 켜져 있는지 (finally 에서 해제)
         self.lane = self.k = 0
+        self.restore = None   # 코드로 툴·TCP 를 바꿨으면 (이전 툴, 이전 TCP)
 
     def rec(self, phase, fz0, timeout=None):
         pose, ext = self.r.read(timeout)
         if pose is None:
             return None
         self.log.add([round(time.monotonic() - self.t0, 4), self.lane, self.k, phase, *[round(v, 3) for v in pose],
-                      *[round(v, 4) for v in ext], round(ext[2] - fz0, 4), int(self.force)])
+                      *[round(v, 4) for v in ext], round(ext[2] - fz0, 4), int(self.force), *self.joint_cols()])
         return pose, ext
+
+    def joint_cols(self):
+        """[q1~q6, jw_fx, jw_fy, jw_fz]. 관절 값이 없거나 계산이 안 되면 빈칸 (측정은 계속)."""
+        j = getattr(self.r, 'last_joint', None)
+        if not j or len(j) < 18:
+            return [''] * 9
+        try:
+            w = core.joint_wrench(j[:6], j[12:18], self.c.get('tcp_mm', 307.4))   # 힘 3축은 TCP 길이와 무관
+        except Exception:  # noqa: BLE001
+            return [round(v, 3) for v in j[:6]] + [''] * 3
+        return [round(v, 3) for v in j[:6]] + [round(v, 4) for v in w[:3]]
 
     def still(self, phase, sec=1.0, n_min=5):
         vals, t_s = [], time.monotonic()
@@ -167,6 +182,44 @@ class Session:
                     return out, 'done'
 
 
+    def air_pass(self, phase, target, base):
+        """ROLL-1c: 힘제어 없이 공중에서 target 까지 이동하며 기록. 반환 ([(x, A fz, B fz)], 멈춘 이유).
+        공중이라 힘 크기(기준 대비)가 force_max_n 을 넘으면 무언가에 닿은 것 → 정지."""
+        c = self.c
+        self.r.move_line(target, c['vel'], 10.0, wait=False)
+        t_max = abs(target[0] - self.r.get_pose()[0]) / c['vel'] * 2 + 10.0
+        out, t_s, last_ok, paused, t_chk = [], time.monotonic(), time.monotonic(), False, time.monotonic()
+        while True:
+            s = self.rec(phase, base[2], c['gap_s'])
+            now = time.monotonic()
+            if s is None:
+                if not paused and now - last_ok > c['gap_s'] and self.r.stop(1):
+                    paused = True
+                if now - last_ok > c['gap_abort_s']:
+                    self.r.stop(1)
+                    return out, f'gap {now - last_ok:.1f}s'
+                continue
+            pose, ext = s
+            last_ok = now
+            jb = self.joint_cols()[8]
+            out.append((pose[0], ext[2], None if jb == '' else jb))
+            mag = sum((e - b) ** 2 for e, b in zip(ext[:3], base[:3])) ** 0.5
+            if mag > c['force_max_n']:
+                self.r.stop(1)
+                return out, f'force {mag:.1f}'
+            if paused:
+                paused = False
+                self.r.move_line(target, c['vel'], 10.0, wait=False)
+                continue
+            if now - t_s > t_max:
+                self.r.stop(1)
+                return out, f'timeout {t_max:.0f}s'
+            if now - t_chk > 0.5:
+                t_chk = now
+                if not self.r.is_moving():
+                    return out, 'done'
+
+
 def lane_result(lane, k, y, z_c, out, why, x0, x1, t):
     xs, zs, dfz = [o[0] for o in out], [o[1] for o in out], [o[2] for o in out]
     return dict(lane=lane, **{'pass': k}, y=round(y, 2), x_from=x0, x_to=x1, z_contact=None if z_c is None else round(z_c, 3),
@@ -183,6 +236,14 @@ def run(r, log, c, mode, say=print):
         missing = r.wait() + r.wait_force()
         if missing:
             raise RuntimeError(f'서비스 없음: {missing}')
+        tool, tcp = spec_from(c)
+        if tool or tcp:   # 값을 준 경우만 코드로 등록·선택. 끝나면 원래 선택으로 되돌린다
+            prev = (r.get_tool(), r.get_tcp())
+            bad = r.register_tool_tcp(tool, tcp)
+            if bad:
+                raise RuntimeError(bad)
+            s.restore = prev
+            say(f'[roll] 등록·선택: 툴 {tool}, TCP {tcp} (이전 선택 {prev})')
         bad = r.check_tool_tcp(c['tool_name'], c['tcp_name'])
         if bad:
             raise RuntimeError(bad)
@@ -202,6 +263,31 @@ def run(r, log, c, mode, say=print):
             rows.append(dict(mode='air', z_before=round(p0[2], 3), dz_comp=dz[0], dz_after=dz[1],
                              dxy_comp=round(((p1[0] - p0[0]) ** 2 + (p1[1] - p0[1]) ** 2) ** 0.5, 3)))
             say(f'[roll] 공중 순응제어: 켠 뒤 z {dz[0]:+.3f}, 끈 뒤 z {dz[1]:+.3f} mm (기준 ROLL-1a: |Δz| < 1)')
+            result = 'ok'
+            return result, rows
+        if mode == 'air_roll':   # ROLL-1c: 공중 굴리기 (힘제어 없음), 관절3 계단 크기 A·B 비교
+            clear = c['floor_z'] + c['floor_margin'] + c['air_clear_mm']
+            if z_top < clear:
+                raise RuntimeError(f'시작 z {z_top:.1f} 이 낮음: 공중 굴리기는 z ≥ {clear:.1f} (바닥 한계 + {c["air_clear_mm"]} mm)')
+            xa, xb = c['air_x_from'], c['air_x_to']
+            if not (c['x_min'] <= min(xa, xb) and max(xa, xb) <= c['x_max']):
+                raise RuntimeError(f'x {xa}→{xb} 는 {c["x_min"]}~{c["x_max"]} 안이어야 함')
+            y = start[1]
+            r.move_line([xa, y, z_top, *rot], c['vel_move'], 40.0, wait=True)
+            _, base = s.still('base', 1.0)
+            for k in range(1, c['air_repeat'] + 1):
+                for dirn, tx in (('fwd', xb), ('back', xa)):
+                    s.lane, s.k = 1, k
+                    out, why = s.air_pass(f'air_roll_{dirn}', [tx, y, z_top, *rot], base)
+                    xs = [o[0] for o in out]
+                    st_a = rp.step_size(xs, [o[1] for o in out])
+                    st_b = rp.step_size([o[0] for o in out if o[2] is not None], [o[2] for o in out if o[2] is not None])
+                    rows.append(dict(mode='air_roll', **{'pass': k}, dir=dirn, n=len(out), stop=why,
+                                     step_a=st_a, step_b=st_b))
+                    say(f'[roll] 공중 굴리기 {k} {dirn}: 샘플 {len(out)}, 멈춘 이유 {why}, '
+                        f'계단 A {st_a} N, B {st_b} N (x 530~550 중앙 − 580~600 중앙)')
+                    if why != 'done':
+                        raise RuntimeError(f'공중 굴리기 중단: {why}')
             result = 'ok'
             return result, rows
         if z_top - c['air_mm'] <= c['floor_z'] + c['floor_margin']:
@@ -258,7 +344,19 @@ def run(r, log, c, mode, say=print):
                 r.move_line([pose[0], pose[1], max(pose[2] + 5.0, start[2]), *pose[3:]], 5.0, 20.0, wait=True)
             except Exception:  # noqa: BLE001
                 pass
+        prev = getattr(s, 'restore', None)
+        if prev and None not in prev:   # 코드로 바꾼 툴·TCP 선택을 실행 전으로 되돌림 (공용 로봇)
+            ok = r.set_tool(prev[0]) and r.set_tcp(prev[1])
+            say(f'[roll] 툴·TCP 선택 되돌림 {prev}: {"성공" if ok else "실패 — 펜던트에서 직접 선택"}')
     return result, rows
+
+
+def spec_from(c):
+    """설정 c 에서 등록할 툴·TCP 값. tool_weight_kg ≤ 0 이면 툴 등록 안 함, tcp_pos 가 비면 TCP 등록 안 함."""
+    tool = (dict(name=c['tool_name'], weight=c['tool_weight_kg'], cog=c['tool_cog_mm'], inertia=c['tool_inertia'])
+            if c.get('tool_weight_kg', 0.0) > 0 else None)
+    tcp = dict(name=c['tcp_name'], pos=c['tcp_pos']) if c.get('tcp_pos') else None
+    return tool, tcp
 
 
 def _stop(r):
@@ -278,6 +376,7 @@ def main(args=None):
     pn = Node('flatten_roller_map')
     p = lambda n, v: pn.declare_parameter(n, v).value  # noqa: E731
     mode = p('mode', 'air')
+    tcp_pos = [float(v) for v in p('tcp_pos', [0.0])]   # 6개일 때만 등록 (기본 [0.0] = 등록 안 함)
     c = dict(
         tool_name=p('tool_name', 'Roller Weight'), tcp_name=p('tcp_name', 'ROLLER'),   # 펜던트에 이 이름으로 등록 (실측 질량, TCP = 바퀴 맨 아래)
         force_n=float(p('force_n', 1.0)), fz_sign=float(p('fz_sign', -1.0)),          # 두산 예제: 베이스 −Z 로 누름. hold 로 먼저 확인
@@ -288,12 +387,21 @@ def main(args=None):
         stop_n=float(p('stop_n', 1.0)), n_stop=int(p('n_stop', 3)), air_mm=float(p('air_mm', 2.0)),
         force_max_n=float(p('force_max_n', 20.0)), sink_mm=float(p('sink_mm', 4.0)), lift_mm=float(p('lift_mm', 3.0)),
         floor_z=float(p('floor_z', 6.2)), floor_margin=float(p('floor_margin', 1.0)),
-        gap_s=float(p('gap_s', 0.1)), gap_abort_s=float(p('gap_abort_s', 5.0)))
+        gap_s=float(p('gap_s', 0.1)), gap_abort_s=float(p('gap_abort_s', 5.0)),
+        tcp_mm=float(p('tcp_mm', 307.4)),
+        # ROLL-1c 공중 굴리기 (2026-12-14): x air_x_from → air_x_to 왕복 air_repeat 번, 시작 z ≥ 바닥 한계 + air_clear_mm
+        air_x_from=float(p('air_x_from', 600.0)), air_x_to=float(p('air_x_to', 530.0)),
+        air_repeat=int(p('air_repeat', 3)), air_clear_mm=float(p('air_clear_mm', 10.0)),   # B 계산용 플랜지→TCP 길이 (롤러 바퀴 바닥, 실기_준비 D). 힘 3축에는 영향 없음
+        # 툴 무게·TCP 코드 등록 (2026-12-14): 주면 tool_name·tcp_name(F1_ 로 시작)으로 등록·선택, 끝나면 원래 선택으로 되돌림.
+        # 무게 = 플랜지 아래 전체(RG2 + 롤러) kg, cog = 플랜지 기준 mm, tcp_pos = 플랜지 기준 [x, y, z mm, rx, ry, rz deg]
+        tool_weight_kg=float(p('tool_weight_kg', 0.0)), tool_cog_mm=[float(v) for v in p('tool_cog_mm', [0.0, 0.0, 0.0])],
+        tool_inertia=[float(v) for v in p('tool_inertia', [0.0] * 6)], tcp_pos=tcp_pos if len(tcp_pos) == 6 else [])
     log_root = os.path.expanduser(p('log_root', '~/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten'))
     cfg = core.load_config(p('config', '') or None)
-    tid = {'air': 'EXP-F06-ROLL-1a', 'hold': 'EXP-F06-ROLL-1b', 'roll': 'EXP-F06-ROLL-2'}.get(mode, 'EXP-F06-ROLL')
-    if mode not in ('air', 'hold', 'roll'):
-        print(f'[roll] mode 는 air / hold / roll: {mode!r}')
+    tid = {'air': 'EXP-F06-ROLL-1a', 'hold': 'EXP-F06-ROLL-1b', 'air_roll': 'EXP-F06-ROLL-1c',
+           'roll': 'EXP-F06-ROLL-2'}.get(mode, 'EXP-F06-ROLL')
+    if mode not in ('air', 'hold', 'air_roll', 'roll'):
+        print(f'[roll] mode 는 air / hold / air_roll / roll: {mode!r}')
         return 1
     log = RunLog(log_root, 's05', 'roll', tid, ' '.join(sys.argv), dict(c, mode=mode))
     log.open_samples(COLS)
