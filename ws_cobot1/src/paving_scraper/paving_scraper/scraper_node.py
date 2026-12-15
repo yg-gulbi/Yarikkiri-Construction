@@ -66,7 +66,8 @@ PARAMS["passes"] = 4          # 요청에 passes 가 없을 때 긁는 횟수 (1
 #   처음엔 아래쪽 + Y 286 으로 계산했다가 16.5 mm 어긋나 실측값으로 바꿨음. 지금은 PRECISE_PARAMS upper_prec_start_y 로 씀
 PARAMS.update(PRECISE_PARAMS)
 # 빠른 모드: 측정 없이 정해진 높이로 x 654 ↔ 361 왕복. 12-15 GripperDA_v1 로 통합하며 '바닥 + 6.4' 를 유지
-#   (V5·F1_V5_TCP 때 바닥 6.2 에 날 12.6 = 바닥 위 6.4. 새 바닥 11.79 + 6.4 = 18.19). 실기 후 조정
+#   (V5·F1_V5_TCP 때 바닥 6.2 에 날 12.6 = 바닥 위 6.4. 실측 바닥 11.79 + 6.4 = 18.19). 실기 후 조정
+#   12-15: 정밀용 바닥 기준을 5 mm 내렸지만(6.79) 빠른 모드 날 높이는 절대값이라 18.19 그대로 (바닥 위 11.4 가 됨)
 PARAMS["fast_work_z"] = 18.19       # 아래쪽 인도 손가락 z
 PARAMS["upper_fast_work_z"] = 18.19  # 위쪽 인도
 PARAMS["fast_stroke_vel"] = 10.0    # 긁기 mm/s (feat 쓸기 vel_drag 10. 예전 스크래퍼는 3)
