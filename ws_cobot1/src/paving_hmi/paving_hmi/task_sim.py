@@ -55,11 +55,14 @@ WORK_X_MM = (200.0, 700.0)   # 가상 작업 영역 (E10 목표 좌표 검사 �
 #   가상 로봇에서 날을 똑바로 세우면(자세 0,180,0) 날 z 21 에서 x 600 까지만 닿음 (12-15 시험: 620·658 NOT REACHABLE).
 #   → 가상에서만 날을 앞(+X)으로 VIRT_TILT_DEG 기울여 플랜지를 로봇 쪽으로 당김. 실기 자세가 아님 (실기는 평탄화 노드가 움직임).
 VIRT_TILT_DEG = 15.0
-FLAT_Y = -121.5           # 쓸기 줄 y (paving_flatten start_y) = 아래쪽 인도
-FLAT_Y_AREA = {"lower": FLAT_Y, "upper": 151.79}     # 인도별 쓸기 줄 y (위쪽 = paving_scraper upper_start_y, 12-15)
-FAST_Z = PARAMS_FAST_Z = 6.2 + 8.0                   # 고속 모드 쓸기 날 높이 (스터드 + 8 mm, 가정). 실제 고속은 scraper_node 의 work_z
+# 12-15: 평탄화 노드 값(GripperDA_v1 기준 실측)을 그대로 불러 씀 → 시뮬·HMI·노드가 같은 숫자
+from paving_scraper.flat_precise import PRECISE_PARAMS as _PP   # noqa: E402
+FLAT_FLOOR_Z = _PP["prec_floor_z"]                    # 바닥 z (날이 닿을 때 손가락 z, 11.79)
+FLAT_Y = _PP["prec_start_y"]                          # 쓸기 줄 y = 아래쪽 인도 (−120.15)
+FLAT_Y_AREA = {"lower": FLAT_Y, "upper": _PP["upper_prec_start_y"]}     # 인도별 쓸기 줄 y (위쪽 153.11)
+FAST_Z = PARAMS_FAST_Z = FLAT_FLOOR_Z + 6.4           # 빠른 모드 높이 = scraper_node fast_work_z (바닥 + 6.4 = 18.19)
 FAST_X = (658.0, 360.0)                              # 고속 모드: 먼 쪽 → 로봇 쪽 (슥), 다음 회차는 반대 (삭)
-FLAT_START_Z = 21.2       # 시작 높이 (paving_flatten start_z)
+FLAT_START_Z = FLAT_FLOOR_Z + _PP["prec_entry_dz"]   # 쓸기 진입 높이 (바닥 + 15)
 FLAT_LIFT = 10.0          # 쓸기 사이 들기 (drag_probe lift_mm)
 # drag_probe 실기 속도 mm/s: 내림 2, 끌기 10, 공중 위아래 15, 공중 이동 50 → robot_speed 배 (기본 3)
 VEL = {"down": 2.0, "drag": 10.0, "air": 15.0, "move": 50.0, "probe": 15.0}
@@ -422,7 +425,7 @@ class PavingTaskSim(Node):
         """surface_probe 흉내: 점마다 0.15 s, 가끔 안 닿음(null). 잰 z 목록을 돌려줌.
         가상 로봇이 있으면 (12-15) 점마다 위로 → 그 x 로 → 자갈 윗면까지 눌러 내려감 → 다시 위로."""
         self.surf_runs += 1
-        msg = {"run": f"sim_{self.surf_runs:03d}_s04_surf", "tag": tag, "y": -121.5, "floor_z": 6.2, "xs": xs,
+        msg = {"run": f"sim_{self.surf_runs:03d}_s04_surf", "tag": tag, "y": FLAT_Y, "floor_z": FLAT_FLOOR_Z, "xs": xs,
                "pts": [], "state": "measuring"}
         self.action = f"자갈 윗면 재기 ({'쓸기 전' if tag == 'before' else '다시 재기'})"
         robot = self.robot_on()

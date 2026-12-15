@@ -775,7 +775,7 @@ if V3.HAVE_3D:
     # 로봇 베이스 기준 mm 그대로 놓는다. 값 출처:
     #   레고판·도로·벽 W01~W10·적재대 = docs/parts/system/작업맵/AI_절대좌표.json (physical_base_alignment_verified false)
     #   인도 양 끝 벽 x = 평탄화 실측 354.6 · 659.4 (paving_flatten params: 맵보다 −7.5) → 판 전체를 x −7.5 옮겨 그림
-    #   스터드 윗면 z 6.2, 벽 높이 25 (flatten.yaml), 스크래퍼 받침 (504.96, −226.99) (params pick_x/y)
+    #   바닥 z = PARAMS["floor_z"] (12-15: GripperDA_v1 기준 11.79, 평탄화 노드 값), 벽 높이 25 (flatten.yaml), 스크래퍼 받침 (504.96, −226.99) (params pick_x/y)
     #   z 기준: M0609 메시 밑면이 base_link −45 mm → 로봇이 놓인 탁자 = z −45. 판(받침 포함)은 −45 ~ 6.2 로 그림 (실물 z 미측정)
     #   로봇은 view3d.RobotArm (관절값 → 두산 URDF) 그대로, 손에 스크래퍼. 모래는 높이 지도와 같은 모델·관절값 날 위치.
     # 12-15: 작업맵·적재대·받침 값은 real3d.py 로 옮김 (①③④ 3D 와 공용)

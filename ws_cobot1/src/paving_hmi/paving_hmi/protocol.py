@@ -64,10 +64,11 @@ FLAT_SURF_TOPIC = "/paving/flat_surface"
 #    "predict_z": [점마다 예상 z], "predict_sd", "before"/"after": {"mean","sd","min","max","n"}}
 FLAT_PLAN_TOPIC = "/paving/flat_plan"
 FLAT_X_NEAR, FLAT_X_FAR = 354.6, 659.4      # 인도 양 끝 벽 x (paving_flatten params: 실측 벽 354.6 · 659.4)
-FLAT_TCP_MM = 265.0     # 플랜지 → 스크래퍼 날 끝 [mm]. 12-15: 453.5(파트1 paving_flatten 의 긴 판 "FLAT PLATE") → 265.
-                        #   지금 평탄화 노드 scraper_node 는 그리퍼(TCP GripperDA_v1 = 플랜지 + 200)로 스크래퍼를 쥐고, 날 끝은 그 TCP 보다 65 아래
-                        #   (scraper_sweep PARAMS 주석 "TP + 65 → GripperDA_v1"). 453.5 로 계산하니 날이 바닥 밑 약 190 mm 에 그려졌음 (사용자 12-15 스크린샷)
-                        # HMI 는 /dsr01/joint_states 관절값 → 순기구학(플랜지) → 툴 z 방향으로 이만큼 = 날 끝 위치 (12-15)
+FLAT_TCP_MM = 200.0     # 플랜지 → 평탄화 좌표 기준점 [mm] = TCP GripperDA_v1 (그리퍼 손가락 끝, 플랜지 + 200).
+                        # 12-15: 평탄화를 GripperDA_v1 하나로 통합 (강사님: TCP 왕복은 오류 원인). 평탄화 노드의 z(바닥 11.79,
+                        #   빠른 모드 18.19 …)는 전부 '날끝'이 아니라 '손가락 끝' z 라서, HMI 도 같은 점(플랜지 + 200)을 그려야
+                        #   바닥·모래와 맞는다. (이전 265 = 예전 스크래퍼 날끝, 그 전 453.5 = 파트1 FLAT PLATE)
+                        # HMI 는 /dsr01/joint_states 관절값 → 순기구학(플랜지) → 툴 z 방향으로 이만큼 = 그리는 점 (12-15)
 INSTALL_TOPIC = "/paving/install_result"             # 설치 → 검사: {"cell_id": 설치번호, "status": PLACED|FAILED|SKIPPED}
 INSPECT_LINK_TIMEOUT = 30.0                 # 이 시간 동안 소식이 없으면 검사 노드 없음
 #   12-13: 3 s → 30 s. 접촉 측정 이동 중에는 검사 노드가 10 s 가까이 상태를 못 보내 '연결 끊김'이 잘못 떴다

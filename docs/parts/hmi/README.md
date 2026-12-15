@@ -419,3 +419,10 @@ UI 사전 정지(`guard.py`)는 가상 로봇에서 가짜 힘·외력·안전 �
 - E13일 때 HMI 알람 카드에는 표시하지 않습니다 (안내문·로그·팝업으로 알림).
 - 칸 좌표(x, y mm)와 칸별 설치 시간, 보정 대상(바닥·블록) 선택은 아직 없습니다.
 - 웹의 마지막 완료 결과는 웹 노드 메모리에만 있습니다. 영구 기록은 DB 로거를 쓰고, 웹 `/history`에서 봅니다. 웹과 DB 로거의 DB 경로 기본값은 같습니다 (`~/ws_cobot_pjt/paving_logs/paving.db`). DB 로거에 `db_path`를 바꿔 주면 웹에도 같은 `-p db_path:=`를 줍니다.
+
+### 12-15 평탄화 TCP 통합에 맞춤 (chan)
+- 평탄화가 TCP `GripperDA_v1` 하나로 통합됨(F1_V5_TCP 전환 없음, 강사님 지적). 평탄화 z는 손가락 끝 기준.
+- `protocol.FLAT_TCP_MM` 265 → 200 (`GripperDA_v1` = 플랜지 + 200). 관절값으로 그리는 점이 노드 좌표와 같은 기준이 되도록.
+- `flat_model.PARAMS`, `task_sim`의 바닥·y·높이는 `paving_scraper.flat_precise.PRECISE_PARAMS`를 직접 불러 씀(바닥 11.79, y −120.15 / 153.11). 실측이 바뀌어도 HMI를 따로 안 고쳐도 됨.
+- 자세한 이유: `docs/parts/flatten/정밀모드.md` 변경 기록.
+
