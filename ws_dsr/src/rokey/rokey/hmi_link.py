@@ -22,7 +22,8 @@ DSR_ROBOT2 노드와 섞이지 않게 **별도 노드를 별도 스레드**에�
 
 2단계 (2026-12-13, 통합)
   - ② 평탄화: run_flat() 이 평탄화 노드(paving_scraper scraper_node)에 요청하고 끝날 때까지 기다림
-      /paving/flat_request {"id", "passes"} → /paving/flat_status, 정지·일시정지는 /paving/flat_cmd 로 전달
+      /paving/flat_request {"id", "mode", "passes", "areas"} → /paving/flat_status, 정지·일시정지는 /paving/flat_cmd 로 전달
+      mode (12-15): 계획의 flat_mode "fast"(빠른, 기본) | "precise"(정밀: 높이 재기 → 계획 → 쓸기 → 다시 재기)
   - ④ 단차 검사: run_inspect() 가 검사 노드(paving_inspect)에 요청하고 끝날 때까지 기다림
       /paving/inspect_request {"tol"} → /paving/inspect_result 를 HMI 상태 inspect 에 옮겨 담음.
       작업자 선택(ask)은 HMI 가 검사 노드와 직접 주고받음. 정지면 {"cancel": true} 와 ask 에 "stop" 을 보냄
@@ -123,7 +124,8 @@ class HmiLink:
         self.cells_per_area = rows * cols
         n_slot = stock_rows * stock_cols
         self.plan = {"area": "upper", "rows": rows, "cols": cols, "pattern": "grid",
-                     "passes": 4, "flat_force": 20.0, "tol": 1.5}      # 평탄화 4회(1방향=1회), 단차 ±1.5 (ycs 기본)
+                     "passes": 4, "flat_force": 20.0, "tol": 1.5,      # 평탄화 4회(1방향=1회), 단차 ±1.5 (ycs 기본)
+                     "flat_mode": "fast"}                              # 평탄화 모드 fast | precise (12-15)
         self.st = {
             "state": READY if wait_start else RUNNING, "stage": -1, "stage_st": [S_WAIT] * 4,
             "action": "HMI [시작]을 기다리는 중" if wait_start else "시작",
@@ -132,7 +134,9 @@ class HmiLink:
                       "counts": [None] * n_slot, "current": -1, "need": n_cells,
                       "measured": [False] * n_slot, "failed": [False] * n_slot, "measuring": False,
                       "max_stack": max_stack, "next": None},
-            "flat": {"pass_done": 0, "passes": self.plan["passes"], "progress": 0.0, "tool": "보관"},
+            "flat": {"pass_done": 0, "passes": self.plan["passes"], "progress": 0.0, "tool": "보관",
+                     "mode": "fast", "phase": None, "step": None, "steps": None,
+                     "before_sd": None, "predict_sd": None, "after_sd": None},
             "place": {"cells": [CELL_WAIT] * (rows * cols), "current": -1, "phase": ""},
             "inspect": {"dz": [None] * (rows * cols), "judge": [J_NONE] * (rows * cols), "current": -1},
             "force": 0.0, "force_limit": 0.0, "force_warn": 0.0, "height": 0.0,
@@ -257,12 +261,18 @@ class HmiLink:
                                             "msg": "이미 블록을 놓기 시작해서 설치 구역을 바꿀 수 없습니다 (작업 노드를 다시 켜세요)"}
                         return
                     self._set_area(area)
-                self.plan.update(passes=passes, tol=tol, flat_force=ff)
+                fm = c.get("flat_mode") or self.plan.get("flat_mode", "fast")
+                if fm not in ("fast", "precise"):
+                    s["plan_result"] = {"accepted": False, "need": len(self.order),
+                                        "msg": f"평탄화 모드 '{fm}' 없음 (fast 또는 precise)"}
+                    return
+                self.plan.update(passes=passes, tol=tol, flat_force=ff, flat_mode=fm)
                 s["flat"]["passes"] = passes
                 fixed = (c.get("rows"), c.get("cols")) != (self.plan["rows"], self.plan["cols"])
                 s["plan_result"] = {"accepted": True, "need": len(self.order),
                                     "msg": f"계획 적용: {AREA_KO[self.plan['area']]} {len(self.order)}개, "
-                                           f"평탄화 {passes}회, 단차 ±{tol:.1f} mm"
+                                           + (f"평탄화 {passes}회" if fm == "fast" else "평탄화 정밀 모드")
+                                           + f", 단차 ±{tol:.1f} mm"
                                            + (f" (배치는 티칭한 고정 {self.plan['rows']}줄 x {self.plan['cols']}칸"
                                               f" {len(self.order)}개)" if fixed else "")}
             elif cmd == "calibrate":
@@ -464,10 +474,12 @@ class HmiLink:
         """② 평탄화를 평탄화 노드에 맡기고 끝날 때까지 기다림. 정지면 취소를 보내고 반납을 기다린 뒤 StopJob."""
         self.req_id += 1
         rid, passes = self.req_id, self.plan["passes"]
+        mode = self.plan.get("flat_mode", "fast")    # 12-15: fast(빠른) | precise(정밀)
         areas = area_list(self.plan["area"])         # 12-14: 설치 구역의 인도만 긁음
         old = (self.flat_msg or {}).get("seq", 0)
-        self._pub(self.flat_req_pub, {"id": rid, "passes": passes, "areas": areas})
-        self.log.info(f"[HMI] 평탄화 요청 {', '.join(AREA_KO[a] for a in areas)} {passes}회씩 (id {rid})")
+        self._pub(self.flat_req_pub, {"id": rid, "mode": mode, "passes": passes, "areas": areas})
+        self.log.info(f"[HMI] 평탄화 요청 {', '.join(AREA_KO[a] for a in areas)} "
+                      f"{'정밀 모드' if mode == 'precise' else f'{passes}회씩'} (id {rid})")
         t0, cancel_t = time.monotonic(), None
         while True:
             stop = self._stop_now()
@@ -480,7 +492,8 @@ class HmiLink:
                 with self.lock:
                     f = self.st["flat"]
                     f.update(pass_done=m["pass_done"], passes=m["passes"], progress=m.get("progress", 0.0),
-                             tool=m.get("tool", f["tool"]))
+                             tool=m.get("tool", f["tool"]), mode=m.get("mode") or mode,
+                             **{k: m.get(k) for k in ("phase", "step", "steps", "before_sd", "predict_sd", "after_sd")})
                     if m.get("msg") and not stop:
                         self.st["action"] = "② " + m["msg"]
                 if m["state"] == "done":

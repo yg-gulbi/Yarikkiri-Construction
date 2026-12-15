@@ -5,7 +5,8 @@ HMI 는 화면만 담당하고, 실제 로봇 노드든 가상 검증 노드(tas
 
 /paving/cmd  (HMI → 작업)
   {"cmd": "plan", "area": "upper"|"lower"|"both", "rows": 3, "cols": 4, "pattern": "grid",
-   "passes": 4, "flat_force": 20.0, "tol": 1.0}        시공 계획 (flat_force 는 고정값, 화면에 없음)
+   "passes": 4, "flat_force": 20.0, "tol": 1.0,        시공 계획 (flat_force 는 고정값, 화면에 없음)
+   "flat_mode": "fast"|"precise"}                        평탄화 모드 (12-15, 없으면 fast). precise 는 passes 를 안 씀
   {"cmd": "calibrate"}                                   기준 높이 측정 (바닥 Z, 블록 두께)
   {"cmd": "start" | "pause" | "resume" | "stop" | "estop" | "reset"}
   {"cmd": "action", "name": "<ACTIONS 의 키>"}           알람에 대한 선택
@@ -23,7 +24,9 @@ HMI 는 화면만 담당하고, 실제 로봇 노드든 가상 검증 노드(tas
     "calib": {"floor_z": mm, "block_t": mm} 또는 null,
     "plan": {"rows", "cols", "pattern", "passes", "flat_force", "tol"} 또는 null,
     "stock": {"rows", "cols", "heights": [mm|null], "counts": [int|null], "current": i, "need": n},
-    "flat": {"pass_done", "passes", "progress": 0~1, "tool": "보관"|"집는 중"|"집음"|"반납 중"},
+    "flat": {"pass_done", "passes", "progress": 0~1, "tool": "보관"|"집는 중"|"집음"|"반납 중",
+             "mode": "fast"|"precise", 정밀 모드만: "phase": "measure"|"plan"|"sweep"|"remeasure"|null,
+             "step", "steps" (재기 점 번호/수), "before_sd", "predict_sd", "after_sd" (mm)},
     "place": {"cells": [CELL_*], "current": i, "phase": "집기"...},
     "inspect": {"dz": [mm|null], "judge": [J_*], "current": i},
     "force": N, "force_limit": N(정지선), "force_warn": N(경고선), "height": mm(바닥 기준 툴 높이),

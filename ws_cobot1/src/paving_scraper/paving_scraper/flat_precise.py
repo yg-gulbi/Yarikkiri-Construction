@@ -1,0 +1,242 @@
+"""정밀 평탄화 로봇 동작: 높이 재기 → 계획 → 쓸기 → 다시 재기 (인도 하나).
+
+원본은 feat/part1-flatten-v2-scraper-integration 의 surface_probe.py(재기)·drag_probe.py(쓸기)다.
+원본은 dsr_controller2 서비스를 하위 프로세스에서 직접 불렀는데, 여기서는 scraper_node 와 같은 DSR_ROBOT2 함수로 다시 짰다.
+판정 방식과 기본값(1 mm/s 하강, 1 N 연속 3번 멈춤, 30 N 힘 한계, 10 mm/s 쓸기)은 원본과 같다.
+
+좌표는 TCP GripperDA_v1 기준 로봇 z 다. 바닥(스터드 윗면) z 는 인도마다 prec_floor_z 로 준다.
+  원본(V5 날끝 TCP)의 값은 바닥 6.2 기준이라, 여기서는 그 차이(높이 재기 시작 +20, 쓸기 진입 +15)만 가져온다.
+
+재기 (점마다, surface_probe 와 같음)
+  1. 재기 시작 높이(z_top)에서 정지 기준 힘을 잡는다.
+  2. probe_vel 로 바닥 하한(floor_z + floor_margin)까지 amovel 로 내려가며 힘과 z 를 계속 읽는다.
+  3. 출발 air_skip 뒤 air_mm 구간의 평균을 움직이는 중 기준으로 삼고, 그 아래에서 ΔFz ≥ stop_n 이 n_stop 번 연속이면 멈춘다.
+  4. 멈춘 곳에서 위로 거슬러 닿은 높이를 찾는다 (find_contact_back). 하한까지 내려갔으면 빈 곳(floor).
+  5. |ΔF| 가 force_max_n 을 넘으면 즉시 정지하고 오류.
+쓸기 (줄마다, drag_probe 와 같음)
+  쓸기 진입 높이(z_entry)에서 출발 x 로 → 정지 기준 → 날 높이로 vel_z 하강 → vel_drag 로 끝 x 까지 → z_entry + lift 로 들기.
+  움직이는 동안 |ΔF| > force_max_n 이면 즉시 정지·오류.
+"""
+import time
+
+from paving_scraper import flat_plan as fp
+
+# 정밀 모드 로봇 설정 (scraper_node PARAMS 에 prec_ 로 들어감, -p 로 바꿈)
+PRECISE_PARAMS = {
+    "prec_floor_z": 74.2,        # 아래쪽 인도 바닥(스터드 윗면)의 로봇 z (GripperDA_v1). 추정값 = 원본 바닥 6.2 + 68
+                                 # (68 = 집기 TP 7.50 → 75.5 보정 차이, scraper_sweep). 지금 긁기 높이 work_z 80.61 이 바닥 위 6.4 가 된다. 실측 필요
+    "upper_prec_floor_z": 74.2,  # 위쪽 인도 바닥 z (긁기 높이가 아래쪽과 같은 80.61 이라 같게 둠). 실측 필요
+    "prec_probe_dz": 20.0,       # 재기 시작 높이 = 바닥 + 이 값 (원본 flat_probe_z 26.2 = 6.2 + 20)
+    "prec_entry_dz": 15.0,       # 쓸기 진입 높이 = 바닥 + 이 값 (원본 start_z 21.2 = 6.2 + 15). 계획 날 높이 상한은 이보다 1 mm 아래
+    "prec_floor_margin": 1.0,    # 재기 하한 = 바닥 + 이 값 (원본 surface_probe floor_margin 1.0). 쓸기 하한은 flat_plan floor_margin 2.0
+    "prec_probe_vel": 1.0,       # 재기 하강 mm/s (원본 1.0. 올리면 빨라지지만 모래를 더 누름)
+    "prec_air_mm": 2.0,          # 움직이는 중 기준 구간 길이
+    "prec_air_skip_mm": 0.5,     # 출발 직후 가속 구간은 기준에서 뺌
+    "prec_stop_n": 1.0,          # 기준 대비 이만큼 힘이 늘면 닿음 (원본 1.0)
+    "prec_n_stop": 3,            # 연속 샘플 수
+    "prec_force_max_n": 30.0,    # 재기·쓸기 중 힘 한계 (원본 30)
+    "prec_point_vel": 40.0,      # 점 사이 공중 이동 mm/s (원본 vel_move 40)
+    "prec_up_vel": 20.0,         # 점 끝나고 재기 시작 높이로 올라가는 mm/s (원본 20)
+    "prec_drag_vel": 10.0,       # 쓸기 mm/s (원본 vel_drag 10)
+    "prec_z_vel": 2.0,           # 쓸기 전 날 높이까지 내려가는 mm/s (원본 vel_z 2)
+    "prec_air_vel": 15.0,        # 쓸기 사이 들기·내리기 mm/s (원본 vel_air_z 15)
+    "prec_shift_vel": 50.0,      # 쓸기 사이 공중 수평 이동 mm/s (원본 vel_move 50)
+    "prec_lift_mm": 10.0,        # 쓸기 끝에서 진입 높이 위로 드는 높이 (원본 lift_mm 10)
+    "prec_tare_s": 0.5,          # 정지 기준 힘을 모으는 시간
+    "prec_remeasure": True,      # 쓸고 나서 다시 재서 전후 σ 를 남김 (False 면 시간 절반 가까이 줄음)
+    "prec_planner": "robust",    # robust (원본 기본) | ot | greedy
+    "prec_robust_iters": 1500,
+}
+
+
+class ForceLimit(RuntimeError):
+    pass
+
+
+class Precise:
+    """인도 하나 정밀 평탄화. dr: DSR_ROBOT2 함수 묶음, line(pos, vel, what): 기다리는 직선 이동,
+    gate(): 일시정지·취소 확인 (취소면 예외), status(**kw): 상태 발행, stop(): 움직임 정지 (QSTOP), log: 로거."""
+
+    def __init__(self, p, dr, line, gate, status, stop, log):
+        self.p, self.dr, self.line, self.gate, self.status, self.stop, self.log = p, dr, line, gate, status, stop, log
+
+    # ----- 읽기 -----
+    def force(self):
+        f = self.dr["get_tool_force"](self.dr["DR_BASE"])
+        return list(f) if isinstance(f, (list, tuple)) and len(f) >= 3 else None
+
+    def z_now(self):
+        return float(self.dr["get_current_posx"](self.dr["DR_BASE"])[0][2])
+
+    def tare(self):
+        vals, t0 = [], time.monotonic()
+        while time.monotonic() - t0 < self.p["prec_tare_s"] or len(vals) < 5:
+            f = self.force()
+            if f is not None:
+                vals.append(f)
+            if time.monotonic() - t0 > self.p["prec_tare_s"] + 5.0:
+                break
+        if not vals:
+            raise RuntimeError("힘 값을 읽지 못했습니다 (get_tool_force 응답 없음)")
+        return [sum(v[i] for v in vals) / len(vals) for i in range(6 if len(vals[0]) >= 6 else 3)]
+
+    def _amovel(self, pos, vel):
+        d = self.dr
+        d["amovel"](d["posx"](list(pos)), vel=vel, acc=max(vel * 2, 10.0), ref=d["DR_BASE"], mod=d["DR_MV_MOD_ABS"])
+
+    def _moving(self):
+        return self.dr["check_motion"]() != 0
+
+    def watch_move(self, pos, vel, base, what):
+        """amovel 로 가며 힘 감시. |ΔF| > 한계면 정지하고 ForceLimit."""
+        fmax = self.p["prec_force_max_n"]
+        self.log.info(f"{what} → X {pos[0]:.1f} Y {pos[1]:.1f} Z {pos[2]:.2f} ({vel:g} mm/s, 힘 감시 {fmax:g} N)")
+        self._amovel(pos, vel)
+        time.sleep(0.05)
+        t_end = time.monotonic() + abs(max(abs(a - b) for a, b in zip(pos[:3], self._pos()[:3]))) / max(vel, 0.1) + 10.0
+        while self._moving():
+            f = self.force()
+            if f is not None:
+                mag = sum((a - b) ** 2 for a, b in zip(f[:3], base[:3])) ** 0.5
+                if mag > fmax:
+                    self.stop()
+                    raise ForceLimit(f"{what}: 힘 {mag:.1f} N > {fmax:g} N — 정지")
+            if time.monotonic() > t_end:
+                self.stop()
+                raise RuntimeError(f"{what}: 시간 초과로 정지")
+
+    def _pos(self):
+        return list(self.dr["get_current_posx"](self.dr["DR_BASE"])[0])
+
+    # ----- 재기 -----
+    def probe_point(self, x, y, z_top, z_low, ori):
+        """한 점 재기 → {x, z_contact, stop_reason, z_min}. 힘 한계면 ForceLimit."""
+        p = self.p
+        self.line([x, y, z_top, *ori], p["prec_point_vel"], f"재기 x {x:.0f}: 시작 높이로")
+        base = self.tare()
+        fz0 = base[2]
+        self._amovel([x, y, z_low, *ori], p["prec_probe_vel"])
+        air_hi, air_lo = z_top - p["prec_air_skip_mm"], z_top - p["prec_air_mm"] - p["prec_air_skip_mm"]
+        zs, fzs, why, over = [], [], "floor", 0
+        t_end = time.monotonic() + (z_top - z_low) / max(p["prec_probe_vel"], 0.1) + 15.0
+        t_chk = time.monotonic()
+        try:
+            while True:
+                f = self.force()
+                z = self.z_now()
+                now = time.monotonic()
+                if f is not None:
+                    zs.append(z)
+                    fzs.append(f[2])
+                    mag = sum((a - b) ** 2 for a, b in zip(f[:3], base[:3])) ** 0.5
+                    if mag > p["prec_force_max_n"]:
+                        self.stop()
+                        why = f"force {mag:.1f}"
+                        break
+                    air = [v for zz, v in zip(zs, fzs) if air_lo < zz <= air_hi]
+                    if len(air) >= 3 and z <= air_lo:
+                        ref = sum(air) / len(air)
+                        over = over + 1 if f[2] - ref >= p["prec_stop_n"] else 0
+                        if over >= int(p["prec_n_stop"]):
+                            self.stop()
+                            why = "stop_n"
+                            break
+                if z <= z_low + 0.3 or now - t_chk > 0.5:
+                    t_chk = now
+                    if not self._moving():
+                        break
+                if now > t_end:
+                    self.stop()
+                    why = "timeout"
+                    break
+        finally:
+            time.sleep(0.3)
+        air = [v for zz, v in zip(zs, fzs) if air_lo < zz <= air_hi] or [fz0]
+        ref = sum(air) / len(air)
+        below = [i for i, zz in enumerate(zs) if zz <= air_lo]
+        zc = fp.find_contact_back([zs[i] for i in below], [fzs[i] - ref for i in below], why)
+        pt = {"x": x, "z_contact": None if zc is None else round(zc, 3), "stop_reason": why,
+              "z_min": round(min(zs), 3) if zs else None, "n": len(zs)}
+        self.log.info(f"재기 x {x:.0f}: 닿은 z {'없음' if zc is None else f'{zc:.2f}'} (멈춘 이유 {why}, 최저 z "
+                      f"{pt['z_min']}, 샘플 {len(zs)}개)")
+        self.line([x, y, z_top, *ori], p["prec_up_vel"], f"재기 x {x:.0f}: 위로")
+        if why.startswith("force"):
+            raise ForceLimit(f"재기 x {x:.0f}: 힘 한계 ({why} N) — 정지")
+        return pt
+
+    def measure(self, xs, y, floor_z, ori, phase, area_ko):
+        """xs 를 차례로 재기. 반환 점 목록."""
+        p = self.p
+        z_top, z_low = floor_z + p["prec_probe_dz"], floor_z + p["prec_floor_margin"]
+        pts = []
+        for k, x in enumerate(xs):
+            self.gate()
+            self.status(phase=phase, step=k, steps=len(xs), msg=f"{area_ko} 높이 재기 {k + 1}/{len(xs)} (x {x:.0f})")
+            pts.append(self.probe_point(x, y, z_top, z_low, ori))
+        self.status(step=len(xs))
+        return pts
+
+    # ----- 쓸기 -----
+    def sweep(self, sweeps, y, floor_z, ori, area_ko, on_stroke):
+        """계획 쓸기 목록 실행. 지금 위치는 진입 높이 근처라고 본다. on_stroke(k, dur) 는 쓸기 시작·끝 알림."""
+        p = self.p
+        z_in = floor_z + p["prec_entry_dz"]
+        z_up = z_in + p["prec_lift_mm"]
+        for k, s in enumerate(sweeps, 1):
+            self.gate()
+            x0, x1, z = float(s["x0"]), float(s["x1"]), float(s["z"])
+            if not (floor_z + 1.0 <= z < z_in):
+                raise RuntimeError(f"쓸기 {k}: 날 z {z:.2f} 가 범위({floor_z + 1.0:.1f} ~ {z_in:.1f}) 밖")
+            self.status(phase="sweep", msg=f"{area_ko} 쓸기 {k}/{len(sweeps)} (x {x0:.0f} → {x1:.0f}, 날 z {z:.2f})")
+            c = self._pos()
+            if abs(c[0] - x0) > 0.5 or abs(c[1] - y) > 0.5:     # 다른 x: 들어서 옮긴 뒤 진입 높이로
+                if c[2] < z_up - 0.5:
+                    self.line([c[0], c[1], z_up, *c[3:]], p["prec_air_vel"], f"쓸기 {k}: 들기")
+                self.line([x0, y, z_up, *ori], p["prec_shift_vel"], f"쓸기 {k}: 출발 x 위로")
+            self.line([x0, y, z_in, *ori], p["prec_air_vel"], f"쓸기 {k}: 진입 높이로")
+            base = self.tare()
+            self.watch_move([x0, y, z, *ori], p["prec_z_vel"], base, f"쓸기 {k}: 날 높이로 내림")
+            on_stroke(k, abs(x1 - x0) / max(p["prec_drag_vel"], 0.1))
+            self.watch_move([x1, y, z, *ori], p["prec_drag_vel"], base, f"쓸기 {k}/{len(sweeps)}")
+            on_stroke(k, None)
+            self.line([x1, y, z_up, *ori], p["prec_air_vel"], f"쓸기 {k}: 들기")
+
+    # ----- 인도 하나 전체 -----
+    def run_area(self, y, floor_z, ori, area_ko, on_stroke):
+        """재기 → 계획 → 쓸기 → (다시 재기). 반환 결과 dict. 지금 위치는 이 인도 위 공중이라고 본다."""
+        p = self.p
+        c = fp.flat_config(floor_z, start_dz=p["prec_entry_dz"], flat_planner=p["prec_planner"],
+                           flat_robust_iters=int(p["prec_robust_iters"]))
+        xs = fp.probe_xs(c)
+        res = {"area": area_ko, "floor_z": floor_z, "xs": xs}
+        before_pts = self.measure(xs, y, floor_z, ori, "measure", area_ko)
+        before = fp.summarize(before_pts, floor_z)
+        res["before_points"], res["before"] = before_pts, _brief(before)
+        if before["n"] < 3:
+            raise RuntimeError(f"{area_ko}: 잴 수 있는 점이 {before['n']}개라 계획을 못 세움")
+        self.status(phase="plan", msg=f"{area_ko} 쓸기 계획 계산 중 (σ {before['sd']:.2f} mm, {before['n']}점)", before_sd=round(before["sd"], 2))
+        pl = fp.make_plan(before_pts, c)
+        sw = pl["sweeps"]
+        res["plan"] = {"planner": pl["info"]["planner"], "T": round(pl["T_plan"], 3),
+                       "sweeps": [{k: s[k] for k in ("x0", "x1", "z", "label")} for s in sw],
+                       "predict_sd": pl["predict"]["sd"], "predict_ens": pl["predict"]["ens"]}
+        self.log.info(f"{area_ko} 계획 {pl['info']['planner']}: 쓸기 {len(sw)}번, 목표 높이 {pl['T_plan']:.2f}, "
+                      f"예상 σ {before['sd']:.2f} → {pl['predict']['sd']:.2f} (12가지 가정 평균 {pl['predict']['ens']['sd_mean']}, "
+                      f"가장 나쁜 {pl['predict']['ens']['sd_worst']})")
+        for k, s in enumerate(sw, 1):
+            self.log.info(f"  쓸기 {k}: x {s['x0']:.0f} → {s['x1']:.0f}, 날 z {s['z']:.2f}")
+        self.status(phase="sweep", passes=len(sw), pass_done=0, predict_sd=pl["predict"]["sd"])
+        self.sweep(sw, y, floor_z, ori, area_ko, on_stroke)
+        if p["prec_remeasure"]:
+            after_pts = self.measure(xs, y, floor_z, ori, "remeasure", area_ko)
+            after = fp.summarize(after_pts, floor_z)
+            res["after_points"], res["after"] = after_pts, _brief(after)
+            if after["n"]:
+                self.log.info(f"{area_ko} 평탄화 전 σ {before['sd']:.2f} → 후 σ {after['sd']:.2f} mm ({after['n']}점)")
+        return res
+
+
+def _brief(s):
+    if not s.get("n"):
+        return {"n": 0}
+    return {"n": s["n"], "mean": round(s["mean"], 3), "sd": round(s["sd"], 3), "range": round(s["max"] - s["min"], 3)}
