@@ -17,6 +17,8 @@
 
 파라미터
   speed       : 진행 속도 배율 (기본 1.0). HMI 속도 슬라이더(%)가 여기에 곱해진다
+  robot       : 'virtual' 이면 평탄화 단계(재기·쓸기)에서 두산 가상 로봇을 실제로 movel (12-15). 에뮬레이터 컨테이너가 있어야 함, ws_dsr source 필요
+  robot_speed : 가상 로봇 속도 배율 (기본 3.0, paving_flatten drag_probe 실기 속도 기준)
   fail_rate   : 실패 확률 배율 (기본 1.0, 0 이면 실패 없음)
   stock_rows / stock_cols : 적재대 기둥 배치, 세로 x 가로 (기본 2 x 2, 12-14 실제 적재대와 같게. 그 전엔 4 x 1)
   stock_start : 처음 적재대에 있는 블록 수 (기본 12, 부족 알람 시험은 10)
@@ -27,13 +29,19 @@
 import json
 import math
 import random
+import subprocess
+import threading
 import time
 
 import rclpy
 from rclpy.node import Node
+from rclpy.qos import DurabilityPolicy, QoSProfile
 from std_msgs.msg import String
 
 from paving_hmi import protocol as P
+from paving_hmi import flat_model as FM                                   # 평탄화 v2 계획·모델 복사본 (12-14)
+from paving_hmi.flat_model.plan_sweep import build_sweeps
+from paving_hmi.flat_model.sweep_model import WALL_X, grid, simulate
 
 PROBE_START_H = 60.0      # 측정 시작 높이 (바닥 기준, mm)
 PLACE_LIMIT_N = 30.0      # 블록 누르기 반력 한계
@@ -41,6 +49,29 @@ PROBE_LIMIT_N = 15.0      # 높이 측정 접촉 힘
 PROBE_TIMEOUT_S = 3.0     # 접촉 제한 시간
 CALIB_DIFF_MM = 0.5       # 이전 보정값과 이만큼 넘게 다르면 확인 (E12)
 WORK_X_MM = (200.0, 700.0)   # 가상 작업 영역 (E10 목표 좌표 검사 흉내)
+
+# 두산 가상 로봇으로 평탄화 동작 (12-15 사용자 "로봇 모션에 따라 평탄화 되게"). robot:=virtual 일 때만.
+#   날 끝 위치(paving_flatten 좌표 = FLAT PLATE TCP)를 플랜지 위치로 바꿔 movel. HMI 는 관절값 → 순기구학 → 날 끝으로 따라감.
+#   가상 로봇에서 날을 똑바로 세우면(자세 0,180,0) 날 z 21 에서 x 600 까지만 닿음 (12-15 시험: 620·658 NOT REACHABLE).
+#   → 가상에서만 날을 앞(+X)으로 VIRT_TILT_DEG 기울여 플랜지를 로봇 쪽으로 당김. 실기 자세가 아님 (실기는 평탄화 노드가 움직임).
+VIRT_TILT_DEG = 15.0
+FLAT_Y = -121.5           # 쓸기 줄 y (paving_flatten start_y) = 아래쪽 인도
+FLAT_Y_AREA = {"lower": FLAT_Y, "upper": 151.79}     # 인도별 쓸기 줄 y (위쪽 = paving_scraper upper_start_y, 12-15)
+FAST_Z = PARAMS_FAST_Z = 6.2 + 8.0                   # 고속 모드 쓸기 날 높이 (스터드 + 8 mm, 가정). 실제 고속은 scraper_node 의 work_z
+FAST_X = (658.0, 360.0)                              # 고속 모드: 먼 쪽 → 로봇 쪽 (슥), 다음 회차는 반대 (삭)
+FLAT_START_Z = 21.2       # 시작 높이 (paving_flatten start_z)
+FLAT_LIFT = 10.0          # 쓸기 사이 들기 (drag_probe lift_mm)
+# drag_probe 실기 속도 mm/s: 내림 2, 끌기 10, 공중 위아래 15, 공중 이동 50 → robot_speed 배 (기본 3)
+VEL = {"down": 2.0, "drag": 10.0, "air": 15.0, "move": 50.0, "probe": 15.0}
+
+
+def _sd(v):
+    """표준편차 (모집단). 정밀 모드 σ 전·예상·후 (12-15)."""
+    v = list(v)
+    if not v:
+        return 0.0
+    m = sum(v) / len(v)
+    return (sum((x - m) ** 2 for x in v) / len(v)) ** 0.5
 
 
 class PavingTaskSim(Node):
@@ -58,6 +89,17 @@ class PavingTaskSim(Node):
 
         self.pub = self.create_publisher(String, P.STATUS_TOPIC, 10)
         self.create_subscription(String, P.CMD_TOPIC, self.on_cmd, 10)
+        # 평탄화 v2 높이 지도 흉내 (2026-12-14): paving_flatten surface_probe·scraper_pick 과 같은 토픽·모양
+        tl = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
+        self.surf_pub = self.create_publisher(String, P.FLAT_SURF_TOPIC, tl)
+        self.plan_pub = self.create_publisher(String, P.FLAT_PLAN_TOPIC, tl)
+        self.surf_runs = 0
+        # 가상 로봇 연동 (12-15): robot:=virtual 이고 두산 에뮬레이터 컨테이너가 떠 있을 때만 움직인다 (실기 오동작 방지)
+        self.robot_mode = str(dp("robot", "").value)
+        self.robot_speed = float(dp("robot_speed", 3.0).value)
+        self.ml = self.mj = self.mstop = None
+        if self.robot_mode == "virtual":
+            self.setup_robot()
 
         self.dt = 0.1
         # 2026-12-14: HMI 에서 [기준 측정]을 없앴으므로 실제 작업 노드(jhk)처럼 고정값으로 시작 ([calibrate] 명령은 그대로 받음)
@@ -235,6 +277,9 @@ class PavingTaskSim(Node):
     def abort(self, new_state):
         """정지/비상정지: 진행 결과는 유지하고, 하던 일은 처음 상태로 되돌린다."""
         self.job = None
+        self.robot_stop()          # 가상 로봇이 움직이는 중이면 멈춤 (12-15)
+        if self.ml is not None:
+            self.robot_ready = False
         self.ext_alarm = None
         for i, c in enumerate(self.cells):
             if c in (P.CELL_DOING, P.CELL_FAIL):
@@ -293,6 +338,111 @@ class PavingTaskSim(Node):
             t += self.dt * self.speed * self.speed_pct / 100.0
         if fn:
             fn(1.0)
+
+    # ------------------------------------------------------------------ 가상 로봇 (12-15)
+    def setup_robot(self):
+        try:
+            out = subprocess.run(["docker", "ps", "--format", "{{.Names}}"], capture_output=True, text=True, timeout=5).stdout
+        except Exception as e:      # noqa: BLE001
+            out = ""
+            self.get_logger().error(f"docker 확인 실패: {e}")
+        if "dsr01_emulator" not in out.split():
+            self.get_logger().error("robot:=virtual 인데 두산 에뮬레이터(dsr01_emulator)가 없음 → 로봇 안 움직임 (실기에는 보내지 않음)")
+            return
+        try:
+            from dsr_msgs2.srv import CheckMotion, MoveJoint, MoveLine, MoveStop
+        except ImportError:
+            self.get_logger().error("dsr_msgs2 없음 → ws_dsr install 을 source 하고 실행")
+            return
+        pre = "/dsr01/dsr_controller2/motion/"
+        self._MoveLine, self._MoveJoint, self._MoveStop = MoveLine, MoveJoint, MoveStop
+        self.ml = self.create_client(MoveLine, pre + "move_line")
+        self.mj = self.create_client(MoveJoint, pre + "move_joint")
+        self.mstop = self.create_client(MoveStop, pre + "move_stop")
+        self._CheckMotion = CheckMotion
+        self.mcheck = self.create_client(CheckMotion, pre + "check_motion")
+        self.robot_ready = False
+        self.get_logger().info(f"가상 로봇 연동: 평탄화 단계에서 movel (속도 x{self.robot_speed}, 날 기울기 {VIRT_TILT_DEG}°)")
+
+    def robot_on(self):
+        return self.ml is not None and self.ml.service_is_ready()
+
+    def _call(self, cli, req, tick=None):
+        """비동기 동작(sync_type 1)을 보내고 check_motion 이 IDLE(0) 이 될 때까지 yield. 일시정지여도 로봇은 그 동작을 끝까지 함.
+        12-15: 처음엔 동기(0)로 보냈더니 이동하는 동안 컨트롤러가 힘·외력 요청에 답을 안 해서 HMI 에 "힘 값 지연" 경고가 계속 뜸
+        (guard.force_stale). 비동기로 보내고 상태만 물으면 이동 중에도 힘 감시가 됨."""
+        req.sync_type = 1
+        fut = cli.call_async(req)
+        while not fut.done():
+            yield
+        r = fut.result()
+        if not (r and r.success):
+            return False
+        t0 = time.time()
+        while True:
+            yield                                   # tick 0.1 s 마다 한 번 물음
+            if tick:
+                tick(time.time() - t0)
+            if time.time() - t0 < 0.2:              # 보낸 직후는 아직 IDLE 일 수 있음
+                continue
+            c = self.mcheck.call_async(self._CheckMotion.Request())
+            while not c.done():
+                yield
+            st = c.result()
+            if st is not None and st.status == 0:
+                return True
+
+    def blade(self, x, z, vel, y=FLAT_Y, tick=None):
+        """날 끝 (x, y, z) 로 직선 이동. 날을 +X 로 VIRT_TILT_DEG 기울인 자세(ZYZ 0, 180-θ, 0)의 플랜지 목표로 바꿈.
+        tick(경과 s): 이동 중 0.1 s 마다 (진행 비율 계산용, 12-15)."""
+        th = math.radians(VIRT_TILT_DEG)
+        L = P.FLAT_TCP_MM
+        pos = [x - L * math.sin(th), y, z + L * math.cos(th), 0.0, 180.0 - VIRT_TILT_DEG, 0.0]
+        v = vel * self.robot_speed * self.speed * self.speed_pct / 100.0
+        ok = yield from self._call(self.ml, self._MoveLine.Request(pos=pos, vel=[v, 30.0], acc=[v * 2, 60.0], sync_type=0), tick)
+        if not ok:
+            self.get_logger().warn(f"movel 실패: 날 x {x:.1f} z {z:.1f}")
+        return ok
+
+    def robot_to_start(self):
+        """처음 한 번: 홈 관절 자세 → 시작점 위 (x 600, z 80) → 시작 높이 + 들기."""
+        if self.robot_ready:
+            return
+        self.action = "가상 로봇: 평탄화 시작점으로"
+        yield from self._call(self.mj, self._MoveJoint.Request(pos=[0.0, 0.0, 90.0, 0.0, 90.0, 0.0], vel=40.0, acc=60.0, sync_type=0))
+        yield from self.blade(600.0, 80.0, VEL["move"])
+        yield from self.blade(600.0, FLAT_START_Z + FLAT_LIFT, VEL["air"])
+        self.robot_ready = True
+
+    def robot_stop(self):
+        if self.mstop is not None and self.mstop.service_is_ready():
+            self.mstop.call_async(self._MoveStop.Request(stop_mode=2))    # DR_SSTOP: 천천히 멈춤
+
+    def sim_surface(self, tag, xs, truth):
+        """surface_probe 흉내: 점마다 0.15 s, 가끔 안 닿음(null). 잰 z 목록을 돌려줌.
+        가상 로봇이 있으면 (12-15) 점마다 위로 → 그 x 로 → 자갈 윗면까지 눌러 내려감 → 다시 위로."""
+        self.surf_runs += 1
+        msg = {"run": f"sim_{self.surf_runs:03d}_s04_surf", "tag": tag, "y": -121.5, "floor_z": 6.2, "xs": xs,
+               "pts": [], "state": "measuring"}
+        self.action = f"자갈 윗면 재기 ({'쓸기 전' if tag == 'before' else '다시 재기'})"
+        robot = self.robot_on()
+        if robot:
+            yield from self.robot_to_start()
+        for x in xs:
+            if robot:
+                yield from self.blade(x, FLAT_START_Z + FLAT_LIFT, VEL["move"])
+                yield from self.blade(x, truth[x], VEL["probe"])
+                yield from self.blade(x, FLAT_START_Z + FLAT_LIFT, VEL["air"])
+            else:
+                yield from self.wait(0.15)
+            z = None if random.random() < 0.04 else round(truth[x], 2)
+            if self.flat_x.get("phase") in ("measure", "remeasure"):
+                self.flat_x["step"] = (self.flat_x.get("step") or 0) + 1      # 정밀 모드 상태 칸 (12-15)
+            msg["pts"].append({"x": x, "z": z})
+            self.surf_pub.publish(String(data=json.dumps(msg)))
+        msg["state"] = "ok"
+        self.surf_pub.publish(String(data=json.dumps(msg)))
+        return msg["pts"]
 
     def raise_alarm(self, code, msg, actions, cell=None, value=None, limit=None, unit=""):
         """알람을 띄우고 사용자의 선택을 기다린다. 선택한 키를 돌려준다."""
@@ -425,35 +575,115 @@ class PavingTaskSim(Node):
             if act == "remeasure":              # 가상: 사람이 블록을 채웠다고 가정
                 self.stock_true = self.fill_stock(need - sum(self.stock_true) + 2, self.stock_true)
 
-    def flat_precise(self):
-        """정밀 모드 흉내: 30점 재기 → 계획 → 쓸기 n 번 → 30점 다시 재기. 값은 그럴듯한 가짜 (실제 계획은 scraper_node)."""
-        fx = self.flat_x
-        fx.update(phase="measure", step=0, steps=30, before_sd=None, predict_sd=None, after_sd=None)
+    def flat_fast_robot(self, passes, f):
+        """고속 모드를 가상 로봇으로 (12-15): scraper_node fast 처럼 정해진 높이로 인도 끝~끝을 passes 회 (슥·삭 번갈아),
+        고른 인도마다. 높이는 안 잼 (HMI 자갈 단면은 평평한 모래 + 관절값 날). 상태 passes·pass_done 은 인도 전체 합."""
+        areas = P.plan_areas(self.plan)
+        total = passes * len(areas)
         self.pass_done = 0
-        self.action = "정밀 평탄화: 자갈 높이 재기"
-        for i in range(30):
-            yield from self.wait(0.25)
-            fx["step"] = i + 1
-        fx.update(phase="plan", step=None, steps=None, before_sd=round(random.uniform(1.2, 2.2), 2))
-        self.action = "정밀 평탄화: 쓸기 계획 계산"
-        yield from self.wait(3.0)
-        n = random.randint(4, 8)
-        fx.update(phase="sweep", passes=n, predict_sd=round(random.uniform(0.25, 0.5), 2))
-        for k in range(n):
-            self.action = f"정밀 평탄화: 쓸기 {k + 1}/{n}"
+        yield from self.robot_to_start()
+        for area in areas:
+            y = FLAT_Y_AREA.get(area, FLAT_Y)
+            ak = P.AREAS.get(area, area)
+            a, b = FAST_X
+            yield from self.blade(a, FLAT_START_Z + FLAT_LIFT, VEL["move"], y)
+            yield from self.blade(a, FAST_Z, VEL["down"] * 3, y)
+            for k in range(passes):
+                x0, x1 = (a, b) if k % 2 == 0 else (b, a)
+                self.action = f"평탄화 고속 {ak} {k + 1}/{passes}회 ({'슥' if k % 2 == 0 else '삭'}, 가상 로봇)"
+                dur = abs(x1 - x0) / (VEL["drag"] * self.robot_speed * self.speed * self.speed_pct / 100.0)
 
-            def sweep(x):
+                def tick(t, dur=dur):
+                    self.flat_prog = min(1.0, t / dur)
+                    self.force = f + random.gauss(0, f * 0.06)
+                yield from self.blade(x1, FAST_Z, VEL["drag"], y, tick)
+                self.pass_done += 1
+                self.flat_prog = 0.0
+            self.force = 0.0
+            yield from self.blade(a if passes % 2 == 0 else b, FLAT_START_Z + FLAT_LIFT, VEL["air"], y)
+        self.pass_done = total
+
+    def flat_precise(self, f):
+        """정밀 모드 (12-15). 평탄화 v2 흉내 (2026-12-14): 30점 재기 → 실제 계획기(flat_model.plan_sweep.build_sweeps, robust)로 계획
+        → 쓸기 → 모델 결과 + 잡음으로 다시 재기. 토픽(/paving/flat_surface·flat_plan)·모양은 실제 paving_flatten 과 같음 (HMI 자갈 단면).
+        robot:=virtual 이면 가상 로봇이 drag_probe 순서로 실제로 움직임 (HMI 는 관절값으로 날을 따라감), 아니면 날 x 를 40 mm/s 로 보냄.
+        상태 칸은 jhk scraper_node 정밀 모드와 같음: flat.phase(measure·plan·sweep·remeasure)·step/steps·passes(쓸기 수)·σ 전/예상/후.
+        계획 계산 약 10 s 는 스레드에서."""
+        fx = self.flat_x
+        self.pass_done = 0
+        # 재는 x = jhk 정밀 모드와 같은 30점 (flat_plan.probe_xs: 640→370 10 mm 28점 + 양 끝 654·361, 먼 쪽부터). 12-15, 그 전 파트1 원본 27점
+        xs = FM.probe_xs(FM.PARAMS)
+        ph = random.uniform(0, 6.3)
+        truth = {x: 14.0 + 2.2 * math.sin(x / 45.0 + ph) + 1.2 * math.sin(x / 17.0 + 2 * ph) + random.gauss(0, 0.3)
+                 for x in xs}
+        fx.update(phase="measure", step=0, steps=len(xs), passes=None, before_sd=None, predict_sd=None, after_sd=None)
+        before = yield from self.sim_surface("before", xs, truth)
+        bx = [q["x"] for q in before if q["z"] is not None]
+        bz = [q["z"] for q in before if q["z"] is not None]
+        T = FM.trap_mean(bx, bz)
+        fx.update(phase="plan", step=None, steps=None, before_sd=round(_sd(bz), 2))
+        self.action = "쓸기 계획 계산 (평탄화 v2 계획기)"
+        fut = threading.Thread(target=lambda: self._plan_out.update(r=build_sweeps(bx, bz, T, FM.PARAMS)), daemon=True)
+        self._plan_out = {}
+        fut.start()
+        while fut.is_alive():
+            yield
+        sweeps, info = self._plan_out["r"]
+        Tp = info.get("T_plan") or T
+        g = grid(bx, bz)
+        pred = [dict(s_) for s_ in sweeps]
+        simulate(g, pred, Tp)
+        pz = [round(g[int(round(x)) - WALL_X[0]], 2) for x in xs]
+        plan = {"run": f"sim_scr_{self.surf_runs:03d}", "state": "planned", "T": round(Tp, 3), "xs": xs,
+                "sweeps": [{"x0": s_["x0"], "x1": s_["x1"], "dir": "+X" if s_["x1"] > s_["x0"] else "-X", "z": s_["z"],
+                            "cut": s_["cut"], "cap": s_.get("cap"), "label": s_["label"]} for s_ in sweeps],
+                "predict_z": pz, "predict_sd": round(_sd(pz), 2)}
+        self.plan_pub.publish(String(data=json.dumps(plan)))
+        yield from self.wait(1.0)
+        n = len(sweeps)
+        fx.update(phase="sweep", passes=n, predict_sd=plan["predict_sd"])
+        plan["state"] = "sweeping"
+        robot = self.robot_on()
+        if robot:   # 가상 로봇 (12-15): drag_probe 와 같은 순서로 실제로 움직임. sweep_k·sweep_x 는 안 보냄 → HMI 는 관절값으로 따라감
+            self.plan_pub.publish(String(data=json.dumps(plan)))
+        for k, s_ in enumerate(plan["sweeps"] if robot else []):
+            self.action = f"평탄화 쓸기 {k + 1}/{n}: x {s_['x0']:.0f} → {s_['x1']:.0f}, 날 z {s_['z']:.1f} (가상 로봇)"
+            self.pass_done = k
+            yield from self.blade(s_["x0"], FLAT_START_Z + FLAT_LIFT, VEL["move"])      # 들고 꽂을 x 위로
+            yield from self.blade(s_["x0"], FLAT_START_Z, VEL["air"])                   # 시작 높이로
+            yield from self.blade(s_["x0"], s_["z"], VEL["down"])                       # 날 높이까지 천천히 내림
+            self.force = f + random.gauss(0, f * 0.06)
+            yield from self.blade(s_["x1"], s_["z"], VEL["drag"])                       # 끌기
+            yield from self.blade(s_["x1"], FLAT_START_Z + FLAT_LIFT, VEL["air"])       # 들기
+            self.force = 0.0
+        for k, s_ in enumerate([] if robot else plan["sweeps"]):
+            self.action = f"평탄화 쓸기 {k + 1}/{n}: x {s_['x0']:.0f} → {s_['x1']:.0f}, 날 z {s_['z']:.1f}"
+            plan["sweep_k"] = k
+            self.pass_done = k
+
+            def step(x, s_=s_):
+                plan["sweep_x"] = round(s_["x0"] + (s_["x1"] - s_["x0"]) * x, 1)
                 self.flat_prog = x
-                self.height = 0.0
-            yield from self.wait(2.0, sweep)
-            self.pass_done = k + 1
+                self.force = f + random.gauss(0, f * 0.06)
+                self.plan_pub.publish(String(data=json.dumps(plan)))
+            yield from self.wait(abs(s_["x1"] - s_["x0"]) / 40.0, step)
+            plan.pop("sweep_x", None)
             self.flat_prog = 0.0
-        fx.update(phase="remeasure", step=0, steps=30)
-        self.action = "정밀 평탄화: 다시 재기"
-        for i in range(30):
-            yield from self.wait(0.2)
-            fx["step"] = i + 1
-        fx.update(phase=None, step=None, steps=None, after_sd=round(fx["predict_sd"] + random.uniform(-0.05, 0.15), 2))
+            self.plan_pub.publish(String(data=json.dumps(plan)))
+            yield from self.wait(0.8)                     # 날 들고 다음 꽂는 곳으로
+        for key in ("sweep_k", "sweep_x"):
+            plan.pop(key, None)
+        plan["state"] = "swept"
+        self.plan_pub.publish(String(data=json.dumps(plan)))
+        self.pass_done = n
+        self.flat_prog = 0.0
+        self.force = 0.0
+        fx.update(phase="remeasure", step=0, steps=len(xs))
+        after = {x: z + random.gauss(0, 0.3) for x, z in zip(xs, pz)}
+        pts = yield from self.sim_surface("after", xs, after)
+        plan["state"] = "done"
+        self.plan_pub.publish(String(data=json.dumps(plan)))
+        fx.update(phase=None, step=None, steps=None, after_sd=round(_sd([q["z"] for q in pts if q["z"] is not None]), 2))
 
     # ② 바닥 평탄화
     def stage_flat(self):
@@ -470,8 +700,11 @@ class PavingTaskSim(Node):
         self.tool = "집음"
         self.gripper_closed = True
         self.force_limit = f * 1.5
-        if self.plan.get("flat_mode") == "precise":    # 정밀 모드 흉내 (12-15): jhk scraper_node 와 같은 상태 칸
-            yield from self.flat_precise()
+        if self.plan.get("flat_mode") == "precise":    # 정밀 모드 (12-15): 평탄화 v2 흉내 + jhk scraper_node 와 같은 상태 칸
+            yield from self.flat_precise(f)
+            passes = self.pass_done
+        elif self.robot_on():                           # 고속 + 가상 로봇 (12-15 사용자 "왜 평탄화 안 함?")
+            yield from self.flat_fast_robot(passes, f)
             passes = self.pass_done
         while self.pass_done < passes:
             p = self.pass_done

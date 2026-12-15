@@ -193,19 +193,27 @@ def _rx(q):
 
 
 class RG2:
-    """parts = [(꼭짓점, 삼각형, 색 이름 'body'|'finger', 플랜지(link_6) 기준 4x4)]. tip = 손가락 끝까지 거리 [m]."""
+    """parts = [(꼭짓점, 삼각형, 색 이름 'body'|'finger', 플랜지(link_6) 기준 4x4)]. tip = 손가락 끝까지 거리 [m].
+    tfs(q) = 손가락 관절 q [rad] 일 때 parts 순서대로 4x4 (12-15: 그리퍼 열고 닫기 그림. finger_joint 범위 -0.5585~0.7854)."""
+
+    Q_OPEN, Q_CLOSED = 0.0, 0.75     # 벌림 / 다묾 (그림용, 실제 폭 대응은 대략)
 
     def __init__(self, share, q=0.0):
         mesh = {p: load_stl(os.path.join(share, "meshes/rg2/visual", p + ".stl")) for p in RG2_PARTS}
-        base = _tf((0, 0, 0), (math.pi, -math.pi / 2, 0)) @ _tf((0, 0, 0), (math.pi / 2, 0, math.pi / 2))
-        self.parts = [(*mesh["base_link"], "body", base)]
+        self.base = _tf((0, 0, 0), (math.pi, -math.pi / 2, 0)) @ _tf((0, 0, 0), (math.pi / 2, 0, math.pi / 2))
+        kinds = [("base_link", "body")] + [("outer_knuckle", "body"), ("inner_knuckle", "body"), ("inner_finger", "finger")] * 2
+        self.parts = [(*mesh[m], kind, tf) for (m, kind), tf in zip(kinds, self.tfs(q))]
+        self.tip = 0.163974 + 0.0528
+
+    def tfs(self, q):
+        base = self.base
+        out = [base]
         for reflect in (1.0, -1.0):                  # 왼쪽(+1) / 오른쪽(-1) 손가락
             outer = base @ _tf((0, -reflect * 0.017178, 0.125797), (0, 0, 0 if reflect > 0 else math.pi)) @ _rx(-q)
             inner_k = base @ _tf((0, -reflect * 0.007678, 0.142297), (0, 0, (reflect - 1) * math.pi / 2)) @ _rx(-q)
             finger = outer @ _tf((0, -(0.056770 - 0.017178), 0.163974 - 0.125797)) @ _rx(q)
-            self.parts += [(*mesh["outer_knuckle"], "body", outer), (*mesh["inner_knuckle"], "body", inner_k),
-                           (*mesh["inner_finger"], "finger", finger)]
-        self.tip = 0.163974 + 0.0528
+            out += [outer, inner_k, finger]
+        return out
 
 
 def load_rg2():
