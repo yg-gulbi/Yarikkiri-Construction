@@ -641,7 +641,14 @@ class MainWindow(QMainWindow):
         view3d.JOINT_SOURCE = lambda: (node.joint_deg if node.joint_deg and time.time() - node.joint_time < LINK_TIMEOUT
                                        else None)
         # 12-15 사용자 "그리퍼 열고 닫고 하게": 3D 그리퍼 손가락 = 작업 노드 상태의 gripper_closed (없으면 벌림)
-        view3d.SCRAPER_SOURCE = lambda: str(((getattr(node, "status", None) or {}).get("flat") or {}).get("tool")) in ("집음", "사용 중", "반납 중")   # 12-15: 모든 3D 탭 팔에 스크래퍼
+        # 12-15: 모든 3D 탭 팔에 스크래퍼. 실측 "집고 놓는 모션 안 나옴" → 집는 중·반납 중에는 그리퍼가 닫혀 있을 때만 손에 (아니면 받침에)
+        def _scraper_held():
+            st = getattr(node, "status", None) or {}
+            tool = str((st.get("flat") or {}).get("tool"))
+            # 12-15 사용자 "아직도 집은 상태": 집는 중에 gripper_closed 를 봤더니 ① 적재대 잴 때 오므린 값(True)이 남아
+            #   스크래퍼에 닿기 전부터 손에 그려졌음. 평탄화 노드 그리퍼는 이 값에 안 잡힘 → 집음·사용 중·반납 중만 손에
+            return tool in ("집음", "사용 중", "반납 중")
+        view3d.SCRAPER_SOURCE = _scraper_held
         view3d.GRIP_SOURCE = lambda: bool((getattr(node, "status", None) or {}).get("gripper_closed"))
         self.role = None          # 로그인 역할 (None = 로그인 안 함)
         self.last = {}            # 로그용 이전 값
@@ -1165,6 +1172,13 @@ class MainWindow(QMainWindow):
                                if jd and robot_ok else "수신 없음")
 
         s = self.node.status if task_ok else None
+        # 12-15 실측 힘 3~4 N 이 계속 뜸: 기준값을 단계 시작 때만 잡아 그 뒤 쥔 스크래퍼·블록 무게가 힘으로 보였음
+        #   → 쥔 것이 바뀔 때(스크래퍼 집음·반납, 그리퍼 닫힘·열림) 기준값 다시
+        if s:
+            held = (str((s.get("flat") or {}).get("tool")), bool(s.get("gripper_closed")))
+            if self.changed("held_obj", held) and self.last.get("held_init"):
+                self.force_rezero(f"쥔 것 바뀜: 스크래퍼 {held[0]}, 그리퍼 {'닫힘' if held[1] else '열림'}")
+            self.last["held_init"] = True
         if s and s.get("plan") and not getattr(self, "_form_synced", False):
             self.fill_plan_form(s["plan"])
             self._form_synced = True
@@ -1325,9 +1339,15 @@ class MainWindow(QMainWindow):
         # 12-15: 평탄화 노드가 잰 점 토픽을 안 보내면(scraper_node) 관절값으로 만든 점 (sand_view.ProbeRecorder)
         if not hasattr(self, "probe_rec"):
             self.probe_rec = ProbeRecorder()
-        rec = self.probe_rec.update(f, blade)
+        rec = self.probe_rec.update(f, blade, s.get("action", ""))
         runs = nd.flat_surf or rec
-        self.flat_view.set_data(runs, nd.flat_plan, blade,                                 # 자갈 단면·높이 지도
+        fplan = nd.flat_plan or self.probe_rec.plan     # 12-15 실측: 쓸기 계획 토픽이 없으면 상태 글로 만든 쓸기 (실시간 깎임)
+        side = "lower" if ("아래쪽" in s.get("action", "") or (plan and P.plan_areas(plan) == ["lower"])) else "upper"
+        for v in (getattr(self.flat_view, "view3d", None),):         # 12-15 실측 "위쪽인데 아래쪽에 맵": 지금 인도
+            top = getattr(getattr(v, "top", None), "side", None) if v else None
+            if top is not None:
+                v.top.side = side
+        self.flat_view.set_data(runs, fplan, blade,                                 # 자갈 단면·높이 지도
                                 (passes, f["pass_done"], f["progress"], f["tool"], ratio))         # 예전 회차 그림 값
 
     def update_place(self, s):
@@ -1597,8 +1617,22 @@ class MainWindow(QMainWindow):
         """상시 힘 (2026-12-14): 새 두산 툴 힘이 들어올 때마다 |F - 기준값| 을 그래프·글자에 표시.
         표시선은 경고 8 N / 위험 9 N (protocol). 이 값으로 로봇을 멈추지는 않는다 (안전 감시는 기준값 없이 40 N)."""
         g = self.node.guard
+        # 12-15 실측 "측정 안 할 때 0 으로": 동기 이동 중엔 두산 힘 값이 안 와서(값 없음) 마지막 값(3~4 N)이 계속 떠 있었음
+        #   → 값이 0.3 s 넘게 안 오면 0 N 과 "값 지연" 으로 표시 (멈춘 값을 힘으로 보이지 않게)
+        if g.available and self.working() and g.force_stale():
+            self.force_rel = None
+            if self.changed("force_stale_lbl", True):
+                self.lbl_force.setText(f"현재 0.0 N (값 지연: 이동 중 측정 안 됨)  /  경고 {P.FORCE_WARN_N:.1f} N  /  위험 {P.FORCE_DANGER_N:.1f} N")
+                self.lbl_force.setStyleSheet("color: #7f8c8d;")
+                self.changed("force_warn_on", False)
+            now = time.time()
+            if now - getattr(self, "_t_stale_graph", 0.0) >= 0.1:
+                self._t_stale_graph = now
+                self.graph.add(0.0, P.FORCE_DANGER_N, P.FORCE_WARN_N)
+            return
         if not g.available or g.force_vec is None or g.t_force <= self.force_seen:
             return
+        self.changed("force_stale_lbl", False)
         self.force_seen = g.t_force
         if self.force_zero is None:
             self.force_zero = list(g.force_vec)

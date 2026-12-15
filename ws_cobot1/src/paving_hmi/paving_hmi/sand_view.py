@@ -12,6 +12,7 @@
 모델은 실측 검증 전 (원본 주석 E17·E19·E20) → 화면 제목에 "모델 예상"으로 표시.
 """
 
+import re
 import math
 
 import numpy as np
@@ -48,8 +49,21 @@ class ProbeRecorder:
     근사값 (날 끝 = 플랜지 + P.FLAT_TCP_MM). 쓸기 계획은 없어서 화살표·모델 쓸기는 안 그려짐.
     update(f, blade) → runs 목록 (자갈 단면·높이 지도의 /paving/flat_surface 와 같은 모양) 또는 [] ."""
 
+    SWEEP_RE = re.compile(r"쓸기 (\d+)/(\d+) \(x (\d+) → (\d+), 날 z ([-\d.]+)\)")
+
     def __init__(self):
         self.runs, self.run, self.k, self.best, self.n = [], None, None, None, 0
+        self.sweeps, self.plan = {}, None      # 12-15 실측: 쓸기 계획도 안 옴 → 상태 글에서 만든 쓸기 (k → x0·x1·z)
+
+    def _make_plan(self, state):
+        """노드 상태 글 "쓸기 k/n (x a → b, 날 z c)" 로 모은 쓸기 → /paving/flat_plan 모양 (12-15 실측 "평탄화하면서 실시간 반영 없음").
+        T(기준 높이)는 안 옴 → 날 z 평균 − 1 mm 로 봄 (계획기는 날 z ≈ T + 1, 원인 규명 12-15). 그림용 근사."""
+        if not self.sweeps:
+            self.plan = None
+            return
+        sw = [self.sweeps[k] for k in sorted(self.sweeps)]
+        self.plan = {"state": state, "T": round(sum(q["z"] for q in sw) / len(sw) - 1.0, 2), "sweeps": sw,
+                     "src": "hmi_status"}
 
     def _close_point(self):
         if self.run is not None and self.best is not None:
@@ -60,14 +74,24 @@ class ProbeRecorder:
             self.run["pts"] = [q for q in self.run["pts"] if q["x"] != x] + [{"x": round(x, 1), "z": round(z, 2)}]
         self.best = None
 
-    def update(self, f, blade):
+    def update(self, f, blade, action=""):
         ph = f.get("phase")
+        m = self.SWEEP_RE.search(action or "") if ph == "sweep" else None
+        if m:
+            k = int(m.group(1))
+            if k not in self.sweeps:
+                self.sweeps[k] = {"x0": float(m.group(3)), "x1": float(m.group(4)), "z": float(m.group(5)),
+                                  "cut": float(m.group(5)), "label": f"쓸기 {k}"}
+                self._make_plan("sweeping")
+        elif ph in ("remeasure", None) and self.plan and self.plan["state"] == "sweeping":
+            self._make_plan("done")
         if ph in ("measure", "remeasure"):
             tag = "before" if ph == "measure" else "after"
             if self.run is None or self.run["tag"] != tag or self.run["state"] != "measuring":
                 self._close_point()
                 if tag == "before":
                     self.runs = []                         # 새 평탄화
+                    self.sweeps, self.plan = {}, None
                 self.n += 1
                 steps = f.get("steps") or 0
                 xs = [float(v) for v in FM.probe_xs(PARAMS)] if steps == len(FM.probe_xs(PARAMS)) else []
@@ -136,7 +160,23 @@ class SandLogic:
             if (plan or {}).get("state") != "sweeping":
                 self.done_k = self.start_k = -1
         self._target()
+        self._push_update()
         self.changed = True
+
+    def _push_update(self):
+        """고속 모드(쓸기 계획 없음) 슥삭 표현 (12-15 사용자 "슥삭할 때 모래 움직이는 것"): 관절값 날이 모래 높이 근처로 내려와
+        인도 위를 움직이면 움직인 거리만큼 날 앞에 모래 더미를 그림 (들면 사라짐). 측정값이 아니라 그림 효과."""
+        b = self.tcp if not self.sweeps else None
+        on = b is not None and self.free_blade() is not None and b[2] < self.NOMINAL_Z + 4.0
+        if not on:
+            self._px, self._ptr, self.push = None, 0.0, None
+            return
+        x = b[0]
+        if getattr(self, "_px", None) is not None and abs(x - self._px) > 0.3:
+            self._pdir = 1 if x > self._px else -1
+            self._ptr = getattr(self, "_ptr", 0.0) + abs(x - self._px)
+        self._px = x
+        self.push = (min(max(x, WALL_X[0]), WALL_X[1]), getattr(self, "_pdir", -1), getattr(self, "_ptr", 0.0))
 
     def _target(self):
         """지금 보여 줄 쓸기 번호 tk 와 날 x tx."""
@@ -183,6 +223,23 @@ class SandLogic:
 
     NOMINAL_Z = PARAMS["floor_z"] + 8.0      # 높이 측정이 없을 때 그리는 평평한 모래 윗면 (스터드 + 8 mm, 12-15)
 
+    def view_g(self):
+        """그릴 높이: 모델(_now) → 없으면 지금까지 잰 점을 이은 것 → 없으면 평평 (12-15 실측 "2D 모래 단면이 안 뜸": 재는 동안 안 그렸음)."""
+        g, bx, cur = self._now()
+        if g is None:
+            last = next((r for r in self.runs if r.get("tag") != "after"), None)
+            pts = sorted((q["x"], q["z"]) for q in (last or {}).get("pts", []) if q.get("z") is not None)
+            g = grid([a for a, _ in pts], [b for _, b in pts]) if len(pts) >= 2 else self.flat_g()
+        if getattr(self, "push", None):                   # 고속 슥삭: 날 앞 더미 (높이 ≤ 5 mm, 폭 30 mm)
+            x, d, tr = self.push
+            h = min(0.02 * tr, 5.0)
+            g = list(g)
+            for k in range(31):
+                i = int(round(x + d * k)) - WALL_X[0]
+                if 0 <= i < len(g):
+                    g[i] += h * (1.0 - k / 30.0) ** 0.7
+        return g, bx, cur
+
     def flat_g(self):
         """측정이 없을 때(고속 모드, 정밀 재기 전) 벽~벽 평평한 모래 (12-15 사용자 "평탄화 v2 연결 전 없애")."""
         return [self.NOMINAL_Z] * (WALL_X[1] - WALL_X[0] + 1)
@@ -196,6 +253,11 @@ class SandLogic:
         if self.tcp is None:
             return None
         x, z = self.tcp[0], self.tcp[2]
+        # 12-15 사용자 "스크래퍼 집고 있는데 높이 지도에 왜 스크래퍼가 뜸": 받침(x 509.96, y −227)도 인도 x 범위 안이라 그려졌음
+        #   → 로봇 y 가 인도(위쪽 113.8~194.0 · 아래쪽 −159.0~−78.8, 맵 값) 안 ± 15 mm 일 때만
+        y = self.tcp[1]
+        if not (113.75 - 15 <= y <= 193.96 + 15 or -158.96 - 15 <= y <= -78.75 + 15):
+            return None
         if WALL_X[0] - 20 <= x <= WALL_X[1] + 20 and z < self.AIR_Z:
             return min(max(x, WALL_X[0]), WALL_X[1]), z
         return None
@@ -267,9 +329,7 @@ class SandSection(QWidget, SandLogic):
             last = {"tag": "before", "pts": [], "xs": [], "state": "ok"}
         pl = self.plan or {}
         T = pl.get("T")
-        g, bx, cur = self._now()
-        if g is None and not self.runs:
-            g = self.flat_g()
+        g, bx, cur = self.view_g()
         before = next((d for d in self.runs if d.get("tag") != "after"), last)
         after = next((d for d in self.runs if d.get("tag") == "after"), None)
         meas = [(q["x"], q["z"]) for d in self.runs for q in d.get("pts", []) if q.get("z") is not None]
@@ -300,7 +360,7 @@ class SandSection(QWidget, SandLogic):
         head_w = QFontMetrics(p.font()).horizontalAdvance(head)
         p.setFont(QFont(FONT, 8))
         p.setPen(QColor("#909497"))
-        hint = "세로 과장 · 모래 이동은 평탄화 v2 모델 예상"
+        hint = "세로 과장"     # 12-15 사용자 "자갈 단면에 평탄화 v2 예상 빼라"
         if head_w + QFontMetrics(p.font()).horizontalAdvance(hint) + 40 < self.width():    # 12-15: 좁으면 제목과 겹쳐서 안 씀
             p.drawText(QRectF(10, 4, self.width() - 20, 22), Qt.AlignRight | Qt.AlignVCenter, hint)
 
@@ -549,7 +609,7 @@ if V3.HAVE_3D:
     class SandMap3D(gl.GLViewWidget, SandLogic):
         """인도 자갈 높이 지도 (등각 시점). 단위: 1 = 10 mm. x = 로봇 X(가운데 507 mm 기준), y = 인도 폭 0~8, z = 높이 × EX."""
 
-        EX = 1.0                     # 높이 과장 없음 = 실제 비율 (12-15 사용자 "과장 없애봐", 그 전 3배·5배). 1 mm → 0.1
+        EX = 3.0                     # 12-15 사용자: 모래 평균 = 연석 높이 절반, 높이 차이 3배, 연석 위로 안 넘음 (그 전 실제 비율·바닥부터)
         CX = (P.FLAT_X_NEAR + P.FLAT_X_FAR) / 2
         WY = 8.0                     # 인도 안쪽 폭 80 mm
         NY = 9
@@ -575,7 +635,7 @@ if V3.HAVE_3D:
             self.leg.setFont(QFont(FONT, 9))
             self.leg.setText("색 = 기준 T 와 차이: <span style='color:#2a6bb8'>■ 낮음(모자람)</span> "
                              "<span style='color:#b8a06e'>■ T 근처</span> <span style='color:#e67e22'>■ 높음(남음)</span>"
-                             " · 선 = 0.5 mm 등고선 · 높이 과장 없음(실제 비율) · 휠 = 확대·축소")
+                             " · 선 = 0.5 mm 등고선 · 높이 차이 3배 과장(연석 2배 높이까지) · 휠 = 확대·축소")
             self.msg = QLabel(self)
             self.msg.setStyleSheet("color: #7f8c8d; background: transparent;")
             self.msg.setFont(QFont(FONT, 13))
@@ -624,7 +684,9 @@ if V3.HAVE_3D:
             return (x - self.CX) / 10.0
 
         def sz(self, z):
-            return (z - PARAMS["floor_z"]) / 10.0 * self.EX
+            # 12-15 사용자 "연석 위를 넘지 못하게 축소하고 거기서 높이 3배": 모래 평균(ref) = 연석(벽 HW) 높이의 절반,
+            #   높이 차이 × 3 (1 mm → 0.3). 모래 면은 _draw 에서 0 ~ 연석 높이 2배로 자름 (점·날은 같은 식, 안 자름)
+            return self.HW * 0.5 + (z - getattr(self, "ref", PARAMS["floor_z"] + 8.0)) / 10.0 * self.EX
 
         # ---- 바뀌지 않는 것: 바닥판, 양 끝 벽, 뒤쪽 벽
         def _static(self):
@@ -662,16 +724,10 @@ if V3.HAVE_3D:
             self.hud.setText(self.headline().replace("자갈 단면", "높이 지도", 1) if self.runs   # 12-15: 3D 제목은 "높이 지도"
                              else "높이 지도 — 높이 측정 없음 (평평하게 표시)")
             self.hud.adjustSize()
-            g, bx, cur = self._now()
-            if g is None:                                     # 다 안 잼: 잰 점까지 이은 것
-                last = next((r for r in self.runs if r.get("tag") != "after"), None)
-                pts = sorted((q["x"], q["z"]) for q in (last or {}).get("pts", []) if q.get("z") is not None)
-                g = grid([a for a, _ in pts], [b for _, b in pts]) if len(pts) >= 2 else None
-                lo, hi = WALL_X if g else (None, None)     # 12-15: 재는 중에도 벽~벽 (안 잰 곳은 가장 가까운 잰 값)
-            else:
-                lo, hi = WALL_X
-            if g is None:                                     # 측정 없음: 평평한 모래 (12-15 "평탄화 v2 연결 전" 문구 대신)
-                g, lo, hi = self.flat_g(), WALL_X[0], WALL_X[1]
+            g, bx, cur = self.view_g()                        # 12-15: 잰 점까지 이은 것·평평 포함 (SandLogic.view_g)
+            lo, hi = WALL_X
+            meas = [q["z"] for r in self.runs for q in r.get("pts", []) if q.get("z") is not None]
+            self.ref = float(np.mean(g))                      # 12-15: 모래 평균 = 연석 높이 절반 (sz)
             fb = self.free_blade() if bx is None else None
             sig = (tuple(round(v, 2) for v in g[::self.STEP]), bx and round(bx, 1), fb and (round(fb[0]), round(fb[1])),
                    json_key(self.plan), len(self.runs) and repr([len(r.get("pts", [])) for r in self.runs]))
@@ -688,7 +744,7 @@ if V3.HAVE_3D:
             ref = T if T is not None else float(np.mean(zg))
             X = self.sx(xs_mm)
             Y = np.linspace(0, self.WY, self.NY)
-            Zs = self.sz(zg)
+            Zs = np.clip(self.sz(zg), 0.05, self.HW * 2.0)           # 12-15 사용자: 연석 위로 올라가도 되지만 연석 높이 2배까지만
             Z = np.repeat(Zs[:, None], self.NY, axis=1)
             # 색: T 와 차이 + 기울기 음영
             col = _ramp(zg - ref)
@@ -781,13 +837,14 @@ if V3.HAVE_3D:
     # 12-15: 작업맵·적재대·받침 값은 real3d.py 로 옮김 (①③④ 3D 와 공용)
     Z_TABLE, Z_STUD, WALL_H = -45.0, PARAMS["floor_z"], 25.0
 
-    from paving_hmi.real3d import LOWER_IN, RealCell3D
+    from paving_hmi.real3d import LOWER_IN, MAP_X_SHIFT, UPPER_IN, RealCell3D
 
     class RealFlat3D(RealCell3D, SandLogic):
         """② 평탄화 3D 위 칸: 실제 좌표 작업장(real3d.RealCell3D, ①③④ 와 같음) + M0609(관절값) + 스크래퍼 + 아래쪽 인도 모래(모델).
         12-15: 작업장 그리기를 real3d 로 옮김 (모든 3D 탭 공용). 적재대 판도 맵 x 보정(−7.48)을 같이 받음 (전엔 안 받았음)."""
 
-        SAND_SIDES = ("upper",)                 # 아래쪽 인도 모래는 _draw 가 모델로 그림
+        SAND_SIDES = ()                         # 12-15 실측 "위쪽 하는데 왜 아래쪽에 맵": 양쪽 다 _draw 가 그림 (self.side = 지금 인도에 모델)
+        side = "upper"
 
         def __init__(self):
             RealCell3D.__init__(self, "")
@@ -807,7 +864,7 @@ if V3.HAVE_3D:
         def set_data(self, runs, plan, tcp=None, legacy=None):
             self.legacy = legacy
             SandLogic.set_data(self, runs, plan, tcp)
-            if self.arm:      # 평탄화 판(스크래퍼)을 쥐고 있을 때만 손에 그림 (작업 노드의 tool 상태)
+            if self.arm and not V3.SCRAPER_SOURCE:      # (12-15: hmi_main 의 SCRAPER_SOURCE 가 있으면 그것이 정함) 평탄화 판(스크래퍼)을 쥐고 있을 때만 손에 그림 (작업 노드의 tool 상태)
                 self.arm.scraper = bool(legacy) and str(legacy[3]) in ("집음", "사용 중")
 
         def animate(self, dt):
@@ -818,19 +875,20 @@ if V3.HAVE_3D:
             return True       # 저절로 공전하지 않음 (Scene3D 는 6 s 손 안 대면 돎. 12-15 실제 좌표 작업장은 고정 시점)
 
         def _draw(self):
-            g, bx, cur = self._now()
-            if g is None:
-                last = next((r for r in self.runs if r.get("tag") != "after"), None)
-                pts = sorted((q["x"], q["z"]) for q in (last or {}).get("pts", []) if q.get("z") is not None)
-                g = grid([a for a, _ in pts], [b for _, b in pts]) if len(pts) >= 2 else None
-            sig = None if g is None else tuple(round(v, 2) for v in g[::3])
+            g, bx, cur = self.view_g()                     # 12-15: 2D·높이 지도와 같은 높이 (슥삭 더미 포함)
+            sig = (self.side, None if g is None else tuple(round(v, 2) for v in g[::3]))
             if sig == self.sig and self._dyn:
                 return
             self.sig = sig
             for it in self._dyn:
                 self.removeItem(it)
             self._dyn = []
-            y0, y1 = LOWER_IN[2], LOWER_IN[3]
+            other = UPPER_IN if self.side == "lower" else LOWER_IN                                     # 다른 인도 = 평평
+            self._dyn.append(self.boxr(V3.C_SAND, other[0] + MAP_X_SHIFT, other[1] + MAP_X_SHIFT, other[2], other[3],
+                                       Z_STUD, Z_STUD + 8, keep=True))
+            u = UPPER_IN if self.side == "upper" else LOWER_IN
+            y0, y1 = u[2], u[3]
+            fy = y0 if self.side == "upper" else y1      # 앞면(단면) = 도로 쪽 (위쪽 인도는 y 작은 쪽, 아래쪽은 큰 쪽)
             if g is None:                      # 측정 전: 평평한 모래
                 self._dyn.append(self.boxr(V3.C_SAND, P.FLAT_X_NEAR, P.FLAT_X_FAR, y0, y1, Z_STUD, Z_STUD + 8, keep=True))
                 return
@@ -850,7 +908,7 @@ if V3.HAVE_3D:
             # 앞면 (도로 쪽, 로봇 y = y1): 단면이 보이게
             v = []
             for x, z in zip(sys_, Z[0]):
-                v += [(-y1 / self.U, x, (Z_STUD - Z_TABLE) / self.U), (-y1 / self.U, x, z)]
+                v += [(-fy / self.U, x, (Z_STUD - Z_TABLE) / self.U), (-fy / self.U, x, z)]
             v = np.array(v)
             f = []
             for i in range(len(sys_) - 1):
