@@ -89,6 +89,12 @@ PLACE_PHASES = ["집기", "이동", "내려놓기", "누르기"]
 
 PATTERNS = {"grid": "일자 (격자)", "running": "지그재그 (엇갈림)"}
 
+# 평탄화 모드 (12-15, jhk 3aacb78 scraper_node fast/precise). HMI 계획 칸에서 고름
+#   fast    = 고속: 기존 우리 쓸기 (정해진 높이로 passes 회)
+#   precise = 정밀: 파트1 평탄화 알고리즘 (높이 재기 → 쓸기 계획 → 쓸기 → 다시 재기). passes 안 씀
+FLAT_MODES = {"fast": "고속 (기존 쓸기)", "precise": "정밀 (높이 재고 계획)"}
+FLAT_PHASES = [("measure", "높이 재기"), ("plan", "쓸기 계획"), ("sweep", "쓸기"), ("remeasure", "다시 재기")]
+
 # 설치 구역 (인도 두 곳). 팀 문서 ApplyPlan.area: UPPER=1, LOWER=2, BOTH=3
 AREAS = {"upper": "위쪽 인도", "lower": "아래쪽 인도", "both": "양쪽 인도"}
 MAX_ROWS, MAX_COLS, MAX_CELLS = 4, 7, 28       # 인도 한 곳 최대 4줄 x 7칸, 전체 최대 28칸
@@ -166,6 +172,8 @@ def check_plan(plan):
         return f"전체 칸 수가 {MAX_CELLS}칸을 넘습니다"
     if not (1 <= n <= 9) or not (0 < f <= 60) or not (0 < t <= 5) or f != f or t != t:
         return "평탄화 횟수·힘 또는 단차 허용값이 범위를 벗어났습니다"
+    if plan.get("flat_mode", "fast") not in FLAT_MODES:
+        return "평탄화 모드가 올바르지 않습니다 (고속 또는 정밀)"
     return None
 
 
@@ -193,7 +201,8 @@ def stage_progress(s, insp=None):
     """공정별 진행도 [%] x4 (① 적재대 ② 평탄화 ③ 설치 ④ 검사). HMI 단계 칸과 웹 단계 칸이 같이 쓴다.
     추가 (2026-12-14, chan): 단계 칸에 퍼센트를 붙이려고. 작업 노드·검사 노드가 이미 보내는 값만 쓴다 (새 토픽 없음).
       ① 잰 기둥 수 / 기둥 수 (stock.measured)
-      ② (끝난 긁기 + 지금 긁기 진행 비율) / 긁기 횟수 (flat.pass_done, flat.progress, flat.passes)
+      ② 고속: (끝난 긁기 + 지금 긁기 진행 비율) / 긁기 횟수 (flat.pass_done, flat.progress, flat.passes)
+         정밀 (12-15): 단계별 몫 재기 0~30 % (step/steps) · 계획 30~35 · 쓸기 35~85 (계획 쓸기 수 기준) · 다시 재기 85~100
       ③ (완료 + 건너뜀 + 지금 칸의 동작 단계 비율) / 계획 칸 수 (ok, skip, place.phase)
       ④ 검사 노드(/paving/inspect_result)가 있으면: 측정 중 = 지금 재는 칸 번호 기준, 그 뒤 = 결론 난 칸 수
          (검사 노드는 12칸을 다 잰 뒤 판정하므로 측정 중에는 dz 가 비어 있다). 없으면 dz 가 채워진 칸 수.
@@ -214,12 +223,32 @@ def stage_progress(s, insp=None):
     return out
 
 
+PRECISE_SPAN = {"measure": (0.0, 0.30), "plan": (0.30, 0.35), "sweep": (0.35, 0.85), "remeasure": (0.85, 1.0)}
+
+
+def precise_ratio(f):
+    """정밀 모드 진행 비율 0~1 (12-15). 단계(phase) 안에서는 재기 점 / 쓸기 수로 나눔. 양쪽 인도면 인도 하나 기준."""
+    ph = f.get("phase")
+    if ph not in PRECISE_SPAN:
+        return 1.0 if f.get("after_sd") is not None else 0.0      # 다시 재기까지 끝남 (반납 중) / 아직 시작 전
+    a, b = PRECISE_SPAN[ph]
+    if ph in ("measure", "remeasure") and f.get("steps"):
+        k = (f.get("step") or 0) / f["steps"]
+    elif ph == "sweep" and f.get("passes"):
+        k = (f.get("pass_done", 0) + (f.get("progress") or 0.0)) / f["passes"]
+    else:
+        k = 0.0
+    return a + (b - a) * max(0.0, min(1.0, k))
+
+
 def _stage_ratio(i, s, insp):
     if i == 0:
         m = s["stock"].get("measured") or []
         return sum(1 for v in m if v) / len(m)
     if i == 1:
         f = s["flat"]
+        if f.get("mode") == "precise":
+            return precise_ratio(f)
         return (f["pass_done"] + (f.get("progress") or 0.0)) / max(f["passes"], 1)
     n = plan_cells(s.get("plan"))
     if i == 2:

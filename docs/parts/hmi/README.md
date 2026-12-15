@@ -235,6 +235,18 @@ sudo apt install python3-pyqtgraph python3-opengl python3-pyqt5.qtopengl
   - 시험 중 고친 것: 탭 여러 개의 3D 장면이 OpenGL 셰이더를 같이 쓰도록 `AA_ShareOpenGLContexts` 를 켬 (안 켜면 두 번째 장면부터 안 그려짐). 값이 올 때마다 빛 테두리가 잠깐 켜지던 깜빡임 수정. 기본 조명이 회색 블록을 너무 어둡게 해서 면마다 밝기를 직접 칠함.
 - 실물 로봇·실제 화면(모니터)에서는 아직 안 봄.
 
+## 평탄화 모드: 고속 / 정밀 (2026-12-15)
+
+평탄화 노드(paving_scraper scraper_node, jhk 3aacb78)에 모드가 두 개 생겨서 HMI 에서 고르게 함.
+
+- **고속** (`fast`, 기본) = 기존 우리 쓸기: 정해진 높이로 평탄화 횟수만큼.
+- **정밀** (`precise`) = 파트1 평탄화 알고리즘: 높이 재기(30점) → 쓸기 계획 → 쓸기 → 다시 재기. 평탄화 횟수 안 씀.
+- 계획 칸 **[평탄화 모드]** → 계획 메시지 `flat_mode`. 정밀이면 [평탄화 횟수] 칸이 꺼짐. 잘못된 값은 `check_plan` 이 막음 (E11).
+- ② 평탄화 2D (정밀일 때, `FlatView.paint_precise`): 재는 점 n/30 · 쓸기 k/n 진행, 단계 4칸(재기 → 계획 → 쓸기 → 다시 재기), 높이 편차 σ 전 → 계획 예상 → 후.
+  상태 `flat.mode/phase/step/steps/before_sd/predict_sd/after_sd` (hmi_link 가 평탄화 노드 값을 그대로 넘김). 3D 는 기존 그림.
+- 단계 진행 % (`protocol.precise_ratio`): 재기 0~30 · 계획 30~35 · 쓸기 35~85 · 다시 재기 85~100.
+- task_sim: 정밀 모드 흉내 (`flat_precise`, 가짜 값). 도메인 78 시험: 재기 → 계획 → 쓸기 7번 → 다시 재기, 진행 0 → 30 → 35 → 85 %.
+
 ## 반영 항목
 
 | 항목 | 반영 내용 |

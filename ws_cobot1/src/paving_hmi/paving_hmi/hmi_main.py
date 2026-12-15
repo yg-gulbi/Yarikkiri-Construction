@@ -38,7 +38,7 @@ from rclpy.node import Node
 from rclpy.qos import QoSProfile, DurabilityPolicy
 from sensor_msgs.msg import JointState
 from std_msgs.msg import String
-from PyQt5.QtCore import QRectF, Qt, QTimer
+from PyQt5.QtCore import QPointF, QRectF, Qt, QTimer
 from PyQt5.QtGui import QColor, QFont, QPainter, QPen
 from PyQt5.QtWidgets import (
     QApplication, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFormLayout, QGridLayout,
@@ -307,15 +307,80 @@ class FlatView(QWidget):
         super().__init__()
         self.setMinimumSize(420, 300)
         self.passes, self.done, self.prog, self.tool, self.ratio = 0, 0, 0.0, "보관", 0.75
+        self.pf = None            # 정밀 모드 상태 (flat 딕셔너리) — None 이면 고속 모드 그림 (12-15)
 
     def set_data(self, passes, done, prog, tool, ratio):
         self.passes, self.done, self.prog, self.tool, self.ratio = passes, done, prog, tool, ratio
         self.update()
 
+    def set_precise(self, f):
+        """정밀 모드면 상태의 flat 딕셔너리, 고속이면 None (12-15)."""
+        self.pf = f
+        self.update()
+
+    def paint_precise(self, p):
+        """정밀 모드 (12-15): 인도 위에서 본 그림 + 단계 4칸(재기 → 계획 → 쓸기 → 다시 재기) + 편차(σ) 전·예상·후.
+        재기: 인도 가운데 줄에 점 steps 개, 잰 점은 진하게. 쓸기: 계획 쓸기 수만큼 칸 (끝난 것 초록, 지금 것 주황)."""
+        f = self.pf
+        ph = f.get("phase")
+        m = 20
+        W = self.width() - 2 * m
+        H = min(self.height() - 2 * m - 110, W * self.ratio)
+        area = QRectF(m, m, W, H)
+        p.setBrush(QColor("#e5d3b3"))
+        p.setPen(QPen(QColor("#7d6608"), 2, Qt.DashLine))
+        p.drawRect(area)
+        steps, step = f.get("steps") or 0, f.get("step") or 0
+        if ph in ("measure", "remeasure") and steps:       # 재는 점 (가운데 줄)
+            for i in range(steps):
+                x = m + W * (i + 0.5) / steps
+                done = i < step
+                p.setPen(Qt.NoPen)
+                p.setBrush(QColor("#1e8449" if ph == "remeasure" and done else "#6e2c00" if done else "#d5c4a1"))
+                p.drawEllipse(QPointF(x, m + H / 2), 5 if done else 3.5, 5 if done else 3.5)
+        n, k = f.get("passes") or 0, f.get("pass_done") or 0
+        if ph == "sweep" and n:                            # 쓸기 진행 (지금 쓸기는 진행 비율만큼 덮음)
+            p.setBrush(QColor(195, 155, 211, 160))
+            p.setPen(Qt.NoPen)
+            p.drawRect(QRectF(m, m, W * min(1.0, (k + (f.get("progress") or 0.0)) / n), H))
+        title = {"measure": f"높이 재기 {step}/{steps}점", "plan": "쓸기 계획 계산 중",
+                 "sweep": f"쓸기 {min(k + 1, n)}/{n}" if n else "쓸기",
+                 "remeasure": f"다시 재기 {step}/{steps}점"}.get(ph, "정밀 평탄화" + (f" · {self.tool}" if self.tool else ""))
+        p.setPen(QColor("#17202a"))
+        p.setFont(QFont(FONT, 13, QFont.Bold))
+        p.drawText(QRectF(m, m + 8, W, 24), Qt.AlignCenter, "정밀 모드 · " + title)
+        # 단계 4칸
+        y = m + H + 12
+        names = [k_ for k_, _ in P.FLAT_PHASES]
+        cur = names.index(ph) if ph in names else -1
+        if cur < 0 and f.get("after_sd") is not None:
+            cur = len(names)                               # 다 끝남
+        bw = (W - 3 * 8) / 4
+        p.setFont(QFont(FONT, 10, QFont.Bold))
+        for i, (_, ko) in enumerate(P.FLAT_PHASES):
+            c = GREEN if i < cur else ORANGE if i == cur else GRAY
+            r = QRectF(m + i * (bw + 8), y, bw, 24)
+            p.setBrush(QColor(c))
+            p.setPen(QPen(QColor("#909497"), 1))
+            p.drawRoundedRect(r, 4, 4)
+            p.setPen(QColor("#17202a"))
+            p.drawText(r, Qt.AlignCenter, f"{i + 1}. {ko}")
+        # 편차 (σ, mm): 전 → 예상 → 후
+        def v(key):
+            x = f.get(key)
+            return "-" if x is None else f"{float(x):.2f}"
+        p.setFont(QFont(FONT, 11))
+        p.drawText(QRectF(m, y + 32, W, 22), Qt.AlignLeft,
+                   f"높이 편차 σ  전 {v('before_sd')}  →  계획 예상 {v('predict_sd')}  →  후 {v('after_sd')} mm")
+        p.drawText(QRectF(m, y + 56, W, 20), Qt.AlignLeft, f"평탄화 판: {self.tool}")
+
     def paintEvent(self, _):
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
         p.fillRect(self.rect(), QColor("#f4f6f7"))
+        if self.pf is not None:                  # 정밀 모드 (12-15)
+            self.paint_precise(p)
+            return
         if self.passes == 0:
             p.setPen(QColor("#7f8c8d"))
             p.drawText(self.rect(), Qt.AlignCenter, "시공 계획을 적용하세요")
@@ -639,6 +704,13 @@ class MainWindow(QMainWindow):
         for k, t in P.PATTERNS.items():
             self.cb_pattern.addItem(t, k)
         self.sp_passes = self.spin(1, 9, 4)       # 12-13: 3 → 4 (작업 노드 기본값 4회와 맞춤, 1방향 = 1회)
+        # 평탄화 모드 (12-15 사용자): 고속 = 기존 우리 쓸기, 정밀 = 파트1 알고리즘 (jhk scraper_node fast/precise)
+        self.cb_flat_mode = QComboBox()
+        for k, t in P.FLAT_MODES.items():
+            self.cb_flat_mode.addItem(t, k)
+        self.cb_flat_mode.setToolTip("고속: 정해진 높이로 평탄화 횟수만큼 쓸기\n"
+                                     "정밀: 자갈 높이를 재고 → 쓸기 계획 → 쓸기 → 다시 재기 (평탄화 횟수 안 씀)")
+        self.cb_flat_mode.currentIndexChanged.connect(lambda *_: self.apply_role())
         # 2026-12-13: '평탄화 힘' 칸 없앰 (평탄화 노드가 지금은 동작만, 힘 제어 없음). 메시지 호환용으로 고정값만 보냄
         self.sp_tol = self.dspin(0.2, 5, 1.0, " mm", 0.1)
         self.btn_plan = QPushButton("계획 적용")
@@ -648,7 +720,7 @@ class MainWindow(QMainWindow):
         rl.addWidget(self.lbl_need, 1)
         self.sp_rows.setToolTip("줄 (세로, 로봇에서 가까운 줄부터)"); self.sp_cols.setToolTip("칸 (가로)")
         for label, w in [("설치 구역", self.cb_area), ("줄 x 칸", rc), ("패턴", self.cb_pattern),
-                         ("평탄화 횟수", self.sp_passes), ("단차 허용", self.sp_tol)]:
+                         ("평탄화 모드", self.cb_flat_mode), ("평탄화 횟수", self.sp_passes), ("단차 허용", self.sp_tol)]:
             f.addRow(label, w)
         f.addRow(self.btn_plan)
         self.update_need()
@@ -980,7 +1052,7 @@ class MainWindow(QMainWindow):
     def plan_values(self):
         return dict(area=self.cb_area.currentData(), rows=self.sp_rows.value(), cols=self.sp_cols.value(),
                     pattern=self.cb_pattern.currentData(), passes=self.sp_passes.value(),
-                    flat_force=FLAT_FORCE_FIXED, tol=self.sp_tol.value())
+                    flat_force=FLAT_FORCE_FIXED, tol=self.sp_tol.value(), flat_mode=self.cb_flat_mode.currentData())
 
     def update_need(self, *_):
         kw = self.plan_values()
@@ -994,7 +1066,8 @@ class MainWindow(QMainWindow):
         kw = self.plan_values()
         self.cmd("plan", "INFO", f"계획 적용: {P.AREAS[kw['area']]} {kw['rows']}x{kw['cols']} "
                  f"({P.plan_cells(kw)}칸) {P.PATTERNS[kw['pattern']]}, "
-                 f"평탄화 {kw['passes']}회, 단차 ±{kw['tol']:.1f}mm", **kw)
+                 + (f"평탄화 고속 {kw['passes']}회" if kw["flat_mode"] == "fast" else "평탄화 정밀")
+                 + f", 단차 ±{kw['tol']:.1f}mm", **kw)
 
     def start_clicked(self):
         """[시작]. 12-14: 설치 구역 콤보만 바꾸고 [계획 적용]을 안 누르면 작업 노드는 예전 구역으로 했음
@@ -1187,7 +1260,10 @@ class MainWindow(QMainWindow):
         if plan:
             self.flat_view.set_extra(rows=plan["rows"], cols=plan["cols"],      # 3D: 시공 구역 크기·인도 (V2)
                                      sides=P.plan_areas(plan))
-        self.flat_view.set_data(f["passes"], f["pass_done"], f["progress"], f["tool"], ratio)
+        precise = f.get("mode") == "precise"                                   # 12-15: 정밀 모드 그림
+        self.flat_view.view2d.set_precise(f if precise else None)
+        passes = (f["passes"] or 1) if precise else f["passes"]                # 3D 는 정밀 재기·계획 중에도 빈 화면이 안 되게
+        self.flat_view.set_data(passes, f["pass_done"], f["progress"], f["tool"], ratio)
 
     def update_place(self, s):
         plan, pl = s["plan"], s["place"]
@@ -1440,9 +1516,10 @@ class MainWindow(QMainWindow):
     def apply_role(self):
         """역할에 따라 상태와 상관없는 위젯을 잠근다 (상태에 따라 바뀌는 버튼은 update_buttons)."""
         adm = self.role == "admin"
-        for w in (self.cb_area, self.sp_rows, self.sp_cols, self.cb_pattern, self.sp_passes, self.sp_tol,
+        for w in (self.cb_area, self.sp_rows, self.sp_cols, self.cb_pattern, self.cb_flat_mode, self.sp_passes, self.sp_tol,
                   self.chk_guard, self.sp_gforce, self.sp_gtorque):
             w.setEnabled(adm)
+        self.sp_passes.setEnabled(adm and self.cb_flat_mode.currentData() == "fast")   # 정밀은 횟수 안 씀 (12-15)
         self.btn_fzero.setEnabled(self.role is not None)
         self.alarm_key = None                                  # 알람 버튼을 새 권한으로 다시 만듦
 

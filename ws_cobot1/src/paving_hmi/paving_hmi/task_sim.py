@@ -103,6 +103,7 @@ class PavingTaskSim(Node):
         self.pick_next = 0          # 다음에 집을 기둥: 1 → 2 → 3 → 4 → 1 ... 한 장씩 (층별로 같이 내려감)
         self.pass_done = 0
         self.flat_prog = 0.0
+        self.flat_x = {}         # 정밀 모드 흉내 (12-15): passes(계획 쓸기 수)·phase·step·steps·before/predict/after_sd
         self.tool = "보관"
         self.cells = [P.CELL_WAIT] * n
         self.place_cur = -1
@@ -162,8 +163,9 @@ class PavingTaskSim(Node):
             self.plan_result = {"accepted": False, "msg": msg, "need": 0}
             self.get_logger().error(msg)
         elif cmd == "plan" and self.state in (P.IDLE, P.READY, P.DONE, P.STOPPED):
-            plan = {k: c.get(k) for k in ("area", "rows", "cols", "pattern", "passes", "flat_force", "tol")}
+            plan = {k: c.get(k) for k in ("area", "rows", "cols", "pattern", "passes", "flat_force", "tol", "flat_mode")}
             plan["area"] = plan["area"] or "upper"
+            plan["flat_mode"] = plan["flat_mode"] or "fast"      # 12-15: 평탄화 모드 (없으면 고속)
             why = P.check_plan(plan)
             if why:                                     # E11: 계획을 받지 않고 이동 명령도 없음
                 self.plan_result = {"accepted": False, "msg": f"[E11 PLAN_INVALID] {why}", "need": 0}
@@ -423,6 +425,36 @@ class PavingTaskSim(Node):
             if act == "remeasure":              # 가상: 사람이 블록을 채웠다고 가정
                 self.stock_true = self.fill_stock(need - sum(self.stock_true) + 2, self.stock_true)
 
+    def flat_precise(self):
+        """정밀 모드 흉내: 30점 재기 → 계획 → 쓸기 n 번 → 30점 다시 재기. 값은 그럴듯한 가짜 (실제 계획은 scraper_node)."""
+        fx = self.flat_x
+        fx.update(phase="measure", step=0, steps=30, before_sd=None, predict_sd=None, after_sd=None)
+        self.pass_done = 0
+        self.action = "정밀 평탄화: 자갈 높이 재기"
+        for i in range(30):
+            yield from self.wait(0.25)
+            fx["step"] = i + 1
+        fx.update(phase="plan", step=None, steps=None, before_sd=round(random.uniform(1.2, 2.2), 2))
+        self.action = "정밀 평탄화: 쓸기 계획 계산"
+        yield from self.wait(3.0)
+        n = random.randint(4, 8)
+        fx.update(phase="sweep", passes=n, predict_sd=round(random.uniform(0.25, 0.5), 2))
+        for k in range(n):
+            self.action = f"정밀 평탄화: 쓸기 {k + 1}/{n}"
+
+            def sweep(x):
+                self.flat_prog = x
+                self.height = 0.0
+            yield from self.wait(2.0, sweep)
+            self.pass_done = k + 1
+            self.flat_prog = 0.0
+        fx.update(phase="remeasure", step=0, steps=30)
+        self.action = "정밀 평탄화: 다시 재기"
+        for i in range(30):
+            yield from self.wait(0.2)
+            fx["step"] = i + 1
+        fx.update(phase=None, step=None, steps=None, after_sd=round(fx["predict_sd"] + random.uniform(-0.05, 0.15), 2))
+
     # ② 바닥 평탄화
     def stage_flat(self):
         passes, f = self.plan["passes"], self.plan["flat_force"]
@@ -438,6 +470,9 @@ class PavingTaskSim(Node):
         self.tool = "집음"
         self.gripper_closed = True
         self.force_limit = f * 1.5
+        if self.plan.get("flat_mode") == "precise":    # 정밀 모드 흉내 (12-15): jhk scraper_node 와 같은 상태 칸
+            yield from self.flat_precise()
+            passes = self.pass_done
         while self.pass_done < passes:
             p = self.pass_done
             self.action = f"평탄화 {p + 1}/{passes}회: {f:.0f}N 으로 누르며 이동"
@@ -619,8 +654,11 @@ class PavingTaskSim(Node):
                       "failed": self.slot_fail, "measuring": self.stock_cur >= 0 and self.stage == 0,
                       "max_stack": self.max_stack or 3, "next": self.next_slot() if self.stage == 2 or   # max_stack: HMI 그림 기준 높이 (더 쌓이면 그림이 그만큼 늘어남)
                       (self.stage_st[1] == P.S_DONE and self.stage_st[2] != P.S_DONE) else None},
-            "flat": {"pass_done": self.pass_done, "passes": self.plan["passes"] if self.plan else 0,
-                     "progress": round(self.flat_prog, 3), "tool": self.tool},
+            "flat": dict({"pass_done": self.pass_done, "passes": self.plan["passes"] if self.plan else 0,
+                          "progress": round(self.flat_prog, 3), "tool": self.tool,
+                          "mode": (self.plan or {}).get("flat_mode", "fast")},
+                         **({k: self.flat_x.get(k) for k in ("passes", "phase", "step", "steps", "before_sd", "predict_sd", "after_sd")}
+                            if (self.plan or {}).get("flat_mode") == "precise" else {})),
             "place": {"cells": self.cells, "current": self.place_cur, "phase": self.phase},
             "inspect": {"dz": self.dz, "judge": self.judge, "current": self.insp_cur},
             "force": round(self.force, 2), "force_limit": self.force_limit,
