@@ -1,12 +1,16 @@
 """② 바닥 평탄화 노드: 요청을 받으면 스크래퍼 집기 → 평탄화(빠른 / 정밀) → 제자리에 내려놓기.
 
+스크래퍼·좌표 (12-15): 두 모드 모두 파트1 feat/part1-flatten-v2-scraper-integration 설정을 쓴다.
+  스크래퍼 V5, 받침 (572.2, −220, 7.5), TCP F1_V5_TCP(플랜지 Z 275.3) — 시작할 때 등록·선택, 끝나면 GripperDA_v1 로 되돌림.
+  바닥 z 6.2, x 654 ↔ 361, 아래쪽 인도 y −119.5. 모드 차이는 알고리즘뿐이다.
+  (예전 스크래퍼 값은 scraper_sweep.py 단독 실행용으로만 남김)
+
 모드 (12-15, 요청의 "mode")
-  fast    (기본) 빠른 모드: 정해진 높이로 긁기 passes 회. 힘 측정 없음. 인도 하나 약 9분 (계산값).
-          1방향을 1회로 센다: passes 4 = 슥(시작→끝) · 삭(끝→시작) · 슥 · 삭.
-          동작·좌표·속도는 실물로 맞춘 scraper_sweep.py 와 같다.
+  fast    (기본) 빠른 모드: 정해진 날 높이(fast_work_z 12.6)로 왕복 passes 회. 측정 없음.
+          1방향을 1회로 센다: passes 4 = 슥(먼 쪽→가까운 쪽) · 삭 · 슥 · 삭. 10 mm/s, 1회 약 29 s.
   precise 정밀 모드: 30점 높이 재기(힘 접촉) → 쓸기 계획(robust, 12가지 가정) → 계획대로 쓸기 → 다시 재기.
-          파트1 feat/part1-flatten-v2-scraper-integration 알고리즘 (flat_plan.py 계산, flat_precise.py 로봇 동작).
-          인도 하나 수십 분 (재기 1 mm/s × 30점 × 2번 + 쓸기). 실기 미검증 — docs/parts/flatten/정밀모드.md
+          feat 알고리즘 (flat_plan.py 계산, flat_precise.py 로봇 동작). 인도 하나 수십 분.
+실기 미검증 (두 모드 모두 V5 로는 이 노드에서 안 돌려 봄) — docs/parts/flatten/정밀모드.md
 이동은 전부 movel (끝날 때까지 기다림), 위치 사이는 수직 올림 → 수평 Y → 수평 X → 수직 내림.
 정밀 모드의 재기·쓸기만 amovel + 힘 감시.
 
@@ -29,8 +33,8 @@
   정밀 모드 결과 전체(점별 높이, 계획)는 ~/c1_logs/flatten/<시각>_precise.json 에도 남는다.
 
 실행:  ros2 run paving_scraper scraper_node
-       ros2 run paving_scraper scraper_node --ros-args -p stroke_vel:=30.0   (속도만 바꿔 보기)
-       ros2 run paving_scraper scraper_node --ros-args -p prec_floor_z:=74.2  (정밀 모드 바닥 z)
+       ros2 run paving_scraper scraper_node --ros-args -p fast_work_z:=13.0   (빠른 모드 날 높이)
+       ros2 run paving_scraper scraper_node --ros-args -p prec_floor_z:=6.2   (바닥 z)
 시험: ros2 topic pub --once /paving/flat_request std_msgs/msg/String '{data: "{\\"id\\": 1, \\"mode\\": \\"precise\\"}"}'
 """
 import json
@@ -57,14 +61,14 @@ STATUS_TOPIC = "/paving/flat_status"
 PARAMS = {k: v for k, v in SWEEP_PARAMS.items() if k != "round_trips"}
 PARAMS["passes"] = 4          # 요청에 passes 가 없을 때 긁는 횟수 (1방향 = 1회)
 
-# 설치 구역 = 인도 (12-14). 아래쪽 인도 긁기 시작점은 PARAMS start_x / start_y / work_z (scraper_sweep 티칭값).
-# 위쪽 인도 시작점은 실측 (12-14 사용자 TP): X 660.09 Y 151.79 Z 80.61.
-#   처음엔 아래쪽 + Y 286 (블록 놓는 위치 차이)으로 계산했는데 (656.67, 168.30, 82.0) 이라 Y 가 16.5 mm 어긋나서
-#   다른 데를 긁으려 함 -> 실측값으로 바꿈. 끝 X(end_x 354.06)는 두 인도 같음
-PARAMS["upper_start_x"] = 660.09
-PARAMS["upper_start_y"] = 151.79
-PARAMS["upper_work_z"] = 80.61     # 위쪽 인도 TP 실측 (12-14 사용자: 82 로 했다가 80.61 로 되돌림)
+# 위쪽 인도 y 151.79 는 12-14 예전 스크래퍼 실측 (TP X 660.09 Y 151.79 Z 80.61, GripperDA_v1).
+#   처음엔 아래쪽 + Y 286 으로 계산했다가 16.5 mm 어긋나 실측값으로 바꿨음. 지금은 PRECISE_PARAMS upper_prec_start_y 로 씀
 PARAMS.update(PRECISE_PARAMS)
+# 빠른 모드 (12-15: feat 설정 V5 + F1_V5_TCP 로 옮김). 측정 없이 정해진 날 높이로 x 654 ↔ 361 왕복
+PARAMS["fast_work_z"] = 12.6        # 아래쪽 인도 날 z (F1_V5_TCP). feat 실측 모래 윗면 11.3~12.7, 예전 긁기 80.61 − 68 ≈ 12.6. 실기 후 조정
+PARAMS["upper_fast_work_z"] = 12.6  # 위쪽 인도 날 z
+PARAMS["fast_stroke_vel"] = 10.0    # 긁기 mm/s (feat 쓸기 vel_drag 10. 예전 스크래퍼는 3)
+PARAMS["fast_lift_dz"] = 10.0       # 끝에서 드는 높이 (feat lift_mm 10. 예전 100)
 PARAMS["log_dir"] = "~/c1_logs/flatten"   # 정밀 모드 결과 JSON
 AREA_KO = {"upper": "위쪽 인도", "lower": "아래쪽 인도"}
 MODES = ("fast", "precise")
@@ -85,7 +89,7 @@ def main(args=None):
         import DSR_ROBOT2
         from DSR_ROBOT2 import (
             movel, amovel, check_motion, get_tool_force, wait, get_current_posx, set_digital_output, set_tcp, get_tcp,
-            DR_BASE, DR_MV_MOD_ABS, DR_QSTOP,
+            set_robot_mode, ROBOT_MODE_MANUAL, ROBOT_MODE_AUTONOMOUS, DR_BASE, DR_MV_MOD_ABS, DR_QSTOP,
         )
         from dsr_msgs2.srv import MoveStop
         from DR_common2 import posx
@@ -146,21 +150,11 @@ def main(args=None):
         log.error(f"로봇 컨트롤러 서비스를 찾지 못했습니다: {missing}")
         node.destroy_node(); rclpy.shutdown(); return
 
-    pr = [p["pick_a"], p["pick_b"], p["pick_c"]]
-    wr = [p["work_a"], p["work_b"], p["work_c"]]
-    px, py, pz = p["pick_x"], p["pick_y"], p["pick_z"]
-    sx, sy, wz, ex = p["start_x"], p["start_y"], p["work_z"], p["end_x"]
-    dz = p["approach_dz"]
-    # 모드별 스크래퍼·TCP 기준 (12-15). go_u·put_back·pick 이 이 값을 쓴다
-    #   fast   : 지금 스크래퍼, TCP GripperDA_v1 (scraper_sweep 티칭값)
-    #   precise: 스크래퍼 V5, TCP F1_V5_TCP (feat/part1-flatten-v2-scraper-integration params.py 값)
-    GEO = {
-        "fast": dict(px=px, py=py, pz=pz, pr=pr, dz=dz, travel_z=p["travel_z"], lift_z=wz + dz, tcp=p["tcp"]),
-        "precise": dict(px=p["prec_pick_x"], py=p["prec_pick_y"], pz=p["prec_pick_z"],
-                        pr=[p["prec_pick_a"], p["prec_pick_b"], p["prec_pick_c"]], dz=p["prec_approach_dz"],
-                        travel_z=p["prec_travel_z"], lift_z=p["prec_floor_z"] + p["prec_probe_dz"], tcp=p["prec_tcp"]),
-    }
-    g = dict(GEO["fast"])
+    # 스크래퍼·TCP 기준 (12-15): 두 모드 모두 feat/part1-flatten-v2-scraper-integration 설정 (스크래퍼 V5, TCP F1_V5_TCP).
+    # 모드 차이는 알고리즘뿐. go_u·put_back·pick 이 이 값을 쓴다. (예전 스크래퍼 값 pick_*·work_*·start_* 는 scraper_sweep 단독 실행용)
+    g = dict(px=p["prec_pick_x"], py=p["prec_pick_y"], pz=p["prec_pick_z"],
+             pr=[p["prec_pick_a"], p["prec_pick_b"], p["prec_pick_c"]], dz=p["prec_approach_dz"],
+             travel_z=p["prec_travel_z"], lift_z=p["prec_floor_z"] + p["prec_probe_dz"], tcp=p["prec_tcp"])
 
     def gate(allow_cancel=True):
         """동작 사이: 일시정지면 기다리고, 취소면 Cancelled."""
@@ -209,10 +203,10 @@ def main(args=None):
         line, gate, set_state, stop_motion, log)
 
     def area_pose(area):
-        """인도의 (시작 x, y, 긁기 z, 정밀 모드 바닥 z)."""
+        """인도의 (긁는 y, 바닥 z) — F1_V5_TCP 기준."""
         if area == "upper":
-            return p["upper_start_x"], p["upper_start_y"], p["upper_work_z"], p["upper_prec_floor_z"]
-        return sx, sy, wz, p["prec_floor_z"]
+            return p["upper_prec_start_y"], p["upper_prec_floor_z"]
+        return p["prec_start_y"], p["prec_floor_z"]
 
     def save_log(req, results, result):
         try:
@@ -263,41 +257,45 @@ def main(args=None):
         set_state(state="running", id=req.get("id"), passes=total, pass_done=0, progress=0.0,
                   tool="집는 중", msg="스크래퍼 집기", seq=st["seq"] + 1, mode="fast", area=None, phase=None,
                   step=None, steps=None, before_sd=None, predict_sd=None, after_sd=None, results={})
-        log.info(f"평탄화(빠른 모드): {', '.join(AREA_KO[a] for a in areas)} 인도마다 {n}회")
-        g.clear(); g.update(GEO["fast"])
-        if set_tcp(p["tcp"]) != 0:
-            log.warning(f"TCP '{p['tcp']}' 설정 실패 → TP 에 켜진 TCP 로 진행 (지금 '{get_tcp()}')")
+        log.info(f"평탄화(빠른 모드): {', '.join(AREA_KO[a] for a in areas)} 인도마다 {n}회, 날 z {p['fast_work_z']}")
+        from paving_scraper import flat_plan as fp
+        x_far, x_near = fp.PLAN_DEFAULTS["flat_far_x"], fp.PLAN_DEFAULTS["flat_end_x"]
+        length = x_far - x_near
         held = False
         try:
-            go_u([px, py, pz + dz, *pr], "1. 집는 위치 위로")
-            gripper(False)
-            line([px, py, pz, *pr], p["down_vel"], "1. 집으러 내려감")
-            gripper(True); held = True
-            line([px, py, pz + dz, *pr], p["down_vel"], "1. 집고 들어 올림")
+            select_tool_tcp()
+            pick(); held = True
+            line([g["px"], g["py"], g["pz"] + g["dz"], *g["pr"]], p["down_vel"], "1. 집고 들어 올림")
             done = 0
+            ori = g["pr"]   # V5 는 집은 자세 그대로 긁는다
             for ai, area in enumerate(areas):
                 ak = AREA_KO[area]
-                ax, ay, az, _ = area_pose(area)
-                length = abs(ex - ax)
+                ay, fz = area_pose(area)
+                az = p["fast_work_z"] if area == "lower" else p["upper_fast_work_z"]
+                if not (fz + 2.0 <= az < fz + p["prec_entry_dz"]):
+                    raise RuntimeError(f"{ak} 긁기 z {az} 가 바닥 {fz} + 2 ~ + {p['prec_entry_dz']:g} 밖")
+                z_up = az + p["fast_lift_dz"]
                 set_state(tool="집음", area=area, msg=f"{ak} 긁기 시작점으로")
                 if ai > 0:                           # 앞 인도 끝에서 들어 올린 뒤 다음 인도로
                     cur = list(get_current_posx(DR_BASE)[0])
-                    line([cur[0], cur[1], az + dz, *cur[3:]], p["lift_vel"], f"{ak}: 들어 올림")
-                go_u([ax, ay, az + dz, *wr], f"2. {ak} 시작점 위로")
-                line([ax, ay, az, *wr], p["land_vel"], f"2. {ak} 작업 높이로 내림")
+                    line([cur[0], cur[1], max(cur[2], g["travel_z"]), *cur[3:]], p["lift_vel"], f"{ak}: 들어 올림")
+                go_u([x_far, ay, az + p["prec_slow_dz"], *ori], f"2. {ak} 시작점 위로")
+                line([x_far, ay, az, *ori], p["down_vel"], f"2. {ak} 작업 높이로 천천히 내림")
                 for k in range(1, n + 1):
-                    fwd = k % 2 == 1                 # 홀수 회: 시작 → 끝 (슥), 짝수 회: 끝 → 시작 (삭)
-                    to_x = ex if fwd else ax
+                    fwd = k % 2 == 1                 # 홀수 회: 먼 쪽 → 가까운 쪽 (슥), 짝수 회: 반대 (삭)
+                    to_x = x_near if fwd else x_far
                     set_state(msg=f"{ak} 평탄화 {k}/{n}회 ({'슥' if fwd else '삭'})")
                     gate()
-                    stroke.update(t0=time.monotonic(), dur=length / max(p["stroke_vel"], 0.1))
-                    line([to_x, ay, az, *wr], p["stroke_vel"], f"{ak} [{k}/{n}] {'슥' if fwd else '삭'}")
+                    stroke.update(t0=time.monotonic(), dur=length / max(p["fast_stroke_vel"], 0.1))
+                    line([to_x, ay, az, *ori], p["fast_stroke_vel"], f"{ak} [{k}/{n}] {'슥' if fwd else '삭'}")
                     stroke.update(t0=None)
                     done += 1
                     set_state(pass_done=done, progress=0.0)
-                    if p["lift_at_end"] and k < n:  # 다음 회 전에 끝에서 들었다 내림
-                        line([to_x, ay, az + dz, *wr], p["lift_vel"], f"{ak} [{k}/{n}] 끝에서 들어 올림")
-                        line([to_x, ay, az, *wr], p["lift_vel"], f"{ak} [{k}/{n}] 다시 내림")
+                    if p["lift_at_end"] and k < n:  # 다음 회 전에 끝에서 들었다 내림 (날 앞 더미를 두고 감)
+                        line([to_x, ay, z_up, *ori], p["lift_vel"], f"{ak} [{k}/{n}] 끝에서 들어 올림")
+                        line([to_x, ay, az, *ori], p["lift_vel"], f"{ak} [{k}/{n}] 다시 내림")
+                cur = list(get_current_posx(DR_BASE)[0])
+                line([cur[0], cur[1], z_up, *cur[3:]], p["lift_vel"], f"{ak}: 끝나고 들어 올림")
             if p["put_back"]:
                 put_back(); held = False
             set_state(state="done", msg=f"평탄화 완료 ({', '.join(AREA_KO[a] for a in areas)} {n}회씩)")
@@ -315,6 +313,8 @@ def main(args=None):
             stroke.update(t0=None)
             set_state(state="failed", msg=f"정지: {e} (스크래퍼 {'잡고 있음' if held else '안 잡음'})")
             log.error(f"결과: {st['msg']}")
+        finally:
+            restore_tcp()
 
     def pick():
         go_u([g["px"], g["py"], g["pz"] + g["dz"], *g["pr"]], "1. 집는 위치 위로")
@@ -347,6 +347,33 @@ def main(args=None):
             ok = call("create", req)
         return None if ok else f"TCP 등록 실패: {name!r}"
 
+    def set_tcp_checked(name):
+        """TCP 선택 후 확인. 자동 모드에서 안 되면 수동 → 선택 → 자동 (설치 노드가 켤 때와 같은 순서). 성공 여부."""
+        if set_tcp(name) == 0 and get_tcp() == name:
+            return True
+        set_robot_mode(ROBOT_MODE_MANUAL)
+        set_tcp(name)
+        set_robot_mode(ROBOT_MODE_AUTONOMOUS)
+        wait(0.5)
+        return get_tcp() == name
+
+    def select_tool_tcp():
+        """평탄화 시작: F1_V5_TCP 등록·선택. 좌표가 전부 이 TCP 기준이라 실패하면 움직이지 않고 RuntimeError."""
+        bad = register_tcp(g["tcp"], p["prec_tcp_pos"])
+        if bad:
+            raise RuntimeError(bad)
+        if not set_tcp_checked(g["tcp"]):
+            raise RuntimeError(f"TCP '{g['tcp']}' 선택 실패 (지금 '{get_tcp()}') — 움직이지 않고 멈춤")
+        log.info(f"TCP → {g['tcp']} {list(p['prec_tcp_pos'])}")
+
+    def restore_tcp():
+        """평탄화 끝: 다른 공정(적재대·설치·검사)이 쓰는 TCP(GripperDA_v1)로 되돌림.
+        노드가 강제로 꺼져 여기까지 못 오면 설치·검사 노드가 공정 시작 때 다시 확인한다 (ensure_tcp)."""
+        if set_tcp_checked(p["tcp"]):
+            log.info(f"TCP → {p['tcp']} 로 되돌림")
+        else:
+            log.error(f"TCP 를 '{p['tcp']}' 로 되돌리지 못함 (지금 '{get_tcp()}') — 펜던트에서 확인")
+
     def run_precise(req, areas):
         """정밀 모드: 집기 → 인도마다 (재기 → 계획 → 쓸기 → 다시 재기) → 반납."""
         ctl["cancel"], ctl["pause"] = False, False
@@ -354,21 +381,14 @@ def main(args=None):
                   tool="집는 중", msg="스크래퍼 집기", seq=st["seq"] + 1, area=None, phase=None, step=None, steps=None,
                   before_sd=None, predict_sd=None, after_sd=None, results={})
         log.info(f"평탄화(정밀 모드): {', '.join(AREA_KO[a] for a in areas)}")
-        g.clear(); g.update(GEO["precise"])
         held, results, result = False, {}, "error"
         try:
-            bad = register_tcp(g["tcp"], p["prec_tcp_pos"])
-            if bad:
-                raise RuntimeError(bad)
-            if set_tcp(g["tcp"]) != 0:   # 정밀 모드 좌표는 전부 이 TCP 기준이라, 못 바꾸면 움직이지 않는다
-                raise RuntimeError(f"TCP '{g['tcp']}' 선택 실패 (지금 '{get_tcp()}') — 움직이지 않고 멈춤")
-            log.info(f"TCP → {g['tcp']} {list(p['prec_tcp_pos'])}")
+            select_tool_tcp()
             pick(); held = True
             line([g["px"], g["py"], g["pz"] + g["dz"], *g["pr"]], p["down_vel"], "1. 집고 들어 올림")
             for ai, area in enumerate(areas):
                 ak = AREA_KO[area]
-                _, _, _, fz = area_pose(area)
-                ay = p["upper_prec_start_y"] if area == "upper" else p["prec_start_y"]
+                ay, fz = area_pose(area)
                 ori = g["pr"]   # V5 는 집은 자세 그대로 긁는다 (feat scraper_pick transit)
                 if ai > 0:
                     cur = list(get_current_posx(DR_BASE)[0])
@@ -415,17 +435,13 @@ def main(args=None):
             log.error(f"결과: {st['msg']}")
         finally:
             save_log(req, results, result)
-            if set_tcp(p["tcp"]) != 0:   # 다른 공정(설치·검사)은 GripperDA_v1 기준
-                log.error(f"TCP 를 '{p['tcp']}' 로 되돌리지 못함 (지금 '{get_tcp()}') — 펜던트에서 확인")
-            else:
-                log.info(f"TCP → {p['tcp']} 로 되돌림")
-            g.clear(); g.update(GEO["fast"])
+            restore_tcp()
 
     def precise_first_x():
         from paving_scraper import flat_plan as fp
         return fp.probe_xs(fp.PLAN_DEFAULTS)[0]
 
-    log.info(f"평탄화 요청 대기: {REQ_TOPIC} → 상태 {STATUS_TOPIC} (기본 {p['passes']}회, 긁기 {p['stroke_vel']} mm/s)")
+    log.info(f"평탄화 요청 대기: {REQ_TOPIC} → 상태 {STATUS_TOPIC} (빠른 기본 {p['passes']}회 {p['fast_stroke_vel']} mm/s, 날 z {p['fast_work_z']} / 정밀, TCP {p['prec_tcp']})")
     publish()
     try:
         while rclpy.ok():

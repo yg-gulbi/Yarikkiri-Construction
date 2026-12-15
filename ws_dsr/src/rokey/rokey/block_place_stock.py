@@ -245,7 +245,7 @@ def main(args=None):
             movel, amovel, movej, wait, check_motion, change_operation_speed,
             get_current_posx, get_tool_force,
             set_digital_output,
-            set_robot_mode, set_tool, set_tcp,
+            set_robot_mode, set_tool, set_tcp, get_tcp,
             ROBOT_MODE_MANUAL, ROBOT_MODE_AUTONOMOUS,
             set_ref_coord, task_compliance_ctrl, release_compliance_ctrl,
             DR_BASE, DR_TOOL, DR_MV_MOD_ABS, DR_QSTOP, DR_SSTOP,
@@ -302,6 +302,22 @@ def main(args=None):
     set_robot_mode(ROBOT_MODE_AUTONOMOUS)
     wait(0.5)
     log.info("Robot mode -> AUTONOMOUS")
+
+    def ensure_tcp(why):
+        """공정 시작 전 TCP 확인 (12-15). 평탄화 정밀 모드는 F1_V5_TCP 로 바꿨다가 끝나면 되돌리는데,
+        평탄화 노드가 강제로 꺼지면 되돌리지 못한 채 남는다. 이 노드는 켤 때 한 번만 TCP 를 정하므로 공정마다 다시 본다.
+        자동 모드에서 바꾸기가 안 되면 켤 때와 같은 순서(수동 -> 설정 -> 자동)로. 그래도 다르면 멈춘다."""
+        cur = get_tcp()
+        if cur == TCP_NAME:
+            return
+        log.warn(f"[{why}] TCP 가 '{cur}' 임 -> '{TCP_NAME}' 로 되돌림 (평탄화가 되돌리지 못했을 수 있음)")
+        if set_tcp(TCP_NAME) != 0 or get_tcp() != TCP_NAME:
+            set_robot_mode(ROBOT_MODE_MANUAL)
+            set_tcp(TCP_NAME)
+            set_robot_mode(ROBOT_MODE_AUTONOMOUS)
+            wait(0.5)
+        if get_tcp() != TCP_NAME:
+            raise StopJob(f"TCP 를 '{TCP_NAME}' 로 되돌리지 못함 (지금 '{get_tcp()}') - 펜던트에서 확인")
 
     link.on_speed = lambda v: change_operation_speed(int(v))     # HMI 속도 % (다음 동작부터, 컨트롤러 전체)
 
@@ -949,6 +965,7 @@ def main(args=None):
 
     def run_job(first):
         """처음 시작 또는 이어서 하기. 끝난 칸은 건너뛴다."""
+        ensure_tcp("작업 시작")
         if not first:
             go_travel(*get_current_posx(ref=DR_BASE)[0][:2])    # 멈춘 자리에서 수직으로 먼저 올라감
 
@@ -992,7 +1009,10 @@ def main(args=None):
         if not prog["flat_done"]:
             go_travel(*get_current_posx(ref=DR_BASE)[0][:2])    # 이동 높이로 올라간 뒤 넘김
             link.stage(1, "② 바닥 평탄화")
-            link.run_flat()
+            try:
+                link.run_flat()
+            finally:
+                ensure_tcp("평탄화 뒤")      # 평탄화가 TCP 를 바꿨다 못 되돌렸어도 설치 전에 GripperDA_v1
             prog["flat_done"] = True
             link.stage_done(1, "② 바닥 평탄화 완료")
 

@@ -324,6 +324,7 @@ def main(args=None):
                 ids, tol, area = pending.pop(0)
                 pending.clear()
                 try:
+                    robot.ensure_tcp(r.get('tcp_name', ''))   # 12-15: 평탄화가 TCP 를 못 되돌렸을 때 대비
                     run(ids, tol, area)
                 except Exception as e:  # 한 번 실패해도 다음 요청은 받는다
                     log.error(f'검사 중단: {e}')
