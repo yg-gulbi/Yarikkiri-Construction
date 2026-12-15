@@ -450,15 +450,19 @@ def test_lane_end_lifts_straight_then_returns():
 
 
 def test_press_n_follows_fake_force_table(monkeypatch):
-    """press_n: x FORCE_STEP_MM 마다 지시 힘 = 누를 힘 + 그 자리의 가짜 힘, 항상 절대값 힘제어, 공중에서 켬."""
+    """press_n: x FORCE_STEP_MM 마다 멈춘 채 지시 힘 = 누를 힘 + 그 자리의 가짜 힘, 항상 절대값 힘제어, 공중에서 켬."""
     monkeypatch.setattr(rm, "FORCE_STEP_MM", 10.0)   # 시험 줄이 30 mm 라 여러 번 바뀌도록
     table = [[450.0, 1.0], [440.0, 2.0]]
     r = ModRobot()
+    moving = []
+    on = r.force_on
+    r.force_on = lambda *a, **k: (moving.append(r.is_moving()), on(*a, **k))[1]
     res, rows = rm.run(r, FakeLog(), cfg(press_n=1.5, fake_fz=table, force_n=9.0, force_mode='rel', x_end=420.0), 'roll', say=lambda m: None)
     assert res == 'ok' and released_in_order(r.calls)
     assert all(mod == 0 for _, mod, _ in r.mods) and r.mods[0][2] > rows[0]['z_contact'] + 1.0
     cmd = rows[0]['force_cmd']
-    assert len(cmd) >= 3 and all(ok for *_, ok in cmd)
+    assert [round(x) for x, *_ in cmd] == [450, 440, 430] and all(ok for *_, ok in cmd) and not any(moving)
+    assert rows[0]['stop'] == 'done' and rows[0]['x_reached'] == pytest.approx(420.0, abs=0.1)
     assert all(n == pytest.approx(1.5 + rp.interp(table, x), abs=0.02) for x, n, _ in cmd)
     assert max(n for _, n, _ in cmd) == pytest.approx(3.5) and [f[0][2] for f in r.mods[1:]] == pytest.approx([-n for _, n, _ in cmd], abs=0.01)
 
@@ -467,3 +471,25 @@ def test_fake_force_table_covers_lane():
     from paving_flatten.params import PARAMS, ROLL_FAKE_FZ as t
     assert not any(isinstance(v, list) and v and isinstance(v[0], list) for v in PARAMS.values())   # PARAMS 는 모두 ROS 파라미터로 선언됨 (이중 목록 불가)
     assert min(x for x, _ in t) <= 400 and max(x for x, _ in t) >= 560 and all(1.0 < f < 2.0 for _, f in t)
+
+
+def test_press_n_stop_count_fixed():
+    """실기 줄 570 → 395: 시작 x 가 조금 달라도 힘은 늘 6번. press_n 이 없으면 나누지 않음."""
+    for x0 in (569.9, 570.0, 570.4):
+        r = FakeRobot()
+        r.p[0] = x0
+        assert len(rm.Session(r, FakeLog(), cfg(press_n=1.5)).stops(395.0)) == 6
+        assert rm.Session(r, FakeLog(), cfg()).stops(395.0) == [395.0]
+
+
+def test_press_n_stuck_midway_aborts():
+    """구간 중간에서 멈춰 버리면 완료로 보지 않고 중단 + 힘제어 해제."""
+    class Stuck(ModRobot):
+        def read(self, timeout=None):
+            if self.fd and self.p[0] < 435.0:
+                self.target[0] = self.p[0]
+            return super().read(timeout)
+    r = Stuck()
+    r.p[0] = 450.0
+    res, rows = rm.run(r, FakeLog(), cfg(press_n=1.5, fake_fz=[[450.0, 1.0], [400.0, 1.0]], x_end=395.0), 'roll', say=lambda m: None)
+    assert 'stopped' in res and released_in_order(r.calls)

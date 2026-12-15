@@ -33,7 +33,8 @@ from paving_flatten import roller_profile as rp
 WIN_S = 0.5              # 0점·출발 대기 판정 창
 ZERO_TOL_N = 0.1         # 내려가는 중 힘이 일정하다고 보는 차이
 ZERO_MAX_S = 3.0         # 이때까지 안 일정해지면 마지막 창 평균을 0점으로
-FORCE_STEP_MM = 30.0     # 위치별 힘(press_n): 이만큼 움직일 때마다 지시 힘을 바꿈. 명령마다 감시가 약 0.5 s 멈춰 10 → 30 (2026-12-16, 082342)
+FORCE_STEP_MM = 30.0     # 위치별 힘(press_n): 줄을 이 길이로 나눠, 구간 앞에서 멈춘 채 지시 힘을 바꾸고 출발 (명령 중 감시가 약 0.5 s 멈추므로, 사용자 2026-12-16)
+ARRIVE_MM = 5.0          # 구간 끝에 왔다고 보는 x 차이 (힘제어 중 실측 1.2 mm 못 미침)
 PRE_ZERO_EXTRA_N = 2.0   # 0점을 다시 잡기 전 닿음 여유 (움직일 때 뜨는 양 실측 최대 1.5 N)
 
 FT = ['fx', 'fy', 'fz', 'mx', 'my', 'mz']
@@ -49,7 +50,7 @@ class Session:
     def __init__(self, r, log, c, say=print):
         self.r, self.log, self.c, self.say = r, log, c, say
         self.t0 = time.monotonic()
-        self.f_x, self.f_cmd = None, []
+        self.f_cmd = []
         self.comp = self.force = False   # 켜져 있는지 (finally 에서 해제)
         self.lane = self.k = 0
 
@@ -96,7 +97,7 @@ class Session:
         mod = 1 if c.get('force_mode', 'abs') == 'rel' else 0
         if c.get('press_n', 0.0) > 0:   # 위치별 힘: 굴리는 중 다시 보내므로 절대값만 (상대값은 다시 보낼 때 그 순간 힘이 기준이 됨)
             n, mod = self.force_at(self.r.get_pose()[0]), 0
-        self.f_x, self.f_cmd = None, []
+        self.f_cmd = []
         fd = [0.0, 0.0, c['fz_sign'] * n, 0.0, 0.0, 0.0]
         if not self.r.force_on(fd, [0, 0, 1, 0, 0, 0], 0, 0.3, mod):
             raise RuntimeError(f'set_desired_force 실패 (fd {fd}, mod {mod})')
@@ -108,12 +109,19 @@ class Session:
         """x 에서 지시할 힘 = 실제로 누를 힘 press_n + 그 자리의 가짜 힘 (공중에서 움직일 때 읽히는 힘, params.ROLL_FAKE_FZ)."""
         return self.c['press_n'] + rp.interp(self.c['fake_fz'], x)
 
+    def stops(self, x1):
+        """굴릴 구간 끝 x 목록. 위치별 힘이면 FORCE_STEP_MM 마다 나누고, 아니면 [x1] 하나."""
+        x0 = self.r.get_pose()[0]
+        n = int((abs(x1 - x0) - 1.0) // FORCE_STEP_MM) if self.c.get('press_n', 0.0) > 0 else 0   # 1 mm: 시작 x 의 작은 차이로 횟수가 바뀌지 않게
+        d = FORCE_STEP_MM if x1 > x0 else -FORCE_STEP_MM
+        return [x0 + d * i for i in range(1, n + 1)] + [x1]
+
     def update_force(self, x):
-        """굴리는 중 x 가 FORCE_STEP_MM 움직일 때마다 지시 힘을 바꿈 (1 s 에 걸쳐 부드럽게). 실패하면 바로 전 힘을 유지."""
-        if self.c.get('press_n', 0.0) <= 0 or (self.f_x is not None and abs(x - self.f_x) < FORCE_STEP_MM):
+        """멈춘 상태에서 다음 구간의 지시 힘을 보냄. 실패하면 바로 전 힘을 유지."""
+        if self.c.get('press_n', 0.0) <= 0:
             return
-        self.f_x, n = x, self.force_at(x)
-        ok = self.r.force_on([0.0, 0.0, self.c['fz_sign'] * n, 0.0, 0.0, 0.0], [0, 0, 1, 0, 0, 0], 0, 1.0, 0)
+        n = self.force_at(x)
+        ok = self.r.force_on([0.0, 0.0, self.c['fz_sign'] * n, 0.0, 0.0, 0.0], [0, 0, 1, 0, 0, 0], 0, 0.3, 0)
         self.f_cmd.append([round(x, 1), round(n, 2), bool(ok)])
         if not ok:
             self.log.event('WARN', f'[roll] x {x:.0f} 힘 변경 실패 → 바로 전 힘 유지')
@@ -190,9 +198,12 @@ class Session:
         lim = dict(fmax=c['force_max_n'], sink=c['sink_mm'], lift=c['lift_mm'])   # 바닥 한계(z_low) 없음 (사용자 2026-12-16): 힘제어라 지시 힘만큼만 누름. 힘·sink·lift 한계는 유지
         t_max = None
         if target:
+            xs = self.stops(target[0])
+            t_max = abs(target[0] - self.r.get_pose()[0]) / c['vel'] * 2 + 10.0 + 3.0 * len(xs)
+            target = [xs.pop(0), *target[1:]]
+            self.update_force(self.r.get_pose()[0])
             self.r.move_line(target, c['vel'], 10.0, wait=False)
             # 힘제어 중 동작 상태가 끝나지 않는 경우 대비 (실기 미확인): 예상 시간 × 2 + 10 s 넘으면 정지
-            t_max = abs(target[0] - self.r.get_pose()[0]) / c['vel'] * 2 + 10.0
         out, t_s, last_ok, paused, t_chk = [], time.monotonic(), time.monotonic(), False, time.monotonic()
         ts = []
         while True:
@@ -209,8 +220,6 @@ class Session:
             last_ok = now
             mag = sum((e - b) ** 2 for e, b in zip(ext[:3], base[:3])) ** 0.5
             out.append((pose[0], pose[2], ext[2] - base[2]))
-            if phase == 'roll' and not paused:
-                self.update_force(pose[0])
             why = rp.guard(pose[2], mag, z_c, lim)
             if why:
                 self.r.stop(1)
@@ -233,11 +242,18 @@ class Session:
             if t_max is not None and now - t_s > t_max:
                 self.r.stop(1)
                 return out, f'timeout {t_max:.0f}s'
-            if target and now - t_chk > 1.0:
+            near = bool(target) and abs(pose[0] - target[0]) < ARRIVE_MM
+            if target and now - t_chk > (0.2 if near else 1.0):
                 t_chk = now
                 if not self.r.is_moving():
-                    return out, 'done'
-
+                    if not xs:
+                        return out, 'done'
+                    if not near:
+                        return out, f'stopped x {pose[0]:.0f}'
+                    self.update_force(pose[0])   # 멈춘 채 힘을 바꾸고 다음 구간으로
+                    target = [xs.pop(0), *target[1:]]
+                    self.r.move_line(target, c['vel'], 10.0, wait=False)
+                    last_ok = t_chk = time.monotonic()
 
     def air_pass(self, phase, target, base):
         """ROLL-1c: 힘제어 없이 공중에서 target 까지 이동하며 기록. 반환 ([(x, A fz, B fz)], 멈춘 이유).
