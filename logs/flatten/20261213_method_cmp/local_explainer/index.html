@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>local_강건 탐색 설명</title>
+<meta name="claude:search" content="모래 평탄화 쓸기 계획을 찾는 지역 탐색(언덕 오르기) 알고리즘을 실제 탐색 기록으로 한 단계씩 보여주는 설명 페이지. 슬라이더와 재생 버튼으로 1500번의 시도를 넘기며, 무작위로 고친 계획이 12가지 물리 가정 평균 점수로 채택되거나 버려지는 과정을 단면 그림, 점수 그래프, 모델별 작은 그림으로 본다. 흰 바탕에 검정과 빨강, 모래색 단면.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Noto+Sans+KR:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#d9d9d9,#2e2e2e);--red:#e4002b;--sand:light-dark(#e3d3ad,#5a4d33);--sand2:light-dark(#cdb98a,#7a6942);--panel:light-dark(#f4f4f4,#181818)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}
+h1,h2{font-family:Archivo,"Noto Sans KR",sans-serif;font-stretch:112%;font-weight:800;line-height:1.05;margin:0 0 12px}
+h1{font-size:clamp(32px,5vw,52px);border-top:8px solid var(--ink);padding-top:16px}
+h2{font-size:clamp(24px,3vw,34px);border-top:4px solid var(--ink);padding-top:12px}
+p{max-width:70ch;margin:0 0 12px}
+.lead{font-size:18px}
+.num{font-family:Archivo,sans-serif;font-stretch:112%;font-weight:800}
+.mute{color:var(--mute);font-size:14px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,330px);gap:24px;align-items:start}
+@media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}}
+svg{display:block;width:100%}
+#main{height:clamp(300px,46vw,470px)}
+#jc{height:190px}
+.side{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--panel);padding:16px}
+.big{font-size:clamp(34px,4vw,46px);line-height:1}
+.badge{display:inline-block;padding:2px 10px;font-weight:700;color:#fff;background:var(--mute)}
+.badge.ok{background:var(--red)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select{font:inherit;font-size:16px;min-height:44px;padding:0 14px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button.on{background:var(--ink);color:var(--bg)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input[type=range]{width:100%;height:44px;accent-color:var(--red)}
+.grid12{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:700px){.grid12{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:440px){.grid12{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.m{border:2px solid var(--line);padding:6px;background:var(--bg);text-align:left;min-height:0;cursor:pointer;color:var(--ink)}
+.m.sel{border-color:var(--red)}
+.m svg{height:70px}
+.m b{font-family:Archivo,sans-serif;font-stretch:112%}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border-top:2px solid var(--ink)}
+@media(max-width:860px){.steps{grid-template-columns:minmax(0,1fr)}}
+.steps div{padding:14px 14px 14px 0;border-bottom:1px solid var(--line)}
+.steps .n{font-size:44px;line-height:1;color:var(--red)}
+.bars div{display:grid;grid-template-columns:9em minmax(0,1fr) 4.5em;gap:10px;align-items:center;padding:4px 0}
+.bar{height:18px;background:var(--ink)}
+.bar.r{background:var(--red)}
+.cmp div.l{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}
+.cmp .b2{display:grid;gap:3px}
+.cmp .b2 span{display:block;height:12px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+ul{padding-left:1.2em;margin:0}li{margin-bottom:6px;max-width:70ch}
+code{font-size:14px;overflow-wrap:anywhere}
+.key{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:4px}
+#load{font-size:14px;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<section class="band"><div class="in">
+<h1>local_강건: 고쳐 보고, 12가지로 시험하고, 나아질 때만 남긴다</h1>
+<p class="lead">쓸기 계획 하나에서 출발해 한 군데를 무작위로 바꾼 뒤, 물리 가정(δ, η) 12가지에서 시뮬레이션한 평균 점수가 낮아질 때만 바꾼 계획을 받아들인다. 이걸 1500번 되풀이한다. 아래는 실제 탐색 기록을 그대로 재생한 것이다.</p>
+<p id="load">탐색 기록 불러오는 중…</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in stage">
+<div>
+<div class="row" style="margin-bottom:8px">
+<label for="map" class="mute">지도</label>
+<select id="map"></select>
+<span class="mute" id="mname"></span>
+</div>
+<svg id="main" role="img" aria-label="단면과 쓸기 계획"></svg>
+<p class="mute" id="mcap"></p>
+<input type="range" id="it" min="0" max="1500" value="0" aria-label="시도 번호">
+<div class="row">
+<button id="prev" aria-label="이전 시도">◀ 한 번</button>
+<button id="next" aria-label="다음 시도">한 번 ▶</button>
+<button id="nacc">다음 채택 ▶▶</button>
+<button id="play">재생</button>
+<select id="speed" aria-label="재생 방식"><option value="acc">채택만 따라가기</option><option value="all">모든 시도</option></select>
+</div>
+</div>
+<div class="side">
+<div class="card">
+<div class="mute">시도</div>
+<div class="big num" id="itn">0</div>
+<div style="margin-top:8px" id="prop"></div>
+</div>
+<div class="card">
+<div class="mute">점수 J (낮을수록 좋음)</div>
+<div class="row" style="align-items:baseline;gap:14px">
+<div><div class="mute">지금 계획</div><div class="big num" id="jc0">–</div></div>
+<div><div class="mute">제안</div><div class="big num" id="jc1">–</div></div>
+</div>
+<div style="margin-top:10px" id="verdict"></div>
+</div>
+<div class="card">
+<div class="mute">지금 계획의 점수 나누기 (12가지 평균)</div>
+<div class="bars" id="jparts"></div>
+</div>
+</div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+<h2>점수가 내려가는 모습</h2>
+<p>회색 점은 버린 제안, 빨간 점은 받아들인 제안, 검은 선은 지금까지 가장 좋은 점수. 대부분의 시도는 버려지고, 받아들일수록 좋은 변경을 찾기 어려워진다.</p>
+<svg id="jc" role="img" aria-label="시도별 점수"></svg>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+<h2>같은 계획, 12가지 물리 가정</h2>
+<p>δ = 날 아래로 모래가 끌려 깎이는 깊이, η = 날 앞 모래가 구멍 위에서 떨어지는 비율. 실제 값을 모르니 계획 하나를 12가지 모두에서 돌려 평균을 점수로 쓴다. 칸을 누르면 위 큰 그림이 그 가정으로 바뀐다.</p>
+<div class="grid12" id="g12"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+<h2>한 번의 반복</h2>
+<div class="steps">
+<div><div class="n num">1</div><b>출발 계획 고르기</b><p class="mute">greedy, ot_점T, ot_벽T, beam, cem, local 의 계획 6개를 12가지 평균 점수로 매겨 가장 좋은 것에서 시작 (처음 한 번).</p></div>
+<div><div class="n num">2</div><b>한 군데 바꾸기</b><p class="mute">아래 네 가지 중 하나를 무작위로. 끝점을 옮겨 쓸기 길이가 20 mm 보다 짧아지면 그 시도는 건너뜀.</p></div>
+<div><div class="n num">3</div><b>12가지로 시뮬레이션</b><p class="mute">바꾼 계획을 δ 1·1.5·2·2.5 mm × η 1·0.5·0.2 에서 쓸어 보고 σ칸·잃음·시간을 구함.</p></div>
+<div><div class="n num">4</div><b>비교</b><p class="mute">평균 점수 J 가 지금보다 낮으면 바꾼 계획을 지금 계획으로. 아니면 버림.</p></div>
+<div><div class="n num">5</div><b>1500번</b><p class="mute">2 → 4 를 되풀이. 지도 하나에 약 6.5 s (혼자 실행할 때).</p></div>
+</div>
+<div class="two" style="margin-top:28px">
+<div>
+<h3 style="margin:0 0 8px">바꾸는 방법과 확률</h3>
+<div class="bars" id="ops"></div>
+<p class="mute" style="margin-top:8px">괄호 안은 이 지도의 1500번 중 시도 수 / 채택 수.</p>
+</div>
+<div>
+<h3 style="margin:0 0 8px">점수</h3>
+<p><span class="num" style="font-size:20px">J = σ칸 + 0.005 × 잃음 + 0.0005 × 시간</span></p>
+<ul>
+<li><b>σ칸</b>: 쓴 뒤 x 365~650 을 1 mm 칸마다 본 높이의 표준편차 (mm). 0 이면 평평.</li>
+<li><b>잃음</b>: 벽 너머로 밀려나거나 한 번에 옮길 양을 넘쳐 사라진 모래 단면 (mm²). 100 mm² 이 σ 0.5 mm 만큼의 벌점.</li>
+<li><b>시간</b>: 날 이동 거리 ÷ 10 mm/s + 쓸기마다 20 s (추정). 100 s 가 σ 0.05 mm 만큼의 벌점.</li>
+<li>12가지 각각의 J 를 평균한 값으로 비교한다.</li>
+</ul>
+</div>
+</div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+<h2>점수를 한 가지 가정으로만 매기면</h2>
+<p>local 은 같은 탐색이지만 점수를 δ 2, η 1 한 가지로만 매긴다. 그 가정에서는 완벽(σ 0)하지만 다른 가정에서는 무너진다. local_강건 은 가장 좋은 경우를 조금 내주고 나쁜 경우를 크게 줄인다.</p>
+<div class="row mute" style="margin-bottom:6px"><span><span class="key" style="background:var(--mute)"></span>local (한 가지)</span><span><span class="key" style="background:var(--red)"></span>local_강건 (12가지)</span><span>막대 = 그 가정에서의 σ칸 (mm)</span></div>
+<div class="cmp" id="cmp"></div>
+<p class="mute" id="cmpsum" style="margin-top:8px"></p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+<h2>한계</h2>
+<ul>
+<li>무작위 탐색이라 가장 좋은 계획이라는 보장은 없다. 1500번 안에서 찾은 비교적 좋은 계획이다 (같은 seed 면 같은 결과).</li>
+<li>바꿀 수 있는 깎는 높이는 벽T, 벽T+1 두 가지뿐이다. 출발 계획(ot_점T 등)에서 온 다른 높이는 높이 바꾸기가 걸리기 전까지 남는다.</li>
+<li>12가지 가정의 범위(δ 1~2.5, η 0.2~1)는 E17 실측 한 번에서 정한 것이다. 실제가 범위 밖이면 결과도 달라진다.</li>
+<li>전부 시뮬레이션이다. 모델 자체(모래 더미 모양, 채움 방식)는 실기로 검증되지 않았다.</li>
+<li>쓸기 중간에 다시 재고 계획을 고치는 폐루프(두 번 이상 측정)는 쓰지 않는다: 비전이 없어 27점을 하나씩 찍어야 하고, 매번 다시 찍으면 시간이 너무 오래 걸린다. 그래서 처음 측정 한 번으로 끝까지 계획하고, 그 대신 12가지 가정 평균으로 모델 오차를 미리 견딘다.</li>
+</ul>
+<p class="mute" style="margin-top:16px">자료: <code>logs/flatten/20261213_method_cmp/trace_local.py</code> 로 robust.local_r 와 같은 코드·seed 를 다시 돌려 기록 (끝 계획이 plans_robust.json 의 local_강건 과 세 지도 모두 같음). 단면은 3 mm 간격으로 줄여 실음. 정리 문서 docs/parts/flatten/evidence/E20_계획_방법_비교.md.</p>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const NS='http://www.w3.org/2000/svg';
+let D=null,M=null,it=0,sel=4,timer=null;
+const OPN={move:'끝점 옮기기',height:'깎는 높이 바꾸기',remove:'쓸기 하나 빼기',add:'쓸기 하나 넣기',full:'넣기 (이미 10개라 못 함)'};
+const OPP=[['move','끝점 옮기기 (±5/10/20 mm)',50],['height','깎는 높이 벽T ↔ 벽T+1',15],['remove','쓸기 하나 빼기',15],['add','새 쓸기 넣기 (10 mm 격자, 높이 무작위)',20]];
+const css=v=>getComputedStyle(document.body).getPropertyValue(v).trim();
+const col=()=>({ink:getComputedStyle(document.body).color,red:'#e4002b',mute:css('--mute'),sand:css('--sand'),sand2:css('--sand2'),line:css('--line')});
+
+function curAcc(i){let a=M.acc[0];for(const x of M.acc){if(x.it<i)a=x;else break}return a}
+function accAt(i){let a=M.acc[0];for(const x of M.acc){if(x.it<=i)a=x;else break}return a}
+function travel(p){return p.reduce((s,q)=>s+Math.abs(q[1]-q[0]),0)/10+20*p.length}
+
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function txt(p,x,y,s,a){const e=el('text',Object.assign({x,y,'font-size':12,fill:'currentColor'},a||{}),p);e.textContent=s;return e}
+
+function profile(svg,g,opt){
+  const W=svg.clientWidth||600,H=svg.clientHeight||300,c=col();
+  const xs=D.wall[0],xe=D.wall[1];
+  const top=opt.top,bot=opt.bot,pl=opt.pl||0,pr=opt.pr||0,pt=opt.pt||0,pb=opt.pb||0;
+  const X=x=>pl+(x-348)/(668-348)*(W-pl-pr),Y=z=>pt+(top-z)/(top-bot)*(H-pt-pb);
+  const pts=M.g0.map((z,i)=>[D.x0+i*D.step,z]);
+  el('path',{d:'M'+X(pts[0][0])+','+Y(bot)+pts.map(p=>'L'+X(p[0])+','+Y(p[1])).join('')+'L'+X(pts.at(-1)[0])+','+Y(bot)+'Z',fill:c.sand},svg);
+  if(g){el('path',{d:g.map((z,i)=>(i?'L':'M')+X(D.x0+i*D.step)+','+Y(z)).join(''),fill:'none',stroke:c.red,'stroke-width':opt.lw||2},svg)}
+  el('line',{x1:X(xs),x2:X(xe),y1:Y(M.Tw),y2:Y(M.Tw),stroke:c.ink,'stroke-dasharray':'3 3','stroke-width':1},svg);
+  for(const w of [xs,xe])el('rect',{x:X(w)-(w===xs?6:0),y:Y(top),width:6,height:Y(bot)-Y(top),fill:c.mute},svg);
+  return {X,Y,W,H};
+}
+
+function drawMain(){
+  const svg=$('main');svg.innerHTML='';const c=col();
+  const a=curAcc(it),st=it>0?M.steps[it-1]:null;
+  const model=a.models[sel];
+  const n=Math.max(a.plan.length,(st&&st.plan?st.plan.length:0))+1;
+  const zmax=Math.max(...M.g0)+0.5,rowH=0.9,top=zmax+rowH*(n+1);
+  const {X,Y,W}=profile(svg,model.g,{top,bot:6,pl:40,pr:96,pt:10,pb:28,lw:2.5});
+  for(let z=Math.ceil(6);z<=zmax;z+=2){txt(svg,34,Y(z)+4,z,{'text-anchor':'end',fill:c.mute});}
+  for(let x=375;x<=650;x+=50)txt(svg,X(x),svg.clientHeight-8,x,{'text-anchor':'middle',fill:c.mute});
+  txt(svg,X(D.wall[0])+10,Y(M.Tw)-5,'벽T '+M.Tw.toFixed(2),{fill:c.ink});
+  const ry=k=>Y(zmax+rowH*(a.plan.length-k)+0.3);
+  const lab=cut=>{const d=cut-M.Tw;return d>0.6?'높게 T+'+d.toFixed(1):d>0.15?'중간 T+'+d.toFixed(1):'낮게 T+'+Math.max(0,d).toFixed(1)};
+  const colr=cut=>{const d=cut-M.Tw;return d>0.6?c.red:d>0.15?c.mute:c.ink};
+  const arrow=(x0,x1,y,color,dash,w)=>{
+    el('line',{x1:X(x0),x2:X(x1),y1:y,y2:y,stroke:color,'stroke-width':w||3,'stroke-dasharray':dash||''},svg);
+    const s=x1>x0?-1:1;el('path',{d:`M${X(x1)},${y}l${s*9},-5v10z`,fill:color},svg);
+  };
+  a.plan.forEach((p,k)=>{
+    const y=ry(k),cl=colr(p[2]);
+    arrow(p[0],p[1],y,cl);
+    txt(svg,X(Math.min(p[0],p[1]))-6,y+4,k+1,{'text-anchor':'end','font-weight':700});
+    txt(svg,X(Math.max(p[0],p[1]))+8,y+4,lab(p[2]),{fill:cl,'font-size':11});
+  });
+  if(st&&st.plan&&!st.skip){
+    const k=st.k;
+    if(st.op==='remove'){const y=ry(k);el('line',{x1:X(Math.min(...a.plan[k].slice(0,2)))-4,x2:X(Math.max(...a.plan[k].slice(0,2)))+4,y1:y-7,y2:y+7,stroke:c.red,'stroke-width':3},svg);txt(svg,X(Math.max(...a.plan[k].slice(0,2)))+8,y-8,'빼 봄',{fill:c.red,'font-weight':700})}
+    else{const p=st.plan[k];const y=st.op==='add'?ry(-1):ry(k)+9;arrow(p[0],p[1],y,c.red,'6 4',2);
+      txt(svg,X(Math.max(p[0],p[1]))+8,y+4,st.op==='add'?'넣어 봄 ('+(k+1)+'번 자리)':st.op==='height'?'높이 바꿔 봄':'옮겨 봄',{fill:c.red,'font-weight':700,'font-size':11});}
+  }
+  const [d,e]=D.ens[sel];
+  $('mcap').textContent=`모래색 = 처음 단면, 빨간 선 = 지금 계획으로 쓴 뒤 (δ ${d} mm, η ${e} 가정, σ칸 ${model.sd.toFixed(2)}), 점선 = 목표 벽T. 위 화살표 = 쓸기 순서(1번부터), 빨간 점선 = 이번에 바꿔 본 것.`;
+}
+
+function drawJ(){
+  const svg=$('jc');svg.innerHTML='';const c=col();
+  const W=svg.clientWidth||600,H=svg.clientHeight||190,pl=44,pr=10,pt=10,pb=24;
+  const j0=M.acc[0].J,j1=M.acc.at(-1).J,top=j0+(j0-j1)*0.9,bot=j1-(j0-j1)*0.1;
+  const X=i=>pl+i/1500*(W-pl-pr),Y=j=>pt+(top-Math.min(j,top))/(top-bot)*(H-pt-pb);
+  for(const j of [j1,j0])txt(svg,pl-6,Y(j)+4,j.toFixed(2),{'text-anchor':'end',fill:c.mute});
+  for(let i=0;i<=1500;i+=500)txt(svg,X(i),H-6,i,{'text-anchor':'middle',fill:c.mute});
+  let d='';for(const s of M.steps)if(s.J!==undefined&&!s.ok)d+=`M${X(s.it).toFixed(1)},${Y(s.J).toFixed(1)}h1.6`;
+  el('path',{d,stroke:c.mute,'stroke-width':2.2,opacity:.55},svg);
+  let p='M'+X(0)+','+Y(j0);for(const a of M.acc.slice(1))p+=`H${X(a.it)}V${Y(a.J)}`;p+='H'+X(1500);
+  el('path',{d:p,fill:'none',stroke:c.ink,'stroke-width':2},svg);
+  for(const a of M.acc.slice(1))el('circle',{cx:X(a.it),cy:Y(a.J),r:3,fill:c.red},svg);
+  el('line',{x1:X(it),x2:X(it),y1:pt,y2:H-pb,stroke:c.red,'stroke-width':1.5},svg);
+}
+
+function draw12(){
+  const a=curAcc(it),box=$('g12');
+  box.innerHTML=D.ens.map(([d,e],i)=>`<button class="m${i===sel?' sel':''}" data-i="${i}" aria-pressed="${i===sel}"><svg></svg><div>δ ${d} · η ${e} · σ <b>${a.models[i].sd.toFixed(2)}</b>${a.models[i].lost>0.5?' · 잃음 '+a.models[i].lost.toFixed(0):''}</div></button>`).join('');
+  const zmax=Math.max(...M.g0)+0.5;
+  box.querySelectorAll('svg').forEach((s,i)=>profile(s,a.models[i].g,{top:zmax,bot:6,lw:1.6}));
+}
+
+function side(){
+  const a=curAcc(it),st=it>0?M.steps[it-1]:null;
+  $('itn').textContent=it+' / 1500';
+  $('jc0').textContent=a.J.toFixed(3);
+  let pr='',v='';
+  if(!st){pr=`출발 계획: <b>${esc(M.start)}</b> (6개 중 12가지 평균 J 가 가장 낮음). 쓸기 ${a.plan.length}번.`;$('jc1').textContent='–';
+    v=Object.entries(M.seedJ).sort((x,y)=>x[1]-y[1]).map(([k,j])=>`${esc(k)} ${j.toFixed(2)}`).join(' · ');v=`<span class="mute">${v}</span>`}
+  else{
+    const nm=OPN[st.op];
+    if(st.op==='move')pr=`${st.k+1}번 쓸기의 ${st.key==='x0'?'출발점':'도착점'}을 ${st.dv>0?'+':''}${st.dv} mm`;
+    else if(st.op==='height')pr=`${st.k+1}번 쓸기의 깎는 높이 바꾸기`;
+    else if(st.op==='remove')pr=`${st.k+1}번 쓸기 빼기`;
+    else if(st.op==='add')pr=st.skip?'새 쓸기 넣기 (뽑은 두 점이 20 mm 안이라 취소)':`새 쓸기를 ${st.k+1}번 자리에 넣기 (${st.plan[st.k][0]} → ${st.plan[st.k][1]})`;
+    else pr=nm;
+    pr=`<b>${esc(nm)}</b><br>${pr}`;
+    if(st.skip){$('jc1').textContent='–';v='<span class="badge">건너뜀</span> <span class="mute">시뮬레이션 안 함</span>'}
+    else{$('jc1').textContent=st.J.toFixed(3);v=st.ok?`<span class="badge ok">채택</span> ${(st.J-a.J).toFixed(3)} 낮아짐`:`<span class="badge">버림</span> <span class="mute">${(st.J-a.J)>=0?'+':''}${(st.J-a.J).toFixed(3)}</span>`}
+  }
+  $('prop').innerHTML=pr;$('verdict').innerHTML=v;
+  const ms=a.models,sd=ms.reduce((s,m)=>s+m.sd,0)/12,lo=ms.reduce((s,m)=>s+m.lost,0)/12,t=travel(a.plan);
+  const parts=[['σ칸 평균',sd,sd.toFixed(3)+' mm'],['0.005 × 잃음',0.005*lo,lo.toFixed(0)+' mm²'],['0.0005 × 시간',0.0005*t,t.toFixed(0)+' s']];
+  const mx=Math.max(...parts.map(p=>p[1]),0.01);
+  $('jparts').innerHTML=parts.map((p,i)=>`<div><span>${p[0]}</span><span class="bar${i?'':' r'}" style="width:${(p[1]/mx*100).toFixed(1)}%"></span><span class="num">${p[1].toFixed(3)}</span></div>`).join('')+`<p class="mute" style="margin:6px 0 0">${parts.map(p=>p[2]).join(' · ')}</p>`;
+}
+
+function opsAndCmp(){
+  const cnt={},ok={};for(const s of M.steps){const o=s.op==='full'?'add':s.op;cnt[o]=(cnt[o]||0)+1;if(s.ok)ok[o]=(ok[o]||0)+1}
+  $('ops').innerHTML=OPP.map(([k,n,p])=>`<div><span>${n}</span><span class="bar${k==='move'?' r':''}" style="width:${p*2}%"></span><span class="num">${p}% <span class="mute">(${cnt[k]||0}/${ok[k]||0})</span></span></div>`).join('');
+  const L=M.local.models,R=M.acc.at(-1).models,mx=Math.max(...L.map(m=>m.sd),...R.map(m=>m.sd));
+  $('cmp').innerHTML=D.ens.map(([d,e],i)=>`<div class="l"><span>δ ${d} · η ${e}</span><div class="b2"><span style="width:${(L[i].sd/mx*100).toFixed(1)}%;background:var(--mute)" title="local ${L[i].sd}"></span><span style="width:${(R[i].sd/mx*100).toFixed(1)}%;background:var(--red)" title="local_강건 ${R[i].sd}"></span></div></div>`).join('');
+  const av=a=>a.reduce((s,m)=>s+m.sd,0)/12,wo=a=>Math.max(...a.map(m=>m.sd)),lo=a=>a.reduce((s,m)=>s+m.lost,0)/12;
+  $('cmpsum').textContent=`이 지도: local 평균 σ ${av(L).toFixed(2)} · 최악 ${wo(L).toFixed(2)} · 잃음 ${lo(L).toFixed(0)} mm² (쓸기 ${M.local.plan.length}번) / local_강건 평균 σ ${av(R).toFixed(2)} · 최악 ${wo(R).toFixed(2)} · 잃음 ${lo(R).toFixed(0)} mm² (쓸기 ${M.acc.at(-1).plan.length}번)`;
+}
+
+function render(){$('it').value=it;drawMain();drawJ();draw12();side()}
+function setMap(i){M=D.maps[i];it=0;stop();
+  const n=M.steps.filter(s=>s.J!==undefined).length;
+  $('mname').textContent=`채택 ${M.acc.length-1}번 / 시뮬레이션 ${n}번, J ${M.acc[0].J.toFixed(2)} → ${M.acc.at(-1).J.toFixed(2)}`;
+  opsAndCmp();render()}
+function stop(){if(timer){clearInterval(timer);timer=null}$('play').textContent='재생';$('play').classList.remove('on')}
+function nextAcc(){const a=M.acc.find(x=>x.it>it);it=a?a.it:1500;render()}
+
+$('it').addEventListener('input',e=>{it=+e.target.value;render()});
+$('prev').addEventListener('click',()=>{stop();it=Math.max(0,it-1);render()});
+$('next').addEventListener('click',()=>{stop();it=Math.min(1500,it+1);render()});
+$('nacc').addEventListener('click',()=>{stop();nextAcc()});
+$('map').addEventListener('change',e=>setMap(+e.target.value));
+$('g12').addEventListener('click',e=>{const b=e.target.closest('.m');if(b){sel=+b.dataset.i;render()}});
+$('play').addEventListener('click',()=>{
+  if(timer){stop();return}
+  if(it>=1500)it=0;
+  $('play').textContent='멈춤';$('play').classList.add('on');
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  timer=setInterval(()=>{if($('speed').value==='acc')nextAcc();else{it=Math.min(1500,it+5);render()}if(it>=1500)stop()},reduce?1200:$('speed').value==='acc'?700:60);
+});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='SELECT'||e.target.tagName==='INPUT')return;if(e.key==='ArrowRight'){it=Math.min(1500,it+1);render()}if(e.key==='ArrowLeft'){it=Math.max(0,it-1);render()}});
+const ro=new ResizeObserver(()=>{if(M)render()});ro.observe($('main'));
+
+(async()=>{
+  try{
+    const r=await fetch('trace.json');const rd=r.body.getReader();const ch=[];let got=0;
+    for(;;){const {done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;$('load').textContent=`탐색 기록 불러오는 중… ${(got/1e6).toFixed(1)} MB`}
+    D=JSON.parse(new TextDecoder().decode(await new Blob(ch).arrayBuffer()));
+    $('map').innerHTML=D.maps.map((m,i)=>`<option value="${i}">${esc(m.name)}</option>`).join('');
+    $('load').textContent='';$('load').hidden=true;
+    setMap(0);
+  }catch(err){$('load').textContent='탐색 기록을 불러오지 못했다: '+err}
+})();
+}
+</script>
+</body>
+</html>

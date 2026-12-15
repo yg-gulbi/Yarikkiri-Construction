@@ -1,0 +1,31 @@
+2026-12-13T23:04:07+09:00
+START preflight MAP-DOCK-01..03 offline mm, no device access
+feat/part1-flatten
+9b586a21bffcf46e398522fd40765fc44ea38f4f
+ M ws_cobot1/src/paving_flatten/paving_flatten/robot.py
+ M ws_cobot1/src/paving_flatten/setup.py
+?? ws_cobot1/src/paving_flatten/paving_flatten/roller_map.py
+?? ws_cobot1/src/paving_flatten/paving_flatten/roller_profile.py
+?? ws_cobot1/src/paving_flatten/test/test_roller_map.py
+Python 3.12.3
++ echo 'MAP-DOCK-01 preserve base frame / 576 studs / road / 10 walls / 4 slots exactly. Require only tool_docks added to JSON and match source SHA.'
+MAP-DOCK-01 preserve base frame / 576 studs / road / 10 walls / 4 slots exactly. Require only tool_docks added to JSON and match source SHA.
++ echo 'MAP-DOCK-02 original SVG 1920x1080. XY centers 405 -203 / 505 -222 projected from BASE, gap 35, edge Y-175. Widths height and pads must match. Validate rendering.'
+MAP-DOCK-02 original SVG 1920x1080. XY centers 405 -203 / 505 -222 projected from BASE, gap 35, edge Y-175. Widths height and pads must match. Validate rendering.
++ echo 'MAP-DOCK-03 match DXF PDF Blender grip source content and verify relative links. No code or physical trial.'
+MAP-DOCK-03 match DXF PDF Blender grip source content and verify relative links. No code or physical trial.
++ sha256sum ws_cobot1/src/paving_flatten/paving_flatten/robot.py ws_cobot1/src/paving_flatten/paving_flatten/roller_map.py ws_cobot1/src/paving_flatten/paving_flatten/roller_profile.py ws_cobot1/src/paving_flatten/setup.py ws_cobot1/src/paving_flatten/test/test_roller_map.py
++ sha256sum docs/parts/system/작업맵/AI_절대좌표.json docs/parts/system/작업맵/작업맵_평면도.svg ../../부품_CAD/rg2_docks_layout/C1_docks.json
+23be2acba12ab1a65fdcc608d16ca3d801aa6bf7070c83b442aea22d17a8caf8  docs/parts/system/작업맵/AI_절대좌표.json
+230c72333c263a99645daf6f300dfd67022748d46156c5a5f44901efe2b61493  docs/parts/system/작업맵/작업맵_평면도.svg
+8a41ce6658ffb07ecdf48f9a9ad33a15a00d6ab93b375da015fc4124f1ea81b8  ../../부품_CAD/rg2_docks_layout/C1_docks.json
++ cmp docs/parts/system/작업맵/AI_절대좌표.json ../../작업맵_CAD/AI_절대좌표.json
++ cmp docs/parts/system/작업맵/작업맵_평면도.svg ../../작업맵_CAD/presentation.svg
++ ls -la docs/parts/system/작업맵
+total 108
+drwxrwxr-x 2 yg-gulbi yg-gulbi  4096 Dec 12 16:00 .
+drwxrwxr-x 3 yg-gulbi yg-gulbi  4096 Dec 12 16:00 ..
+-rw-rw-r-- 1 yg-gulbi yg-gulbi 36089 Dec 12 16:00 AI_절대좌표.json
+-rw-rw-r-- 1 yg-gulbi yg-gulbi 61513 Dec 12 16:00 작업맵_평면도.svg
+END preflight exit=0
+2026-12-13T23:04:07+09:00

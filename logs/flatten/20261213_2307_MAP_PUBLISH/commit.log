@@ -1,0 +1,52 @@
+2026-12-13T23:09:13+09:00
+START commit MAP-PUB-01..04 documentation only, remote=origin
+git version 2.43.0
+feat/part1-flatten
+9b586a21bffcf46e398522fd40765fc44ea38f4f
+ M docs/parts/flatten/README.md
+ M docs/parts/flatten/code.md
+ M docs/parts/system/작업맵/AI_절대좌표.json
+ M docs/parts/system/작업맵/작업맵_평면도.svg
+ M ws_cobot1/src/paving_flatten/paving_flatten/robot.py
+ M ws_cobot1/src/paving_flatten/setup.py
+?? docs/parts/flatten/steps/10_롤러_측정.md
+?? docs/parts/system/작업맵/C1_docks.blend
+?? docs/parts/system/작업맵/C1_docks.dxf
+?? docs/parts/system/작업맵/C1_docks.pdf
+?? docs/parts/system/작업맵/C1_grip.png
+?? ws_cobot1/src/paving_flatten/paving_flatten/roller_map.py
+?? ws_cobot1/src/paving_flatten/paving_flatten/roller_profile.py
+?? ws_cobot1/src/paving_flatten/test/test_roller_map.py
++ export GIT_TERMINAL_PROMPT=0
++ GIT_TERMINAL_PROMPT=0
++ python3 -B -u logs/flatten/20261213_2307_MAP_PUBLISH/payload.py 2 index
+MAP-PUB-03 index bb2da46259bc7e2f4e3d8aa9967a2c0ba1723cf4 ['docs/parts/system/작업맵/AI_절대좌표.json', 'docs/parts/system/작업맵/작업맵_평면도.svg']
+AI_절대좌표.json 8a41ce6658ffb0
+작업맵_평면도.svg 70e6316d87fda5
+PASS MAP-PUB-02 baseline unchanged, 576 studs, 10 walls, 4 slots, 2 new tool docks, SVG standalone 1920x1080.
+PASS MAP-PUB-03 change set exact, no code, setup, log or README changes.
++ git -C /tmp/c1-workmap-tool-docks-20261213-2307 commit -m 'docs: 작업맵에 롤러와 스크래퍼 거치 위치 및 RG2 파지 높이 표시' -m '판 오른쪽에 두 공구의 받침을 배치하고 tool_docks에 받침 기준 높이와 공칭 파지 조건을 추가한다. 기존 BASE 좌표와 블록 적재대, 벽과 스터드는 유지한다.' -m '파트1 작업맵 · docs/workmap-tool-docks · 기준 fa1ed6b · MAP-PUB-02/03 · 오프라인 도면 검증, 실기 티칭 전'
+[docs/workmap-tool-docks 93def59] docs: 작업맵에 롤러와 스크래퍼 거치 위치 및 RG2 파지 높이 표시
+ 2 files changed, 241 insertions(+), 1 deletion(-)
++ python3 -B -u logs/flatten/20261213_2307_MAP_PUBLISH/payload.py 2 commit
+MAP-PUB-03 commit 93def59a23478cea6e17cd7fcd89882dcda8db0a ['docs/parts/system/작업맵/AI_절대좌표.json', 'docs/parts/system/작업맵/작업맵_평면도.svg']
+AI_절대좌표.json 8a41ce6658ffb0
+작업맵_평면도.svg 70e6316d87fda5
+PASS MAP-PUB-02 baseline unchanged, 576 studs, 10 walls, 4 slots, 2 new tool docks, SVG standalone 1920x1080.
+PASS MAP-PUB-03 change set exact, no code, setup, log or README changes.
++ git -C /tmp/c1-workmap-tool-docks-20261213-2307 rev-parse HEAD
++ python3 -B -u logs/flatten/20261213_2307_MAP_PUBLISH/test_merges.py heads.txt
+Map paths at baseline: docs/parts/system/작업맵/AI_절대좌표.json
+docs/parts/system/작업맵/작업맵_평면도.svg
+refs/heads/chan e558349c map delta= [] prior conflicts= 0 new= [] map conflicts= []
+refs/heads/docs/readme-workcell-preview 6ada8782 map delta= [] prior conflicts= 0 new= [] map conflicts= []
+refs/heads/docs/workmap-rack-alignment fa1ed6b8 map delta= [] prior conflicts= 0 new= [] map conflicts= []
+refs/heads/feat/part1-flatten 9b586a21 map delta= [] prior conflicts= 0 new= [] map conflicts= []
+refs/heads/jhk 80bbf825 map delta= [] prior conflicts= 0 new= [] map conflicts= []
+refs/heads/logs/part1-flatten d87b506f separate history; no workmap files, no merge intended
+refs/heads/tools/fz-monitor 7d106ed1 map delta= [] prior conflicts= 0 new= [] map conflicts= []
+refs/heads/ycs 4a5f7f77 map delta= [] prior conflicts= 0 new= [] map conflicts= []
+PASS MAP-PUB-01 checked 7 branches. Compared origin/main fa1ed6b8 with 93def59a
++ git -C /tmp/c1-workmap-tool-docks-20261213-2307 diff --check fa1ed6b8c32cf092d8de499a50eb4d07f1dab5ae HEAD
+END commit exit=0
+2026-12-13T23:09:13+09:00

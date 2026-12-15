@@ -1,0 +1,29 @@
+2026-12-13T23:09:06+09:00
+START candidate MAP-PUB-01..04 documentation only, remote=origin
+git version 2.43.0
+feat/part1-flatten
+9b586a21bffcf46e398522fd40765fc44ea38f4f
+ M docs/parts/flatten/README.md
+ M docs/parts/flatten/code.md
+ M docs/parts/system/작업맵/AI_절대좌표.json
+ M docs/parts/system/작업맵/작업맵_평면도.svg
+ M ws_cobot1/src/paving_flatten/paving_flatten/robot.py
+ M ws_cobot1/src/paving_flatten/setup.py
+?? docs/parts/flatten/steps/10_롤러_측정.md
+?? docs/parts/system/작업맵/C1_docks.blend
+?? docs/parts/system/작업맵/C1_docks.dxf
+?? docs/parts/system/작업맵/C1_docks.pdf
+?? docs/parts/system/작업맵/C1_grip.png
+?? ws_cobot1/src/paving_flatten/paving_flatten/roller_map.py
+?? ws_cobot1/src/paving_flatten/paving_flatten/roller_profile.py
+?? ws_cobot1/src/paving_flatten/test/test_roller_map.py
++ export GIT_TERMINAL_PROMPT=0
++ GIT_TERMINAL_PROMPT=0
++ python3 -B -u logs/flatten/20261213_2307_MAP_PUBLISH/payload.py 2 index
+MAP-PUB-03 index bb2da46259bc7e2f4e3d8aa9967a2c0ba1723cf4 ['docs/parts/system/작업맵/AI_절대좌표.json', 'docs/parts/system/작업맵/작업맵_평면도.svg']
+AI_절대좌표.json 8a41ce6658ffb0
+작업맵_평면도.svg 70e6316d87fda5
+PASS MAP-PUB-02 baseline unchanged, 576 studs, 10 walls, 4 slots, 2 new tool docks, SVG standalone 1920x1080.
+PASS MAP-PUB-03 change set exact, no code, setup, log or README changes.
+END candidate exit=0
+2026-12-13T23:09:06+09:00

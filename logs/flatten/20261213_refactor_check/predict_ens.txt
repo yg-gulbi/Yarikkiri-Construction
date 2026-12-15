@@ -1,0 +1,4 @@
+20261213_155043 robust ideal σ 0.0 ens {'sd_mean': 0.53, 'sd_worst': 1.23, 'lost_mean': 25.3}
+20261213_155043 ot ideal σ 0.59 ens {'sd_mean': 0.94, 'sd_worst': 1.53, 'lost_mean': 28.7}
+20261213_113131 robust ideal σ 0.0 ens {'sd_mean': 0.34, 'sd_worst': 1.09, 'lost_mean': 7.2}
+20261213_113131 ot ideal σ 1.19 ens {'sd_mean': 1.01, 'sd_worst': 1.92, 'lost_mean': 31.1}

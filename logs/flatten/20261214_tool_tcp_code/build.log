@@ -1,0 +1,17 @@
+start 2026-12-14 15:02:23
+/bin/bash: line 4: ws_dsr/install/setup.bash: No such file or directory
+Finished <<< paving_flatten [1.08s]
+
+Summary: 1 package finished [1.22s]
+Traceback (most recent call last):
+  File "<string>", line 2, in <module>
+ModuleNotFoundError: No module named 'dsr_msgs2'
+end 2026-12-14 15:02:25
+--- 재빌드 (underlay 포함) start 2026-12-14 15:02:32
+
+Summary: 1 package finished [1.13s]
+1
+import ok F1_X 6 True
+end 2026-12-14 15:02:35
+Summary: 1 package finished [1.19s]
+Summary: 1 package finished [1.10s]

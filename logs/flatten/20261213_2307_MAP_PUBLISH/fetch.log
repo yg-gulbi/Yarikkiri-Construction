@@ -1,0 +1,45 @@
+2026-12-13T23:07:52+09:00
+START fetch MAP-PUB-01..04 documentation only, remote=origin
+git version 2.43.0
+feat/part1-flatten
+9b586a21bffcf46e398522fd40765fc44ea38f4f
+ M docs/parts/flatten/README.md
+ M docs/parts/flatten/code.md
+ M docs/parts/system/작업맵/AI_절대좌표.json
+ M docs/parts/system/작업맵/작업맵_평면도.svg
+ M ws_cobot1/src/paving_flatten/paving_flatten/robot.py
+ M ws_cobot1/src/paving_flatten/setup.py
+?? docs/parts/flatten/steps/10_롤러_측정.md
+?? docs/parts/system/작업맵/C1_docks.blend
+?? docs/parts/system/작업맵/C1_docks.dxf
+?? docs/parts/system/작업맵/C1_docks.pdf
+?? docs/parts/system/작업맵/C1_grip.png
+?? ws_cobot1/src/paving_flatten/paving_flatten/roller_map.py
+?? ws_cobot1/src/paving_flatten/paving_flatten/roller_profile.py
+?? ws_cobot1/src/paving_flatten/test/test_roller_map.py
++ export GIT_TERMINAL_PROMPT=0
++ GIT_TERMINAL_PROMPT=0
++ git ls-remote --heads origin
++ tee logs/flatten/20261213_2307_MAP_PUBLISH/heads.txt
+e558349cbb92b7fae02ecaffae15387e66d99bf7	refs/heads/chan
+6ada87828dd1ea91459ea7c32de98f8d43cf8d94	refs/heads/docs/readme-workcell-preview
+fa1ed6b8c32cf092d8de499a50eb4d07f1dab5ae	refs/heads/docs/workmap-rack-alignment
+9b586a21bffcf46e398522fd40765fc44ea38f4f	refs/heads/feat/part1-flatten
+80bbf8251e1e96e30c558365b883580e0277cfab	refs/heads/jhk
+d87b506fabe705271f7f518bcd4f77e2a254c8cd	refs/heads/logs/part1-flatten
+fa1ed6b8c32cf092d8de499a50eb4d07f1dab5ae	refs/heads/main
+7d106ed1d2e3a114c57b594905a376a8cd65f678	refs/heads/tools/fz-monitor
+4a5f7f77b8adbd040907ef878421b3c181579482	refs/heads/ycs
++ git fetch --no-tags origin 'refs/heads/*:refs/remotes/origin/*'
++ git -c core.quotePath=false ls-tree -r --name-only origin/main -- docs/parts/system/작업맵 .github/workflows
+docs/parts/system/작업맵/AI_절대좌표.json
+docs/parts/system/작업맵/작업맵_평면도.svg
++ git rev-parse origin/main
+fa1ed6b8c32cf092d8de499a50eb4d07f1dab5ae
++ git diff --exit-code origin/main HEAD -- docs/parts/system/작업맵
++ git log '--format=%h %s' -n 3 origin/main
+fa1ed6b docs: 레고판에 밀착한 블록 적재대의 평면도와 BASE 좌표 갱신
+7d106ed tools: 작업 중 Z축 힘을 표시하고 기록하는 관측 도구 추가
+f923a50 docs: 시스템 플로우차트를 공정별로 정리
+END fetch exit=0
+2026-12-13T23:07:56+09:00

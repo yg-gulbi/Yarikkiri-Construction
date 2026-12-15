@@ -1,0 +1,38 @@
+[
+ {
+  "sidewalk": "right(-Y)",
+  "face": "near inner face",
+  "x": 362.083,
+  "y": -118.854
+ },
+ {
+  "sidewalk": "right(-Y)",
+  "face": "far inner face",
+  "x": 666.875,
+  "y": -118.854
+ },
+ {
+  "sidewalk": "right(-Y)",
+  "face": "far wall-only center",
+  "x": 666.875,
+  "y": -126.875
+ },
+ {
+  "sidewalk": "left(+Y)",
+  "face": "near inner face",
+  "x": 362.083,
+  "y": 153.854
+ },
+ {
+  "sidewalk": "left(+Y)",
+  "face": "far inner face",
+  "x": 666.875,
+  "y": 153.854
+ },
+ {
+  "sidewalk": "left(+Y)",
+  "face": "far wall-only center",
+  "x": 666.875,
+  "y": 161.875
+ }
+]

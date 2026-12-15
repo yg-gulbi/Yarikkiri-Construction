@@ -1,0 +1,279 @@
+2026-12-13T20:20:00 start, 벽 31.2/3, 계획 δ 2.0, MAX_N 8
+  실측_155043 greedy_점T: σ칸 0.53 σ27 0.67 잃음 0 쓸기 6 계획 0.0s
+  실측_155043 ot_점T: σ칸 0.60 σ27 0.63 잃음 0 쓸기 5 계획 0.0s
+  실측_155043 ot_벽T: σ칸 0.63 σ27 0.88 잃음 0 쓸기 6 계획 0.0s
+  실측_155043 beam: σ칸 0.17 σ27 0.00 잃음 33 쓸기 2 계획 6.7s
+  실측_155043 cem: σ칸 0.00 σ27 0.00 잃음 0 쓸기 2 계획 1.1s
+  실측_155043 local: σ칸 0.00 σ27 0.00 잃음 0 쓸기 2 계획 0.4s
+  실측_161536_끝미측정 greedy_점T: σ칸 0.17 σ27 0.20 잃음 0 쓸기 5 계획 0.0s
+  실측_161536_끝미측정 ot_점T: σ칸 0.20 σ27 0.22 잃음 0 쓸기 5 계획 0.0s
+  실측_161536_끝미측정 ot_벽T: σ칸 0.37 σ27 0.36 잃음 0 쓸기 4 계획 0.0s
+  실측_161536_끝미측정 beam: σ칸 0.00 σ27 0.00 잃음 0 쓸기 2 계획 6.9s
+  실측_161536_끝미측정 cem: σ칸 0.00 σ27 0.00 잃음 0 쓸기 2 계획 1.0s
+  실측_161536_끝미측정 local: σ칸 0.00 σ27 0.00 잃음 0 쓸기 2 계획 0.4s
+  가운데_더미 greedy_점T: σ칸 0.39 σ27 0.29 잃음 0 쓸기 3 계획 0.0s
+  가운데_더미 ot_점T: σ칸 0.55 σ27 0.35 잃음 0 쓸기 4 계획 0.0s
+  가운데_더미 ot_벽T: σ칸 0.57 σ27 0.91 잃음 0 쓸기 4 계획 0.0s
+  가운데_더미 beam: σ칸 0.00 σ27 0.00 잃음 0 쓸기 2 계획 7.2s
+  가운데_더미 cem: σ칸 0.00 σ27 0.00 잃음 0 쓸기 2 계획 1.2s
+  가운데_더미 local: σ칸 0.00 σ27 0.00 잃음 0 쓸기 2 계획 0.4s
+  먼쪽_더미 greedy_점T: σ칸 0.44 σ27 0.25 잃음 0 쓸기 3 계획 0.0s
+  먼쪽_더미 ot_점T: σ칸 0.46 σ27 0.89 잃음 0 쓸기 3 계획 0.0s
+  먼쪽_더미 ot_벽T: σ칸 0.46 σ27 0.89 잃음 0 쓸기 3 계획 0.0s
+  먼쪽_더미 beam: σ칸 0.00 σ27 0.00 잃음 0 쓸기 1 계획 6.8s
+  먼쪽_더미 cem: σ칸 0.00 σ27 0.00 잃음 0 쓸기 1 계획 0.9s
+  먼쪽_더미 local: σ칸 0.00 σ27 0.00 잃음 0 쓸기 1 계획 0.4s
+  가까운쪽_더미 greedy_점T: σ칸 0.18 σ27 0.16 잃음 0 쓸기 3 계획 0.0s
+  가까운쪽_더미 ot_점T: σ칸 0.18 σ27 0.16 잃음 0 쓸기 3 계획 0.0s
+  가까운쪽_더미 ot_벽T: σ칸 0.38 σ27 0.53 잃음 0 쓸기 3 계획 0.0s
+  가까운쪽_더미 beam: σ칸 0.00 σ27 0.00 잃음 0 쓸기 1 계획 6.4s
+  가까운쪽_더미 cem: σ칸 0.00 σ27 0.00 잃음 0 쓸기 1 계획 0.9s
+  가까운쪽_더미 local: σ칸 0.00 σ27 0.00 잃음 0 쓸기 1 계획 0.4s
+  더미2_골1 greedy_점T: σ칸 0.87 σ27 0.99 잃음 31 쓸기 4 계획 0.0s
+  더미2_골1 ot_점T: σ칸 0.39 σ27 0.26 잃음 0 쓸기 4 계획 0.0s
+  더미2_골1 ot_벽T: σ칸 0.48 σ27 0.89 잃음 0 쓸기 5 계획 0.0s
+  더미2_골1 beam: σ칸 0.82 σ27 0.82 잃음 90 쓸기 2 계획 7.5s
+  더미2_골1 cem: σ칸 0.00 σ27 0.00 잃음 0 쓸기 5 계획 1.1s
+  더미2_골1 local: σ칸 0.00 σ27 0.00 잃음 0 쓸기 3 계획 0.6s
+  비탈_먼쪽높음 greedy_점T: σ칸 0.64 σ27 0.89 잃음 0 쓸기 3 계획 0.0s
+  비탈_먼쪽높음 ot_점T: σ칸 0.53 σ27 0.19 잃음 1 쓸기 6 계획 0.0s
+  비탈_먼쪽높음 ot_벽T: σ칸 0.67 σ27 0.19 잃음 0 쓸기 4 계획 0.0s
+  비탈_먼쪽높음 beam: σ칸 0.00 σ27 0.00 잃음 0 쓸기 1 계획 4.2s
+  비탈_먼쪽높음 cem: σ칸 0.00 σ27 0.00 잃음 0 쓸기 2 계획 0.8s
+  비탈_먼쪽높음 local: σ칸 0.00 σ27 0.00 잃음 0 쓸기 1 계획 0.3s
+  벽앞_빈곳 greedy_점T: σ칸 0.74 σ27 0.65 잃음 0 쓸기 2 계획 0.0s
+  벽앞_빈곳 ot_점T: σ칸 0.74 σ27 0.65 잃음 0 쓸기 2 계획 0.0s
+  벽앞_빈곳 ot_벽T: σ칸 0.61 σ27 0.88 잃음 0 쓸기 4 계획 0.0s
+  벽앞_빈곳 beam: σ칸 0.00 σ27 0.00 잃음 0 쓸기 2 계획 6.6s
+  벽앞_빈곳 cem: σ칸 0.00 σ27 0.00 잃음 0 쓸기 2 계획 1.1s
+  벽앞_빈곳 local: σ칸 0.00 σ27 0.00 잃음 0 쓸기 2 계획 0.4s
+  한쪽에몰림 greedy_점T: σ칸 1.01 σ27 1.06 잃음 148 쓸기 3 계획 0.0s
+  한쪽에몰림 ot_점T: σ칸 1.10 σ27 1.14 잃음 139 쓸기 8 계획 0.0s
+  한쪽에몰림 ot_벽T: σ칸 0.55 σ27 0.87 잃음 12 쓸기 8 계획 0.0s
+  한쪽에몰림 beam: σ칸 0.00 σ27 0.00 잃음 0 쓸기 2 계획 7.3s
+  한쪽에몰림 cem: σ칸 0.00 σ27 0.00 잃음 0 쓸기 2 계획 1.2s
+  한쪽에몰림 local: σ칸 0.00 σ27 0.00 잃음 0 쓸기 2 계획 0.5s
+  무작위1 greedy_점T: σ칸 0.19 σ27 0.18 잃음 0 쓸기 5 계획 0.0s
+  무작위1 ot_점T: σ칸 0.27 σ27 0.16 잃음 0 쓸기 3 계획 0.0s
+  무작위1 ot_벽T: σ칸 0.38 σ27 0.66 잃음 0 쓸기 4 계획 0.0s
+  무작위1 beam: σ칸 0.00 σ27 0.00 잃음 0 쓸기 2 계획 7.4s
+  무작위1 cem: σ칸 0.00 σ27 0.00 잃음 0 쓸기 3 계획 1.0s
+  무작위1 local: σ칸 0.00 σ27 0.00 잃음 0 쓸기 2 계획 0.5s
+  무작위2 greedy_점T: σ칸 0.19 σ27 0.07 잃음 0 쓸기 4 계획 0.0s
+  무작위2 ot_점T: σ칸 0.12 σ27 0.04 잃음 0 쓸기 5 계획 0.0s
+  무작위2 ot_벽T: σ칸 0.23 σ27 0.00 잃음 0 쓸기 4 계획 0.0s
+  무작위2 beam: σ칸 0.19 σ27 0.00 잃음 0 쓸기 2 계획 8.1s
+  무작위2 cem: σ칸 0.19 σ27 0.00 잃음 0 쓸기 2 계획 1.1s
+  무작위2 local: σ칸 0.04 σ27 0.04 잃음 0 쓸기 4 계획 0.5s
+  무작위3 greedy_점T: σ칸 0.19 σ27 0.20 잃음 0 쓸기 6 계획 0.0s
+  무작위3 ot_점T: σ칸 0.19 σ27 0.17 잃음 0 쓸기 5 계획 0.0s
+  무작위3 ot_벽T: σ칸 0.32 σ27 0.19 잃음 0 쓸기 4 계획 0.0s
+  무작위3 beam: σ칸 0.03 σ27 0.00 잃음 4 쓸기 2 계획 7.4s
+  무작위3 cem: σ칸 0.00 σ27 0.00 잃음 0 쓸기 2 계획 1.2s
+  무작위3 local: σ칸 0.00 σ27 0.00 잃음 0 쓸기 2 계획 0.5s
+2026-12-13T20:21:42 end 102 s
+2026-12-13T20:23:16 robust start, ENS [(1.0, 1.0), (1.0, 0.5), (1.0, 0.2), (1.5, 1.0), (1.5, 0.5), (1.5, 0.2), (2.0, 1.0), (2.0, 0.5), (2.0, 0.2), (2.5, 1.0), (2.5, 0.5), (2.5, 0.2)]
+  실측_155043: local_강건 6.8s cem_강건 4.4s
+  실측_161536_끝미측정: local_강건 8.7s cem_강건 4.5s
+  가운데_더미: local_강건 5.5s cem_강건 4.1s
+  먼쪽_더미: local_강건 5.7s cem_강건 3.9s
+  가까운쪽_더미: local_강건 7.3s cem_강건 4.4s
+  더미2_골1: local_강건 6.0s cem_강건 4.1s
+  비탈_먼쪽높음: local_강건 6.6s cem_강건 3.7s
+  벽앞_빈곳: local_강건 4.1s cem_강건 3.0s
+  한쪽에몰림: local_강건 8.8s cem_강건 4.0s
+  무작위1: local_강건 5.3s cem_강건 3.7s
+  무작위2: local_강건 6.0s cem_강건 3.4s
+  무작위3: local_강건 5.0s cem_강건 3.9s
+2026-12-13T20:25:20 robust end 124 s
+2026-12-13T20:25:38 robust start, ENS [(1.0, 1.0), (1.0, 0.5), (1.0, 0.2), (1.5, 1.0), (1.5, 0.5), (1.5, 0.2), (2.0, 1.0), (2.0, 0.5), (2.0, 0.2), (2.5, 1.0), (2.5, 0.5), (2.5, 0.2)]
+  실측_155043: local_강건 6.9s cem_강건 4.5s
+  실측_161536_끝미측정: local_강건 9.0s cem_강건 4.7s
+  가운데_더미: local_강건 5.7s cem_강건 4.4s
+  먼쪽_더미: local_강건 5.8s cem_강건 4.0s
+  가까운쪽_더미: local_강건 7.5s cem_강건 4.3s
+  더미2_골1: local_강건 6.7s cem_강건 4.6s
+  비탈_먼쪽높음: local_강건 7.4s cem_강건 4.0s
+  벽앞_빈곳: local_강건 4.4s cem_강건 3.2s
+  한쪽에몰림: local_강건 9.1s cem_강건 4.1s
+  무작위1: local_강건 5.3s cem_강건 3.6s
+  무작위2: local_강건 5.8s cem_강건 3.3s
+  무작위3: local_강건 4.9s cem_강건 3.7s
+2026-12-13T20:27:46 robust end 128 s
+2026-12-13T20:33:24 motion start, model d 1.5 eta 0.5, methods ['local_강건', 'local']
+  local_강건 실측_155043: n 8 sd 2.69->0.45 lost 0.0
+  local_강건 실측_161536_끝미측정: n 7 sd 2.68->0.58 lost 0.0
+  local_강건 가운데_더미: n 5 sd 1.63->0.32 lost 0.0
+  local_강건 먼쪽_더미: n 4 sd 1.57->0.29 lost 0.0
+  local_강건 가까운쪽_더미: n 5 sd 1.57->0.29 lost 0.0
+  local_강건 더미2_골1: n 7 sd 2.05->0.44 lost 0.0
+  local_강건 비탈_먼쪽높음: n 6 sd 1.63->0.62 lost 0.0
+  local_강건 벽앞_빈곳: n 5 sd 0.98->0.87 lost 0.0
+  local_강건 한쪽에몰림: n 10 sd 2.50->0.72 lost 0.0
+  local_강건 무작위1: n 5 sd 1.14->0.47 lost 0.0
+  local_강건 무작위2: n 6 sd 1.23->0.53 lost 0.0
+  local_강건 무작위3: n 5 sd 1.03->0.54 lost 0.0
+  local_강건 gif frames 118
+  local 실측_155043: n 2 sd 2.69->0.82 lost 28.9
+  local 실측_161536_끝미측정: n 2 sd 2.68->0.93 lost 57.3
+  local 가운데_더미: n 2 sd 1.63->0.40 lost 5.6
+  local 먼쪽_더미: n 1 sd 1.57->0.37 lost 20.6
+  local 가까운쪽_더미: n 1 sd 1.57->0.37 lost 24.3
+  local 더미2_골1: n 3 sd 2.05->0.62 lost 0.0
+  local 비탈_먼쪽높음: n 1 sd 1.63->0.65 lost 0.0
+  local 벽앞_빈곳: n 2 sd 0.98->0.85 lost 0.0
+  local 한쪽에몰림: n 2 sd 2.50->0.77 lost 5.3
+  local 무작위1: n 2 sd 1.14->0.50 lost 0.0
+  local 무작위2: n 4 sd 1.23->0.58 lost 0.0
+  local 무작위3: n 2 sd 1.03->0.48 lost 0.0
+  local gif frames 52
+2026-12-13T20:35:10 motion end 107s
+2026-12-13T20:35:25 motion start, model d 1.5 eta 0.5, methods ['local_강건', 'local']
+  local_강건 실측_155043: n 8 sd 2.69->0.45 lost 0.0
+  local_강건 실측_161536_끝미측정: n 7 sd 2.68->0.58 lost 0.0
+  local_강건 가운데_더미: n 5 sd 1.63->0.32 lost 0.0
+  local_강건 먼쪽_더미: n 4 sd 1.57->0.29 lost 0.0
+  local_강건 가까운쪽_더미: n 5 sd 1.57->0.29 lost 0.0
+  local_강건 더미2_골1: n 7 sd 2.05->0.44 lost 0.0
+  local_강건 비탈_먼쪽높음: n 6 sd 1.63->0.62 lost 0.0
+  local_강건 벽앞_빈곳: n 5 sd 0.98->0.87 lost 0.0
+  local_강건 한쪽에몰림: n 10 sd 2.50->0.72 lost 0.0
+  local_강건 무작위1: n 5 sd 1.14->0.47 lost 0.0
+  local_강건 무작위2: n 6 sd 1.23->0.53 lost 0.0
+  local_강건 무작위3: n 5 sd 1.03->0.54 lost 0.0
+  local_강건 gif frames 118
+  local 실측_155043: n 2 sd 2.69->0.82 lost 28.9
+  local 실측_161536_끝미측정: n 2 sd 2.68->0.93 lost 57.3
+  local 가운데_더미: n 2 sd 1.63->0.40 lost 5.6
+  local 먼쪽_더미: n 1 sd 1.57->0.37 lost 20.6
+  local 가까운쪽_더미: n 1 sd 1.57->0.37 lost 24.3
+  local 더미2_골1: n 3 sd 2.05->0.62 lost 0.0
+  local 비탈_먼쪽높음: n 1 sd 1.63->0.65 lost 0.0
+  local 벽앞_빈곳: n 2 sd 0.98->0.85 lost 0.0
+  local 한쪽에몰림: n 2 sd 2.50->0.77 lost 5.3
+  local 무작위1: n 2 sd 1.14->0.50 lost 0.0
+  local 무작위2: n 4 sd 1.23->0.58 lost 0.0
+  local 무작위3: n 2 sd 1.03->0.48 lost 0.0
+  local gif frames 52
+2026-12-13T20:36:58 motion end 92s
+2026-12-13T20:49:25 robust100 start, TRAIN seed 101 / TEST seed 202, d U(0.5,3) eta U(0.1,1), n 100
+  실측_155043: local_강건100 156.7s cem_강건100 93.0s
+  실측_161536_끝미측정: local_강건100 177.8s cem_강건100 79.2s
+  가운데_더미: local_강건100 113.8s cem_강건100 100.6s
+  먼쪽_더미: local_강건100 121.4s cem_강건100 96.8s
+  가까운쪽_더미: local_강건100 139.5s cem_강건100 93.2s
+  더미2_골1: local_강건100 103.9s cem_강건100 89.4s
+  비탈_먼쪽높음: local_강건100 118.0s cem_강건100 84.4s
+  벽앞_빈곳: local_강건100 78.1s cem_강건100 47.9s
+  한쪽에몰림: local_강건100 111.5s cem_강건100 104.0s
+  무작위1: local_강건100 101.7s cem_강건100 93.6s
+  무작위2: local_강건100 112.1s cem_강건100 87.2s
+  무작위3: local_강건100 92.3s cem_강건100 75.3s
+2026-12-13T20:53:56 robust100 end 271s
+2026-12-13T20:57:37 scen100 start, maps 5x20, methods ['greedy_점T', 'ot_점T', 'ot_벽T', 'beam', 'cem', 'local', 'local_강건', 'cem_강건'], ENS [(1.0, 1.0), (1.0, 0.5), (1.0, 0.2), (1.5, 1.0), (1.5, 0.5), (1.5, 0.2), (2.0, 1.0), (2.0, 0.5), (2.0, 0.2), (2.5, 1.0), (2.5, 0.5), (2.5, 0.2)]
+  무작위_07: 강건 1등 local_강건 0.33, 계획 beam 16.7s cem 1.9s local 0.8s local_강건 10.1s cem_강건 9.8s
+  무작위_08: 강건 1등 cem_강건 0.36, 계획 beam 16.8s cem 2.4s local 0.9s local_강건 11.3s cem_강건 8.2s
+  무작위_03: 강건 1등 local_강건 0.33, 계획 beam 16.8s cem 2.8s local 1.1s local_강건 12.2s cem_강건 6.9s
+  무작위_01: 강건 1등 beam 0.35, 계획 beam 18.1s cem 2.0s local 0.8s local_강건 12.5s cem_강건 7.4s
+  무작위_06: 강건 1등 local_강건 0.37, 계획 beam 16.0s cem 2.6s local 0.9s local_강건 12.1s cem_강건 9.4s
+  무작위_04: 강건 1등 cem_강건 0.27, 계획 beam 17.4s cem 2.8s local 1.1s local_강건 11.4s cem_강건 9.4s
+  무작위_00: 강건 1등 local_강건 0.40, 계획 beam 12.7s cem 2.0s local 0.7s local_강건 14.8s cem_강건 13.1s
+  무작위_11: 강건 1등 cem_강건 0.33, 계획 beam 15.9s cem 2.8s local 1.1s local_강건 14.1s cem_강건 9.5s
+  무작위_02: 강건 1등 cem_강건 0.45, 계획 beam 16.0s cem 2.5s local 1.0s local_강건 15.6s cem_강건 10.0s
+  무작위_05: 강건 1등 cem_강건 0.35, 계획 beam 19.2s cem 2.4s local 1.0s local_강건 13.4s cem_강건 9.8s
+  무작위_09: 강건 1등 local_강건 0.33, 계획 beam 16.5s cem 2.6s local 1.2s local_강건 13.6s cem_강건 12.0s
+  무작위_13: 강건 1등 beam 0.23, 계획 beam 19.9s cem 3.6s local 1.5s local_강건 15.2s cem_강건 6.9s
+  무작위_10: 강건 1등 local_강건 0.59, 계획 beam 18.8s cem 4.0s local 1.8s local_강건 13.5s cem_강건 9.7s
+  무작위_12: 강건 1등 cem_강건 0.35, 계획 beam 23.5s cem 3.8s local 1.6s local_강건 16.5s cem_강건 9.5s
+  무작위_16: 강건 1등 local_강건 0.40, 계획 beam 15.5s cem 3.6s local 0.9s local_강건 11.5s cem_강건 7.5s
+  무작위_19: 강건 1등 cem_강건 0.41, 계획 beam 13.5s cem 3.5s local 1.2s local_강건 14.4s cem_강건 8.6s
+  무작위_18: 강건 1등 cem_강건 0.38, 계획 beam 20.0s cem 2.8s local 1.1s local_강건 13.2s cem_강건 9.6s
+  무작위_14: 강건 1등 local_강건 0.25, 계획 beam 22.9s cem 2.6s local 1.1s local_강건 12.5s cem_강건 9.9s
+  무작위_15: 강건 1등 cem_강건 0.50, 계획 beam 18.9s cem 3.2s local 1.3s local_강건 16.5s cem_강건 11.1s
+  더미_03: 강건 1등 local_강건 0.32, 계획 beam 18.0s cem 2.9s local 1.1s local_강건 15.5s cem_강건 9.3s
+  더미_01: 강건 1등 local_강건 0.25, 계획 beam 18.2s cem 1.9s local 0.8s local_강건 16.4s cem_강건 12.2s
+  더미_06: 강건 1등 cem_강건 0.23, 계획 beam 20.3s cem 3.4s local 1.2s local_강건 12.8s cem_강건 9.5s
+  더미_05: 강건 1등 cem_강건 0.36, 계획 beam 18.7s cem 2.8s local 1.1s local_강건 15.5s cem_강건 11.4s
+  더미_04: 강건 1등 local_강건 0.40, 계획 beam 22.3s cem 3.8s local 1.6s local_강건 16.4s cem_강건 11.3s
+  무작위_17: 강건 1등 local_강건 0.45, 계획 beam 26.5s cem 3.9s local 1.6s local_강건 20.1s cem_강건 11.7s
+  더미_02: 강건 1등 local_강건 0.27, 계획 beam 24.9s cem 4.6s local 1.7s local_강건 15.7s cem_강건 12.9s
+  더미_00: 강건 1등 local_강건 0.40, 계획 beam 26.8s cem 4.8s local 1.8s local_강건 23.0s cem_강건 11.6s
+  더미_07: 강건 1등 cem_강건 0.35, 계획 beam 20.6s cem 3.6s local 1.4s local_강건 20.0s cem_강건 11.7s
+  더미_11: 강건 1등 cem_강건 0.27, 계획 beam 22.2s cem 2.8s local 1.2s local_강건 14.6s cem_강건 11.2s
+  더미_10: 강건 1등 local_강건 0.24, 계획 beam 20.8s cem 3.2s local 1.2s local_강건 17.4s cem_강건 10.4s
+  더미_09: 강건 1등 cem_강건 0.30, 계획 beam 19.0s cem 3.2s local 1.4s local_강건 19.4s cem_강건 15.0s
+  더미_08: 강건 1등 local_강건 0.44, 계획 beam 25.1s cem 4.6s local 1.7s local_강건 21.7s cem_강건 12.3s
+  더미_12: 강건 1등 beam 0.28, 계획 beam 21.6s cem 3.4s local 1.3s local_강건 15.0s cem_강건 12.7s
+  더미_14: 강건 1등 local_강건 0.26, 계획 beam 18.6s cem 3.2s local 1.2s local_강건 17.5s cem_강건 13.1s
+  더미_13: 강건 1등 cem_강건 0.35, 계획 beam 20.5s cem 3.8s local 2.0s local_강건 19.4s cem_강건 13.3s
+  더미_16: 강건 1등 cem_강건 0.31, 계획 beam 19.6s cem 4.8s local 1.7s local_강건 19.5s cem_강건 10.8s
+  더미_19: 강건 1등 local_강건 0.25, 계획 beam 24.6s cem 2.3s local 1.5s local_강건 12.0s cem_강건 8.5s
+  더미_17: 강건 1등 cem_강건 0.37, 계획 beam 23.0s cem 2.8s local 1.0s local_강건 14.6s cem_강건 15.1s
+  더미_18: 강건 1등 local_강건 0.36, 계획 beam 23.4s cem 3.7s local 1.4s local_강건 16.2s cem_강건 12.3s
+  더미골_00: 강건 1등 local_강건 0.29, 계획 beam 21.3s cem 3.2s local 1.1s local_강건 14.8s cem_강건 14.0s
+  더미골_01: 강건 1등 local_강건 0.26, 계획 beam 22.3s cem 3.0s local 1.3s local_강건 15.8s cem_강건 11.8s
+  더미_15: 강건 1등 cem_강건 0.32, 계획 beam 20.1s cem 5.2s local 1.7s local_강건 34.1s cem_강건 12.4s
+  더미골_04: 강건 1등 beam 0.13, 계획 beam 25.2s cem 2.7s local 1.3s local_강건 8.4s cem_강건 7.9s
+  더미골_06: 강건 1등 beam 0.11, 계획 beam 21.6s cem 2.7s local 1.2s local_강건 9.6s cem_강건 8.2s
+  더미골_07: 강건 1등 cem_강건 0.37, 계획 beam 22.8s cem 2.2s local 0.9s local_강건 15.3s cem_강건 10.0s
+  더미골_05: 강건 1등 local_강건 0.18, 계획 beam 25.0s cem 3.7s local 1.7s local_강건 16.7s cem_강건 11.2s
+  더미골_03: 강건 1등 local_강건 0.32, 계획 beam 21.1s cem 3.4s local 1.1s local_강건 22.9s cem_강건 15.3s
+  더미골_02: 강건 1등 local_강건 0.33, 계획 beam 20.6s cem 4.0s local 1.1s local_강건 26.1s cem_강건 12.4s
+  더미골_09: 강건 1등 local_강건 0.40, 계획 beam 21.3s cem 3.4s local 1.4s local_강건 16.9s cem_강건 10.8s
+  더미골_11: 강건 1등 cem_강건 0.51, 계획 beam 19.3s cem 3.0s local 1.3s local_강건 18.9s cem_강건 9.8s
+  더미골_10: 강건 1등 cem_강건 0.44, 계획 beam 20.2s cem 2.8s local 1.8s local_강건 22.2s cem_강건 11.0s
+  더미골_08: 강건 1등 cem_강건 0.45, 계획 beam 23.2s cem 3.1s local 1.2s local_강건 21.6s cem_강건 11.7s
+  더미골_14: 강건 1등 local_강건 0.38, 계획 beam 21.1s cem 3.2s local 1.3s local_강건 12.7s cem_강건 9.0s
+  더미골_12: 강건 1등 cem_강건 0.36, 계획 beam 19.0s cem 2.3s local 1.0s local_강건 18.2s cem_강건 12.8s
+  더미골_13: 강건 1등 cem_강건 0.48, 계획 beam 20.3s cem 3.2s local 1.3s local_강건 14.6s cem_강건 10.4s
+  더미골_15: 강건 1등 local_강건 0.39, 계획 beam 28.7s cem 4.1s local 1.6s local_강건 14.6s cem_강건 9.1s
+  더미골_16: 강건 1등 local_강건 0.39, 계획 beam 16.6s cem 2.8s local 1.1s local_강건 20.8s cem_강건 10.4s
+  더미골_18: 강건 1등 local_강건 0.36, 계획 beam 17.5s cem 2.0s local 0.8s local_강건 16.2s cem_강건 8.0s
+  더미골_17: 강건 1등 local_강건 0.46, 계획 beam 24.2s cem 3.2s local 1.2s local_강건 18.4s cem_강건 11.2s
+  비탈계단_02: 강건 1등 local_강건 0.43, 계획 beam 19.6s cem 3.4s local 1.4s local_강건 16.9s cem_강건 12.3s
+  비탈계단_00: 강건 1등 cem_강건 0.40, 계획 beam 22.6s cem 4.3s local 1.6s local_강건 16.5s cem_강건 11.2s
+  비탈계단_04: 강건 1등 cem_강건 0.40, 계획 beam 19.4s cem 3.1s local 1.3s local_강건 14.5s cem_강건 11.7s
+  비탈계단_08: 강건 1등 cem_강건 0.36, 계획 beam 20.0s cem 3.1s local 1.3s local_강건 12.4s cem_강건 11.1s
+  비탈계단_01: 강건 1등 cem_강건 0.44, 계획 beam 18.0s cem 2.9s local 1.5s local_강건 23.9s cem_강건 12.4s
+  비탈계단_03: 강건 1등 local_강건 0.61, 계획 beam 19.3s cem 3.5s local 1.3s local_강건 17.4s cem_강건 13.1s
+  더미골_19: 강건 1등 local_강건 0.49, 계획 beam 28.5s cem 4.3s local 1.8s local_강건 21.2s cem_강건 7.0s
+  비탈계단_05: 강건 1등 local_강건 0.62, 계획 beam 23.1s cem 3.0s local 1.2s local_강건 15.0s cem_강건 10.9s
+  비탈계단_06: 강건 1등 local_강건 0.43, 계획 beam 20.0s cem 3.1s local 1.3s local_강건 18.8s cem_강건 11.1s
+  비탈계단_09: 강건 1등 local_강건 0.57, 계획 beam 22.3s cem 4.7s local 1.8s local_강건 16.7s cem_강건 11.1s
+  비탈계단_07: 강건 1등 cem_강건 0.63, 계획 beam 25.2s cem 4.5s local 1.7s local_강건 24.7s cem_강건 12.5s
+  비탈계단_10: 강건 1등 cem_강건 0.43, 계획 beam 17.9s cem 3.9s local 1.8s local_강건 14.3s cem_강건 8.1s
+  비탈계단_11: 강건 1등 cem_강건 0.55, 계획 beam 20.3s cem 3.5s local 1.4s local_강건 19.5s cem_강건 13.2s
+  비탈계단_12: 강건 1등 local_강건 0.44, 계획 beam 20.6s cem 2.6s local 1.1s local_강건 24.5s cem_강건 15.1s
+  비탈계단_16: 강건 1등 cem_강건 0.40, 계획 beam 18.7s cem 3.1s local 1.3s local_강건 15.7s cem_강건 10.5s
+  비탈계단_13: 강건 1등 local_강건 0.68, 계획 beam 18.3s cem 2.8s local 1.2s local_강건 17.5s cem_강건 12.6s
+  비탈계단_14: 강건 1등 local_강건 0.43, 계획 beam 20.2s cem 3.6s local 1.3s local_강건 17.8s cem_강건 10.1s
+  비탈계단_15: 강건 1등 local_강건 0.54, 계획 beam 16.6s cem 2.5s local 1.0s local_강건 19.4s cem_강건 13.7s
+  비탈계단_19: 강건 1등 local_강건 0.65, 계획 beam 20.3s cem 4.3s local 0.8s local_강건 16.5s cem_강건 10.3s
+  실측변형_00: 강건 1등 local_강건 0.44, 계획 beam 20.9s cem 3.6s local 1.5s local_강건 19.5s cem_강건 10.6s
+  비탈계단_17: 강건 1등 local_강건 0.33, 계획 beam 19.2s cem 3.1s local 1.3s local_강건 24.2s cem_강건 11.9s
+  실측변형_01: 강건 1등 cem_강건 0.51, 계획 beam 19.7s cem 3.5s local 1.3s local_강건 18.1s cem_강건 13.8s
+  비탈계단_18: 강건 1등 cem_강건 0.40, 계획 beam 21.1s cem 4.1s local 1.7s local_강건 20.5s cem_강건 15.6s
+  실측변형_02: 강건 1등 local_강건 0.53, 계획 beam 21.7s cem 3.3s local 1.3s local_강건 19.7s cem_강건 15.0s
+  실측변형_04: 강건 1등 cem_강건 0.54, 계획 beam 24.5s cem 3.9s local 0.9s local_강건 17.1s cem_강건 14.8s
+  실측변형_03: 강건 1등 cem_강건 0.59, 계획 beam 23.8s cem 3.1s local 1.1s local_강건 27.3s cem_강건 18.4s
+  실측변형_05: 강건 1등 local_강건 0.62, 계획 beam 20.0s cem 5.5s local 2.5s local_강건 31.0s cem_강건 16.8s
+  실측변형_10: 강건 1등 local_강건 0.45, 계획 beam 22.3s cem 4.3s local 1.7s local_강건 17.6s cem_강건 17.8s
+  실측변형_06: 강건 1등 local_강건 0.42, 계획 beam 27.1s cem 4.2s local 1.6s local_강건 22.3s cem_강건 14.8s
+  실측변형_08: 강건 1등 local_강건 0.40, 계획 beam 20.8s cem 4.3s local 1.8s local_강건 24.9s cem_강건 17.8s
+  실측변형_09: 강건 1등 local_강건 0.63, 계획 beam 24.4s cem 4.8s local 1.9s local_강건 23.1s cem_강건 15.0s
+  실측변형_07: 강건 1등 local_강건 0.55, 계획 beam 25.5s cem 4.8s local 1.0s local_강건 27.9s cem_강건 14.1s
+  실측변형_11: 강건 1등 local_강건 0.42, 계획 beam 24.7s cem 4.3s local 1.9s local_강건 28.0s cem_강건 12.4s
+  실측변형_12: 강건 1등 local_강건 0.42, 계획 beam 26.8s cem 5.1s local 1.7s local_강건 23.8s cem_강건 11.2s
+  실측변형_14: 강건 1등 local_강건 0.47, 계획 beam 26.8s cem 5.0s local 2.3s local_강건 21.1s cem_강건 10.8s
+  실측변형_13: 강건 1등 cem_강건 0.52, 계획 beam 23.6s cem 4.3s local 1.6s local_강건 27.3s cem_강건 11.5s
+  실측변형_16: 강건 1등 local_강건 0.41, 계획 beam 26.5s cem 4.9s local 1.5s local_강건 12.1s cem_강건 7.3s
+  실측변형_15: 강건 1등 local_강건 0.48, 계획 beam 29.0s cem 3.9s local 1.4s local_강건 24.2s cem_강건 10.5s
+  실측변형_17: 강건 1등 local_강건 0.55, 계획 beam 28.5s cem 4.9s local 1.3s local_강건 15.5s cem_강건 7.1s
+  실측변형_18: 강건 1등 local_강건 0.44, 계획 beam 26.9s cem 3.3s local 1.1s local_강건 11.0s cem_강건 6.5s
+  실측변형_19: 강건 1등 cem_강건 0.47, 계획 beam 17.1s cem 1.7s local 0.6s local_강건 11.1s cem_강건 4.8s
+2026-12-13T21:04:32 scen100 end 414s
+2026-12-13T21:09:05 trace_local start, maps ['실측_155043', '더미2_골1', '한쪽에몰림']
+  실측_155043: 채택 51, J 1.0219 -> 0.6804, plans_robust 와 같음 True
+  더미2_골1: 채택 56, J 0.8514 -> 0.6437, plans_robust 와 같음 True
+  한쪽에몰림: 채택 51, J 1.191 -> 0.8725, plans_robust 와 같음 True
+2026-12-13T21:09:29 trace_local end 23s

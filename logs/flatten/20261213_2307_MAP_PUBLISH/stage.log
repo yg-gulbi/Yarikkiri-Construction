@@ -1,0 +1,45 @@
+2026-12-13T23:08:46+09:00
+START stage MAP-PUB-01..04 documentation only, remote=origin
+git version 2.43.0
+feat/part1-flatten
+9b586a21bffcf46e398522fd40765fc44ea38f4f
+ M docs/parts/flatten/README.md
+ M docs/parts/flatten/code.md
+ M docs/parts/system/작업맵/AI_절대좌표.json
+ M docs/parts/system/작업맵/작업맵_평면도.svg
+ M ws_cobot1/src/paving_flatten/paving_flatten/robot.py
+ M ws_cobot1/src/paving_flatten/setup.py
+?? docs/parts/flatten/steps/10_롤러_측정.md
+?? docs/parts/system/작업맵/C1_docks.blend
+?? docs/parts/system/작업맵/C1_docks.dxf
+?? docs/parts/system/작업맵/C1_docks.pdf
+?? docs/parts/system/작업맵/C1_grip.png
+?? ws_cobot1/src/paving_flatten/paving_flatten/roller_map.py
+?? ws_cobot1/src/paving_flatten/paving_flatten/roller_profile.py
+?? ws_cobot1/src/paving_flatten/test/test_roller_map.py
++ export GIT_TERMINAL_PROMPT=0
++ GIT_TERMINAL_PROMPT=0
+++ git -C /tmp/c1-workmap-tool-docks-20261213-2307 rev-parse HEAD
++ test fa1ed6b8c32cf092d8de499a50eb4d07f1dab5ae = fa1ed6b8c32cf092d8de499a50eb4d07f1dab5ae
+++ git -C /tmp/c1-workmap-tool-docks-20261213-2307 branch --show-current
++ test docs/workmap-tool-docks = docs/workmap-tool-docks
++ grep '  docs/parts/system/작업맵/' logs/flatten/20261213_2307_MAP_PUBLISH/before.sha
++ sha256sum --check
+docs/parts/system/작업맵/AI_절대좌표.json: OK
+docs/parts/system/작업맵/C1_docks.blend: OK
+docs/parts/system/작업맵/C1_docks.dxf: OK
+docs/parts/system/작업맵/C1_docks.pdf: OK
+docs/parts/system/작업맵/C1_grip.png: OK
+docs/parts/system/작업맵/작업맵_평면도.svg: OK
++ cp -- docs/parts/system/작업맵/AI_절대좌표.json docs/parts/system/작업맵/작업맵_평면도.svg /tmp/c1-workmap-tool-docks-20261213-2307/docs/parts/system/작업맵/
++ git -C /tmp/c1-workmap-tool-docks-20261213-2307 add -- docs/parts/system/작업맵/AI_절대좌표.json docs/parts/system/작업맵/작업맵_평면도.svg
++ git -C /tmp/c1-workmap-tool-docks-20261213-2307 diff --cached --check
++ git -C /tmp/c1-workmap-tool-docks-20261213-2307 -c core.quotePath=false diff --cached --stat
+ docs/parts/system/작업맵/AI_절대좌표.json  | 178 +++++++++++++++++++++++++++++
+ docs/parts/system/작업맵/작업맵_평면도.svg |  64 ++++++++++-
+ 2 files changed, 241 insertions(+), 1 deletion(-)
++ git -C /tmp/c1-workmap-tool-docks-20261213-2307 -c core.quotePath=false status --short
+M  docs/parts/system/작업맵/AI_절대좌표.json
+M  docs/parts/system/작업맵/작업맵_평면도.svg
+END stage exit=0
+2026-12-13T23:08:47+09:00

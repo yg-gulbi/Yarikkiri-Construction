@@ -1,0 +1,24 @@
+start 2026-12-14 15:59:13 map=docs/parts/system/작업맵/AI_절대좌표.json
+right(-Y): inner x 362.083~666.875 (len 304.8), y -158.958~-78.750 (w 80.2), y_mid -118.854
+  far wall W10 y -158.958~-94.792 -> opening y -94.792~-78.750
+left(+Y): inner x 362.083~666.875 (len 304.8), y 113.750~193.958 (w 80.2), y_mid 153.854
+  far wall W06 y 129.792~193.958 -> opening y 113.750~129.792
+  right(-Y)  near inner face        x  362.083  y  -118.854
+  right(-Y)  far inner face         x  666.875  y  -118.854
+  right(-Y)  far wall-only center   x  666.875  y  -126.875
+  left(+Y)   near inner face        x  362.083  y   153.854
+  left(+Y)   far inner face         x  666.875  y   153.854
+  left(+Y)   far wall-only center   x  666.875  y   161.875
+end 2026-12-14 15:59:13
+start 2026-12-14 15:59:24 map=../../../docs/parts/system/작업맵/AI_절대좌표.json
+right(-Y): inner x 362.083~666.875 (len 304.8), y -158.958~-78.750 (w 80.2), y_mid -118.854
+  far wall W10 y -158.958~-94.792 -> opening y -94.792~-78.750
+left(+Y): inner x 362.083~666.875 (len 304.8), y 113.750~193.958 (w 80.2), y_mid 153.854
+  far wall W06 y 129.792~193.958 -> opening y 113.750~129.792
+  right(-Y)  near inner face        x  362.083  y  -118.854
+  right(-Y)  far inner face         x  666.875  y  -118.854
+  right(-Y)  far wall-only center   x  666.875  y  -126.875
+  left(+Y)   near inner face        x  362.083  y   153.854
+  left(+Y)   far inner face         x  666.875  y   153.854
+  left(+Y)   far wall-only center   x  666.875  y   161.875
+end 2026-12-14 15:59:24

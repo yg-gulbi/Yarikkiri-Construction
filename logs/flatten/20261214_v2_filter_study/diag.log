@@ -1,0 +1,72 @@
+== 20261213_144859 점8: air n 122 mean 2.051 median 2.027 sd 0.151 band 0.51
+  z 11.37 dt 0.02 raw-mean +0.66 filt-med +0.69
+  z 11.36 dt 0.02 raw-mean +0.74 filt-med +0.77
+  z 11.36 dt 0.02 raw-mean +0.77 filt-med +0.80
+  z 11.35 dt 0.02 raw-mean +0.77 filt-med +0.79
+  z 11.34 dt 0.03 raw-mean +0.59 filt-med +0.61
+  z 11.32 dt 0.04 raw-mean +0.69 filt-med +0.72
+  z 11.31 dt 0.03 raw-mean +0.86 filt-med +0.89
+  z 11.30 dt 0.02 raw-mean +0.82 filt-med +0.84
+  z 11.29 dt 0.03 raw-mean +0.75 filt-med +0.77
+  z 11.26 dt 0.02 raw-mean +1.02 filt-med +1.04
+  z 11.25 dt 0.02 raw-mean +1.17 filt-med +1.19
+  z 11.22 dt 0.03 raw-mean +1.05 filt-med +1.07
+== 20261213_113721 점5: air n 95 mean 1.900 median 1.905 sd 0.045 band 0.30
+  z 9.42 dt 0.01 raw-mean +0.98 filt-med +0.98
+  z 7.20 dt 2.23 raw-mean +1.45 filt-med None
+  z 7.17 dt 0.02 raw-mean +2.08 filt-med None
+  z 7.16 dt 0.02 raw-mean +2.24 filt-med +2.23
+  z 7.13 dt 0.02 raw-mean +1.82 filt-med +1.82
+  z 7.12 dt 0.02 raw-mean +1.51 filt-med +1.82
+  z 7.12 dt 0.02 raw-mean +1.45 filt-med +1.82
+  z 7.11 dt 0.02 raw-mean +1.52 filt-med +1.52
+  z 7.11 dt 0.01 raw-mean +1.55 filt-med +1.55
+  z 7.11 dt 0.02 raw-mean +1.62 filt-med +1.61
+  z 7.11 dt 0.02 raw-mean +1.66 filt-med +1.66
+  z 7.11 dt 0.01 raw-mean +1.64 filt-med +1.63
+== 20261213_135018 점4: air n 143 mean -0.945 median -0.941 sd 0.071 band 0.30
+  z 9.38 dt 0.04 raw-mean +1.07 filt-med +0.75
+  z 9.36 dt 0.03 raw-mean +0.89 filt-med +0.89
+  z 9.34 dt 0.02 raw-mean +0.51 filt-med +0.51
+  z 9.31 dt 0.03 raw-mean +0.57 filt-med +0.56
+  z 9.30 dt 0.02 raw-mean +0.82 filt-med +0.82
+  z 9.28 dt 0.03 raw-mean +0.82 filt-med +0.82
+  z 9.27 dt 0.02 raw-mean +0.80 filt-med +0.80
+  z 9.26 dt 0.02 raw-mean +0.86 filt-med +0.85
+  z 9.25 dt 0.03 raw-mean +0.85 filt-med +0.84
+  z 9.24 dt 0.03 raw-mean +1.00 filt-med +1.00
+  z 9.23 dt 0.03 raw-mean +1.11 filt-med +1.10
+  z 9.22 dt 0.02 raw-mean +1.00 filt-med +1.00
+== 20261213_155043 점24: air n 193 mean 1.397 median 1.423 sd 0.113 band 0.30
+  z 12.01 dt 0.02 raw-mean +0.86 filt-med +0.83
+  z 11.99 dt 0.03 raw-mean +0.91 filt-med +0.88
+  z 11.98 dt 0.02 raw-mean +0.74 filt-med +0.72
+  z 11.97 dt 0.03 raw-mean +0.67 filt-med +0.64
+  z 11.96 dt 0.02 raw-mean +0.82 filt-med +0.79
+  z 11.96 dt 0.02 raw-mean +0.96 filt-med +0.93
+  z 11.96 dt 0.02 raw-mean +0.96 filt-med +0.94
+  z 11.95 dt 0.02 raw-mean +0.95 filt-med +0.93
+  z 11.95 dt 0.02 raw-mean +0.95 filt-med +0.92
+  z 11.95 dt 0.02 raw-mean +1.03 filt-med +1.01
+  z 11.94 dt 0.02 raw-mean +1.07 filt-med +1.04
+  z 11.94 dt 0.02 raw-mean +1.00 filt-med +0.98
+== 20261213_161536 점16: air n 98 mean 1.581 median 1.608 sd 0.121 band 0.30
+  z 11.08 dt 0.02 raw-mean +0.90 filt-med +0.87
+  z 11.04 dt 0.02 raw-mean +0.98 filt-med +0.96
+  z 11.00 dt 0.03 raw-mean +0.92 filt-med +0.89
+  z 10.97 dt 0.02 raw-mean +0.84 filt-med +0.81
+  z 10.94 dt 0.02 raw-mean +0.98 filt-med +0.95
+  z 10.92 dt 0.02 raw-mean +1.06 filt-med +1.04
+  z 10.89 dt 0.02 raw-mean +0.94 filt-med +0.91
+  z 10.87 dt 0.02 raw-mean +0.78 filt-med +0.76
+  z 10.84 dt 0.03 raw-mean +0.94 filt-med +0.92
+  z 10.82 dt 0.03 raw-mean +1.01 filt-med +0.98
+  z 10.80 dt 0.02 raw-mean +1.08 filt-med +1.06
+  z 10.78 dt 0.01 raw-mean +1.01 filt-med +0.98
+== 변형(평균 기준) 차이 점 확인
+20261213_113721 2 stop_n cur 304 new 311 extra 0 n 322 z_end 9.2 gaps near stop []
+20261213_114643 5 floor cur 499 new 513 extra 0 n 570 z_end 7.09 gaps near stop [(8.28, 0.13)]
+20261213_115339 3 stop_n cur 390 new 398 extra 0 n 454 z_end 8.3 gaps near stop []
+20261213_123451 10 floor cur None new 416 extra 4 n 417 z_end 7.13 gaps near stop [(7.81, 1.01), (7.13, 1.11)]
+20261213_125802 10 floor cur None new 472 extra 4 n 473 z_end 7.11 gaps near stop [(7.11, 2.57)]
+20261213_143720 1 force 10.4 cur None new 646 extra 4 n 647 z_end 11.48 gaps near stop [(11.48, 2.92)]

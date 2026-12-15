@@ -1,0 +1,2 @@
+2026-12-13T20:05:18 start python 3.12.3, PARAMS flat_* = {'flat_far_x': 658.0, 'flat_mid_x': 507.0, 'flat_segments': 3, 'flat_end_x': 360.0, 'flat_surf_dir': '', 'flat_fixed_z': [], 'flat_plan': True, 'flat_plan_max': 6, 'flat_plan_dz': 2.0, 'flat_finish_dz': 2.0, 'flat_drag_mm': 2.0, 'flat_finish_n': 2, 'flat_planner': 'ot', 'flat_wall_top_z': 31.2, 'flat_wall_margin': 3.0, 'flat_repose_tan': 0.7, 'flat_max_load': 0.0, 'flat_finish_up': 1.0, 'flat_end_margin': 20.0, 'flat_rel': [0.0, 0.0, 0.0], 'flat_offset': 0.0}
+2026-12-13T20:05:20 end 384 조건, 2.1 s

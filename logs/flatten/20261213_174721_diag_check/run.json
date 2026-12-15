@@ -1,0 +1,43 @@
+{
+  "run_id": "20261213_174721_diag_check",
+  "test_id": "EXP-F06-DIAG",
+  "start": "2026-12-13T17:47:21.051+09:00",
+  "end": "2026-12-13T17:47:29.993+09:00",
+  "command": "/home/yg-gulbi/ws_cobot_pjt/C_1_project/ws_cobot_pjt/ws_cobot1/install/paving_flatten/lib/paving_flatten/diag_check --ros-args -p tests:=[comm, noise] -p comm_s:=5.0 -p noise_s:=2.0",
+  "git": {
+    "branch": "feat/part1-flatten",
+    "commit": "99ed2aca6ad063d606767420418b0064c4ed748f",
+    "status_short": "M ws_cobot1/src/paving_flatten/setup.py\n?? ws_cobot1/src/paving_flatten/paving_flatten/diag_check.py\n?? ws_cobot1/src/paving_flatten/test/test_diag_check.py\n?? ws_cobot1/src/paving_flatten/tools/"
+  },
+  "config": {
+    "tests": [
+      "comm",
+      "noise"
+    ],
+    "comm_s": 5.0,
+    "noise_s": 2.0,
+    "air_z_min": 20.0,
+    "pass_z": [
+      30.0,
+      21.2
+    ],
+    "x_hi": 600.0,
+    "x_lo": 540.0,
+    "v_pass": 5.0,
+    "v_down": 1.0,
+    "down_xs": [
+      570.0,
+      565.0,
+      560.0
+    ],
+    "down_z": [
+      30.0,
+      20.0
+    ],
+    "force_max_n": 20.0,
+    "host": "yg-gulbi",
+    "ros_domain": "10",
+    "discovery": ";172.24.0.136:11811"
+  },
+  "result": "ok"
+}

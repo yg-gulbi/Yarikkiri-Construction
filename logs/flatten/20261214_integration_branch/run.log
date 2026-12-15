@@ -1,0 +1,8 @@
+start 2026-12-14T09:37:38+09:00 integration branch build+pytest (worktree from origin/main)
+...........................                                              [100%]
+27 passed in 1.10s
+imports ok
+paving_flatten drag_probe
+paving_flatten scraper_pick
+paving_flatten surface_probe
+end 2026-12-14T09:37:40+09:00

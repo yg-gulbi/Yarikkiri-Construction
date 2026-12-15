@@ -1,0 +1,11 @@
+2026-12-13T18:00:42.188698 155043 측정 (T 11.27), 비탈 더미 모델 (높이 4, 비탈 0.4/mm)
+{'flat_finish_n': 2, 'flat_finish_up': 0} margin 15 sd 0.65 mean 11.09 lost 0 | 650:-3.1 540:-1.6
+{'flat_finish_n': 2, 'flat_finish_up': 0} margin 20 sd 0.65 mean 11.09 lost 0 | 650:-3.1 540:-1.6
+{'flat_finish_n': 4, 'flat_finish_up': 0} margin 15 sd 0.65 mean 11.09 lost 0 | 650:-3.1 540:-1.6
+{'flat_finish_n': 4, 'flat_finish_up': 0} margin 20 sd 0.65 mean 11.09 lost 0 | 650:-3.1 540:-1.6
+{'flat_finish_n': 4, 'flat_finish_up': 0.5} margin 15 sd 0.65 mean 11.09 lost 0 | 650:-3.1 540:-1.6
+{'flat_finish_n': 4, 'flat_finish_up': 0.5} margin 20 sd 0.65 mean 11.09 lost 0 | 650:-3.1 540:-1.6
+{'flat_finish_n': 4, 'flat_finish_up': 1.0} margin 15 sd 0.65 mean 11.09 lost 0 | 650:-3.1 540:-1.6
+{'flat_finish_n': 4, 'flat_finish_up': 1.0} margin 20 sd 0.65 mean 11.09 lost 0 | 650:-3.1 540:-1.6
+{'flat_finish_n': 4, 'flat_finish_up': 2.0} margin 15 sd 0.65 mean 11.09 lost 0 | 650:-3.1 540:-1.6
+{'flat_finish_n': 4, 'flat_finish_up': 2.0} margin 20 sd 0.65 mean 11.09 lost 0 | 650:-3.1 540:-1.6

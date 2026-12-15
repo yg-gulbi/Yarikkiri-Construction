@@ -1,0 +1,7 @@
+start 2026-12-13T23:16:12+09:00 map_check unit tests
+src/paving_flatten/test/test_map_check.py::test_map_points_from_main_map PASSED [ 25%]
+src/paving_flatten/test/test_map_check.py::test_parse_answer PASSED      [ 50%]
+src/paving_flatten/test/test_map_check.py::test_fit_rigid_recovers_shift_and_rotation PASSED [ 75%]
+src/paving_flatten/test/test_map_check.py::test_fit_rigid_wall_faces_use_one_component PASSED [100%]
+============================== 4 passed in 0.02s ===============================
+end 2026-12-13T23:16:13+09:00

@@ -1,0 +1,11 @@
+start 2026-12-13T23:06:40+09:00
+src/paving_flatten/test/test_roller_map.py::test_roll_ok_profile_and_release PASSED [ 12%]
+src/paving_flatten/test/test_roller_map.py::test_wrong_sign_lifts_and_stops PASSED [ 25%]
+src/paving_flatten/test/test_roller_map.py::test_force_limit_stops_and_releases PASSED [ 37%]
+src/paving_flatten/test/test_roller_map.py::test_ctrl_c_releases PASSED  [ 50%]
+src/paving_flatten/test/test_roller_map.py::test_x_range_refused_before_moving PASSED [ 62%]
+src/paving_flatten/test/test_roller_map.py::test_air_mode_toggles_compliance_only PASSED [ 75%]
+src/paving_flatten/test/test_roller_map.py::test_roll_timeout_when_motion_never_ends PASSED [ 87%]
+src/paving_flatten/test/test_roller_map.py::test_guard_and_bins PASSED   [100%]
+============================== 8 passed in 33.32s ==============================
+end 2026-12-13T23:07:14+09:00

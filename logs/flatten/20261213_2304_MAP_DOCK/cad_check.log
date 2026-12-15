@@ -1,0 +1,52 @@
+2026-12-13T23:05:56+09:00
+START cad_check MAP-DOCK-01..03 offline mm, no device access
+feat/part1-flatten
+9b586a21bffcf46e398522fd40765fc44ea38f4f
+ M docs/parts/flatten/README.md
+ M docs/parts/system/작업맵/AI_절대좌표.json
+ M docs/parts/system/작업맵/작업맵_평면도.svg
+ M ws_cobot1/src/paving_flatten/paving_flatten/robot.py
+ M ws_cobot1/src/paving_flatten/setup.py
+?? docs/parts/system/작업맵/C1_docks.blend
+?? docs/parts/system/작업맵/C1_docks.dxf
+?? docs/parts/system/작업맵/C1_docks.pdf
+?? docs/parts/system/작업맵/C1_grip.png
+?? ws_cobot1/src/paving_flatten/paving_flatten/roller_map.py
+?? ws_cobot1/src/paving_flatten/paving_flatten/roller_profile.py
+?? ws_cobot1/src/paving_flatten/test/test_roller_map.py
+Python 3.12.3
++ echo 'Two independently edited working files differed during the previous check. This map update only writes under docs and local CAD. Preserve both files without staging or restoring them.'
+Two independently edited working files differed during the previous check. This map update only writes under docs and local CAD. Preserve both files without staging or restoring them.
++ stat -c '%y %n' ws_cobot1/src/paving_flatten/paving_flatten/roller_map.py ws_cobot1/src/paving_flatten/test/test_roller_map.py
+2026-12-13 23:05:21.693580254 +0900 ws_cobot1/src/paving_flatten/paving_flatten/roller_map.py
+2026-12-13 23:05:48.441133469 +0900 ws_cobot1/src/paving_flatten/test/test_roller_map.py
++ sha256sum ws_cobot1/src/paving_flatten/paving_flatten/robot.py ws_cobot1/src/paving_flatten/paving_flatten/roller_map.py ws_cobot1/src/paving_flatten/paving_flatten/roller_profile.py ws_cobot1/src/paving_flatten/setup.py ws_cobot1/src/paving_flatten/test/test_roller_map.py
++ diff logs/flatten/20261213_2304_MAP_DOCK/pre.sha256 logs/flatten/20261213_2304_MAP_DOCK/post.sha256
+2c2
+< 7651b5fc456345e73afda458e7811439145c6e8ac082629dfe3ed179c81c5cbb  ws_cobot1/src/paving_flatten/paving_flatten/roller_map.py
+---
+> 6ac02eca1fdf14faff457f9892f7cf8b2621c5bfe40cc74a2648f1e1457ab1ae  ws_cobot1/src/paving_flatten/paving_flatten/roller_map.py
+5c5
+< f74ca477c7b6304a708ef3aa0e4fc8950b4e2ccb6f350b8a5f80dcb6cfdb1624  ws_cobot1/src/paving_flatten/test/test_roller_map.py
+---
+> e1a7cafb5d84a02caee4748ba76dfc84d09283c885939ee10eba12a1f5accde1  ws_cobot1/src/paving_flatten/test/test_roller_map.py
++ test 1 -eq 1
++ python3 -B -u -
+Run the geometry and input checks only to avoid overwriting the prior CAD renderings
+BASE X forward, Y left. Nominal mm. CAD footprints only. No physical calibration.
+stand.stl center (405, -203.0) bounds (368.0, -231.0, 442.0, -175.0) board intersection area 0.0 straight contact length 62.0
+rg2_scraper_stand_v1.stl center (505, -222.0) bounds (477.0, -269.0, 533.0, -175.0) board intersection area 0.0 straight contact length 40.0
+Edge-to-edge X gap 35.0 table strip required 94.0
+New scraper layout vs previously logged blade TCP ΔXY [0.04 4.99]
+Docked tool global min/max [ 373.         -221.79999924    8.        ] [ 437.         -184.20000076  117.        ]
+Docked tool global min/max [ 490.  -259.5    7.5] [ 520.  -184.5   76.5]
+RG2 max abs X 39.252687245607376 with both tool axes parallel to BASE Y and vertical grip
+Vertical pick, X gap to other occupied dock incl foot >= 32.747312754392624
+Vertical pick, X gap to other occupied dock incl foot >= 23.747312754392624
+32 opening, upright fingers at 405 half span 39.949984926730394 projected overlap past board edge 11.949984926730394 min vertical clearance vs assumed wall top 31.2 51.8
+32 opening, upright fingers at 505 half span 39.949984926730394 projected overlap past board edge 0 min vertical clearance vs assumed wall top 31.2 11.3
+Scraper at Y -121.5 to parked roller body lateral gap 25.19999999999999
+Near end-wall X gap using full radius at X405 10.916667000000018
+Layout PASS. Upright only. Table edge, actual mount, TCP, arm, cable and motion untested.
+END cad_check exit=0
+2026-12-13T23:05:57+09:00

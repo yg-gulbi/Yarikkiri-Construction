@@ -1,0 +1,3 @@
+2026-12-14T18:53:28.113+09:00 INFO run start 20261214_185328_scr_test
+2026-12-14T18:53:28.113+09:00 INFO 로그 폴더: /home/yg-gulbi/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten/20261214_185328_scr_test
+2026-12-14T18:53:28.230+09:00 INFO 로봇 컨트롤러 서비스 기다리는 중 (안 뜨면 bringup·dson·도메인 확인)

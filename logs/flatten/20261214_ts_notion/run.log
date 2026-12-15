@@ -1,0 +1,29 @@
+10:44:26 start
+10:44:26 saved ts1_1_height_map_method.png
+10:44:26 saved ts1_2_incident_143720.png
+10:44:26 saved ts1_3_cause_wifi_latency.png
+10:44:27 saved ts1_4_gap_heatmap.png
+10:44:27 saved ts2_1_step_air.png
+10:44:28 saved ts2_2_step_q3.png
+10:44:28 saved ts2_3_points_excluded.png
+10:44:28 end ok
+--- rerun: gap window i-15 (detector fires a few samples after the step)
+10:44:38 start
+10:44:38 saved ts1_1_height_map_method.png
+10:44:39 saved ts1_2_incident_143720.png
+10:44:39 saved ts1_3_cause_wifi_latency.png
+10:44:39 saved ts1_4_gap_heatmap.png
+10:44:39 saved ts2_1_step_air.png
+10:44:40 saved ts2_2_step_q3.png
+10:44:40 saved ts2_3_points_excluded.png
+10:44:40 end ok
+--- rerun: layout fixes (labels)
+10:45:08 start
+10:45:08 saved ts1_1_height_map_method.png
+10:45:08 saved ts1_2_incident_143720.png
+10:45:08 saved ts1_3_cause_wifi_latency.png
+10:45:09 saved ts1_4_gap_heatmap.png
+10:45:09 saved ts2_1_step_air.png
+10:45:10 saved ts2_2_step_q3.png
+10:45:10 saved ts2_3_points_excluded.png
+10:45:10 end ok

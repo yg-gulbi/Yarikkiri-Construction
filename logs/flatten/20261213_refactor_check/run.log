@@ -1,0 +1,12 @@
+2026-12-13T21:31:03+09:00 baseline_old start
+2026-12-13T21:31:26+09:00 baseline_old end
+2026-12-13T21:34:06+09:00 compare_new start
+2026-12-13T21:34:30+09:00 compare_new end rc=0
+2026-12-13T21:40:47 flow_compare start, cases 13
+2026-12-13T21:40:47 flow_compare end, diff 0
+2026-12-13T21:41:01 flow_compare start, cases 13
+2026-12-13T21:41:01 flow_compare end, diff 0
+2026-12-13T21:41:12+09:00 compare_new (step split) start
+2026-12-13T21:41:39+09:00 compare_new end
+2026-12-13T21:52:49 flow_compare start, cases 13
+2026-12-13T21:52:49 flow_compare end, diff 0

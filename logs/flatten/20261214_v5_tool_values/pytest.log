@@ -1,0 +1,35 @@
+start 2026-12-14 18:31:15
+
+test/test_map_check.py:15: AssertionError
+=========================== short test summary info ============================
+FAILED test/test_map_check.py::test_map_points_from_main_map - assert (517.0,...
+1 failed, 49 passed in 32.75s
+test/test_core.py:127:    w = core.joint_wrench(q, tau, 453.5)
+end 2026-12-14 18:31:49
+start 2026-12-14 18:31:56
+..................................................                       [100%]
+50 passed in 32.75s
+
+Summary: 1 package finished [1.21s]
+end 2026-12-14 18:32:31
+start 2026-12-14 18:36:59
+50 passed in 32.58s
+end 2026-12-14 18:37:32
+start 2026-12-14 18:40:15 register wiring
+.......................................................                  [100%]
+55 passed in 32.88s
+paving_flatten/scraper_pick.py:1:1: D205 1 blank line required between summary line and description
+paving_flatten/scraper_pick.py:1:1: D400 First line should end with a period
+paving_flatten/scraper_pick.py:47:1: I100 Import statements are in the wrong order. 'import DR_init' should be before 'from rclpy.signals import SignalHandlerOptions' and in a different group.
+paving_flatten/scraper_pick.py:47:1: I201 Missing newline between import groups. 'import DR_init' is identified as Third Party and 'from rclpy.signals import SignalHandlerOptions' is identified as Third Party.
+paving_flatten/scraper_pick.py:53:27: Q000 Double quotes found but single quotes preferred
+Summary: 1 package finished [1.29s]
+end 2026-12-14 18:40:51
+start 2026-12-14 18:46:01 restore/pos fix
+55 passed in 32.74s
+Summary: 1 package finished [1.11s]
+end 2026-12-14 18:46:35
+start 2026-12-14 19:02:37 roller params
+56 passed in 32.90s
+Summary: 1 package finished [1.09s]
+end 2026-12-14 19:03:12

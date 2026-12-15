@@ -1,0 +1,31 @@
+{
+  "comm": {
+    "rt": {
+      "n": 26,
+      "median_ms": 11.8,
+      "p99_ms": 338.5,
+      "max_ms": 338.5,
+      "over_0.1s": 1,
+      "over_0.5s": 0,
+      "over_1s": 0,
+      "no_response": 1
+    },
+    "cm": {
+      "n": 27,
+      "median_ms": 13.7,
+      "p99_ms": 31.0,
+      "max_ms": 31.0,
+      "over_0.1s": 0,
+      "over_0.5s": 0,
+      "over_1s": 0,
+      "no_response": 0
+    }
+  },
+  "noise": {
+    "n": 86,
+    "a_fx_sd_n": 0.071,
+    "a_fz_sd_n": 0.044,
+    "b_fx_sd_n": 0.069,
+    "b_fz_sd_n": 0.044
+  }
+}

@@ -1,0 +1,272 @@
+{
+ "time": "2026-12-13T21:50:56",
+ "run": {
+  "scr": "/home/yg-gulbi/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten/20261213_125723_scr_flatten",
+  "before": "/home/yg-gulbi/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten/20261213_125802_s04_surf",
+  "drag": "/home/yg-gulbi/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten/20261213_130630_s04_drag",
+  "after": "/home/yg-gulbi/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten/20261213_131049_s04_surf"
+ },
+ "T": 11.384,
+ "planner": "robust",
+ "T_kind": "Tw 벽~벽 평균",
+ "knob": "flat_drag_mm",
+ "current": 2.0,
+ "config": {
+  "flat_planner": "robust",
+  "flat_plan_dz": 2.0,
+  "flat_finish_dz": 2.0,
+  "flat_finish_up": 1.0,
+  "flat_drag_mm": 2.0,
+  "flat_end_margin": 20.0
+ },
+ "strokes": [
+  {
+   "k": 1,
+   "x0": 641.7,
+   "x1": 558.7,
+   "z": 13.443,
+   "label": "pass1_seg1_z13.49"
+  },
+  {
+   "k": 2,
+   "x0": 553.8,
+   "x1": 459.2,
+   "z": 13.433,
+   "label": "pass1_seg2_z13.49"
+  },
+  {
+   "k": 3,
+   "x0": 459.2,
+   "x1": 359.9,
+   "z": 13.424,
+   "label": "pass1_seg3_z13.49"
+  },
+  {
+   "k": 4,
+   "x0": 658.0,
+   "x1": 576.1,
+   "z": 11.94,
+   "label": "pass2_seg1_z11.99"
+  },
+  {
+   "k": 5,
+   "x0": 558.6,
+   "x1": 459.2,
+   "z": 11.935,
+   "label": "pass2_seg2_z11.99"
+  },
+  {
+   "k": 6,
+   "x0": 459.2,
+   "x1": 370.0,
+   "z": 11.929,
+   "label": "pass2_seg3_z11.99"
+  },
+  {
+   "k": 7,
+   "x0": 507.0,
+   "x1": 360.0,
+   "z": 11.425,
+   "label": "pass3_out_near_z11.49"
+  },
+  {
+   "k": 8,
+   "x0": 507.0,
+   "x1": 658.1,
+   "z": 11.425,
+   "label": "pass3_out_far_z11.49"
+  }
+ ],
+ "direct": {
+  "delta": -0.505,
+  "iqr": [
+   -5.7475000000000005,
+   1.475
+  ],
+  "n": 4,
+  "rows": [
+   {
+    "x": 370.0,
+    "before": 8.2,
+    "after": 17.31,
+    "blade_min": 11.425,
+    "delta": -5.88,
+    "use": false,
+    "why": "쓰기 전 남는 곳 아님"
+   },
+   {
+    "x": 390.0,
+    "before": 14.45,
+    "after": 18.65,
+    "blade_min": 11.425,
+    "delta": -7.22,
+    "use": true,
+    "why": "사용"
+   },
+   {
+    "x": 410.0,
+    "before": 9.3,
+    "after": 14.0,
+    "blade_min": 11.425,
+    "delta": -2.57,
+    "use": false,
+    "why": "쓰기 전 남는 곳 아님"
+   },
+   {
+    "x": 430.0,
+    "before": 7.29,
+    "after": 10.15,
+    "blade_min": 11.425,
+    "delta": 1.27,
+    "use": false,
+    "why": "쓰기 전 남는 곳 아님"
+   },
+   {
+    "x": 450.0,
+    "before": 7.2,
+    "after": 9.83,
+    "blade_min": 11.425,
+    "delta": 1.6,
+    "use": false,
+    "why": "쓰기 전 남는 곳 아님"
+   },
+   {
+    "x": 490.0,
+    "before": 9.72,
+    "after": 9.87,
+    "blade_min": 11.425,
+    "delta": 1.55,
+    "use": false,
+    "why": "쓰기 전 남는 곳 아님"
+   },
+   {
+    "x": 510.0,
+    "before": 13.33,
+    "after": 9.56,
+    "blade_min": 11.425,
+    "delta": 1.86,
+    "use": true,
+    "why": "사용"
+   },
+   {
+    "x": 530.0,
+    "before": 17.42,
+    "after": 11.11,
+    "blade_min": 11.425,
+    "delta": 0.32,
+    "use": true,
+    "why": "사용"
+   },
+   {
+    "x": 590.0,
+    "before": 9.21,
+    "after": 8.83,
+    "blade_min": 11.425,
+    "delta": 2.59,
+    "use": false,
+    "why": "쓰기 전 남는 곳 아님"
+   },
+   {
+    "x": 650.0,
+    "before": 16.84,
+    "after": 12.75,
+    "blade_min": 11.425,
+    "delta": -1.33,
+    "use": true,
+    "why": "사용"
+   }
+  ]
+ },
+ "model": {
+  "best_drag": 0.75,
+  "best_rmse": 3.596,
+  "current_rmse": 4.28,
+  "scan": [
+   {
+    "drag": 0.0,
+    "rmse": 3.663
+   },
+   {
+    "drag": 0.25,
+    "rmse": 3.614
+   },
+   {
+    "drag": 0.5,
+    "rmse": 3.673
+   },
+   {
+    "drag": 0.75,
+    "rmse": 3.596
+   },
+   {
+    "drag": 1.0,
+    "rmse": 3.709
+   },
+   {
+    "drag": 1.25,
+    "rmse": 3.836
+   },
+   {
+    "drag": 1.5,
+    "rmse": 3.974
+   },
+   {
+    "drag": 1.75,
+    "rmse": 4.122
+   },
+   {
+    "drag": 2.0,
+    "rmse": 4.28
+   },
+   {
+    "drag": 2.25,
+    "rmse": 4.447
+   },
+   {
+    "drag": 2.5,
+    "rmse": 4.621
+   },
+   {
+    "drag": 2.75,
+    "rmse": 4.801
+   },
+   {
+    "drag": 3.0,
+    "rmse": 4.988
+   },
+   {
+    "drag": 3.25,
+    "rmse": 5.18
+   },
+   {
+    "drag": 3.5,
+    "rmse": 5.377
+   },
+   {
+    "drag": 3.75,
+    "rmse": 5.578
+   },
+   {
+    "drag": 4.0,
+    "rmse": 5.783
+   }
+  ]
+ },
+ "repeat": {
+  "sigma": null,
+  "n": 0,
+  "dirs": null
+ },
+ "sd_before": 3.681,
+ "sd_after": 3.254,
+ "mean_before": 11.295,
+ "mean_after": 12.206,
+ "recommend": -0.5,
+ "final": -0.5,
+ "reasons": [
+  "직접 추정 δ_direct -0.51 mm (깎인 점 4개, 사분위 -5.75~1.48) → 0.5 단위 -0.5",
+  "경고: δ_direct -0.51 와 δ_model 0.75 차이 > 0.5 → 쓸기 끝 더미 모양 가정 (PILE_H·PILE_SLOPE) 재검토",
+  "지금 offset 2.0 과 차이 -2.5 → 분해능 0.50 밖 → -0.5 로 바꿀 것 (flat_drag_mm)",
+  "반복성 미측정 → 분해능을 0.5 mm 로 가정 (--repeat 로 같은 면 두 번 잰 폴더를 주면 계산)"
+ ]
+}

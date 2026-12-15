@@ -1,0 +1,17 @@
+robust/20261213_155043_s04_surf same
+robust/20261213_161536_s04_surf same
+robust/20261213_113131_s04_surf same
+robust/20261213_113721_s04_surf same
+robust/20261212_172924_s04_surf same
+ot/20261213_155043_s04_surf same
+ot/20261213_161536_s04_surf same
+ot/20261213_113131_s04_surf same
+ot/20261213_113721_s04_surf same
+ot/20261212_172924_s04_surf same
+greedy/20261213_155043_s04_surf same
+greedy/20261213_161536_s04_surf same
+greedy/20261213_113131_s04_surf same
+greedy/20261213_113721_s04_surf same
+greedy/20261212_172924_s04_surf same
+diff 0 / 15
+diff 0 / 15

@@ -1,0 +1,112 @@
+2026-12-13T23:05:38+09:00
+START verify MAP-DOCK-01..03 offline mm, no device access
+feat/part1-flatten
+9b586a21bffcf46e398522fd40765fc44ea38f4f
+ M docs/parts/flatten/README.md
+ M docs/parts/system/작업맵/AI_절대좌표.json
+ M docs/parts/system/작업맵/작업맵_평면도.svg
+ M ws_cobot1/src/paving_flatten/paving_flatten/robot.py
+ M ws_cobot1/src/paving_flatten/setup.py
+?? docs/parts/system/작업맵/C1_docks.blend
+?? docs/parts/system/작업맵/C1_docks.dxf
+?? docs/parts/system/작업맵/C1_docks.pdf
+?? docs/parts/system/작업맵/C1_grip.png
+?? ws_cobot1/src/paving_flatten/paving_flatten/roller_map.py
+?? ws_cobot1/src/paving_flatten/paving_flatten/roller_profile.py
+?? ws_cobot1/src/paving_flatten/test/test_roller_map.py
+Python 3.12.3
++ python3 -B -u logs/flatten/20261213_2304_MAP_DOCK/verify.py
+PASS MAP-DOCK-01 preserved ['title', 'frame', 'reference_points_xy_mm', 'board', 'storage_rack', 'road', 'grid', 'wall_trace_meaning', 'wall_cell_counts', 'wall_regions', 'stud_centers_xy_mm', 'source_sha256'] 576 studs, 10 walls and 4 slots; tool_docks only addition, source byte match.
+Traceback (most recent call last):
+  File "/home/yg-gulbi/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten/20261213_2304_MAP_DOCK/verify.py", line 49, in <module>
+    assert tab[idx:idx+len(row)]==row
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+END verify exit=1
+2026-12-13T23:05:38+09:00
+2026-12-13T23:05:45+09:00
+START verify MAP-DOCK-01..03 offline mm, no device access
+feat/part1-flatten
+9b586a21bffcf46e398522fd40765fc44ea38f4f
+ M docs/parts/flatten/README.md
+ M docs/parts/system/작업맵/AI_절대좌표.json
+ M docs/parts/system/작업맵/작업맵_평면도.svg
+ M ws_cobot1/src/paving_flatten/paving_flatten/robot.py
+ M ws_cobot1/src/paving_flatten/setup.py
+?? docs/parts/system/작업맵/C1_docks.blend
+?? docs/parts/system/작업맵/C1_docks.dxf
+?? docs/parts/system/작업맵/C1_docks.pdf
+?? docs/parts/system/작업맵/C1_grip.png
+?? ws_cobot1/src/paving_flatten/paving_flatten/roller_map.py
+?? ws_cobot1/src/paving_flatten/paving_flatten/roller_profile.py
+?? ws_cobot1/src/paving_flatten/test/test_roller_map.py
+Python 3.12.3
++ python3 -B -u logs/flatten/20261213_2304_MAP_DOCK/verify.py
+PASS MAP-DOCK-01 preserved ['title', 'frame', 'reference_points_xy_mm', 'board', 'storage_rack', 'road', 'grid', 'wall_trace_meaning', 'wall_cell_counts', 'wall_regions', 'stud_centers_xy_mm', 'source_sha256'] 576 studs, 10 walls and 4 slots; tool_docks only addition, source byte match.
+Table cells excluding XML line breaks: ['공구 거치 높이', '받침 밑면 Z 0  ·  닫힌 패드 기준', '공구', '중심 (X, Y)', '공구 하단', '전체 높이', '패드 하단', '패드 중심', 'Ø64 롤러', '(405, −203)', '8', '117', '83', '97.9', '스크래퍼', '(505, −222)', '7.5', '76.5', '42.5', '57.4']
+roller [405, -203] [74, 56, 42] [83, 97.9, 112.8] closed pads; total height 117
+scraper [505, -222] [56, 94, 35] [42.5, 57.4, 72.3] closed pads; total height 76.5
+PASS MAP-DOCK-02 dimensions, rack and board intact; table and footprints verified. 1920x1080 rendered.
+작업맵_평면도.svg 67083
+AI_절대좌표.json 40589
+C1_grip.png 268711
+C1_docks.pdf 239085
+C1_docks.dxf 200891
+C1_docks.blend 4418312
+PASS MAP-DOCK-03 all six links resolve, CAD and visual copies match. 3 pages with A4 final.
+Scope: offline layout, physical reach, actual workpiece alignment, grasping and motion not tested.
++ git diff --check -- docs/parts
++ sha256sum --check logs/flatten/20261213_2304_MAP_DOCK/pre.sha256
+ws_cobot1/src/paving_flatten/paving_flatten/robot.py: OK
+ws_cobot1/src/paving_flatten/paving_flatten/roller_map.py: FAILED
+ws_cobot1/src/paving_flatten/paving_flatten/roller_profile.py: OK
+ws_cobot1/src/paving_flatten/setup.py: OK
+ws_cobot1/src/paving_flatten/test/test_roller_map.py: FAILED
+sha256sum: WARNING: 2 computed checksums did NOT match
+END verify exit=1
+2026-12-13T23:05:45+09:00
+2026-12-13T23:06:01+09:00
+START verify MAP-DOCK-01..03 offline mm, no device access
+feat/part1-flatten
+9b586a21bffcf46e398522fd40765fc44ea38f4f
+ M docs/parts/flatten/README.md
+ M docs/parts/system/작업맵/AI_절대좌표.json
+ M docs/parts/system/작업맵/작업맵_평면도.svg
+ M ws_cobot1/src/paving_flatten/paving_flatten/robot.py
+ M ws_cobot1/src/paving_flatten/setup.py
+?? docs/parts/system/작업맵/C1_docks.blend
+?? docs/parts/system/작업맵/C1_docks.dxf
+?? docs/parts/system/작업맵/C1_docks.pdf
+?? docs/parts/system/작업맵/C1_grip.png
+?? ws_cobot1/src/paving_flatten/paving_flatten/roller_map.py
+?? ws_cobot1/src/paving_flatten/paving_flatten/roller_profile.py
+?? ws_cobot1/src/paving_flatten/test/test_roller_map.py
+Python 3.12.3
++ echo 'CAD integration tests. Previous SVG verifier counted whitespace text nodes, corrected by reading text cells. Separate checksum comparison of concurrent edits in cad_check.log.'
+CAD integration tests. Previous SVG verifier counted whitespace text nodes, corrected by reading text cells. Separate checksum comparison of concurrent edits in cad_check.log.
++ python3 -B -u logs/flatten/20261213_2304_MAP_DOCK/verify.py
+PASS MAP-DOCK-01 preserved ['title', 'frame', 'reference_points_xy_mm', 'board', 'storage_rack', 'road', 'grid', 'wall_trace_meaning', 'wall_cell_counts', 'wall_regions', 'stud_centers_xy_mm', 'source_sha256'] 576 studs, 10 walls and 4 slots; tool_docks only addition, source byte match.
+Table cells excluding XML line breaks: ['공구 거치 높이', '받침 밑면 Z 0  ·  닫힌 패드 기준', '공구', '중심 (X, Y)', '공구 하단', '전체 높이', '패드 하단', '패드 중심', 'Ø64 롤러', '(405, −203)', '8', '117', '83', '97.9', '스크래퍼', '(505, −222)', '7.5', '76.5', '42.5', '57.4']
+roller [405, -203] [74, 56, 42] [83, 97.9, 112.8] closed pads; total height 117
+scraper [505, -222] [56, 94, 35] [42.5, 57.4, 72.3] closed pads; total height 76.5
+PASS MAP-DOCK-02 dimensions, rack and board intact; table and footprints verified. 1920x1080 rendered.
+작업맵_평면도.svg 67083
+AI_절대좌표.json 40589
+C1_grip.png 268711
+C1_docks.pdf 239085
+C1_docks.dxf 200891
+C1_docks.blend 4418312
+PASS MAP-DOCK-03 all six links resolve, CAD and visual copies match. 3 pages with A4 final.
+Scope: offline layout, physical reach, actual workpiece alignment, grasping and motion not tested.
++ git diff --check -- docs/parts
++ git -c core.quotePath=false status --short --untracked-files=all -- docs/parts/flatten/README.md docs/parts/system/작업맵
+ M docs/parts/flatten/README.md
+ M docs/parts/system/작업맵/AI_절대좌표.json
+ M docs/parts/system/작업맵/작업맵_평면도.svg
+?? docs/parts/system/작업맵/C1_docks.blend
+?? docs/parts/system/작업맵/C1_docks.dxf
+?? docs/parts/system/작업맵/C1_docks.pdf
+?? docs/parts/system/작업맵/C1_grip.png
++ git diff --cached --name-only -- docs/parts
+END verify exit=0
+2026-12-13T23:06:01+09:00

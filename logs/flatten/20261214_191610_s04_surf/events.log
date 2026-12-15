@@ -1,0 +1,2 @@
+2026-12-14T19:16:10.102+09:00 INFO run start 20261214_191610_s04_surf
+2026-12-14T19:16:11.877+09:00 INFO run end result=error: 툴/TCP 불일치: 현재 툴 'Tool Weight', TCP 'F1_V5_TCP' — 필요 툴 'F1_V5_W', TCP 'F1_V5_TCP'. 펜던트에서 선택

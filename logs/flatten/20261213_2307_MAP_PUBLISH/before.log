@@ -1,0 +1,48 @@
+2026-12-13T23:07:42+09:00
+START before MAP-PUB-01..04 documentation only, remote=origin
+git version 2.43.0
+feat/part1-flatten
+9b586a21bffcf46e398522fd40765fc44ea38f4f
+ M docs/parts/flatten/README.md
+ M docs/parts/system/작업맵/AI_절대좌표.json
+ M docs/parts/system/작업맵/작업맵_평면도.svg
+ M ws_cobot1/src/paving_flatten/paving_flatten/robot.py
+ M ws_cobot1/src/paving_flatten/setup.py
+?? docs/parts/system/작업맵/C1_docks.blend
+?? docs/parts/system/작업맵/C1_docks.dxf
+?? docs/parts/system/작업맵/C1_docks.pdf
+?? docs/parts/system/작업맵/C1_grip.png
+?? ws_cobot1/src/paving_flatten/paving_flatten/roller_map.py
+?? ws_cobot1/src/paving_flatten/paving_flatten/roller_profile.py
+?? ws_cobot1/src/paving_flatten/test/test_roller_map.py
++ export GIT_TERMINAL_PROMPT=0
++ GIT_TERMINAL_PROMPT=0
++ echo 'MAP-PUB-01 Ensure no remote map conflict, HEAD/index and working files preserved. MAP-PUB-02 validate prior keys, graphics data and artifact references. MAP-PUB-03 parent origin/main only, allowed paths only, test merges against remote heads. MAP-PUB-04 verify remote hashes, log local branch and HEAD unchanged.'
+MAP-PUB-01 Ensure no remote map conflict, HEAD/index and working files preserved. MAP-PUB-02 validate prior keys, graphics data and artifact references. MAP-PUB-03 parent origin/main only, allowed paths only, test merges against remote heads. MAP-PUB-04 verify remote hashes, log local branch and HEAD unchanged.
++ git -c core.quotePath=false status --porcelain=v1
++ git rev-parse HEAD
++ git write-tree
++ git ls-files -z --modified --others --exclude-standard
++ sort -zu
++ xargs -0 -r sha256sum
++ cat logs/flatten/20261213_2307_MAP_PUBLISH/before.sha
+2ce02c7bd088bd58cb8b3016448ffd8f3d6497f81bfe5b56b849a6dfc49eab6d  docs/parts/flatten/README.md
+8a41ce6658ffb07ecdf48f9a9ad33a15a00d6ab93b375da015fc4124f1ea81b8  docs/parts/system/작업맵/AI_절대좌표.json
+905c18acd4feaee4705a7e3c7b2a9653eeadb270c85d7ee152bde975d47c88e2  docs/parts/system/작업맵/C1_docks.blend
+24ca9c9da0ae7256d45ca617258cb56b29584fe2a83bbe17f40aae2c7d84edad  docs/parts/system/작업맵/C1_docks.dxf
+bfa27f4f1e6e353ff8ebb02a665370b33ad4e0820e70da3765933ff8c1c7251d  docs/parts/system/작업맵/C1_docks.pdf
+5d28b7376d20590bbe4e5bbda0f73c5c5eea05c0ae1ae9cc0f6030280ebcacea  docs/parts/system/작업맵/C1_grip.png
+70e6316d87fda51096173c66431ef0cf8f32a8e6368435774e34999401f00dd8  docs/parts/system/작업맵/작업맵_평면도.svg
+9aab31690205b1629ba7a7256aadace6523e5102f98899c8b496bc46d4a39268  ws_cobot1/src/paving_flatten/paving_flatten/robot.py
+6ac02eca1fdf14faff457f9892f7cf8b2621c5bfe40cc74a2648f1e1457ab1ae  ws_cobot1/src/paving_flatten/paving_flatten/roller_map.py
+456a62a6f1c1396642e9ad1e482ce2870593ce678cce66d021946d55efea61fd  ws_cobot1/src/paving_flatten/paving_flatten/roller_profile.py
+3c4e76e1b6d7070fb462bbbae83296fdc407e790ff6a4c9ece3710a3d433e0f4  ws_cobot1/src/paving_flatten/setup.py
+e1a7cafb5d84a02caee4748ba76dfc84d09283c885939ee10eba12a1f5accde1  ws_cobot1/src/paving_flatten/test/test_roller_map.py
++ git config --get core.hooksPath
+/home/yg-gulbi/.config/git/hooks
++ test -x /home/yg-gulbi/.config/git/hooks/pre-push
++ test '!' -e /tmp/c1-workmap-tool-docks-20261213-2307
++ git worktree list
+/home/yg-gulbi/ws_cobot_pjt/C_1_project/ws_cobot_pjt  9b586a2 [feat/part1-flatten]
+END before exit=0
+2026-12-13T23:07:42+09:00

@@ -1,0 +1,13 @@
+START 2026-12-13T23:22:39
+base_link z range (mount face = 0) 0.0 148.05
+w   0.0  tip depth  233.57
+w  10.0  tip depth  233.18
+w  19.6  tip depth  232.36
+w  25.0  tip depth  231.71
+w  30.0  tip depth  230.98
+w  50.0  tip depth  226.64
+w  80.0  tip depth  214.37
+w 100.0  tip depth  197.16
+scraper V5: TCP Z = M + 267.36  (= closed-tip + 33.80)
+roller V6: TCP Z = M + 307.36  (= closed-tip + 73.80)
+END 2026-12-13T23:22:39

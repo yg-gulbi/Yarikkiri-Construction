@@ -1,0 +1,23 @@
+/home/yg-gulbi/.local/lib/python3.12/site-packages/matplotlib/projections/__init__.py:63: UserWarning: Unable to import Axes3D. This may be due to multiple versions of Matplotlib being installed (e.g. as a system package and as a pip package). As a result, the 3D projection is not available.
+  warnings.warn("Unable to import Axes3D. This may be due to multiple versions of "
+<stdin>:22: UserWarning: Glyph 48148 (\N{HANGUL SYLLABLE BA}) missing from font(s) DejaVu Sans.
+<stdin>:22: UserWarning: Glyph 53300 (\N{HANGUL SYLLABLE KWI}) missing from font(s) DejaVu Sans.
+<stdin>:22: UserWarning: Glyph 45797 (\N{HANGUL SYLLABLE DAG}) missing from font(s) DejaVu Sans.
+<stdin>:22: UserWarning: Glyph 44277 (\N{HANGUL SYLLABLE GONG}) missing from font(s) DejaVu Sans.
+<stdin>:22: UserWarning: Glyph 51473 (\N{HANGUL SYLLABLE JUNG}) missing from font(s) DejaVu Sans.
+<stdin>:22: UserWarning: Glyph 49692 (\N{HANGUL SYLLABLE SUN}) missing from font(s) DejaVu Sans.
+<stdin>:22: UserWarning: Glyph 51025 (\N{HANGUL SYLLABLE EUNG}) missing from font(s) DejaVu Sans.
+<stdin>:22: UserWarning: Glyph 51228 (\N{HANGUL SYLLABLE JE}) missing from font(s) DejaVu Sans.
+<stdin>:22: UserWarning: Glyph 50612 (\N{HANGUL SYLLABLE EO}) missing from font(s) DejaVu Sans.
+<stdin>:22: UserWarning: Glyph 47204 (\N{HANGUL SYLLABLE ROL}) missing from font(s) DejaVu Sans.
+<stdin>:22: UserWarning: Glyph 47084 (\N{HANGUL SYLLABLE REO}) missing from font(s) DejaVu Sans.
+<stdin>:22: UserWarning: Glyph 54633 (\N{HANGUL SYLLABLE HAB}) missing from font(s) DejaVu Sans.
+<stdin>:22: UserWarning: Glyph 44201 (\N{HANGUL SYLLABLE GYEOG}) missing from font(s) DejaVu Sans.
+<stdin>:22: UserWarning: Glyph 48276 (\N{HANGUL SYLLABLE BEOM}) missing from font(s) DejaVu Sans.
+<stdin>:22: UserWarning: Glyph 50948 (\N{HANGUL SYLLABLE WI}) missing from font(s) DejaVu Sans.
+<stdin>:22: UserWarning: Glyph 50808 (\N{HANGUL SYLLABLE OE}) missing from font(s) DejaVu Sans.
+<stdin>:22: UserWarning: Glyph 47141 (\N{HANGUL SYLLABLE RYEOG}) missing from font(s) DejaVu Sans.
+샘플 499, 간격 중앙 10.6 ms, 최대 356 ms, >100ms 1
+air_before   n  80  z 평균 21.205 범위 21.205~21.205  x 범위 620.005~620.005  Fz 평균 -0.54 σ 0.03
+air_comp     n 252  z 평균 21.199 범위 21.072~21.365  x 범위 619.854~620.154  Fz 평균 -0.53 σ 0.10
+air_after    n 167  z 평균 21.057 범위 21.056~21.059  x 범위 620.148~620.152  Fz 평균 -0.57 σ 0.04

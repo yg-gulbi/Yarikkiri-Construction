@@ -1,0 +1,5 @@
+start 2026-12-14 18:23:03
+rg2_scraper_v5/out/rg2_scraper_v5.stl
+  vol 40.04 cm3  bbox min [-15.  -37.5   0. ] max [15.  37.5 69. ]
+  centroid [-0.    0.   37.44]  centroid-min [15.   37.5  37.44]  max-centroid [15.   37.5  31.56]
+end 2026-12-14 18:23:03

@@ -1,0 +1,8 @@
+2026-12-13T21:51:41 start
+2026-12-13T21:51:42 20261213_113046_scr_flatten: planner ot knob flat_plan_dz · flat_finish_dz · flat_drag_mm 같음 11/11 []
+2026-12-13T21:51:42 20261213_114457_scr_flatten: planner ot knob flat_plan_dz · flat_finish_dz · flat_drag_mm 같음 11/11 []
+2026-12-13T21:51:42 20261213_120451_scr_flatten: planner ot knob flat_plan_dz · flat_finish_dz · flat_drag_mm 같음 11/11 []
+2026-12-13T21:51:43 20261213_122201_scr_flatten: planner ot knob flat_plan_dz · flat_finish_dz · flat_drag_mm 같음 11/11 []
+2026-12-13T21:51:43 20261213_125723_scr_flatten: planner ot knob flat_plan_dz · flat_finish_dz · flat_drag_mm 같음 11/11 []
+2026-12-13T21:51:44 robust 경로 (20261213_125723_scr_flatten 자료): T 점 11.375 → Tw 11.384, knob flat_drag_mm, 지금 1.5, 권장 -0.5, 판정 OK
+2026-12-13T21:51:44 end ot 다른 실행 0, robust OK, 2.9s

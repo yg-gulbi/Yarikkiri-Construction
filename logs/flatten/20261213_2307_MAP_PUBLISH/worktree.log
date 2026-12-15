@@ -1,0 +1,45 @@
+2026-12-13T23:08:10+09:00
+START worktree MAP-PUB-01..04 documentation only, remote=origin
+git version 2.43.0
+feat/part1-flatten
+9b586a21bffcf46e398522fd40765fc44ea38f4f
+ M docs/parts/flatten/README.md
+ M docs/parts/flatten/code.md
+ M docs/parts/system/작업맵/AI_절대좌표.json
+ M docs/parts/system/작업맵/작업맵_평면도.svg
+ M ws_cobot1/src/paving_flatten/paving_flatten/robot.py
+ M ws_cobot1/src/paving_flatten/setup.py
+?? docs/parts/flatten/steps/10_롤러_측정.md
+?? docs/parts/system/작업맵/C1_docks.blend
+?? docs/parts/system/작업맵/C1_docks.dxf
+?? docs/parts/system/작업맵/C1_docks.pdf
+?? docs/parts/system/작업맵/C1_grip.png
+?? ws_cobot1/src/paving_flatten/paving_flatten/roller_map.py
+?? ws_cobot1/src/paving_flatten/paving_flatten/roller_profile.py
+?? ws_cobot1/src/paving_flatten/test/test_roller_map.py
++ export GIT_TERMINAL_PROMPT=0
++ GIT_TERMINAL_PROMPT=0
+++ git rev-parse origin/main
++ test fa1ed6b8c32cf092d8de499a50eb4d07f1dab5ae = fa1ed6b8c32cf092d8de499a50eb4d07f1dab5ae
++ test '!' -e /tmp/c1-workmap-tool-docks-20261213-2307
++ git show-ref --verify --quiet refs/heads/docs/workmap-tool-docks
++ grep -F refs/heads/docs/workmap-tool-docks logs/flatten/20261213_2307_MAP_PUBLISH/heads.txt
++ git worktree add --no-track -b docs/workmap-tool-docks /tmp/c1-workmap-tool-docks-20261213-2307 fa1ed6b8c32cf092d8de499a50eb4d07f1dab5ae
+Preparing worktree (new branch 'docs/workmap-tool-docks')
+Updating files:  32% (493/1500)Updating files:  33% (495/1500)Updating files:  34% (510/1500)Updating files:  35% (525/1500)Updating files:  36% (540/1500)Updating files:  37% (555/1500)Updating files:  38% (570/1500)Updating files:  39% (585/1500)Updating files:  40% (600/1500)Updating files:  41% (615/1500)Updating files:  42% (630/1500)Updating files:  43% (645/1500)Updating files:  44% (660/1500)Updating files:  45% (675/1500)Updating files:  46% (690/1500)Updating files:  47% (705/1500)Updating files:  48% (720/1500)Updating files:  49% (735/1500)Updating files:  50% (750/1500)Updating files:  51% (765/1500)Updating files:  52% (780/1500)Updating files:  53% (795/1500)Updating files:  54% (810/1500)Updating files:  55% (825/1500)Updating files:  56% (840/1500)Updating files:  57% (855/1500)Updating files:  58% (870/1500)Updating files:  59% (885/1500)Updating files:  60% (900/1500)Updating files:  61% (915/1500)Updating files:  62% (930/1500)Updating files:  63% (945/1500)Updating files:  64% (960/1500)Updating files:  65% (975/1500)Updating files:  66% (990/1500)Updating files:  67% (1005/1500)Updating files:  68% (1020/1500)Updating files:  69% (1035/1500)Updating files:  70% (1050/1500)Updating files:  71% (1065/1500)Updating files:  72% (1080/1500)Updating files:  73% (1095/1500)Updating files:  74% (1110/1500)Updating files:  75% (1125/1500)Updating files:  76% (1140/1500)Updating files:  77% (1155/1500)Updating files:  78% (1170/1500)Updating files:  79% (1185/1500)Updating files:  80% (1200/1500)Updating files:  81% (1215/1500)Updating files:  82% (1230/1500)Updating files:  83% (1245/1500)Updating files:  84% (1260/1500)Updating files:  85% (1275/1500)Updating files:  86% (1290/1500)Updating files:  87% (1305/1500)Updating files:  88% (1320/1500)Updating files:  89% (1335/1500)Updating files:  90% (1350/1500)Updating files:  91% (1365/1500)Updating files:  92% (1380/1500)Updating files:  93% (1395/1500)Updating files:  94% (1410/1500)Updating files:  95% (1425/1500)Updating files:  96% (1440/1500)Updating files:  97% (1455/1500)Updating files:  98% (1470/1500)Updating files:  99% (1485/1500)Updating files: 100% (1500/1500)Updating files: 100% (1500/1500), done.
+HEAD is now at fa1ed6b docs: 레고판에 밀착한 블록 적재대의 평면도와 BASE 좌표 갱신
++ git -C /tmp/c1-workmap-tool-docks-20261213-2307 status --short --branch
+## docs/workmap-tool-docks
++ git -C /tmp/c1-workmap-tool-docks-20261213-2307 log -1 '--format=%H %s'
+fa1ed6b8c32cf092d8de499a50eb4d07f1dab5ae docs: 레고판에 밀착한 블록 적재대의 평면도와 BASE 좌표 갱신
++ git worktree list
+/home/yg-gulbi/ws_cobot_pjt/C_1_project/ws_cobot_pjt  9b586a2 [feat/part1-flatten]
+/tmp/c1-workmap-tool-docks-20261213-2307              fa1ed6b [docs/workmap-tool-docks]
++ git log --oneline --follow origin/main -- docs/parts/system/작업맵/AI_절대좌표.json
+fa1ed6b docs: 레고판에 밀착한 블록 적재대의 평면도와 BASE 좌표 갱신
+b151950 docs: add robot-base workcell map and coordinates
++ git log --oneline --follow origin/main -- docs/parts/system/작업맵/작업맵_평면도.svg
+fa1ed6b docs: 레고판에 밀착한 블록 적재대의 평면도와 BASE 좌표 갱신
+b151950 docs: add robot-base workcell map and coordinates
+END worktree exit=0
+2026-12-13T23:08:12+09:00

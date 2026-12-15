@@ -1,0 +1,12 @@
+{
+  "mode": "air",
+  "rows": [
+    {
+      "mode": "air",
+      "z_before": 21.205,
+      "dz_comp": -0.006,
+      "dz_after": -0.148,
+      "dxy_comp": 0.194
+    }
+  ]
+}

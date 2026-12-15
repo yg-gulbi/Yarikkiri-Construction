@@ -1,0 +1,2 @@
+2026-12-13T21:50:56.882+09:00 INFO offset_report start {"scr": "/home/yg-gulbi/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten/20261213_125723_scr_flatten", "before": "/home/yg-gulbi/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten/20261213_125802_s04_surf", "drag": "/home/yg-gulbi/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten/20261213_130630_s04_drag", "after": "/home/yg-gulbi/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten/20261213_131049_s04_surf"}
+2026-12-13T21:50:57.348+09:00 INFO end recommend -0.5 final -0.5

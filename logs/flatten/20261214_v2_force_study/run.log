@@ -1,0 +1,272 @@
+=== step1 start 2026-12-14 12:23:44
+surf 폴더 28 점 257 샘플 162715
+제외 3
+   20261213_121430_s04_surf 점 10: 기준 86 / 하강 0
+   20261213_133826_s04_surf 샘플 0
+   20261213_150548_s04_surf 샘플 0
+--- 시간순 surf 실행과 그 사이 실행
+20261212_172924 점 4 y -121.6 x 525-610 stop_n 2.0 n_stop  끊김  11 사이: []
+20261213_104724 점 4 y -121.5 x 525-605 stop_n 2.0 n_stop  끊김  11 사이: ['evid_fig', 's04_drag', 'scr_flatten']
+20261213_110450 점 4 y -121.5 x 525-605 stop_n 2.0 n_stop  끊김   8 사이: ['evid_fig', 's04_drag', 'scr_flatten']
+20261213_113131 점 8 y -121.5 x 385-645 stop_n 2.0 n_stop  끊김  35 사이: ['evid_fig', 'ikin_check', 's04_drag', 'scr_flatten']
+20261213_113721 점 8 y -121.5 x 385-645 stop_n 2.0 n_stop  끊김  25 사이: ['s04_drag']
+20261213_114643 점 8 y -121.5 x 385-645 stop_n 2.0 n_stop  끊김  27 사이: ['evid_fig', 'scr_flatten']
+20261213_115339 점 8 y -121.4 x 385-645 stop_n 2.0 n_stop  끊김  43 사이: ['s04_drag']
+20261213_120531 점14 y -121.4 x 370-650 stop_n 2.0 n_stop  끊김  85 사이: ['evid_fig', 'scen_fig', 'scr_flatten']
+20261213_121430 점 9 y -121.4 x 470-650 stop_n 2.0 n_stop  끊김  52 사이: ['s04_drag']
+20261213_122531 점14 y -121.5 x 370-650 stop_n 2.0 n_stop  끊김  85 사이: ['scr_flatten']
+20261213_123451 점14 y -121.4 x 370-650 stop_n 2.0 n_stop  끊김  41 사이: ['s04_drag']
+20261213_125802 점14 y -121.4 x 370-650 stop_n 1.0 n_stop  끊김  53 사이: ['scr_flatten']
+20261213_131049 점14 y -121.4 x 370-650 stop_n 1.0 n_stop  끊김  50 사이: ['s04_drag']
+20261213_132121 점 1 y -121.5 x 650-650 stop_n 1.0 n_stop  끊김   1 사이: ['scr_flatten']
+20261213_132327 점14 y -121.4 x 370-650 stop_n 1.0 n_stop  끊김  52 사이: ['scr_flatten']
+20261213_133400 점 2 y -121.5 x 610-630 stop_n 1.0 n_stop  끊김  10 사이: ['s04_drag', 'scr_flatten']
+20261213_133702 점 1 y -121.4 x 630-630 stop_n 1.0 n_stop  끊김   1 사이: ['scr_flatten']
+20261213_135018 점14 y -121.5 x 370-650 stop_n 1.0 n_stop  끊김  94 사이: ['scr_flatten', 'scr_return']
+20261213_140927 점14 y -121.5 x 370-650 stop_n 1.0 n_stop  끊김  85 사이: ['scr_flatten']
+20261213_142419 점14 y -121.5 x 370-650 stop_n 1.0 n_stop  끊김 119 사이: ['s04_drag', 'scr_flatten', 'stopn_eval']
+20261213_143720 점 1 y -121.4 x 650-650 stop_n 1.0 n_stop  끊김   4 사이: ['s04_drag']
+20261213_144859 점14 y -121.5 x 370-650 stop_n 1.0 n_stop  끊김  75 사이: ['scr_flatten']
+20261213_151752 점 6 y -121.5 x 600-650 stop_n 1.0 n_stop  끊김  40 사이: ['s04_drag', 'scr_flatten']
+20261213_155043 점27 y -121.5 x 370-650 stop_n 1.0 n_stop  끊김 131 사이: ['scr_flatten']
+20261213_161536 점22 y -121.4 x 420-650 stop_n 1.0 n_stop  끊김 134 사이: ['gap_wired', 'scr_flatten']
+20261213_162734 점 4 y -121.4 x 620-650 stop_n 1.0 n_stop  끊김  10 사이: ['scr_flatten']
+=== step1 end 2026-12-14 12:23:45
+--- 예시: 155043 점10 (x 540) 닿은 높이 거슬러 찾기
+z_top 21.12 공중 기준 1.21 정지 z 7.97
+  z 9.96 ΔFz +0.30
+  z 9.02 ΔFz +0.09
+  z 8.97 ΔFz +0.45
+  z 8.66 ΔFz +0.54
+  z 8.46 ΔFz +0.58
+  z 8.27 ΔFz +0.73
+  z 8.17 ΔFz +0.96
+  z 8.07 ΔFz +0.45
+  z 7.97 ΔFz +1.10
+기록된 z_contact 7.966386795043945
+/home/yg-gulbi/.local/lib/python3.12/site-packages/matplotlib/projections/__init__.py:63: UserWarning: Unable to import Axes3D. This may be due to multiple versions of Matplotlib being installed (e.g. as a system package and as a pip package). As a result, the 3D projection is not available.
+  warnings.warn("Unable to import Axes3D. This may be due to multiple versions of "
+fig start 2026-12-14 12:26:56 20261213_155043 10
+saved fz_curve_20261213_155043_p10.png end 2026-12-14 12:26:57
+=== step2 start 2026-12-14 12:29:21
+점 251
+출발 첫 샘플 ΔFz p10/50/90/n [-1.043, -0.665, 0.037, 251]
+공중 구간 기울기 N/mm (+ = 내려가며 증가) [-0.131, 0.031, 0.165, 251]
+기준 치우침 = 평탄 수준 p10/50/90 [-0.112, 0.036, 0.337, 243]
+  평탄 수준 ≥0.3 N 인 점 32 ≤-0.3 1
+출발 과도 안정 거리 mm [0.001, 0.938, 3.578, 243]
+끊김 계단 수 780 step N p10/50/90 [-0.111, 0.021, 0.238, 780] |step|≥0.2 125 dip p10/50 [-0.515, -0.101, 780]
+stop_n 2.0 으로 멈춘 점 67: 정지 직전 수준 [0.071, 0.656, 1.256, 45] 실제 닿음 힘 [0.628, 1.452, 1.903, 45] 오름 길이 mm [0.143, 0.389, 0.749, 45]
+   닿음 힘 <0.5 N 2  정지 직전 수준 ≥0.5 31
+stop_n 1.0 으로 멈춘 점 139: 정지 직전 수준 [0.019, 0.392, 0.632, 119] 실제 닿음 힘 [0.338, 0.624, 1.048, 119] 오름 길이 mm [0.065, 0.236, 0.5, 119]
+   닿음 힘 <0.5 N 37  정지 직전 수준 ≥0.5 43
+=== step2 end 2026-12-14 12:29:24
+/home/yg-gulbi/.local/lib/python3.12/site-packages/matplotlib/projections/__init__.py:63: UserWarning: Unable to import Axes3D. This may be due to multiple versions of Matplotlib being installed (e.g. as a system package and as a pip package). As a result, the 3D projection is not available.
+  warnings.warn("Unable to import Axes3D. This may be due to multiple versions of "
+=== step2_fig start 2026-12-14 12:29:50
+B 중앙값: 정지 위 0.1mm +0.98, 0.2mm +0.76, 0.2mm +0.66, 0.4mm +0.58, 0.5mm +0.53, 0.6mm +0.47, 0.7mm +0.40, 0.8mm +0.38, 0.9mm +0.38, 0.9mm +0.35, 1.5mm +0.30
+정지 직전 수준 − 평탄 수준 (stop_n 1.0) p10/50/90 [0.006, 0.288, 0.581] 116
+saved step2_signal.png === step2_fig end 2026-12-14 12:29:51
+=== step1b start 2026-12-14 12:33:06
+등급 Counter({'C': 137, 'B': 98, 'A': 16})
+C 이유 Counter({'정지 1': 90, '멈춘 이유': 45, '평탄 수준': 2})
+B 이유(중복) Counter({'정지 1~3': 70, 'stop_n 2.0': 36, '출발 과도': 19, '기준 치우침': 15, '공중 σ': 4})
+20261212_172924 점 4  A  0 B  1 C  3
+20261213_104724 점 4  A  0 B  2 C  2
+20261213_110450 점 4  A  0 B  2 C  2
+20261213_113131 점 8  A  0 B  4 C  4
+20261213_113721 점 8  A  0 B  4 C  4
+20261213_114643 점 8  A  0 B  2 C  6
+20261213_115339 점 8  A  0 B  5 C  3
+20261213_120531 점13  A  0 B  7 C  6
+20261213_121430 점 8  A  0 B  2 C  6
+20261213_122531 점12  A  0 B  2 C 10
+20261213_123451 점14  A  0 B  5 C  9
+20261213_125802 점14  A  3 B  2 C  9
+20261213_131049 점14  A  1 B  4 C  9
+20261213_132121 점 1  A  0 B  0 C  1
+20261213_132327 점13  A  1 B  5 C  7
+20261213_133400 점 2  A  0 B  1 C  1
+20261213_135018 점14  A  2 B  7 C  5
+20261213_140927 점14  A  0 B  7 C  7
+20261213_142419 점14  A  0 B  5 C  9
+20261213_143720 점 1  A  0 B  0 C  1
+20261213_144859 점14  A  1 B  6 C  7
+20261213_151752 점 6  A  0 B  4 C  2
+20261213_155043 점27  A  2 B 14 C 11
+20261213_161536 점22  A  6 B  6 C 10
+20261213_162734 점 4  A  0 B  1 C  3
+=== step1b end 2026-12-14 12:33:06
+--- 끊김과 정지 시점 관계 (2026-12-14)
+stop_n 으로 멈췄고 1 mm 안 끊김 있는 점 90 마지막 끊김 재개 → 정지까지 시간 {'≤0.3s': 11, '≤0.1s': 34, '≤1s': 35, '>1s': 10}
+재개 뒤 샘플 수 ≤3: 30  ≤10: 42
+/home/yg-gulbi/.local/lib/python3.12/site-packages/matplotlib/projections/__init__.py:63: UserWarning: Unable to import Axes3D. This may be due to multiple versions of Matplotlib being installed (e.g. as a system package and as a pip package). As a result, the 3D projection is not available.
+  warnings.warn("Unable to import Axes3D. This may be due to multiple versions of "
+=== step1b_fig start 2026-12-14 12:33:37
+saved overview_grades.png, sheets 25 === step1b_fig end 2026-12-14 12:34:00
+--- 닿음 모양 두 갈래 (A·B, stop_n 으로 멈춘 점)
+점 113 급함(정지 0.5~1.5 mm 위가 평탄+0.2 N 미만) 24 완만 89
+급함 x 분포 [370.0, 370.0, 370.0, 420.0, 430.0, 430.0, 450.0, 465.0, 470.0, 470.0, 490.0, 490.0, 510.0, 540.0, 550.0, 605.0, 610.0, 610.0, 630.0, 630.0, 630.0, 630.0, 640.0, 650.0]
+완만 x 분포 [370.0, 385.0, 385.0, 390.0, 390.0, 390.0, 390.0, 400.0, 410.0, 410.0, 410.0, 410.0, 410.0, 410.0, 420.0, 425.0, 425.0, 430.0, 430.0, 440.0, 440.0, 450.0, 450.0, 450.0, 465.0, 465.0, 470.0, 470.0, 480.0, 490.0, 490.0, 490.0, 500.0, 505.0, 510.0, 510.0, 510.0, 510.0, 510.0, 520.0, 525.0, 530.0, 530.0, 530.0, 530.0, 530.0, 530.0, 530.0, 530.0, 545.0, 550.0, 550.0, 550.0, 550.0, 580.0, 585.0, 590.0, 590.0, 590.0, 590.0, 590.0, 590.0, 590.0, 600.0, 600.0, 600.0, 605.0, 610.0, 610.0, 610.0, 610.0, 610.0, 610.0, 615.0, 615.0, 620.0, 620.0, 630.0, 630.0, 630.0, 640.0, 645.0, 645.0, 645.0, 650.0, 650.0, 650.0, 650.0, 650.0]
+/home/yg-gulbi/.local/lib/python3.12/site-packages/matplotlib/projections/__init__.py:63: UserWarning: Unable to import Axes3D. This may be due to multiple versions of Matplotlib being installed (e.g. as a system package and as a pip package). As a result, the 3D projection is not available.
+  warnings.warn("Unable to import Axes3D. This may be due to multiple versions of "
+=== air_shape start 2026-12-14 12:40:09
+① floor(순수 공중) 점 42 샘플 19625
+   z   7.0  ΔFz 중앙값 +0.404  n 415
+   z   8.0  ΔFz 중앙값 +0.387  n 1123
+   z   9.0  ΔFz 중앙값 +0.226  n 1187
+   z  10.0  ΔFz 중앙값 +0.126  n 1502
+   z  11.0  ΔFz 중앙값 +0.068  n 1462
+   z  12.0  ΔFz 중앙값 +0.070  n 1512
+   z  13.0  ΔFz 중앙값 +0.050  n 1354
+   z  14.0  ΔFz 중앙값 +0.074  n 1496
+   z  15.0  ΔFz 중앙값 +0.021  n 1504
+   z  16.0  ΔFz 중앙값 +0.022  n 1386
+   z  17.0  ΔFz 중앙값 +0.010  n 1056
+   z  18.0  ΔFz 중앙값 +0.005  n 1548
+   z  19.0  ΔFz 중앙값 +0.014  n 1318
+   z  20.0  ΔFz 중앙값 +0.007  n 1516
+   z  21.0  ΔFz 중앙값 -0.117  n 1246
+② A·B 정지 4 mm 위 공중 구간: 점 114 샘플 33248
+   z  12.0  ΔFz 중앙값 +0.081  n 479
+   z  13.0  ΔFz 중앙값 -0.052  n 1686
+   z  14.0  ΔFz 중앙값 -0.042  n 2765
+   z  15.0  ΔFz 중앙값 +0.001  n 3210
+   z  16.0  ΔFz 중앙값 -0.008  n 3386
+   z  17.0  ΔFz 중앙값 -0.000  n 3933
+   z  18.0  ΔFz 중앙값 -0.002  n 4447
+   z  19.0  ΔFz 중앙값 +0.019  n 4383
+   z  20.0  ΔFz 중앙값 -0.004  n 4885
+   z  21.0  ΔFz 중앙값 -0.082  n 4051
+③ x 별 공중 구간 기울기(N/mm, + = 내려가며 증가) 실행 사이 퍼짐
+   x 370: n 3 중앙값 +0.050 범위 +0.008~+0.079
+   x 390: n 4 중앙값 +0.018 범위 -0.014~+0.050
+   x 410: n 4 중앙값 -0.005 범위 -0.026~+0.047
+   x 430: n 4 중앙값 -0.040 범위 -0.055~+0.010
+   x 450: n 4 중앙값 +0.015 범위 +0.004~+0.021
+   x 470: n 5 중앙값 -0.020 범위 -0.107~+0.021
+   x 490: n 4 중앙값 -0.011 범위 -0.064~+0.057
+   x 510: n 3 중앙값 +0.015 범위 -0.031~+0.027
+   x 530: n 6 중앙값 +0.013 범위 -0.056~+0.048
+   x 550: n 3 중앙값 -0.067 범위 -0.099~+0.011
+   x 590: n 6 중앙값 +0.032 범위 -0.026~+0.136
+   x 600: n 3 중앙값 -0.027 범위 -0.055~-0.027
+   x 610: n 7 중앙값 -0.020 범위 -0.082~+0.125
+   x 630: n 3 중앙값 -0.015 범위 -0.024~-0.008
+   x 650: n 5 중앙값 +0.079 범위 +0.030~+0.177
+   점 안 공중 구간 σ 중앙값 0.086
+saved air_shape.png === air_shape end 2026-12-14 12:40:10
+/home/yg-gulbi/.local/lib/python3.12/site-packages/matplotlib/projections/__init__.py:63: UserWarning: Unable to import Axes3D. This may be due to multiple versions of Matplotlib being installed (e.g. as a system package and as a pip package). As a result, the 3D projection is not available.
+  warnings.warn("Unable to import Axes3D. This may be due to multiple versions of "
+=== base_values start 2026-12-14 14:00:15
+점 257 실행 26
+정지값 Fz 최소/p10/중앙/p90/최대 [-1.516, -1.093, 0.745, 1.025, 1.314]
+정지 1초 σ [0.018, 0.045, 0.118, 0.233, 0.704]  샘플 수 [4, 32, 73, 106, 150]  시간 s [0.03, 0.56, 0.99, 1.0, 1.24]
+공중 기준 − 정지값 [-0.233, 0.034, 0.633, 1.033, 1.512] |차이|≥0.3 N 164 / 251
+  20261212_172924: 점  4 정지값 Fz -1.13 ~ +1.13 (중앙 -0.06)
+  20261213_104724: 점  4 정지값 Fz -0.66 ~ +1.21 (중앙 +0.25)
+  20261213_110450: 점  4 정지값 Fz -0.65 ~ +0.93 (중앙 +0.15)
+  20261213_113131: 점  8 정지값 Fz -1.03 ~ +1.07 (중앙 +0.94)
+  20261213_113721: 점  8 정지값 Fz -1.15 ~ +1.31 (중앙 +0.93)
+  20261213_114643: 점  8 정지값 Fz -1.18 ~ +1.12 (중앙 +0.87)
+  20261213_115339: 점  8 정지값 Fz -1.15 ~ +1.00 (중앙 +0.77)
+  20261213_120531: 점 14 정지값 Fz -1.18 ~ +1.11 (중앙 +0.84)
+  20261213_121430: 점  9 정지값 Fz -1.09 ~ +1.02 (중앙 +0.79)
+  20261213_122531: 점 14 정지값 Fz -1.39 ~ +1.15 (중앙 +0.81)
+  20261213_123451: 점 14 정지값 Fz -1.23 ~ +1.19 (중앙 +0.77)
+  20261213_125802: 점 14 정지값 Fz -1.28 ~ +1.13 (중앙 +0.76)
+  20261213_131049: 점 14 정지값 Fz -1.30 ~ +1.13 (중앙 +0.71)
+  20261213_132121: 점  1 정지값 Fz -1.52 ~ -1.52 (중앙 -1.52)
+  20261213_132327: 점 14 정지값 Fz -1.48 ~ +1.12 (중앙 +0.66)
+  20261213_133400: 점  2 정지값 Fz -0.80 ~ -0.66 (중앙 -0.73)
+  20261213_133702: 점  1 정지값 Fz -0.86 ~ -0.86 (중앙 -0.86)
+  20261213_135018: 점 14 정지값 Fz -1.39 ~ +1.21 (중앙 +0.84)
+  20261213_140927: 점 14 정지값 Fz -1.37 ~ +1.04 (중앙 +0.86)
+  20261213_142419: 점 14 정지값 Fz -1.30 ~ +1.24 (중앙 +0.85)
+  20261213_143720: 점  1 정지값 Fz -1.23 ~ -1.23 (중앙 -1.23)
+  20261213_144859: 점 14 정지값 Fz -1.24 ~ +1.21 (중앙 +0.73)
+  20261213_151752: 점  6 정지값 Fz -1.34 ~ -0.66 (중앙 -0.91)
+  20261213_155043: 점 27 정지값 Fz -1.30 ~ +1.25 (중앙 +0.66)
+  20261213_161536: 점 22 정지값 Fz -1.38 ~ +0.91 (중앙 +0.63)
+  20261213_162734: 점  4 정지값 Fz -1.27 ~ -0.72 (중앙 -1.04)
+saved base_values.csv base_values.png === base_values end 2026-12-14 14:00:15
+--- 정지값 x 구간별 (base_values.csv)
+x>=580 정지값 Fz 중앙 -0.8 범위 -1.52 -0.25 | 공중기준-정지값 중앙 0.09 범위 -0.23 0.59 n 92
+x<=550 정지값 Fz 중앙 0.85 범위 -0.3 1.31 | 공중기준-정지값 중앙 0.81 범위 0.37 1.51 n 164
+--- 계단 앞뒤 세 축 비교 (2026-12-14)
+[정지 1초 평균]
+  fx: x≥580 +0.22  x≤550 +2.66  차이 +2.44
+  fy: x≥580 +0.00  x≤550 -0.86  차이 -0.86
+  fz: x≥580 -0.80  x≤550 +0.85  차이 +1.65
+[하강 공중 구간 평균]
+  fx: x≥580 -0.05  x≤550 +2.43  차이 +2.48
+  fy: x≥580 -0.08  x≤550 -1.28  차이 -1.20
+  fz: x≥580 -0.70  x≤550 +1.67  차이 +2.37
+--- 계단 앞뒤 출발 과도·기준 치우침·공중 σ·등급 (2026-12-14)
+x≥580: 점 91 | 출발 안정 거리 중앙 0.91 mm, >2.5 mm 13점 (15%) | 기준 치우침 중앙 -0.010, ≥0.3 12점 | 공중 σ 중앙 0.098 | 첫 샘플 ΔFz 중앙 -0.06 | 등급 A 8
+x≤550: 점 160 | 출발 안정 거리 중앙 0.95 mm, >2.5 mm 34점 (22%) | 기준 치우침 중앙 +0.082, ≥0.3 20점 | 공중 σ 중앙 0.066 | 첫 샘플 ΔFz 중앙 -0.82 | 등급 A 8
+=== drag_fz_step start 2026-12-14 14:10:36
+air: 줄 18 fx 중앙 +4.39 (범위 +4.00~+4.69) fy 중앙 -0.80 (범위 -1.08~-0.63) fz 중앙 +2.96 (범위 +2.48~+3.18)
+sand: 줄 40 fx 중앙 +4.43 (범위 -1.77~+5.61) fy 중앙 -0.71 (범위 -1.08~-0.14) fz 중앙 +2.83 (범위 -0.86~+6.15)
+=== drag_fz_step end 2026-12-14 14:10:37
+/home/yg-gulbi/.local/lib/python3.12/site-packages/matplotlib/projections/__init__.py:63: UserWarning: Unable to import Axes3D. This may be due to multiple versions of Matplotlib being installed (e.g. as a system package and as a pip package). As a result, the 3D projection is not available.
+  warnings.warn("Unable to import Axes3D. This may be due to multiple versions of "
+explain start 2026-12-14 14:23:03 20261213_161536 17
+still 0.671 air 1.674 cross 50 saved explain_ref_20261213_161536_p17.png end 2026-12-14 14:23:03
+/home/yg-gulbi/.local/lib/python3.12/site-packages/matplotlib/projections/__init__.py:63: UserWarning: Unable to import Axes3D. This may be due to multiple versions of Matplotlib being installed (e.g. as a system package and as a pip package). As a result, the 3D projection is not available.
+  warnings.warn("Unable to import Axes3D. This may be due to multiple versions of "
+explain start 2026-12-14 14:23:04 20261213_161536 13
+still 0.893 air 1.526 cross 195 saved explain_ref_20261213_161536_p13.png end 2026-12-14 14:23:04
+/home/yg-gulbi/.local/lib/python3.12/site-packages/matplotlib/projections/__init__.py:63: UserWarning: Unable to import Axes3D. This may be due to multiple versions of Matplotlib being installed (e.g. as a system package and as a pip package). As a result, the 3D projection is not available.
+  warnings.warn("Unable to import Axes3D. This may be due to multiple versions of "
+explain start 2026-12-14 14:23:04 20261213_161536 22
+still 0.754 air 1.405 cross 311 saved explain_ref_20261213_161536_p22.png end 2026-12-14 14:23:05
+/home/yg-gulbi/.local/lib/python3.12/site-packages/matplotlib/projections/__init__.py:63: UserWarning: Unable to import Axes3D. This may be due to multiple versions of Matplotlib being installed (e.g. as a system package and as a pip package). As a result, the 3D projection is not available.
+  warnings.warn("Unable to import Axes3D. This may be due to multiple versions of "
+explain start 2026-12-14 14:23:15 20261213_161536 17
+still 0.671 air 1.674 cross 50 saved explain_ref_20261213_161536_p17.png end 2026-12-14 14:23:16
+=== ref_gap_check start 2026-12-14 14:26:18
+뒤 끊김있음: 점 82  치우침 중앙 +0.103  ≥0.3 N 12점
+뒤 끊김없음: 점 73  치우침 중앙 +0.071  ≥0.3 N 8점
+앞 끊김있음: 점 40  치우침 중앙 -0.012  ≥0.3 N 5점
+앞 끊김없음: 점 48  치우침 중앙 -0.010  ≥0.3 N 7점
+닿은 높이 최고 [18.645965576171875, 21.063350677490234, 21.164196014404297] 시작 z 중앙 21.2 → 기준 구간 바닥(z_top-2.5)과 최고 닿음 사이 여유 -2.46 mm
+=== ref_gap_check end 2026-12-14 14:26:18
+--- 닿은 높이 상위 8 (z_top 대비)
+20261212_172924 3 545.0 z_contact 21.16 z_top 21.16 정지 18.15 등급 C
+20261212_172924 2 590.0 z_contact 21.06 z_top 21.3 정지 10.35 등급 C
+20261213_131049 13 390.0 z_contact 18.65 z_top 21.14 정지 15.66 등급 C
+20261213_161536 21 430.0 z_contact 18.44 z_top 21.34 정지 18.44 등급 C
+20261213_155043 21 430.0 z_contact 18.28 z_top 21.27 정지 17.92 등급 C
+20261213_125802 6 530.0 z_contact 17.42 z_top 21.2 정지 15.86 등급 A
+20261213_131049 14 370.0 z_contact 17.31 z_top 21.22 정지 17.0 등급 C
+20261213_121430 6 530.0 z_contact 17.28 z_top 21.17 정지 10.08 등급 C
+A·B 닿은 높이 최고 17.42 정지 높이 최고 15.86 기준 구간 바닥 z ≈ 18.56
+=== ref_variants start 2026-12-14 14:26:43
+지금 0.5~2.5 mm, 전부: 점 228 샘플 중앙 86.0 (<30개 20) | 치우침 중앙 +0.016, |≥0.3| 15점, 계단 뒤 중앙 +0.040
+0.5~2.5 mm, 끊김 정지 중 제외: 점 224 샘플 중앙 80.5 (<30개 29) | 치우침 중앙 +0.014, |≥0.3| 15점, 계단 뒤 중앙 +0.030
+1.0~2.5 mm, 끊김 정지 중 제외: 점 218 샘플 중앙 63.0 (<30개 42) | 치우침 중앙 +0.013, |≥0.3| 9점, 계단 뒤 중앙 +0.025
+1.5~2.5 mm, 끊김 정지 중 제외: 점 205 샘플 중앙 47 (<30개 58) | 치우침 중앙 +0.010, |≥0.3| 8점, 계단 뒤 중앙 +0.017
+=== ref_variants end 2026-12-14 14:26:44
+/home/yg-gulbi/.local/lib/python3.12/site-packages/matplotlib/projections/__init__.py:63: UserWarning: Unable to import Axes3D. This may be due to multiple versions of Matplotlib being installed (e.g. as a system package and as a pip package). As a result, the 3D projection is not available.
+  warnings.warn("Unable to import Axes3D. This may be due to multiple versions of "
+=== ab_track start 2026-12-14 14:33:22
+점 107
+공중 σ A [0.049, 0.084, 0.172]  B [0.049, 0.078, 0.213]  비 B/A 중앙 1.0
+20샘플 평균 뒤 σ A [0.014, 0.046, 0.107]  B [0.014, 0.048, 0.192]  비 1.01
+정지 시 변화 ΔA [0.964, 1.059, 2.101]  ΔB [0.716, 1.056, 2.058]  ΔB/ΔA 중앙 1.0
+닿음 구간(정지 3 mm 위~정지, 10샘플 평균) B~A 기울기 [0.71, 1.0, 1.044]  상관 r [0.824, 1.0, 1.0]  점 106
+saved ab_track.png === ab_track end 2026-12-14 14:33:22
+--- A vs B 차이와 계단 (surf, 2026-12-14)
+샘플 162715 B−A 중앙 0.011 p10/p90 0.007 3.752 |B−A|<0.01 비율 0.403
+base x≥580 A 중앙 -0.81 B 중앙 1.45 B−A 중앙 2.2
+base x≤550 A 중앙 0.83 B 중앙 0.84 B−A 중앙 0.01
+down x≥580 A 중앙 -0.71 B 중앙 2.77 B−A 중앙 3.35
+down x≤550 A 중앙 1.7 B 중앙 1.71 B−A 중앙 0.01
+--- 닿음 구간 B~A 추종, 계단 앞/뒤 나눔
+앞 점 41 기울기 중앙 0.952 범위 -0.15 1.28 r 중앙 0.937 최소 -0.28 공중σ 비 B/A 1.08
+뒤 점 65 기울기 중앙 1.0 범위 1.0 1.06 r 중앙 1.0 최소 1.0 공중σ 비 B/A 1.0
+/home/yg-gulbi/.local/lib/python3.12/site-packages/matplotlib/projections/__init__.py:63: UserWarning: Unable to import Axes3D. This may be due to multiple versions of Matplotlib being installed (e.g. as a system package and as a pip package). As a result, the 3D projection is not available.
+  warnings.warn("Unable to import Axes3D. This may be due to multiple versions of "
+=== ab_step start 2026-12-14 14:34:19
+points 248 saved ab_step.png === ab_step end 2026-12-14 14:34:19

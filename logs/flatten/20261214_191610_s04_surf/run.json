@@ -1,0 +1,29 @@
+{
+  "run_id": "20261214_191610_s04_surf",
+  "test_id": "EXP-F06-SURF",
+  "start": "2026-12-14T19:16:10.091+09:00",
+  "end": "2026-12-14T19:16:11.876+09:00",
+  "command": "/home/yg-gulbi/ws_cobot_pjt/C_1_project/ws_cobot_pjt/ws_cobot1/install/paving_flatten/lib/paving_flatten/surface_probe --ros-args -p xs:=[600.0] -p floor_z:=-4.0 -p floor_margin:=0.0",
+  "git": {
+    "branch": "feat/part1-flatten-v2-scraper",
+    "commit": "c013c93a450dc782157a5977f22967737284bf67",
+    "status_short": ""
+  },
+  "config": {
+    "xs": [
+      600.0
+    ],
+    "vel": 1.0,
+    "air_mm": 2.0,
+    "thr_n": 0.5,
+    "n_hit": 5,
+    "stop_n": 1.0,
+    "force_max_n": 20.0,
+    "floor_z": -4.0,
+    "floor_margin": 0.0,
+    "vel_move": 40.0,
+    "gap_s": 0.1,
+    "gap_abort_s": 5.0
+  },
+  "result": "error: 툴/TCP 불일치: 현재 툴 'Tool Weight', TCP 'F1_V5_TCP' — 필요 툴 'F1_V5_W', TCP 'F1_V5_TCP'. 펜던트에서 선택"
+}

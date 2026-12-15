@@ -1,0 +1,14 @@
+2026-12-14 10:47:52 start ['publish']
+2026-12-14 10:47:53 upload ts1_1_height_map_method.png 95416 B status=uploaded
+2026-12-14 10:47:54 upload ts1_2_incident_143720.png 83135 B status=uploaded
+2026-12-14 10:47:54 upload ts1_3_cause_wifi_latency.png 97422 B status=uploaded
+2026-12-14 10:47:56 upload ts1_4_gap_heatmap.png 96768 B status=uploaded
+2026-12-14 10:47:56 created 평탄화기능_높이지도_센싱지연_서버이전으로해결 https://app.notion.com/p/_-_-_-436a62bb32db81758d71f101bd405f1a blocks=32
+2026-12-14 10:47:57 upload ts2_1_step_air.png 155147 B status=uploaded
+2026-12-14 10:47:58 upload ts2_2_step_q3.png 92808 B status=uploaded
+2026-12-14 10:47:59 upload ts2_3_points_excluded.png 31632 B status=uploaded
+2026-12-14 10:47:59 created 평탄화기능_힘신호_Fx계단_관절3각도_규명 https://app.notion.com/p/_-_Fx-_-3-_-436a62bb32db81ee806fe84be311a695 blocks=28
+2026-12-14 10:48:00 VERIFY 평탄화기능_높이지도_센싱지연_서버이전으로해결: 타입=트러블슈팅 blocks=32 images=4/4 image_urls_ok=True
+2026-12-14 10:48:00 VERIFY 평탄화기능_힘신호_Fx계단_관절3각도_규명: 타입=트러블슈팅 blocks=28 images=3/3 image_urls_ok=True
+2026-12-14 10:48:00 VERIFY result=True
+2026-12-14 10:48:00 end

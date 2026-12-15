@@ -1,0 +1,13 @@
+2026-12-14T10:35:05+09:00 Read X430 log (dd73697) and 2차 replay on model af59150 matching integration code, seed 0
+## feat/part1-flatten-v3...origin/feat/part1-flatten-v3
+ M docs/parts/flatten/README.md
+?? docs/parts/flatten/troubleshooting/
+OFFLINE 20261213_155043_s04_surf dd736979fceeead015a338070f128a75cfd9e6d2 point {'point': 21, 'x': 430.0, 'z_contact': 18.283863067626953, 'z_contact_old': 18.360790252685547, 'above_floor_mm': 12.083863067626954, 'stop_reason': 'stop_n', 'z_min': 17.92167091369629, 'dfz_max': 1.121280763023778, 'air_fz_sd': 0.13137484057141807, 'jw_dfz_max': 1.1230074611485668, 'gaps': 1, 'gap_max_s': 0.366, 'gap_dz_max': 0.14938677978515713} base skip 0.5mm, air 2.0, n_stop=3, n_avg=5, win=3, rise=0.3
+Air mean 1.5161631578947368 last 4 values (0.9903368421052632, 1.074436842105263, 1.1212368421052632, 1.0706368421052634) start 48 18.284 min 17.922 n 84 diff 0.3619999999999983
+Reconstructed contact matches summary; floor samples [460.0, 390.0, 380.0, 370.0]
+Rows 1442 52 seeds [(1.1568098332990908, 6), (1.0219391897463643, 5), (1.0244525679289422, 6)]
+Initial and alternatives {'i': 0, 'sw': [[436.0, 380.0, 13.27], [504.0, 450.0, 13.27], [659.0, 527.0, 13.27], [360.0, 638.0, 13.27], [658.0, 380.0, 14.27]], 'j': 1.0219391897463643, 'a': [0.7807057885537183, 30.26668023852922, 179.8]} [{'i': 1, 'sw': [[436.0, 380.0, 13.27], [504.0, 450.0, 13.27], [659.0, 527.0, 13.27], [600.0, 640.0, 12.966], [360.0, 638.0, 13.27], [658.0, 380.0, 14.27]], 'j': 1.040302536675798, 'k': 1, 'prev': 0, 'a': [0.7743388520196951, 32.81273693122057, 203.8]}, {'i': 2, 'sw': [[436.0, 380.0, 13.27], [504.0, 450.0, 13.27], [659.0, 527.0, 13.27], [360.0, 638.0, 13.27], [658.0, 385.0, 14.27]], 'j': 1.0202724219341779, 'k': 2, 'prev': 0, 'a': [0.7792890207415316, 30.26668023852922, 179.3]}]
+Config robust 1500 0 12 conditions [(1.0, 1.0), (1.0, 0.5), (1.0, 0.2), (1.5, 1.0), (1.5, 0.5), (1.5, 0.2), (2.0, 1.0), (2.0, 0.5), (2.0, 0.2), (2.5, 1.0), (2.5, 0.5), (2.5, 0.2)]
+replay {'strokes': [], 'e_after_plan': [], 'z_plan': None, 'z_finish': [], 'balance_far_near': [0.0, 0.0], 'finish_first_dir': '', 'end_margin': 20.0, 'planner': 'robust', 'load_cap': 212.1, 'T_plan': 10.966, 'robust': {'start': 'ot_점T', 'seed_J': {'greedy': 1.157, 'ot_점T': 1.022, 'ot_벽T': 1.024}, 'J': 0.68, 'accepted': 51, 'iters': 1500}} {'sd_mean': 0.53, 'sd_worst': 1.23, 'lost_mean': 25.3}
+OK, reproduced all retained scores, two alternatives and same 8 sweeps on local code. No robot connection.
+2026-12-14T10:35:09+09:00 exit 0

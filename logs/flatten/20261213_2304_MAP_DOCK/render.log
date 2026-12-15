@@ -1,0 +1,16 @@
+2026-12-13T23:04:42+09:00
+START render MAP-DOCK-01..03 offline mm, no device access
+feat/part1-flatten
+9b586a21bffcf46e398522fd40765fc44ea38f4f
+ M ws_cobot1/src/paving_flatten/paving_flatten/robot.py
+ M ws_cobot1/src/paving_flatten/setup.py
+?? ws_cobot1/src/paving_flatten/paving_flatten/roller_map.py
+?? ws_cobot1/src/paving_flatten/paving_flatten/roller_profile.py
+?? ws_cobot1/src/paving_flatten/test/test_roller_map.py
+Python 3.12.3
++ python3 -B -u logs/flatten/20261213_2304_MAP_DOCK/merge.py
+roller BASE 405 -203 projected 751.42 535.3 width 63.839999999999996 height 84.36
+scraper BASE 505 -222 projected 773.0799999999999 421.30000000000007 width 107.16 height 63.839999999999996
+Rendered 1920 1080
+END render exit=0
+2026-12-13T23:04:42+09:00

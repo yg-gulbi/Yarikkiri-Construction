@@ -1,0 +1,5 @@
+2026-12-13T21:23:28 validate start, robust iters 1500 seed 0, drag 2.0
+  solo 실측_155043: pkg_robust n0.0 3.73s, pkg_ot n0.0 0.0s, pkg_robust n0.3 3.38s, pkg_ot n0.3 0.0s
+  solo 실측_161536_끝미측정: pkg_robust n0.0 5.2s, pkg_ot n0.0 0.0s, pkg_robust n0.3 4.59s, pkg_ot n0.3 0.0s
+  solo 가운데_더미: pkg_robust n0.0 3.82s, pkg_ot n0.0 0.0s, pkg_robust n0.3 3.24s, pkg_ot n0.3 0.0s
+2026-12-13T21:26:22 validate end 174s

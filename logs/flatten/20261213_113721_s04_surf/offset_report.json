@@ -1,0 +1,204 @@
+{
+ "time": "2026-12-13T20:04:10",
+ "run": {
+  "scr": "/home/yg-gulbi/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten/20261213_113046_scr_flatten",
+  "before": "/home/yg-gulbi/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten/20261213_113131_s04_surf",
+  "drag": "/home/yg-gulbi/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten/20261213_113431_s04_drag",
+  "after": "/home/yg-gulbi/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten/20261213_113721_s04_surf"
+ },
+ "T": 10.62,
+ "config": {
+  "flat_plan_dz": 2.0,
+  "flat_finish_dz": 2.0,
+  "flat_finish_up": 1.0,
+  "flat_drag_mm": 2.0,
+  "flat_end_margin": 20.0
+ },
+ "strokes": [
+  {
+   "k": 1,
+   "x0": 658.0,
+   "x1": 384.4,
+   "z": 14.253,
+   "label": "pass1_z14.31"
+  },
+  {
+   "k": 2,
+   "x0": 657.9,
+   "x1": 372.0,
+   "z": 13.248,
+   "label": "pass2_z13.31"
+  },
+  {
+   "k": 3,
+   "x0": 657.9,
+   "x1": 377.6,
+   "z": 12.248,
+   "label": "pass3_z12.31"
+  }
+ ],
+ "direct": {
+  "delta": 1.16,
+  "iqr": [
+   -0.09,
+   2.08
+  ],
+  "n": 3,
+  "rows": [
+   {
+    "x": 385.0,
+    "before": 10.29,
+    "after": 10.81,
+    "blade_min": 12.248,
+    "delta": 1.44,
+    "use": false,
+    "why": "쓰기 전 남는 곳 아님"
+   },
+   {
+    "x": 425.0,
+    "before": 8.75,
+    "after": 9.61,
+    "blade_min": 12.248,
+    "delta": 2.64,
+    "use": false,
+    "why": "쓰기 전 남는 곳 아님"
+   },
+   {
+    "x": 505.0,
+    "before": 15.43,
+    "after": 11.09,
+    "blade_min": 12.248,
+    "delta": 1.16,
+    "use": true,
+    "why": "사용"
+   },
+   {
+    "x": 545.0,
+    "before": 7.2,
+    "after": 7.2,
+    "blade_min": 12.248,
+    "delta": 5.05,
+    "use": false,
+    "why": "쓰기 전 남는 곳 아님"
+   },
+   {
+    "x": 585.0,
+    "before": 7.2,
+    "after": 8.69,
+    "blade_min": 12.248,
+    "delta": 3.56,
+    "use": false,
+    "why": "쓰기 전 남는 곳 아님"
+   },
+   {
+    "x": 615.0,
+    "before": 12.58,
+    "after": 10.17,
+    "blade_min": 12.248,
+    "delta": 2.08,
+    "use": true,
+    "why": "사용"
+   },
+   {
+    "x": 645.0,
+    "before": 16.02,
+    "after": 12.34,
+    "blade_min": 12.248,
+    "delta": -0.09,
+    "use": true,
+    "why": "사용"
+   }
+  ]
+ },
+ "model": {
+  "best_drag": 1.0,
+  "best_rmse": 1.011,
+  "current_rmse": 1.582,
+  "scan": [
+   {
+    "drag": 0.0,
+    "rmse": 1.222
+   },
+   {
+    "drag": 0.25,
+    "rmse": 1.138
+   },
+   {
+    "drag": 0.5,
+    "rmse": 1.073
+   },
+   {
+    "drag": 0.75,
+    "rmse": 1.029
+   },
+   {
+    "drag": 1.0,
+    "rmse": 1.011
+   },
+   {
+    "drag": 1.25,
+    "rmse": 1.646
+   },
+   {
+    "drag": 1.5,
+    "rmse": 1.667
+   },
+   {
+    "drag": 1.75,
+    "rmse": 1.642
+   },
+   {
+    "drag": 2.0,
+    "rmse": 1.582
+   },
+   {
+    "drag": 2.25,
+    "rmse": 1.561
+   },
+   {
+    "drag": 2.5,
+    "rmse": 1.579
+   },
+   {
+    "drag": 2.75,
+    "rmse": 1.636
+   },
+   {
+    "drag": 3.0,
+    "rmse": 1.727
+   },
+   {
+    "drag": 3.25,
+    "rmse": 1.848
+   },
+   {
+    "drag": 3.5,
+    "rmse": 1.993
+   },
+   {
+    "drag": 3.75,
+    "rmse": 2.157
+   },
+   {
+    "drag": 4.0,
+    "rmse": 2.337
+   }
+  ]
+ },
+ "repeat": {
+  "sigma": null,
+  "n": 0,
+  "dirs": null
+ },
+ "sd_before": 3.417,
+ "sd_after": 1.561,
+ "mean_before": 11.066,
+ "mean_after": 9.987,
+ "recommend": 1.0,
+ "final": 1.0,
+ "reasons": [
+  "직접 추정 δ_direct 1.16 mm (깎인 점 3개, 사분위 -0.09~2.08) → 0.5 단위 1.0",
+  "지금 offset 2.0 과 차이 -1.0 → 분해능 0.50 밖 → 1.0 로 바꿀 것 (flat_plan_dz · flat_finish_dz · flat_drag_mm)",
+  "반복성 미측정 → 분해능을 0.5 mm 로 가정 (--repeat 로 같은 면 두 번 잰 폴더를 주면 계산)"
+ ]
+}
