@@ -858,6 +858,26 @@ def main(args=None):
     prog["inspected"] = False            # ④ 단차 검사를 끝냈는지
     results = {}                         # 칸 번호 -> (tag, 잡은 적재대 칸, X접촉, Y접촉, Y밀기 여부)
 
+    # 12-15 chan (사용자 "정지하고 계획 적용하면 다 초기화"): 정지·완료 뒤 HMI [계획 적용] = 처음부터 다시.
+    #   블록을 들고 있거나 밀기 중이면 안 함 (그대로 이어서 하기). 놓인 블록은 작업자가 치운다고 봄
+    def can_reset():
+        if prog["holding"]:
+            return "블록을 들고 있음"
+        if prog["step"] == "push":
+            return "놓은 블록 밀기 전/중"
+        return None
+
+    def reset_job():
+        area = link.area() or area0
+        jobs[:] = build_jobs(area)
+        cur_area[0] = area
+        prog.update(done=[False] * len(jobs), cur=None, step=None, landed=None, placed=None,
+                    measured=False, flat_done=False, inspected=False, reset=True)
+        results.clear()
+        log.info(f"HMI [계획 적용]: 진행 상황 초기화, 처음부터 ({AREA_KO[area]} {len(jobs)}개)")
+
+    link.can_reset, link.on_reset = can_reset, reset_job
+
     def do_cell(n, resume=False):
         """n번째 블록: 집기 -> 놓기 -> 밀기. 이어서 할 때는 들고 있으면 집기를, 놓았으면 놓기까지 건너뜀."""
         tag, px, py, shift_dy, row4, row_no, _ = jobs[n]
@@ -1060,6 +1080,8 @@ def main(args=None):
         while True:
             link.wait_start(manual)
             link.update(resume=None)
+            if prog.pop("reset", False):            # 12-15 chan: [계획 적용] 초기화 뒤 = 처음 시작과 같음
+                first = True
             # HMI 에서 설치 구역을 바꿨으면 (아직 하나도 안 놓았을 때만) 놓을 칸을 다시 만듦
             area = link.area() or area0
             if area != cur_area[0] and not any(prog["done"]) and prog["cur"] is None and not prog["holding"]:

@@ -1127,7 +1127,19 @@ class MainWindow(QMainWindow):
         self.lbl_need.setToolTip(why or "필요 블록 수")
         self.lbl_need.setStyleSheet("color: #c0392b; font-weight: bold;" if why else "font-weight: bold;")
 
+    FLAT_SIG = ("tool", "mode", "phase", "step", "pass_done", "progress", "before_sd", "after_sd")
+
+    def reset_flat_view(self):
+        """12-15 사용자 "정지하고 계획 적용하면 다 초기화": HMI 가 모아 둔 평탄화 그림(잰 점·쓸기·깎임)을 비움.
+        작업 노드 flat 상태는 마지막 값이 남아 있으므로, 그 값이 바뀔 때(새 평탄화 시작)까지 빈 그림."""
+        nd = self.node
+        self.probe_rec = ProbeRecorder()
+        nd.flat_surf, nd.flat_plan = [], None
+        f = (nd.status or {}).get("flat") or {}
+        self.flat_hold = tuple(f.get(k) for k in self.FLAT_SIG)
+
     def apply_plan(self):
+        self.reset_flat_view()
         kw = self.plan_values()
         self.cmd("plan", "INFO", f"계획 적용: {P.AREAS[kw['area']]} {kw['rows']}x{kw['cols']} "
                  f"({P.plan_cells(kw)}칸) {P.PATTERNS[kw['pattern']]}, "
@@ -1343,6 +1355,12 @@ class MainWindow(QMainWindow):
 
     def update_flat(self, s):
         f, plan = s["flat"], s["plan"]
+        hold = getattr(self, "flat_hold", None)          # 계획 적용 뒤 새 평탄화 전 = 빈 그림 (reset_flat_view)
+        if hold is not None:
+            if tuple(f.get(k) for k in self.FLAT_SIG) == hold:
+                f = dict(f, pass_done=0, progress=0.0, mode=None, phase=None, step=None, before_sd=None, predict_sd=None, after_sd=None)
+            else:
+                self.flat_hold = None
         ratio = plan["rows"] / plan["cols"] * 0.6 if plan else 0.75
         if plan:
             self.flat_view.set_extra(rows=plan["rows"], cols=plan["cols"],      # 3D: 시공 구역 크기·인도 (V2)
