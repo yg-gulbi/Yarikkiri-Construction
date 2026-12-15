@@ -38,6 +38,11 @@ import rclpy
 from rclpy.node import Node
 from rclpy.qos import QoSProfile, DurabilityPolicy
 from sensor_msgs.msg import JointState
+try:
+    from rcl_interfaces.msg import Log as RosLog
+    HAVE_ROSLOG = True
+except ImportError:
+    HAVE_ROSLOG = False
 from std_msgs.msg import String
 from PyQt5.QtCore import QPointF, QRectF, Qt, QTimer
 from PyQt5.QtGui import QColor, QFont, QPainter, QPen
@@ -124,6 +129,10 @@ class HmiNode(Node):
         self.create_subscription(String, "/paving/flat_status", self.on_flat_status,
                                  QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
         self.flat_st, self.flat_st_time = {}, 0.0
+        # 12-15: 평탄화 노드 로그에서 잰 점 값 ("재기 x …: 닿은 z …") → ProbeRecorder.on_log (노드 값 그대로, 근사 대신)
+        self.flat_logs = deque(maxlen=200)
+        if HAVE_ROSLOG:
+            self.create_subscription(RosLog, "/rosout", self.on_rosout, 100)
         self.joint_deg, self.joint_time = None, 0.0
         self.guard = Guard(self)          # 사전 차단 감시 (두산 서비스 직접 호출)
         self.dsr_events = []              # ("error", RobotError) / ("disconnect", None)
@@ -162,6 +171,10 @@ class HmiNode(Node):
             self.insp_time = time.time()
         except json.JSONDecodeError:
             self.get_logger().error("잘못된 단차 검사 메시지")
+
+    def on_rosout(self, msg):
+        if msg.name.endswith("paving_flat") and "닿은 z" in msg.msg:
+            self.flat_logs.append(msg.msg)
 
     def on_flat_surface(self, msg):
         """같은 run 이면 덮어씀. tag=before 가 새로 오면 새 평탄화 → 앞의 것을 지움."""
@@ -1380,6 +1393,8 @@ class MainWindow(QMainWindow):
         # 12-15: 평탄화 노드가 잰 점 토픽을 안 보내면(scraper_node) 관절값으로 만든 점 (sand_view.ProbeRecorder)
         if not hasattr(self, "probe_rec"):
             self.probe_rec = ProbeRecorder()
+        while nd.flat_logs:                                  # 12-15: 노드가 잰 값 (근사보다 먼저)
+            self.probe_rec.on_log(nd.flat_logs.popleft())
         rec = self.probe_rec.update(f, blade, s.get("action", ""))
         runs = nd.flat_surf or rec
         fplan = nd.flat_plan or self.probe_rec.plan     # 12-15 실측: 쓸기 계획 토픽이 없으면 상태 글로 만든 쓸기 (실시간 깎임)

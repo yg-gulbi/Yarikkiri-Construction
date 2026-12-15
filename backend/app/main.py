@@ -18,6 +18,9 @@ ROS 2 노드로 /paving/status, /paving/cmd, /dsr01/joint_states 를 받아 브�
   python3 backend/app/main.py                       # http://<노트북 IP>:8000
   python3 backend/app/main.py --ros-args -p port:=8077 -p host:=127.0.0.1
 웹이 끊겨도 작업은 계속된다 (E15).
+변경 (2026-12-15, chan): 2D 작업장 (사용자 "웹 UI 에도 움직이는 거, 전부 2D 로"). snapshot.cell2d =
+  작업장 실측 배치(벽·인도·도로·적재대·받침·설치 칸, HMI real3d 와 같은 값) + 로봇 팔 관절 위치(관절값 순기구학) + 날 끝(TCP 281)
+  + 그리퍼·스크래퍼·블록 쥔 상태 + 평탄화 잰 점(HMI 와 같은 ProbeRecorder). 화면은 위에서 본 그림·평탄화 단면 (frontend/src/app.js)
 변경 (2026-12-14, chan): 작업 이력 화면 /history 와 /api/runs 추가. DB 경로는 -p db_path:= (기본은 DB 기록 노드와 같은
   ~/ws_cobot_pjt/paving_logs/paving.db). 웹은 DB 를 읽기만 한다 (mode=ro). 공정별 진행도 snapshot.stage_pct 추가.
 변경 (2026-12-13, chan): 단차 검사 노드 /paving/inspect_result·/paving/inspect_decision 도 받아
@@ -26,6 +29,7 @@ ROS 2 노드로 /paving/status, /paving/cmd, /dsr01/joint_states 를 받아 브�
 import csv
 import io
 import json
+import math
 import os
 import re
 import sqlite3
@@ -156,6 +160,14 @@ class DashNode(Node):
         self.create_subscription(String, P.STATUS_TOPIC, self.on_status, 10)
         self.create_subscription(String, P.CMD_TOPIC, self.on_cmd, 10)
         self.create_subscription(JointState, P.JOINT_TOPIC, self.on_joint, 10)
+        self.create_subscription(String, "/paving/flat_status", self.on_flat_status,      # 평탄화 노드 상태 (2D 작업장, 12-15)
+                                 QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
+        self.q_deg, self.flat_st, self.layout2d, self.probe = None, {}, None, None
+        try:                                    # 평탄화 노드 로그의 잰 점 값 (HMI 와 같게, ProbeRecorder.on_log)
+            from rcl_interfaces.msg import Log
+            self.create_subscription(Log, "/rosout", self.on_rosout, 100)
+        except ImportError:
+            pass
         self.create_subscription(String, P.STOCK_TOPIC, self.on_stock,       # 재고 측정 결과
                                  QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
         self.stock_meas, self.stock_time, self.stock_seen = None, 0.0, None
@@ -229,8 +241,25 @@ class DashNode(Node):
             ch = d.get("choice")
             self.add_event("WARN", f"단차 검사 {d.get('cell')}번 칸: {P.ACTIONS.get(ch, ch)}", by_user=True)
 
-    def on_joint(self, _):
+    def on_joint(self, msg):
         self.joint_time = time.time()
+        d = dict(zip(msg.name, msg.position))
+        try:
+            self.q_deg = [math.degrees(d[f"joint_{i}"]) for i in range(1, 7)]
+        except KeyError:
+            pass
+
+    def on_rosout(self, msg):
+        if msg.name.endswith("paving_flat") and "닿은 z" in msg.msg:
+            with self.lock:
+                if self.probe:
+                    self.probe.on_log(msg.msg)
+
+    def on_flat_status(self, msg):
+        try:
+            self.flat_st = json.loads(msg.data)
+        except json.JSONDecodeError:
+            pass
 
     def on_cmd(self, msg):
         try:
@@ -261,6 +290,7 @@ class DashNode(Node):
         except json.JSONDecodeError:
             return
         with self.lock:
+            self.probe_update(s)
             self.status, self.status_time = s, time.time()
             a = s.get("alarm")
             if a and a.get("id", a.get("code")) != self.last_alarm_id:
@@ -275,6 +305,92 @@ class DashNode(Node):
                 if s["state"] == P.DONE:
                     self.last_result = self.results_from(s)
                     self.result_time = time.strftime("%Y-%m-%d %H:%M:%S")
+
+    # ------------------------------------------------------------------ 2D 작업장 (12-15)
+    def layout(self):
+        """작업장 고정 배치 [mm, 로봇 베이스]. HMI 3D(real3d)와 같은 실측값을 그대로 가져옴. 못 읽으면 None."""
+        if self.layout2d is None:
+            try:
+                from paving_hmi import real3d as R
+                dx = R.MAP_X_SHIFT
+                self.layout2d = {
+                    "board": [R.BOARD[0] + dx, R.BOARD[1] + dx, R.BOARD[2], R.BOARD[3]],
+                    "road": [R.ROAD[0] + dx, R.ROAD[1] + dx, R.ROAD[2], R.ROAD[3]],
+                    "walls": [[w[0] + dx, w[1] + dx, w[2], w[3]] for w in R.WALLS],
+                    "upper": [R.UPPER_IN[0] + dx, R.UPPER_IN[1] + dx, R.UPPER_IN[2], R.UPPER_IN[3]],
+                    "lower": [R.LOWER_IN[0] + dx, R.LOWER_IN[1] + dx, R.LOWER_IN[2], R.LOWER_IN[3]],
+                    "rack": [R.RACK[0] + dx, R.RACK[1] + dx, R.RACK[2], R.RACK[3]],
+                    "slots": [list(v) for v in R.SLOTS], "dock": list(R.SCRAPER_DOCK),
+                    "block": [R.INSP["L"], R.INSP["W"]], "floor_z": R.Z_STUD, "sand_top": R.SAND_TOP,
+                    "flat_x": [P.FLAT_X_NEAR, P.FLAT_X_FAR]}
+                self._cell_xy = R.cell_xy
+            except Exception as e:                          # HMI 패키지 없이도 웹은 뜸 (2D 작업장만 빔)
+                self.get_logger().warn(f"2D 작업장 배치를 못 읽음: {e}")
+                self.layout2d = {}
+        return self.layout2d or None
+
+    def probe_update(self, s):
+        """평탄화 잰 점: 노드가 점을 토픽으로 안 보내서 HMI 처럼 관절값 날 끝으로 만듦 (sand_view.ProbeRecorder)."""
+        try:
+            if self.probe is None:
+                from paving_hmi.sand_view import ProbeRecorder, blade_from_joints
+                self.probe, self._blade = ProbeRecorder(), blade_from_joints
+            blade = self._blade(self.q_deg) if self.q_deg else None
+            self.probe.update(s.get("flat") or {}, blade, s.get("action", ""))
+        except Exception:
+            self.probe = False if self.probe is None else self.probe
+
+    def cell2d(self):
+        lay = self.layout()
+        if not lay:
+            return None
+        out = {"layout": lay, "arm": None, "tcp": None}
+        q = self.q_deg
+        if q:
+            try:
+                from paving_hmi import robot_model
+                m = robot_model.load()
+                fk = m.fk(q)
+                chain = ["base_link"] + [j[1] for j in m.joints]
+                out["arm"] = [[round(float(v) * 1000.0, 1) for v in fk[n][:3, 3]] for n in chain if n in fk]
+                F = fk[m.flange]
+                tip = F @ [0.0, 0.0, P.FLAT_TCP_MM / 1000.0, 1.0]
+                out["tcp"] = [round(float(v) * 1000.0, 1) for v in tip[:3]]
+                out["tool_x"] = [round(float(v), 3) for v in F[:3, 0]]       # 플랜지 X (쥔 날 폭·블록 길이 방향)
+            except Exception:
+                pass
+        s = self.status or {}
+        fs = self.flat_st or {}
+        tool = str(fs.get("tool") or (s.get("flat") or {}).get("tool"))
+        handling = tool in ("집는 중", "집음", "사용 중", "반납 중")
+        out["scraper"] = bool(fs["gripper_closed"]) if ("gripper_closed" in fs and handling) else tool in ("집음", "사용 중", "반납 중")
+        out["grip"] = bool(fs["gripper_closed"]) if ("gripper_closed" in fs and fs.get("tool") not in (None, "보관")) \
+            else bool(s.get("gripper_closed"))
+        out["block"] = (s.get("place") or {}).get("phase") in ("이동", "내려놓기")
+        plan = s.get("plan")
+        cells = []
+        if plan and getattr(self, "_cell_xy", None):
+            rows, cols = plan["rows"], plan["cols"]
+            st = (s.get("place") or {}).get("cells") or []
+            jd = (s.get("inspect") or {}).get("judge") or []
+            for a, side in enumerate(P.plan_areas(plan)):
+                for r in range(rows):
+                    for c in range(cols):
+                        idx = a * rows * cols + r * cols + c
+                        x, y = self._cell_xy(side, r, cols - 1 - c, False, cols)
+                        cells.append({"x": round(x, 1), "y": round(y, 1), "st": st[idx] if idx < len(st) else 0,
+                                      "j": jd[idx] if idx < len(jd) else 0})
+        out["cells"] = cells
+        out["current"] = (s.get("place") or {}).get("current", -1)
+        out["stock"] = (s.get("stock") or {}).get("counts")
+        pr = self.probe if self.probe else None
+        out["probe"] = {"runs": pr.runs, "plan": pr.plan} if pr else None
+        out["flat"] = {"tool": tool, "phase": (s.get("flat") or {}).get("phase"), "mode": (s.get("flat") or {}).get("mode"),
+                       "y": None}
+        if out["scraper"] and out["tcp"] and (s.get("flat") or {}).get("phase"):       # 재는·쓰는 인도 y (날 끝이 있는 쪽)
+            side = lay["upper"] if out["tcp"][1] > 0 else lay["lower"]
+            out["flat"]["y"] = round((side[2] + side[3]) / 2, 2)
+        return out
 
     # ------------------------------------------------------------------ 데이터
     @staticmethod
@@ -312,7 +428,8 @@ class DashNode(Node):
                     "insp_meas": self.insp_meas if self.insp_meas and self.insp_meas.get("seq", 0) > 0 else None,
                     "insp_ok": now - self.insp_time < P.INSPECT_LINK_TIMEOUT,
                     # 공정별 진행도 % (2026-12-14): HMI 와 같은 계산 (protocol.stage_progress)
-                    "stage_pct": P.stage_progress(self.status, self.insp_meas) if self.status else [0, 0, 0, 0]}
+                    "stage_pct": P.stage_progress(self.status, self.insp_meas) if self.status else [0, 0, 0, 0],
+                    "cell2d": self.cell2d()}
 
     def result_rows(self):
         with self.lock:

@@ -14,7 +14,7 @@ const AREAS={upper:"위쪽 인도",lower:"아래쪽 인도",both:"양쪽 인도"
 const ACT={retry:"재시도",skip:"건너뛰기",stop:"정지",remeasure:"보충 후 재측정",repress:"두드려 넣기",replace:"재설치",accept:"그대로 통과",redo:"재측정",use:"그대로 사용",partial:"있는 만큼 진행",refill:"보충 후 재개"};
 const $=id=>document.getElementById(id), esc=t=>String(t??"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"})[c]);
 let live=false,lastMsg=0,lastRes="";
-// 칸 번호 = 설치 순서 (protocol.install_order 와 같게): 먼 줄부터, 줄마다 오른쪽→왼쪽 (3 2 1 / 6 5 4 / 9 8 7)
+// 칸 번호 = 설치 순서 (protocol.install_order 와 같게): 가까운 줄부터, 줄마다 왼쪽(로봇 +Y)→오른쪽. 화면은 아래가 로봇 쪽 (… / 4 5 6 / 1 2 3)
 function order(rows,cols,na){const o=[];for(let a=0;a<na;a++)for(let r=0;r<rows;r++)for(let c=cols-1;c>=0;c--)o.push(a*rows*cols+r*cols+c);return o;}
 function led(id,on){$(id).style.background=on?"#28b463":"#c0392b";}
 function render(d){
@@ -36,6 +36,7 @@ function render(d){
  else if(p)render_map(p,s,im&&im.rows==p.rows&&im.cols==p.cols?im:null);
  else{$("map").innerHTML='<p class="hint">시공 계획 없음</p>';$("legend").innerHTML="";}
  stock(d,s);
+ if(d.cell2d)draw_sec(d.cell2d,s);   // 2026-12-15: 위에서 본 2D 는 뺌 (사용자 "단면도만")
 }
 // 칸 맵: p = 계획(없으면 검사 노드 격자), s = 작업 상태(없을 수 있음), im = 단차 검사 노드 결과(크기가 같을 때만)
 function render_map(p,s,im){
@@ -43,16 +44,19 @@ function render_map(p,s,im){
   order(p.rows,p.cols,areas.length).forEach((idx,k)=>no[idx]=k+1);
   const J=i=>im&&i<rc?im.judge[i]:s?s.inspect.judge[i]:0, DZ=i=>im&&i<rc?im.dz[i]:s?s.inspect.dz[i]:null;
   const insp=!s||im&&im.seq>0||s.stage>=3||s.state=="DONE"||s.inspect.judge.some(j=>j>0);
-  let h="";
-  areas.forEach((a,ai)=>{h+=`<div class="area">${AREAS[a]}</div>`;
-   for(let r=0;r<p.rows;r++){h+=`<div class="grid ${p.pattern=="running"&&r%2?"shift":""}" style="--cols:${p.cols};grid-template-columns:repeat(${p.cols},1fr);margin-bottom:5px">`;
-    for(let c=0;c<p.cols;c++){const i=ai*rc+r*p.cols+c, st=s?s.place.cells[i]:0, j=J(i), dz=DZ(i);
+  // 2026-12-15 사용자 "칸맵 넘버가 이상함": HMI GridView 와 같게 — 가까운 줄(r=0)이 맨 아래, 줄 안에서 c 큰 칸(먼저 놓는 칸, 로봇 +Y)이 왼쪽,
+  //   양쪽 인도면 위쪽 인도(로봇 +Y) 왼쪽 · 아래쪽 인도 오른쪽 나란히. 예전엔 1 2 3 줄이 맨 위·3 2 1 순서로 반대였음
+  let h=`<div class="areas" style="display:grid;grid-template-columns:repeat(${areas.length},1fr);gap:14px">`;
+  areas.forEach((a,ai)=>{h+=`<div><div class="area">${AREAS[a]}</div>`;
+   for(let r=p.rows-1;r>=0;r--){h+=`<div class="grid ${p.pattern=="running"&&r%2?"shift":""}" style="--cols:${p.cols};grid-template-columns:repeat(${p.cols},1fr);margin-bottom:5px">`;
+    for(let c=p.cols-1;c>=0;c--){const i=ai*rc+r*p.cols+c, st=s?s.place.cells[i]:0, j=J(i), dz=DZ(i);
      let col=CELLC[st], txt=`${no[i]}<br><small>${CELLT[st]}</small>`;
      if(insp&&j>0){col=JC[j]; txt=`${no[i]}<br><small>${j==5?"미설치":j==4?"측정 실패":(dz==null?"-":(dz>0?"+":"")+dz.toFixed(2))+(j==3?" 통과":"")}</small>`;}
      const cur=s&&i==s.place.current||(im&&i<rc?i==im.current:s&&i==s.inspect.current);
      h+=`<div class="cell ${cur?"cur":""}" style="background:${col};${j==5&&insp?"color:#fff":""}">${txt}</div>`;}
-    h+="</div>";}});
-  $("map").innerHTML=h+`<div class="robot">▼ 로봇 쪽</div>`;
+    h+="</div>";}
+   h+="</div>";});
+  $("map").innerHTML=h+`</div><div class="robot">▼ 로봇 쪽</div>`;
   $("legend").innerHTML=(insp?[["#58d68d","합격"],["#ec7063","불합격"],["#d2b4de","통과(작업자)"],["#f5cba7","측정 실패"],["#566573","미설치"]]
    :CELLC.map((c,i)=>[c,CELLT[i]])).map(([c,t])=>`<span style="background:${c};${c=="#566573"?"color:#fff":""}">${t}</span>`).join("");
 }
@@ -94,3 +98,32 @@ function poll(){fetch("/api/snapshot").then(r=>r.json()).then(d=>{live=true;rend
 setInterval(()=>led("l_web",live&&Date.now()-lastMsg<2000),500);
 // 기본은 SSE(서버가 밀어줌, 끊기면 자동 재연결). 주소 끝에 ?poll=1 이면 0.5초마다 다시 받아오기
 if(location.search.includes("poll"))poll();else{fetch("/api/snapshot").then(r=>r.json()).then(render).catch(()=>{});connect();}
+
+// ---------------------------------------------------------------- 2D 작업장 (2026-12-15 chan)
+// 평탄화 단면: 인도 x(벽 354.6 → 659.4) vs 날 끝 z. 잰 점 = 재는 동안 날 끝이 가장 낮게 내려간 곳 (HMI 와 같은 근사)
+function sd(a){if(a.length<2)return null;const m=a.reduce((x,y)=>x+y,0)/a.length;return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/a.length);}
+function draw_sec(c,s){
+ const cv=$("cv_sec"), g=cv.getContext("2d"), W=cv.width, H=cv.height, L=c.layout, fz=L.floor_z;
+ const x0=L.flat_x[0]-10, x1=L.flat_x[1]+10, z0=fz-2, z1=fz+22, ml=38, mb=22;
+ const PX=x=>ml+(x1-x)/(x1-x0)*(W-ml-8), PZ=z=>H-mb-(z-z0)/(z1-z0)*(H-mb-8);   // 로봇 쪽 = 오른쪽 (위에서 본 그림과 같게 먼 쪽이 왼쪽)
+ g.clearRect(0,0,W,H); g.font="10px sans-serif"; g.fillStyle="#5d6d7e"; g.strokeStyle="#eaecee"; g.lineWidth=1;
+ for(let z=Math.ceil(z0/2)*2;z<=z1;z+=2){g.beginPath();g.moveTo(ml,PZ(z));g.lineTo(W-8,PZ(z));g.stroke();g.textAlign="right";g.fillText(z.toFixed(0),ml-4,PZ(z)+3);}
+ g.textAlign="center"; for(let x=400;x<=650;x+=50)g.fillText(x,PX(x),H-6);
+ g.textAlign="left";g.fillText("← 먼 쪽 (x 큼)",ml+2,12);g.textAlign="right";g.fillText("로봇 쪽 →",W-10,12);
+ g.fillStyle="#a6acaf"; g.fillRect(ml,PZ(fz),W-ml-8,PZ(z0)-PZ(fz));                              // 바닥
+ g.fillStyle="#bdc3c7"; [L.flat_x[0],L.flat_x[1]].forEach(x=>g.fillRect(PX(x)-3,PZ(fz+20),6,PZ(fz)-PZ(fz+20)));   // 벽
+ const pr=c.probe||{}, runs=pr.runs||[], st=[];
+ const COL={before:"#e67e22",after:"#2e86c1"};
+ runs.forEach(r=>{const pts=(r.pts||[]).filter(p=>p.z!=null).sort((a,b)=>a.x-b.x); if(!pts.length)return;
+  g.strokeStyle=COL[r.tag]||"#7f8c8d"; g.lineWidth=2; g.beginPath(); pts.forEach((p,i)=>i?g.lineTo(PX(p.x),PZ(p.z)):g.moveTo(PX(p.x),PZ(p.z))); g.stroke();
+  g.fillStyle=COL[r.tag]||"#7f8c8d"; pts.forEach(p=>{g.beginPath();g.arc(PX(p.x),PZ(p.z),3,0,7);g.fill();});
+  const zs=pts.map(p=>p.z); st.push(`${r.tag=="before"?"전":"후"} σ ${sd(zs)?.toFixed(2)??"-"} mm · 범위 ${(Math.max(...zs)-Math.min(...zs)).toFixed(2)} mm · ${zs.length}점`);});
+ if(pr.plan&&pr.plan.sweeps){g.strokeStyle="rgba(39,174,96,.8)";g.lineWidth=1.5;pr.plan.sweeps.forEach(w=>{const y=PZ(w.z);g.beginPath();g.moveTo(PX(w.x0),y);g.lineTo(PX(w.x1),y);g.stroke();
+  const d=w.x1>w.x0?1:-1;g.beginPath();g.moveTo(PX(w.x1),y);g.lineTo(PX(w.x1)+6*d,y-3);g.lineTo(PX(w.x1)+6*d,y+3);g.fill();});}
+ const t=c.tcp, fy=c.flat&&c.flat.y;
+ if(t&&c.scraper&&t[0]>x0-40&&t[0]<x1+40&&t[2]<z1+40){const zz=Math.min(t[2],z1);g.fillStyle="#2c3e50";g.fillRect(PX(t[0])-2,PZ(zz)-26,4,26);g.beginPath();g.arc(PX(t[0]),PZ(zz),4,0,7);g.fill();}
+ $("secinfo").textContent=`${fy!=null?(fy>0?"위쪽":"아래쪽")+" 인도 y "+fy.toFixed(1)+" · ":""}${c.flat&&c.flat.mode=="precise"?"정밀":"빠른"} 모드${c.flat&&c.flat.phase?" · "+({measure:"재기",sweep:"쓸기",remeasure:"다시 재기"}[c.flat.phase]||c.flat.phase):""}`;
+ $("seclg").innerHTML=[["#e67e22","쓸기 전 잰 높이"],["#2e86c1","쓸기 후"],["rgba(39,174,96,.8)","쓸기 (날 z)"],["#2c3e50","지금 날"],["#a6acaf","바닥 "+fz.toFixed(2)]]
+  .map(([b,t2])=>`<span style="background:${b};color:#fff">${t2}</span>`).join("");
+ $("secstat").textContent=st.length?st.join("  ·  "):(c.flat&&c.flat.mode=="precise"?"잰 점 없음 (재는 중이면 점이 생김)":"빠른 모드는 높이를 재지 않음");
+}

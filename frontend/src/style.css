@@ -30,3 +30,12 @@ a.btn{display:inline-block;padding:4px 10px;background:#2e86c1;color:#fff;border
 main.hist{grid-template-columns:1fr 1fr}
 table.pick tbody tr{cursor:pointer}table.pick tbody tr:hover{background:#f4f6f7}tr.sel{background:#d6eaf8 !important}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:13px;margin-bottom:8px}.kv span{color:var(--m)}
+/* 한 화면 배치 (2026-12-15 사용자 "스크롤 안 하고"): 3열, 화면 높이에 맞춤, 넘치는 칸만 안에서 스크롤 */
+html,body{height:100%}body:has(main.fit){display:flex;flex-direction:column;overflow:hidden}
+main.fit{flex:1;min-height:0;grid-template-columns:1.25fr 1fr 1fr;padding:10px;gap:10px}
+main.fit .col{display:flex;flex-direction:column;gap:10px;min-height:0}
+main.fit section{margin:0 !important}main.fit .grow{flex:1;min-height:0}main.fit .scroll{overflow:auto}
+main.fit #events{max-height:none}
+main.fit .cell{min-height:30px;padding:3px 2px}main.fit .pillars{min-height:90px}main.fit .stack{min-height:60px}main.fit .stack span{height:9px}
+canvas{width:100%;height:auto;max-height:calc(100% - 70px);background:#fbfcfc;border:1px solid #eaecee;border-radius:8px}
+@media(max-width:1100px){body:has(main.fit){overflow:auto;display:block}main.fit{grid-template-columns:1fr}}

@@ -50,6 +50,10 @@ class ProbeRecorder:
     update(f, blade) → runs 목록 (자갈 단면·높이 지도의 /paving/flat_surface 와 같은 모양) 또는 [] ."""
 
     SWEEP_RE = re.compile(r"쓸기 (\d+)/(\d+) \(x (\d+) → (\d+), 날 z ([-\d.]+)\)")
+    # 12-15 사용자 "HMI 에 밀리는 게 실질적으로 안 보임": 관절값 근사 점이 노드가 잰 값보다 약 1 mm 낮아(가장 낮게 내려간 곳 −0.35,
+    #   URDF 순기구학 −0.6) 쓸기 날 z(노드 좌표)보다 모래가 전부 아래 → 모델이 하나도 안 깎음. 노드 로그(/rosout)의
+    #   "재기 x 480: 닿은 z 13.47" 을 받으면 그 점은 노드 값 그대로 씀 (on_log). 평탄화 노드 코드는 안 바꿈
+    LOG_RE = re.compile(r"재기 x (\d+(?:\.\d+)?): 닿은 z ([-\d.]+|없음)")
 
     def __init__(self):
         self.runs, self.run, self.k, self.best, self.n = [], None, None, None, 0
@@ -65,12 +69,27 @@ class ProbeRecorder:
         self.plan = {"state": state, "T": round(sum(q["z"] for q in sw) / len(sw) - 1.0, 2), "sweeps": sw,
                      "src": "hmi_status"}
 
+    def on_log(self, text):
+        """평탄화 노드 로그 한 줄. 잰 점이면 지금 측정의 그 x 를 노드 값으로 (True)."""
+        m = self.LOG_RE.search(text or "")
+        if not m or self.run is None:
+            return False
+        x = float(m.group(1))
+        z = None if m.group(2) == "없음" else float(m.group(2))
+        ex = self.run.setdefault("exact", {})
+        ex[x] = z
+        self.run["pts"] = [q for q in self.run["pts"] if q["x"] != x] + ([{"x": x, "z": z}] if z is not None else [])
+        return True
+
     def _close_point(self):
         if self.run is not None and self.best is not None:
             x, z = self.best
             xs = self.run["xs"]
             if xs:                                        # 계획 x 중 가장 가까운 것으로 (노드도 그 x 에서 잼)
                 x = min(xs, key=lambda v: abs(v - x))
+            if x in self.run.get("exact", {}):            # 노드 로그 값이 이미 있음 (12-15)
+                self.best = None
+                return
             self.run["pts"] = [q for q in self.run["pts"] if q["x"] != x] + [{"x": round(x, 1), "z": round(z, 2)}]
         self.best = None
 
