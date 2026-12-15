@@ -29,6 +29,20 @@
 
 쓸기 중 재측정·재계획(폐루프)은 하지 않는다: 비전이 없어 27점을 하나씩 찍어야 하고 시간이 오래 걸림 (사용자 2026-12-13, E20).
 
+## 툴·TCP: 팀 고정값 + 공구 끝 변환 (2026-12-15, v3)
+
+- 결정 (사용자 2026-12-15): 코드가 컨트롤러의 툴 무게·TCP 선택을 바꾸지 않는다. 바꾸면 좌표 해석이 바뀌어 안전 문제가 생길 수 있고, 수동↔자동 모드 전환 때 통신이 끊길 수 있다. 팀 고정값 `Tool Weight`(그리퍼만 1.170 kg)·`GripperDA_v1`(펜던트 Z 280)을 그대로 쓴다.
+- `tool_frame.py`: 로봇과 주고받는 자세만 공구 끝 기준으로 바꾼다. 공구 끝 = TCP + d·공구 축(두산 ZYZ 자세의 3번째 열).
+  d = 플랜지→공구 끝(실측) − 280. V5 날 끝은 275.3 − 280 = −4.7, 롤러 바퀴 바닥은 315.3 − 280 = +35.3 mm.
+  280이 실제 손끝 위치와 맞지 않아도 숫자만 맞으면 된다(플랜지 자세는 예전 등록 TCP 방식과 0.01 mm 안에서 같음, `test_tool_frame`).
+- 설정·지도·로그 좌표는 그대로 공구 끝 기준이다(`samples.csv` 의 `tcp_*` 열 = 공구 끝). run.json `fixed_frame` 에 기준·d·실측 TCP 거리를 적는다.
+- 시작 검사(읽기만, 모드 전환 없음): 툴·TCP 이름이 고정값이 아니거나, `read_data_rt` 의 `actual_tcp_position − actual_flange_position`(플랜지 좌표)이 [0, 0, 280]에서 0.5 mm 넘게 다르거나 회전 0.1° 넘게 다르면 움직이지 않는다.
+- 적용: `scraper_pick`(DSR_ROBOT2 `movel`·`get_current_posx` 를 변환), `roller_map`(`TipRobot(..., 'roller')`), `drag_probe`·`surface_probe`·`stiffness_probe`·`diag_check`(`TipRobot(..., 'scraper')`). `map_check` 는 원래 빈 그리퍼 고정값이라 그대로, `force_probe` 는 이름 확인만.
+- 공구 무게(V5 0.036, 롤러 0.050 kg)는 툴 무게에 없다. 측정은 공중 기준값을 빼므로 상쇄된다. 롤러 힘제어(절대값 `mod 0`)는 그만큼 덜 누를 수 있다 → ROLL-1b 재측정에서 보정한다.
+- 두산 함수로 대신할 수 없는 이유 (ws_dsr 코드 확인, 실기 미확인): `trans(DR_TOOL)` 는 드라이버가 요청값을 복사하지 않음(`dsr_controller2.cpp` trans_cb), `get_current_tool_flange_posx` 는 TCP 자세를 돌려줌, 툴 선택 없이 무게만 더하는 ROS 2 함수 없음.
+- 남겨 둔 것(호출 안 함): `robot.py` `select`·`register_tool_tcp`·`set_tool`·`set_tcp`, `scraper_pick.register_tool_tcp`·`apply_tool` 의 tcp/툴 값. 컨트롤러에 이미 등록된 F1_* 항목도 지우지 않는다.
+- 검증: 단위시험 88 통과, 빌드·import 확인 (`logs/flatten/20261215_v3_fixed_tool/`). 실기 미확인 → 서버 공중 시험(롤러·V5 집기 → 시작점 → 반납, 관절 각도 비교)부터.
+
 ## 공통
 
 | 파일 | 역할 |
