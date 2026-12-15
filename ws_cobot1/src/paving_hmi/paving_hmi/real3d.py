@@ -44,7 +44,9 @@ LOWER_IN = (LOWER_IN[0], LOWER_IN[1], LOWER_IN[2] + SIDE_DY["lower"], LOWER_IN[3
 WALLS = [(x0, x1, y0 + SIDE_DY["upper"], y1 + SIDE_DY["upper"]) if y0 >= 97.7 and not (x0 == 330.0) else
          (x0, x1, y0 + SIDE_DY["lower"], y1 + SIDE_DY["lower"]) if y1 <= -62.7 and not (x0 == 330.0) else (x0, x1, y0, y1)
          for x0, x1, y0, y1 in WALLS]     # 로봇 쪽 W01·W03·W07(x 330) 은 그대로
-RACK = (194.0, 330.0, -25.0, 221.0)                       # 적재대 판 (맵)
+# 도로 = 실측으로 옮긴 두 인도의 도로 쪽 벽 사이 (아래쪽 W08 윗면 ~ 위쪽 W05 밑면)
+ROAD = (ROAD[0], ROAD[1], max(w[3] for w in WALLS if w[3] <= -60 and w[0] != 330.0), min(w[2] for w in WALLS if w[2] >= 90 and w[0] != 330.0))
+RACK = (194.0, 330.0, -25.0, 221.0)                       # 적재대 판 (맵) → 아래 SLOTS 뒤에서 실측 자리로 다시 정함
 try:   # 12-15 사용자 "실측값으로 전부": 받침 = 평탄화 노드가 집는 실측 자리 (flat_precise prec_pick_x/y, 12-15 실측 573.87, −222.85)
     from paving_scraper.flat_precise import PRECISE_PARAMS as _PP
     SCRAPER_DOCK = (float(_PP["prec_pick_x"]), float(_PP["prec_pick_y"]))
@@ -54,6 +56,9 @@ except Exception:       # paving_scraper 없이 HMI 만 띄울 때
 # ---- rokey block_place_stock.py (실측 로봇 좌표, mm)
 SLOT1_X, SLOT1_Y, SLOT_DX, SLOT_DY = 280.01, 152.38, -51.0, -112.37
 SLOTS = [(SLOT1_X, SLOT1_Y), (SLOT1_X, SLOT1_Y + SLOT_DY), (SLOT1_X + SLOT_DX, SLOT1_Y), (SLOT1_X + SLOT_DX, SLOT1_Y + SLOT_DY)]
+# 12-15 "전부 실측값": 적재대 판 = 작업 노드 적재대 자리(실물 티칭)를 블록 크기 + 25 mm 여유로 감쌈. 그릴 때 x 보정 안 받게 맵 보정을 미리 뺌
+RACK = (min(x for x, _ in SLOTS) - 12.5 - 25 - MAP_X_SHIFT, max(x for x, _ in SLOTS) + 12.5 + 25 - MAP_X_SHIFT,
+        min(y for _, y in SLOTS) - 37.5 - 25, max(y for _, y in SLOTS) + 37.5 + 25)
 ROW1_X, ROW_DX = 415.0, 80.0
 ROW_Y = [175.14, 150.46, 124.32]
 ROW4_X, ROW4_Y = 628.4, [178.90, 150.46, 124.32]
