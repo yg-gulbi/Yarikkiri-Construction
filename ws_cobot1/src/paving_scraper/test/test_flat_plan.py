@@ -56,7 +56,7 @@ def test_summarize_empty_and_failed_points():
 
 def test_make_plan_robot_frame_limits():
     """로봇 z(바닥 74.2)로 넣어도 날 높이는 바닥 + 2 ~ 진입 높이 − 1 안, 같은 seed 면 같은 계획."""
-    c = fp.flat_config(74.2, flat_robust_iters=150)
+    c = fp.flat_config(74.2, flat_robust_iters=150)   # 계산은 z 기준과 무관 (로봇 z 로 넣어도 됨)
     xs = fp.probe_xs(c)
     pts = [dict(x=x, z_contact=74.2 + (8.0 if 560 <= x <= 620 else 3.0 if 420 <= x <= 480 else 5.0)) for x in xs]
     pl = fp.make_plan(pts, c)

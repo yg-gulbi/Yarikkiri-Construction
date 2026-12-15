@@ -4,8 +4,9 @@
 원본은 dsr_controller2 서비스를 하위 프로세스에서 직접 불렀는데, 여기서는 scraper_node 와 같은 DSR_ROBOT2 함수로 다시 짰다.
 판정 방식과 기본값(1 mm/s 하강, 1 N 연속 3번 멈춤, 30 N 힘 한계, 10 mm/s 쓸기)은 원본과 같다.
 
-좌표는 TCP GripperDA_v1 기준 로봇 z 다. 바닥(스터드 윗면) z 는 인도마다 prec_floor_z 로 준다.
-  원본(V5 날끝 TCP)의 값은 바닥 6.2 기준이라, 여기서는 그 차이(높이 재기 시작 +20, 쓸기 진입 +15)만 가져온다.
+좌표는 원본과 같은 TCP F1_V5_TCP(스크래퍼 V5 날끝) 기준이다 (12-15 사용자: 스크래퍼 위치·바닥 6.2 모두 feat 값으로).
+  scraper_node 가 시작할 때 TCP 를 등록·선택하고 끝나면 GripperDA_v1 로 되돌린다.
+  바닥(스터드 윗면) z 는 인도마다 prec_floor_z 로 주고, 높이는 원본과 같은 차이(재기 시작 +20, 쓸기 진입 +15)로 만든다.
 
 재기 (점마다, surface_probe 와 같음)
   1. 재기 시작 높이(z_top)에서 정지 기준 힘을 잡는다.
@@ -23,9 +24,19 @@ from paving_scraper import flat_plan as fp
 
 # 정밀 모드 로봇 설정 (scraper_node PARAMS 에 prec_ 로 들어감, -p 로 바꿈)
 PRECISE_PARAMS = {
-    "prec_floor_z": 74.2,        # 아래쪽 인도 바닥(스터드 윗면)의 로봇 z (GripperDA_v1). 추정값 = 원본 바닥 6.2 + 68
-                                 # (68 = 집기 TP 7.50 → 75.5 보정 차이, scraper_sweep). 지금 긁기 높이 work_z 80.61 이 바닥 위 6.4 가 된다. 실측 필요
-    "upper_prec_floor_z": 74.2,  # 위쪽 인도 바닥 z (긁기 높이가 아래쪽과 같은 80.61 이라 같게 둠). 실측 필요
+    # 스크래퍼 V5 와 TCP (feat/part1-flatten-v2-scraper-integration params.py, 실기 2026-12-14). 정밀 모드 좌표는 전부 이 TCP 기준
+    "prec_pick_x": 572.2, "prec_pick_y": -220.0, "prec_pick_z": 7.50,   # V5 받침 (맵 582, −222 에서 x −9.8, y +2)
+    "prec_pick_a": 171.80, "prec_pick_b": 179.02, "prec_pick_c": 82.32,  # V5 는 툴 z −90° (C 82.32) 로 쥐고, 이 자세 그대로 긁는다
+    "prec_approach_dz": 70.0,    # 집기 접근 높이 = pick_z + 이 값 (feat approach_dz 70)
+    "prec_travel_z": 130.0,      # 수평 이동 높이 (feat travel_z 130: V5 TCP 로 x 572~660 IK 확인. 더 높으면 먼 쪽 특이점)
+    "prec_slow_dz": 30.0,        # 재기 시작 높이 위 이만큼부터 down_vel 로 내려감 (feat start_slow_dz 30)
+    "prec_tcp": "F1_V5_TCP",     # 정밀 모드 TCP. 시작할 때 아래 값으로 등록·선택, 끝나면 tcp(GripperDA_v1) 로 되돌림
+    "prec_tcp_pos": [0.0, 0.0, 275.3, 0.0, 0.0, 0.0],   # 플랜지 → V5 날끝 (feat tcp_pos, 실기 정정 2026-12-14)
+    "prec_start_y": -119.5,      # 아래쪽 인도 긁는 y (feat start_y, V5 실기 2026-12-14)
+    "upper_prec_start_y": 151.79,  # 위쪽 인도 y (빠른 모드 실측값. TCP 는 z 만 달라서 y 는 같다고 봄, V5 실기 미확인)
+    "prec_floor_z": 6.2,         # 아래쪽 인도 바닥(스터드 윗면) 로봇 z. 원본 floor_z 그대로 (사용자 12-15: 날 기준이 틀렸던 것이라 6.2 로, 실기 후 조정)
+                                 # 6.2 는 날끝 TCP(prec_tcp) 기준이다 (이전 추정 74.2 는 GripperDA_v1 기준이었음)
+    "upper_prec_floor_z": 6.2,   # 위쪽 인도 바닥 z (아래쪽과 같게)
     "prec_probe_dz": 20.0,       # 재기 시작 높이 = 바닥 + 이 값 (원본 flat_probe_z 26.2 = 6.2 + 20)
     "prec_entry_dz": 15.0,       # 쓸기 진입 높이 = 바닥 + 이 값 (원본 start_z 21.2 = 6.2 + 15). 계획 날 높이 상한은 이보다 1 mm 아래
     "prec_floor_margin": 1.0,    # 재기 하한 = 바닥 + 이 값 (원본 surface_probe floor_margin 1.0). 쓸기 하한은 flat_plan floor_margin 2.0

@@ -151,6 +151,16 @@ def main(args=None):
     px, py, pz = p["pick_x"], p["pick_y"], p["pick_z"]
     sx, sy, wz, ex = p["start_x"], p["start_y"], p["work_z"], p["end_x"]
     dz = p["approach_dz"]
+    # 모드별 스크래퍼·TCP 기준 (12-15). go_u·put_back·pick 이 이 값을 쓴다
+    #   fast   : 지금 스크래퍼, TCP GripperDA_v1 (scraper_sweep 티칭값)
+    #   precise: 스크래퍼 V5, TCP F1_V5_TCP (feat/part1-flatten-v2-scraper-integration params.py 값)
+    GEO = {
+        "fast": dict(px=px, py=py, pz=pz, pr=pr, dz=dz, travel_z=p["travel_z"], lift_z=wz + dz, tcp=p["tcp"]),
+        "precise": dict(px=p["prec_pick_x"], py=p["prec_pick_y"], pz=p["prec_pick_z"],
+                        pr=[p["prec_pick_a"], p["prec_pick_b"], p["prec_pick_c"]], dz=p["prec_approach_dz"],
+                        travel_z=p["prec_travel_z"], lift_z=p["prec_floor_z"] + p["prec_probe_dz"], tcp=p["prec_tcp"]),
+    }
+    g = dict(GEO["fast"])
 
     def gate(allow_cancel=True):
         """동작 사이: 일시정지면 기다리고, 취소면 Cancelled."""
@@ -168,7 +178,7 @@ def main(args=None):
     def go_u(target, what, allow_cancel=True):
         c = list(get_current_posx(DR_BASE)[0])
         t = list(target)
-        zt = max(c[2], t[2], p["travel_z"])
+        zt = max(c[2], t[2], g["travel_z"])
         if zt - c[2] > 1.0:
             line([c[0], c[1], zt, c[3], c[4], c[5]], p["move_vel"], f"{what}: 수직으로 올림", allow_cancel)
         if abs(t[1] - c[1]) > 1.0:
@@ -228,12 +238,12 @@ def main(args=None):
         """스크래퍼를 제자리에 내려놓음 (취소돼도 끝까지)."""
         set_state(tool="반납 중", msg="스크래퍼 반납")
         cur = list(get_current_posx(DR_BASE)[0])
-        if cur[2] < wz + dz - 1.0:
-            line([cur[0], cur[1], wz + dz, *cur[3:]], p["lift_vel"], "들어 올림", False)
-        go_u([px, py, pz + dz, *pr], "집는 위치 위로", False)
-        line([px, py, pz + p["place_dz"], *pr], p["down_vel"], "내려놓음", False)
+        if cur[2] < g["lift_z"] - 1.0:
+            line([cur[0], cur[1], g["lift_z"], *cur[3:]], p["lift_vel"], "들어 올림", False)
+        go_u([g["px"], g["py"], g["pz"] + g["dz"], *g["pr"]], "집는 위치 위로", False)
+        line([g["px"], g["py"], g["pz"] + p["place_dz"], *g["pr"]], p["down_vel"], "내려놓음", False)
         gripper(False)
-        line([px, py, pz + dz, *pr], p["down_vel"], "벌린 채 올림", False)
+        line([g["px"], g["py"], g["pz"] + g["dz"], *g["pr"]], p["down_vel"], "벌린 채 올림", False)
         set_state(tool="보관")
 
     def run(req):
@@ -254,6 +264,7 @@ def main(args=None):
                   tool="집는 중", msg="스크래퍼 집기", seq=st["seq"] + 1, mode="fast", area=None, phase=None,
                   step=None, steps=None, before_sd=None, predict_sd=None, after_sd=None, results={})
         log.info(f"평탄화(빠른 모드): {', '.join(AREA_KO[a] for a in areas)} 인도마다 {n}회")
+        g.clear(); g.update(GEO["fast"])
         if set_tcp(p["tcp"]) != 0:
             log.warning(f"TCP '{p['tcp']}' 설정 실패 → TP 에 켜진 TCP 로 진행 (지금 '{get_tcp()}')")
         held = False
@@ -306,10 +317,35 @@ def main(args=None):
             log.error(f"결과: {st['msg']}")
 
     def pick():
-        go_u([px, py, pz + dz, *pr], "1. 집는 위치 위로")
+        go_u([g["px"], g["py"], g["pz"] + g["dz"], *g["pr"]], "1. 집는 위치 위로")
         gripper(False)
-        line([px, py, pz, *pr], p["down_vel"], "1. 집으러 내려감")
+        line([g["px"], g["py"], g["pz"], *g["pr"]], p["down_vel"], "1. 집으러 내려감")
         gripper(True)
+
+    tcp_cli = {}
+
+    def register_tcp(name, pos):
+        """TCP 를 컨트롤러에 등록 (feat robot.register_tool_tcp 와 같게: 있으면 지우고 다시). F1_ 이름만. 실패 사유 또는 None."""
+        if not name.startswith("F1_"):
+            return None   # 팀 공용 TCP 는 건드리지 않음
+        from dsr_msgs2.srv import ConfigCreateTcp, ConfigDeleteTcp
+        if not tcp_cli:
+            tcp_cli["create"] = node.create_client(ConfigCreateTcp, "dsr_controller2/tcp/config_create_tcp")
+            tcp_cli["delete"] = node.create_client(ConfigDeleteTcp, "dsr_controller2/tcp/config_delete_tcp")
+
+        def call(k, req):
+            c = tcp_cli[k]
+            if not c.wait_for_service(timeout_sec=2.0):
+                return False
+            fut = c.call_async(req)
+            rclpy.spin_until_future_complete(node, fut, timeout_sec=2.0)
+            return bool(fut.done() and fut.result() is not None and fut.result().success)
+
+        req = ConfigCreateTcp.Request(name=name, pos=[float(v) for v in pos])
+        ok = call("create", req)
+        if not ok and call("delete", ConfigDeleteTcp.Request(name=name)):
+            ok = call("create", req)
+        return None if ok else f"TCP 등록 실패: {name!r}"
 
     def run_precise(req, areas):
         """정밀 모드: 집기 → 인도마다 (재기 → 계획 → 쓸기 → 다시 재기) → 반납."""
@@ -318,25 +354,32 @@ def main(args=None):
                   tool="집는 중", msg="스크래퍼 집기", seq=st["seq"] + 1, area=None, phase=None, step=None, steps=None,
                   before_sd=None, predict_sd=None, after_sd=None, results={})
         log.info(f"평탄화(정밀 모드): {', '.join(AREA_KO[a] for a in areas)}")
-        if set_tcp(p["tcp"]) != 0:
-            log.warning(f"TCP '{p['tcp']}' 설정 실패 → TP 에 켜진 TCP 로 진행 (지금 '{get_tcp()}')")
+        g.clear(); g.update(GEO["precise"])
         held, results, result = False, {}, "error"
         try:
+            bad = register_tcp(g["tcp"], p["prec_tcp_pos"])
+            if bad:
+                raise RuntimeError(bad)
+            if set_tcp(g["tcp"]) != 0:   # 정밀 모드 좌표는 전부 이 TCP 기준이라, 못 바꾸면 움직이지 않는다
+                raise RuntimeError(f"TCP '{g['tcp']}' 선택 실패 (지금 '{get_tcp()}') — 움직이지 않고 멈춤")
+            log.info(f"TCP → {g['tcp']} {list(p['prec_tcp_pos'])}")
             pick(); held = True
-            line([px, py, pz + dz, *pr], p["down_vel"], "1. 집고 들어 올림")
+            line([g["px"], g["py"], g["pz"] + g["dz"], *g["pr"]], p["down_vel"], "1. 집고 들어 올림")
             for ai, area in enumerate(areas):
                 ak = AREA_KO[area]
-                _, ay, az, fz = area_pose(area)
+                _, _, _, fz = area_pose(area)
+                ay = p["upper_prec_start_y"] if area == "upper" else p["prec_start_y"]
+                ori = g["pr"]   # V5 는 집은 자세 그대로 긁는다 (feat scraper_pick transit)
                 if ai > 0:
                     cur = list(get_current_posx(DR_BASE)[0])
-                    line([cur[0], cur[1], max(cur[2], az + dz), *cur[3:]], p["lift_vel"], f"{ak}: 들어 올림")
+                    line([cur[0], cur[1], max(cur[2], g["travel_z"]), *cur[3:]], p["lift_vel"], f"{ak}: 들어 올림")
                 set_state(tool="집음", area=area, phase=None, before_sd=None, predict_sd=None, after_sd=None,
                           passes=0, pass_done=0, msg=f"{ak} 재기 시작점으로")
                 x_far = precise_first_x()
                 z_top = fz + p["prec_probe_dz"]
-                go_u([x_far, ay, z_top + dz, *wr], f"2. {ak} 재기 시작점 위로")
-                line([x_far, ay, z_top, *wr], p["land_vel"], f"2. {ak} 재기 시작 높이로 내림")
-                r = precise.run_area(ay, fz, wr, ak, on_stroke)
+                go_u([x_far, ay, z_top + p["prec_slow_dz"], *ori], f"2. {ak} 재기 시작점 위로")
+                line([x_far, ay, z_top, *ori], p["down_vel"], f"2. {ak} 재기 시작 높이로 천천히 내림")
+                r = precise.run_area(ay, fz, ori, ak, on_stroke)
                 results[area] = r
                 st["results"][area] = {"before": r.get("before"), "after": r.get("after"),
                                        "plan_n": len(r["plan"]["sweeps"]) if r.get("plan") else 0}
@@ -372,6 +415,11 @@ def main(args=None):
             log.error(f"결과: {st['msg']}")
         finally:
             save_log(req, results, result)
+            if set_tcp(p["tcp"]) != 0:   # 다른 공정(설치·검사)은 GripperDA_v1 기준
+                log.error(f"TCP 를 '{p['tcp']}' 로 되돌리지 못함 (지금 '{get_tcp()}') — 펜던트에서 확인")
+            else:
+                log.info(f"TCP → {p['tcp']} 로 되돌림")
+            g.clear(); g.update(GEO["fast"])
 
     def precise_first_x():
         from paving_scraper import flat_plan as fp
