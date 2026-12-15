@@ -12,6 +12,9 @@ ros2 run paving_flatten drag_probe --ros-args -p depths:="[0.0, 2.0, 4.0, 6.0, 4
   lengths 가 음수이면 +X 로 민다 (9a 양쪽 쓸기, 2026-12-13). 저항 R 은 진행 방향 기준으로 바꿔 계산한다.
   줄이 끝나면 다음 줄의 출발 x 위로 바로 가서 내려온다 (다음 줄이 없으면 자기 출발 x).
   출발 x 가 바뀌면 시작 높이 + lift 로 올라가 옮긴 뒤 시작 높이로 내려와 기준값을 잡는다.
+90° 쓸기 (2026-12-15): y_xc·y_from·y_to·y_z 를 주면 x 줄보다 먼저 날을 90° 돌려 인도 폭 방향으로 쓴다 (plan_y 계획).
+  y 는 시작 y 기준(+ 왼쪽), y_z 는 절대 z. 올림·옮김·돌림은 z y_safe_z(80) 에서만. 돌린 뒤 자세를 확인하고 내려간다.
+  y_dry:=true 면 시작 높이(자갈 위 공중)로만 같은 길을 지나가고 x 줄은 하지 않는다 (옆벽 틈 눈 확인용).
 """
 import os
 import statistics as st
@@ -79,6 +82,22 @@ def analyze(strokes):
     return res
 
 
+Y_REACH = 32.0            # 돌린 날 가운데가 갈 수 있는 |y|: 옆벽 40.1 − 벽 윗면 높이의 날 반두께 4.3 (STL, 날 z 13.6) → 틈 3.8
+Y_XC = (396.0, 618.0)     # 돌린 날(폭 75)이 양 끝벽(354.6·659.4) 사이에 들어가는 x (plan_y.XC_RANGE 와 같음)
+
+
+def y_problem(sweeps, z_start, z_min):
+    """sweeps: [(xc, y0, y1, z)] (y 는 시작 y 기준). 문제 없으면 None, 있으면 사유."""
+    for xc, y0, y1, z in sweeps:
+        if not Y_XC[0] <= xc <= Y_XC[1]:
+            return f'y_xc {xc} 는 {Y_XC[0]:.0f}~{Y_XC[1]:.0f}'
+        if max(abs(y0), abs(y1)) > Y_REACH or abs(y1 - y0) < 5.0:
+            return f'y {y0}→{y1}: |y| ≤ {Y_REACH:.0f}, 길이 ≥ 5'
+        if not z_min <= z <= z_start:
+            return f'y_z {z} 는 {z_min:.1f}~{z_start:.1f}'
+    return None
+
+
 def main(args=None):
     # Ctrl+C 뒤에도 서비스를 부를 수 있게 rclpy 신호 처리를 끈다 (기본은 Ctrl+C 때 context 를 닫아 정지·반납 명령이 안 감)
     rclpy.init(args=args, signal_handler_options=SignalHandlerOptions.NO)
@@ -104,6 +123,10 @@ def main(args=None):
     floor_z = float(p('floor_z', -1000.0).value)       # 스터드 윗면 z (절대). 주면 그 위 floor_margin 까지만 내려감
     floor_margin = float(p('floor_margin', 1.0).value)
     skip = float(p('skip_mm', 20.0).value)
+    ys = [[float(v) for v in p(k, [-999.0]).value if float(v) > -998] for k in ('y_xc', 'y_from', 'y_to', 'y_z')]   # 90° 쓸기
+    y_dry = bool(p('y_dry', False).value)
+    y_yaw = float(p('y_yaw', -90.0).value)         # −90: 관절6 −102° → 약 −13° (IK). +90 은 −192° 로 감김
+    y_safe_z = float(p('y_safe_z', 80.0).value)
     tare_s = float(p('tare_s', 1.0).value)
     tare_wait_s = float(p('tare_wait_s', 5.0).value)   # 응답이 끊겨도 기준값을 위해 더 기다리는 시간
     test_id = p('test_id', 'EXP-F06-08').value
@@ -122,7 +145,13 @@ def main(args=None):
     if any(abs(L) > 320 for L in lengths) or any(not (x_end_min < x <= 660.0) for x in starts_x):
         print(f'[drag] 잘못된 설정: lengths ≤ 320, starts_x {x_end_min}~660')
         return
-    conf = dict(depths=depths, labels=labels, starts_x=starts_x, lengths=lengths, end_skip_mm=end_skip,
+    if len({len(v) for v in ys}) > 1 or abs(abs(y_yaw) - 90.0) > 1e-6 or not 60.0 <= y_safe_z <= 130.0 or (y_dry and not ys[0]):
+        print(f'[drag] 잘못된 설정: y_xc·y_from·y_to·y_z 개수 {[len(v) for v in ys]} 같아야 함, y_yaw ±90, y_safe_z 60~130')
+        return
+    y_sweeps = list(zip(*ys))
+    if y_dry:
+        fmax = min(fmax, 10.0)   # 공중 확인: 벽에 닿으면 일찍 멈춤
+    conf = dict(y_sweeps=y_sweeps, y_dry=y_dry, y_yaw=y_yaw, y_safe_z=y_safe_z, depths=depths, labels=labels, starts_x=starts_x, lengths=lengths, end_skip_mm=end_skip,
                 drag_gain_n_per_mm=cfg['force']['drag_gain_n_per_mm'], pause_between=pause_between, length_mm=length, vel_drag=v_drag, vel_z=v_z, vel_air_z=v_air, vel_move=v_move, lift_mm=lift,
                 force_max_n=fmax, max_depth_mm=max_depth, x_end_min=x_end_min, floor_z=floor_z, floor_margin=floor_margin, skip_mm=skip, tare_s=tare_s,
                 force_sign=cfg['force']['sign'], tcp_offset_y=cfg['plate']['tcp_offset_y'],
@@ -196,8 +225,48 @@ def main(args=None):
                 if t_prev is not None:
                     dts.append(now - t_prev)
                     gap = dts[-1] > 2.5 * sorted(dts)[len(dts) // 2]
-                collect.append({'x': s[0][0], 'R': s[2], 'M': s[3], 'gap': gap})
+                collect.append({'x': s[0][0], 'R': s[2], 'M': s[3], 'gap': gap, 'fy': s[1][1] - base[1]})
             t_prev = now
+
+    def y_stage(start):
+        """날을 90° 돌려 폭 방향으로 쓸고 시작 자세로 돌아온다. 로그는 stroke 0, phase y_*."""
+        def go(pos, vel, phase, ref, collect=None):
+            """옮긴 뒤 실제 자세 확인 (돌지 않은 채 내려가면 날이 벽에 걸림)."""
+            move(pos, vel, 0, 0.0, phase, ref, collect)
+            now = r.get_pose()
+            _, ang = tf.tcp_offset(now, pos)
+            off = max(abs(a - b) for a, b in zip(now[:3], pos[:3]))
+            if off > 1.5 or ang > 1.0:
+                raise RuntimeError(f'{phase}: 목표와 다름 (위치 {off:.1f} mm, 각도 {ang:.1f}°)')
+
+        turn = [start[3] + y_yaw, start[4], start[5]]   # 베이스 z 축으로 돌림 → 날 끝선 수평은 그대로
+        ref = tare(0, 0.0, 'y_ref')
+        go([start[0], start[1], y_safe_z, *start[3:]], v_move, 'y_up', ref)
+        here_x, here_y = y_sweeps[0][0], start[1]
+        go([here_x, here_y, y_safe_z, *start[3:]], v_move, 'y_shift', ref)
+        go([here_x, here_y, y_safe_z, *turn], v_move, 'y_turn', ref)
+        for k, (xc, y0, y1, z) in enumerate(y_sweeps, 1):
+            zc = start[2] if y_dry else z
+            ya, yb = start[1] + y0, start[1] + y1
+            print(f"[drag] 90° {k}/{len(y_sweeps)}{' 공중' if y_dry else ''}: x {xc:.0f}, y {ya:.1f} → {yb:.1f}, 날 z {zc:.2f}")
+            if pause_between:
+                input('[drag] 모래는 건드리지 말고, 날 방향·옆벽 틈 확인 후 Enter (Ctrl+C 중단) ')
+            ref = tare(0, 0.0, 'y_ref')
+            go([xc, ya, y_safe_z, *turn], v_move, 'y_shift', ref)
+            go([xc, ya, start[2], *turn], v_air, 'y_down', ref)
+            base = tare(0, 0.0, 'y_base')
+            if zc < start[2]:
+                go([xc, ya, zc, *turn], v_z, 'y_descend', base)
+            got = []
+            go([xc, yb, zc, *turn], v_drag, 'y_drag', base, got)
+            go([xc, yb, y_safe_z, *turn], v_air, 'y_lift', base)
+            f = [abs(g['fy']) for g in got]
+            log.event('INFO', f'90° {k}: x {xc} y {y0}→{y1} z {zc:.2f}, |Fy| 최대 {max(f, default=0.0):.2f} N, 샘플 {len(f)}')
+            here_x, here_y = xc, yb
+        ref = tare(0, 0.0, 'y_ref')
+        go([here_x, here_y, y_safe_z, *start[3:]], v_move, 'y_turn_back', ref)
+        go([start[0], start[1], y_safe_z, *start[3:]], v_move, 'y_shift', ref)
+        go(list(start), v_air, 'y_down', ref)
 
     try:
         cfg['force']['limit_n'] = fmax
@@ -222,10 +291,19 @@ def main(args=None):
         if floor_z > -999 and start[2] - max(depths) < floor_z + floor_margin:
             raise RuntimeError(f'가장 깊은 높이 z={start[2] - max(depths):.2f} < 스터드 {floor_z} + {floor_margin}. '
                                f'깊이를 {start[2] - floor_z - floor_margin:.1f} mm 이하로')
+        bad = y_problem(y_sweeps, start[2], max(floor_z, 0.0) + floor_margin)
+        if bad:
+            raise RuntimeError(f'90° 쓸기 설정: {bad}')
         print(f'[drag] 시작 {[round(v, 1) for v in start]} → 끝 x {x_end:.1f}, 깊이 {depths} mm, 속도 {v_drag} mm/s')
         for i in range(5, 0, -1):
             print(f'[drag] {i}초 뒤 시작 (Ctrl+C 취소)')
             time.sleep(1.0)
+        if y_sweeps:
+            y_stage(start)
+            if y_dry:
+                depths = []   # 공중 확인만: x 줄은 하지 않음
+            elif pause_between:
+                input('[drag] 90° 쓸기 끝. 모래는 펴지 말고 Enter → 길이 방향 쓸기 (Ctrl+C 중단) ')
         here, ref = list(start), None
         for k, d in enumerate(depths, 1):
             s0 = list(start)
@@ -275,7 +353,7 @@ def main(args=None):
                 log.event('INFO', f'no pause, stroke {k + 1} next')
             elif k < len(depths):
                 nxt = f', 자갈 배치 {labels[k]}' if labels else ''
-                input(f'[drag] 자갈을 평평하게 편 뒤 Enter (다음 깊이 {depths[k]:.1f} mm{nxt}) ')
+                input(f'[drag] {"모래는 펴지 말고" if y_sweeps else "자갈을 평평하게 편 뒤"} Enter (다음 깊이 {depths[k]:.1f} mm{nxt}) ')
                 log.event('INFO', f'user ready for stroke {k + 1}')
         result = 'ok'
     except KeyboardInterrupt:

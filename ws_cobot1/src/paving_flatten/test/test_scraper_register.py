@@ -88,8 +88,8 @@ def test_probe_xs_always_has_both_ends():
     assert xs[0] == PARAMS['flat_far_x'] and xs[-1] == PARAMS['flat_end_x'] and xs == sorted(xs, reverse=True)
     assert len(xs) == len(set(xs)) == len(PARAMS['flat_xs']) + 2
     p = {**PARAMS, 'mode': 'flatten', 'action': 'flatten', 'run_drag': True}
-    assert check_start(p) is None and p['flat_xs'][0] == 654.0 and p['flat_xs'][-1] == 361.0
-    assert len(probe_xs({**PARAMS, 'flat_xs': [654.0, 500.0]})) == 3   # 이미 있는 끝은 중복 안 됨
+    assert check_start(p) is None and p['flat_xs'][0] == 652.0 and p['flat_xs'][-1] == 361.0
+    assert len(probe_xs({**PARAMS, 'flat_xs': [652.0, 500.0]})) == 3   # 이미 있는 끝은 중복 안 됨
 
 
 def test_roll_needs_roller():
