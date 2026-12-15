@@ -90,7 +90,8 @@ def main(args=None):
                       'jw_fz', 'dfz'])
     print(f'[surf] 로그 폴더: {log.dir}')
     from paving_flatten.robot import RealRobot
-    r = RealRobot(cfg['srv_prefix'])
+    from paving_flatten import tool_frame as tf
+    r = tf.TipRobot(RealRobot(cfg['srv_prefix']), 'scraper')   # 자세 = V5 날 끝 (GripperDA_v1 − 4.7, 툴·TCP 는 바꾸지 않음 2026-12-15)
     t0 = time.monotonic()
     points, result = [], 'error'
 
@@ -134,9 +135,11 @@ def main(args=None):
         missing = r.wait()
         if missing:
             raise RuntimeError(f'서비스 없음: {missing}')
-        bad = r.check_tool_tcp(cfg['plate']['tool_name'], cfg['plate']['tcp_name'])
+        from paving_flatten import tool_frame as tf
+        bad, info = tf.check_robot(r, cfg['plate']['tool_name'], cfg['plate']['tcp_name'])
         if bad:
             raise RuntimeError(bad)
+        log.set_info(fixed_frame=info)
         start = r.get_pose()
         log.set_info(start_pose=start)
         z_top, z_low = start[2], floor_z + floor_margin

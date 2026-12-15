@@ -81,7 +81,8 @@ def main(args=None):
     log.open_samples(['t', 'phase', 'step', *[f'tcp_{a}' for a in POSE], *[f'ext_{a}' for a in FT], 'resist'])
     print(f'[stiffness] 로그 폴더: {log.dir}')
     from paving_flatten.robot import RealRobot
-    r = RealRobot(prefix)
+    from paving_flatten import tool_frame as tf
+    r = tf.TipRobot(RealRobot(prefix), 'scraper')   # 자세 = V5 날 끝 (GripperDA_v1 − 4.7, 툴·TCP 는 바꾸지 않음 2026-12-15)
     result, points, summary = 'error', [], {}
     start = None
     t0 = time.monotonic()
@@ -123,10 +124,11 @@ def main(args=None):
         if missing:
             raise RuntimeError(f'서비스 없음: {missing}')
         plate = core.load_config(None)['plate']
-        bad = r.check_tool_tcp(plate['tool_name'], plate['tcp_name'])
+        bad, info = tf.check_robot(r, plate['tool_name'], plate['tcp_name'])
         if bad:
             raise RuntimeError(bad)
-        log.event('INFO', f"tool/tcp ok: {plate['tool_name']!r}, {plate['tcp_name']!r}")
+        log.set_info(fixed_frame=info)
+        log.event('INFO', f"tool/tcp ok: {plate['tool_name']!r}, {plate['tcp_name']!r}, {info}")
         start = r.get_pose()
         log.set_info(start_pose=start)
         arrow = {'x': ('+X', '−X'), 'y': ('+Y', '−Y'), 'z': ('+Z(위)', '−Z(아래)')}[axis][0 if direction > 0 else 1]

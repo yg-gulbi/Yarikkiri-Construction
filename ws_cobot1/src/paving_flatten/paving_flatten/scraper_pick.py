@@ -5,10 +5,11 @@
 그리퍼: 다묾 DO1, 벌림 DO3 (TP 에 설정한 벌림 폭).
 
 이동은 전부 직선(movel)이고 위치 사이는 수직 올림 → (제자리 자세 맞춤) → 수평 → 수직 내림. 대각선으로 내려가지 않고, 회전은 travel_z 에서 제자리로만 한다.
-좌표는 TCP "F1_V5_TCP"(스크래퍼 V5 날끝, 플랜지에서 275.3 mm, 실기 정정) 기준이다.
-시작할 때 코드가 TCP F1_V5_TCP 와 툴 무게 F1_V5_W(그리퍼 + V5)를 컨트롤러에 등록하고(register_tool_tcp), 끝나면 시작 때 선택으로 되돌린다.
-툴 무게: 스크래퍼를 안 쥐었을 때 "Tool Weight", 쥔 뒤 "F1_V5_W" (팀 공용 이름은 선택만 하고 값은 바꾸지 않음).
-"GripperDA_v1"은 툴 무게가 아니라 팀 공용 TCP(RG2 손가락 끝)다 (2026-12-12 실기: set_tool 로는 거부됨).
+좌표는 공구 끝(스크래퍼 V5 날 끝: 플랜지에서 275.3 mm, 롤러 바퀴 바닥: 315.3 mm, 실기 정정) 기준이다.
+툴·TCP (2026-12-15 사용자 결정): 컨트롤러 선택을 바꾸지 않는다 (바꾸면 좌표 해석이 바뀌어 위험, 수동↔자동 전환으로 통신 끊김).
+  팀 고정 툴 무게 "Tool Weight"·TCP "GripperDA_v1"(Z 280) 인지 시작할 때 확인만 하고 (다르면 움직이지 않음),
+  로봇과 주고받는 자세를 tool_frame 으로 공구 끝 기준으로 바꾼다 (V5 −4.7, 롤러 +35.3 mm, 공구 축 방향).
+  공구 무게(V5 0.036, 롤러 0.050 kg)는 툴 무게에 없으므로 힘은 공중 기준 대비로 본다 (하위 측정 노드가 이미 그렇게 함).
 
 옛 테이프 스크래퍼 집는 위치 (TP, BASE, 2026-12-12, 스크래퍼를 잡은 자세, FLAT PLATE 기준. V5 는 params pick_* = X480 받침, 자세 재티칭 필요):
   X 509.96 Y -226.99 Z 7.50 / A 171.80 B 179.02 C 172.32
@@ -16,8 +17,8 @@
   관절 각도로 계산한 FLAT PLATE 위치 512.4, -226.7, 7.7 과 맞음 → 기록 당시 TCP 는 FLAT PLATE.
 
 mode:=flatten 순서:
-  1. 등록(F1_V5_TCP·F1_V5_W) → TCP F1_V5_TCP, 툴 무게 Tool Weight → 수직 올림 → 집는 위치 위 → 벌림 → 접근 높이 → 내려가 다묾
-  2. 툴 무게 F1_V5_W → 들어 올림 → travel_z(80) → 시작점(620, −121.5) 위 → 시작점(start_z) 까지 수직 내림
+  1. 고정 툴·TCP 확인 → 수직 올림 → 집는 위치 위 → 벌림 → 접근 높이 → 내려가 다묾
+  2. 들어 올림 → travel_z(80) → 시작점(620, −121.5) 위 → 시작점(start_z) 까지 수직 내림
   3. action:=sweep(기본): sweep_z 의 절대 높이마다 x 를 sweep_len 만큼 당김 (drag_probe 로 힘 감시·기록, 20 N 넘으면 정지)
      sweep 전에는 start_z 높이 그대로 sweep_far_x(655)까지 +X 수평 이동해 인도 먼 쪽 끝에 붙인다. 끝나면 x 620 으로 돌아와 올린다
      action:=probe: drag_probe 를 drag_args 그대로 실행 (4단계 깊이 시험, 줄 사이 Enter 는 이 터미널에서)
@@ -26,7 +27,7 @@ mode:=flatten 순서:
        → ④ 계획·예상 출력, Enter 승인 (Ctrl+C = 쓸지 않고 반납) → ⑤ drag_probe 로 쓸기 → ⑥ 다시 27점 재고 전후 비교
        쓸기 중 재측정·재계획은 하지 않는다 (비전 없음, 재측정이 오래 걸림, 사용자 2026-12-13).
      action:=surface: 윗면 측정만
-  4. return_scraper 이면: 수직 올림 → 집는 위치 위 → 내려놓음 → 벌림 → 접근 높이 → 툴 무게 Tool Weight
+  4. return_scraper 이면: 수직 올림 → 집는 위치 위 → 내려놓음 → 벌림 → 접근 높이
 
 실행 (실물, ws_dsr·ws_cobot1 source 후):
   ros2 run paving_flatten scraper_pick
@@ -48,6 +49,7 @@ import DR_init
 
 from paving_flatten import core
 from paving_flatten import flatten_steps as fs
+from paving_flatten import tool_frame as tf
 from paving_flatten.run_log import RunLog
 
 ROBOT_ID = os.environ.get("DSR_ROBOT_ID", "dsr01")   # 가상 로봇은 DSR_ROBOT_ID=dsr_sim 처럼 네임스페이스를 바꿔 실제 로봇과 섞이지 않게
@@ -131,6 +133,7 @@ def main(args=None):
         print(f"[scr] 거부: {err}")
         rclpy.shutdown()
         sys.exit(2)
+    d_tip = tf.tip_d(p["tool"])   # TCP(GripperDA_v1) → 공구 끝, 공구 축 mm
     log = RunLog(os.path.expanduser(p["log_root"]), "scr", mode, "EXP-F06-SCR", " ".join(sys.argv), {**p, "robot_id": ROBOT_ID})
     out = node.get_logger()
 
@@ -152,8 +155,8 @@ def main(args=None):
     try:
         import DSR_ROBOT2
         from DSR_ROBOT2 import (
-            movel, wait, get_current_posx, set_digital_output, set_tcp, set_tool, get_tcp, get_tool,
-            set_robot_mode, get_robot_mode, check_motion, DR_BASE, DR_MV_MOD_ABS,
+            movel, wait, get_current_posx, set_digital_output, get_tcp, get_tool,
+            check_motion, DR_BASE, DR_MV_MOD_ABS,
         )
         from DR_common2 import posx
     except ImportError as e:
@@ -163,9 +166,7 @@ def main(args=None):
 
     # 서비스가 발견되기 전에 부르면 요청이 사라져 영원히 기다린다 → 먼저 기다린다
     need = ["movel", "get_current_posx", "set_digital_output", "check_motion",
-            "set_current_tcp", "set_current_tool", "get_current_tcp", "get_current_tool",
-            "set_robot_mode", "get_robot_mode",
-            "config_create_tcp", "config_delete_tcp", "config_create_tool", "config_delete_tool"]   # 선택 실패 시 등록에 씀
+            "get_current_tcp", "get_current_tool"]   # 툴·TCP 는 읽기만 (2026-12-15)
     say("INFO", "로봇 컨트롤러 서비스 기다리는 중 (안 뜨면 bringup·dson·도메인 확인)")
     missing = [n for n in need if not getattr(DSR_ROBOT2, "_ros2_" + n).wait_for_service(timeout_sec=10.0)]
     if missing:
@@ -202,20 +203,24 @@ def main(args=None):
     z_app = z + p["approach_dz"]
     z_lift = z + p["lift_dz"]
 
+    def cur():
+        """지금 공구 끝 자세 (로봇은 GripperDA_v1 자세를 줌)."""
+        return tf.tip_from_tcp(get_current_posx(DR_BASE)[0], d_tip)
+
     def line(pos, vel, what):
         """직선 이동. 거부되면(-1) 바로 멈춘다.
         가상 로봇(2026-12-12)에서 movel 이 success 로 돌아왔는데 실행되지 않거나(0.1 s 반환, 위치 그대로),
         끝나기 전에 돌아오는 경우가 있었다 → 목표 1 mm 안 도착 + 정지를 확인한 뒤에만 넘어가고,
         로봇이 멈춰 있는데 목표에 없으면 같은 명령을 다시 보낸다 (최대 3번)."""
         say("INFO", f"{what} → X {pos[0]:.1f} Y {pos[1]:.1f} Z {pos[2]:.1f} ({vel:.0f} mm/s)")
-        start = list(get_current_posx(DR_BASE)[0])
+        start = cur()
         t_max = math.dist(start[:3], pos[:3]) / vel * 2.0 + 10.0
         for attempt in range(1, 4):
-            if movel(posx(list(pos)), vel=vel, acc=vel * 2, ref=DR_BASE, mod=DR_MV_MOD_ABS) != 0:
+            if movel(posx(tf.tcp_from_tip(pos, d_tip)), vel=vel, acc=vel * 2, ref=DR_BASE, mod=DR_MV_MOD_ABS) != 0:
                 raise RuntimeError(f"직선 이동 거부: {[round(v, 1) for v in pos]} (특이점·작업 범위 확인)")
             t0, idle = time.monotonic(), 0
             while True:
-                c = list(get_current_posx(DR_BASE)[0])
+                c = cur()
                 moving = check_motion() != 0
                 if not moving and math.dist(c[:3], pos[:3]) < 1.0:
                     return
@@ -237,40 +242,11 @@ def main(args=None):
         set_digital_output(on, 1)
         wait(p["grip_settle"])
 
-    def select(*pairs):
-        """TCP·툴 무게 선택 [(kind, name), ...]. 컨트롤러가 수동 모드에서만 받아서 수동 → 선택 → 자동으로 돌린다
-        (가상 로봇 2026-12-12 확인: 자동 모드에서 set_current_tcp/tool 은 success=False).
-        이미 선택된 것은 건너뛰고, 나머지를 수동 모드 한 번 안에서 바꾼다 (2026-12-14: 전환 1번 ≈ 1.2 s, 실패 지점)."""
-        fn = {"tcp": (set_tcp, get_tcp, "TCP"), "tool": (set_tool, get_tool, "툴 무게")}
-        todo = [(k, n) for k, n in pairs if n and fn[k][1]() != n]
-        if not todo:
-            return
-        if set_robot_mode(0) != 0:
-            raise RuntimeError("수동 모드 전환 실패")
-        bad = []
-        for k, n in todo:
-            setf, getf, label = fn[k]
-            rc_set = setf(n)
-            now = getf()
-            if rc_set == 0 and now == n:
-                say("INFO", f"{label} → {n!r}")
-            else:
-                say("WARN", f"{label} 선택: set 결과 {rc_set}, 다시 읽은 이름 {now!r}, 원한 이름 {n!r}")
-                bad.append(f"{label} {n!r}")
-        if set_robot_mode(1) != 0 or get_robot_mode() != 1:
-            raise RuntimeError("자동 모드로 되돌리기 실패 — 펜던트에서 자동 모드 확인")
-        wait(p["mode_settle"])   # 자동 모드로 돌린 직후 보낸 movel 은 success 로 돌아와도 실행되지 않았다 (가상 로봇 2026-12-12)
-        if bad:
-            raise RuntimeError(f"선택 실패: {', '.join(bad)} (컨트롤러에 이름이 있는지 확인)")
-
-    def tool(name):
-        select(("tool", name))
-
     def transit(tx, ty, tz, vel_down, slow_dz=0.0, vel=None):
         """지금 위치 → 수직으로 travel_z (위든 아래든) → 수평 → 수직 내림 (마지막 slow_dz 는 vel_down).
         지금 위치가 더 높아도 travel_z 로 맞춘다: 높은 채로 수평 이동하면 먼 쪽에서 특이점에 걸린다."""
         vel = vel or p["move_vel"]
-        c = list(get_current_posx(DR_BASE)[0])
+        c = cur()
         if c[0] > p["start_x"] + 1.0 and c[2] < p["travel_z"] - 1.0:
             # 먼 쪽(x > 620)에서 바로 travel_z 로 올리면 이동 거부 (실기 133746: x 650 z 21 → 80 이 3번 모두 실행 안 됨)
             # → 자갈 위 높이(start_z 이상)에서 x 620 까지 수평으로 먼저 온다
@@ -278,7 +254,7 @@ def main(args=None):
             if zs_ - c[2] > 0.5:
                 line([c[0], c[1], zs_, *c[3:]], p["down_vel"], "먼 쪽: 자갈 위로 올림")
             line([p["start_x"], c[1], zs_, *c[3:]], vel, "먼 쪽: x 620 으로 수평 이동")
-            c = list(get_current_posx(DR_BASE)[0])
+            c = cur()
         zt = max(tz + slow_dz, p["travel_z"])
         if abs(zt - c[2]) > 1.0:
             line([c[0], c[1], zt, *c[3:]], vel, "수직으로 올림" if zt > c[2] else "수직으로 이동 높이까지 내림")
@@ -300,11 +276,10 @@ def main(args=None):
         gripper(False)
 
     def pick_up():
-        """들기: 내려가 다묾 → 툴 무게 F1_V5_W → 들어 올림 → 시작점(620, start_y, start_z)."""
+        """들기: 내려가 다묾 → 들어 올림 → 시작점(620, start_y, start_z). 툴 무게는 바꾸지 않음 (2026-12-15)."""
         line([x, y, z, *r], p["down_vel"], "1. 수직으로 천천히 내려감")
         gripper(True)
         held["v"] = True
-        tool(p["tool_held"])
         line([x, y, z_lift, *r], p["down_vel"], "2. 집고 들어 올림")
         transit(p["start_x"], p["start_y"], p["start_z"], p["down_vel"], p["start_slow_dz"])
         say("INFO", "3. 평탄화 시작점 도착")
@@ -327,11 +302,11 @@ def main(args=None):
     def measure():
         """측정: flat_probe_z 로 올린 뒤 surface_probe 로 flat_xs 윗면 → start_z 로 내림 → (rc, 로그 폴더, 요약).
         surface_probe 는 지금 높이에서 내려가기 시작한다 (사용자 2026-12-14: 점 찍을 때 더 높게, 쓸기 시작 높이는 그대로)."""
-        c = list(get_current_posx(DR_BASE)[0])
+        c = cur()
         if p["flat_probe_z"] - c[2] > 0.5:
             line([c[0], c[1], p["flat_probe_z"], *c[3:]], p["down_vel"], "점 측정 높이로 올림")
         rc, d = run_node("surface_probe", f'-p xs:="{[float(v) for v in p["flat_xs"]]}" -p floor_z:={p["floor_z"]}', "s04_surf")
-        c = list(get_current_posx(DR_BASE)[0])
+        c = cur()
         if c[2] - p["start_z"] > 0.5:
             line([c[0], c[1], p["start_z"], *c[3:]], p["down_vel"], "쓸기 시작 높이(start_z)로 내림")
         return rc, d, fs.summarize_surface(d, p["floor_z"])
@@ -343,7 +318,7 @@ def main(args=None):
 
     def back_to_start(dz):
         """먼 쪽에서 바로 z 80 으로 올리면 특이점 → start_z + dz 높이로 x 620 까지 돌아온 뒤 start_z 로."""
-        c = list(get_current_posx(DR_BASE)[0])
+        c = cur()
         z_ret = p["start_z"] + dz
         if c[2] < z_ret - 0.5:
             line([c[0], c[1], z_ret, *r], p["down_vel"], "복귀 높이로 올림")
@@ -418,8 +393,8 @@ def main(args=None):
             confirm_start(far=far)
         if action == "surface":
             rc, _ = run_node("surface_probe", p["surface_args"], "s04_surf")
-        elif action == "roll":   # 롤러 측정 (ROLL 시험). 툴·TCP 는 이미 F1_ROLL 로 선택됨 → roller_map 은 등록·선택·되돌리기 안 함
-            rc, _ = run_node("roller_map", p["roll_args"] + " -p register:=false -p select:=false", "s05_roll",
+        elif action == "roll":   # 롤러 측정 (ROLL 시험). roller_map 도 고정 툴·TCP 확인만, 자세는 바퀴 맨 아래 기준
+            rc, _ = run_node("roller_map", p["roll_args"], "s05_roll",
                              fmax=p["roll_force_max_n"])
         else:
             rc, _ = run_node("drag_probe", p["drag_args"], "s04_drag")
@@ -429,13 +404,12 @@ def main(args=None):
 
     # ===== 단계: 내려놓기 =====
     def put_back():
-        """내려놓기: 집는 위치 위 → 내려놓음 → 벌림 → 올림 → 툴 무게 Tool Weight."""
+        """내려놓기: 집는 위치 위 → 내려놓음 → 벌림 → 올림."""
         transit(x, y, z_app, p["down_vel"])
         line([x, y, z, *r], p["down_vel"], "5. 수직으로 내려놓음")
         gripper(False)
         held["v"] = False
         line([x, y, z_app, *r], p["down_vel"], "6. 벌린 채 올림")   # 손잡이에서 빠지는 구간은 천천히
-        tool(p["tool_empty"])
 
     def recover():
         """사용자 중단(Ctrl+C) 뒤 반납 (사용자 지시 2026-12-13): 멈춤 확인 → 수직으로 자갈 위로 뺌 →
@@ -454,7 +428,7 @@ def main(args=None):
         t0 = time.monotonic()
         while check_motion() != 0 and time.monotonic() - t0 < 10.0:
             wait(0.2)
-        c = list(get_current_posx(DR_BASE)[0])
+        c = cur()
         z1 = max(c[2], p["start_z"])   # 먼 쪽에서 확인된 높이(start_z)까지만 올림 (133746: x 650 에서 높이 올리기 거부)
         if z1 - c[2] > 0.5:
             line([c[0], c[1], z1, *c[3:]], p["down_vel"], "중단: 자갈 위로 수직으로 뺌")
@@ -462,51 +436,35 @@ def main(args=None):
             line([p["start_x"], c[1], z1, *c[3:]], p["move_vel"], "중단: x 620 으로 수평 이동")
         put_back()
 
-    def register():
-        """TCP·툴 무게 등록. 수동 모드에서 한다 (선택과 같은 조건)."""
-        api = {n: getattr(DSR_ROBOT2, n) for n in ("add_tcp", "del_tcp", "add_tool", "del_tool")}
-        if set_robot_mode(0) != 0:
-            raise RuntimeError("수동 모드 전환 실패 (등록)")
-        err = register_tool_tcp(p, api)
-        if set_robot_mode(1) != 0 or get_robot_mode() != 1:
-            raise RuntimeError("자동 모드로 되돌리기 실패 — 펜던트에서 자동 모드 확인")
-        wait(p["mode_settle"])
-        if err:
-            raise RuntimeError(f"등록 거부: {err}")
-        say("INFO", f"등록: TCP {p['tcp_name']!r} {list(p['tcp_pos'])}, 툴 무게 {p['tool_held']!r} {p['tool_held_kg']} kg cog {list(p['tool_held_cog'])}")
-
-    def restore(prev):
-        """시작 때 선택으로 되돌림 (수동 모드 한 번). 실패해도 예외를 내지 않고 기록만 (펜던트에서 확인)."""
-        try:
-            select(*prev)
-        except Exception as e:  # noqa: BLE001
-            say("ERROR", f"되돌리기 실패 ({e}) → 펜던트에서 {prev} 로 선택")
-
-    def select_or_register(*pairs):
-        """F1_ 이름 선택. register_tool_tcp 면 먼저 등록하고, 아니면 선택이 실패할 때만(컨트롤러에 없음) 등록 후 다시 선택."""
-        if p["register_tool_tcp"]:
-            register()
-        else:
-            try:
-                select(*pairs)
-                say("INFO", "등록 생략: 컨트롤러에 있는 값 사용 (값을 바꿨으면 register_tool_tcp:=true)")
-                return
-            except RuntimeError as e:
-                if "선택 실패" not in str(e):
-                    raise
-                say("WARN", f"{e} → 등록 후 다시 선택")
-                register()
-        select(*pairs)
+    def check_fixed():
+        """움직이기 전 검사 (읽기만, 모드 전환 없음): 툴·TCP 이름이 팀 고정값이고 TCP 가 플랜지에서 [0, 0, 280] 인지.
+        플랜지 자세는 read_data_rt 의 actual_flange_position (DSR_ROBOT2 get_current_tool_flange_posx 는 이 드라이버에서 TCP 자세를 줌)."""
+        info = tf.fixed_info(p["tool"])
+        bad = tf.names_problem((get_tool(), get_tcp()))
+        if bad:
+            return bad, info
+        from dsr_msgs2.srv import ReadDataRt
+        cli = node.create_client(ReadDataRt, "dsr_controller2/realtime/read_data_rt")   # 노드 이름공간 dsr01 기준 (move_stop 과 같음)
+        pair = None
+        if cli.wait_for_service(timeout_sec=5.0):
+            for _ in range(3):
+                fut = cli.call_async(ReadDataRt.Request())
+                rclpy.spin_until_future_complete(node, fut, timeout_sec=2.0)
+                if fut.done() and fut.result() is not None:
+                    dd = fut.result().data
+                    pair = ([float(v) for v in dd.actual_tcp_position], [float(v) for v in dd.actual_flange_position])
+                    break
+        return tf.check_pair(pair, info), info
 
     # ===== 순서 =====
     result = "error"
-    prev = None
     try:
-        t0_, c0_ = get_tool(), get_tcp()
-        say("INFO", f"시작 툴 {t0_!r}, TCP {c0_!r}, 위치 {[round(v, 1) for v in get_current_posx(DR_BASE)[0]]}")
-        if p["restore_tool_tcp"]:
-            prev = [("tool", t0_), ("tcp", c0_)]
-        select_or_register(("tcp", p["tcp_name"]), ("tool", p["tool_held"] if mode == "return" else p["tool_empty"]))
+        bad, info = check_fixed()
+        log.set_info(fixed_frame=info)
+        say("INFO", f"고정 툴·TCP 확인: {info}")
+        if bad:
+            raise RuntimeError(bad)
+        say("INFO", f"시작 위치 (공구 끝 {p['tool']}) {[round(v, 1) for v in cur()]}")
         if mode == "return":   # 오류로 스크래퍼를 쥔 채 멈췄을 때 (사용자 지시 2026-12-13). 그리퍼를 열기 전에 먼저 이 경로를 탄다
             if p["interactive"]:
                 input("[scr] 지금 그리퍼가 스크래퍼를 쥐고 있는지 눈으로 확인 후 Enter (아니면 Ctrl+C) ")
@@ -552,12 +510,10 @@ def main(args=None):
         result = f"error: {e}"
         say("ERROR", f"결과: 정지 ({e})")
         try:   # 멈춘 위치 기록 (184421: 거부된 내림이 어디서 멈췄는지 알 수 없었음)
-            say("INFO", f"멈춘 위치 {[round(v, 2) for v in get_current_posx(DR_BASE)[0]]}, 움직임 {check_motion()}")
+            say("INFO", f"멈춘 위치 {[round(v, 2) for v in cur()]}, 움직임 {check_motion()}")
         except Exception as e2:  # noqa: BLE001
             say("WARN", f"멈춘 위치 읽기 실패 ({e2})")
     finally:
-        if prev and rclpy.ok():
-            restore(prev)
         log.finish(result)
         node.destroy_node()
         if rclpy.ok():

@@ -1,8 +1,10 @@
 """롤러(V6 Ø64 × 24) 로 윗면 높이 재기 — 시험 ROLL-1·2·3 용 (2026-12-13, 실기 미검증).
 
 롤러는 scraper_pick tool:=roller (run_drag:=false return_scraper:=false) 로 집어 시작점 공중에 둔 뒤 실행하고,
-끝나면 scraper_pick tool:=roller mode:=return 으로 반납한다 (2026-12-14). 툴·TCP 는 기본으로 params 의 roller_* 값을 등록한다.
-x 는 위치제어, z 는 힘제어 (두산 task_compliance_ctrl → set_desired_force). 굴리는 동안 TCP z = 바퀴 맨 아래 높이.
+끝나면 scraper_pick tool:=roller mode:=return 으로 반납한다 (2026-12-14).
+툴·TCP (2026-12-15): 컨트롤러 선택을 바꾸지 않는다. 팀 고정 Tool Weight · GripperDA_v1 인지 확인만 하고(tool_frame.TipRobot.check_fixed),
+자세는 tool_frame 이 바퀴 맨 아래 기준으로 바꿔 주고받는다 (GripperDA_v1 + 35.3 mm). 로그 tcp_* = 바퀴 맨 아래.
+x 는 위치제어, z 는 힘제어 (두산 task_compliance_ctrl → set_desired_force). 롤러 무게(0.05 kg)는 툴 무게에 없으므로 힘은 공중 기준 대비로 본다.
 
 mode
   air  (ROLL-1a) 공중에서 순응제어만 켜고(3 s) 끄고(2 s) z 가 튀는지. 힘제어 없음, 닿지 않음.
@@ -41,7 +43,6 @@ class Session:
         self.t0 = time.monotonic()
         self.comp = self.force = False   # 켜져 있는지 (finally 에서 해제)
         self.lane = self.k = 0
-        self.restore = None   # 코드로 툴·TCP 를 바꿨으면 (이전 툴, 이전 TCP)
 
     def rec(self, phase, fz0, timeout=None):
         pose, ext = self.r.read(timeout)
@@ -237,18 +238,13 @@ def run(r, log, c, mode, say=print):
         missing = r.wait() + r.wait_force()
         if missing:
             raise RuntimeError(f'서비스 없음: {missing}')
-        tool, tcp = spec_from(c)
-        if c.get('select', True) and (tool or tcp):   # 선택(필요하면 등록)하고 끝나면 원래 선택으로 되돌린다. scraper_pick 이 부를 땐 select:=false
-            prev = (r.get_tool(), r.get_tcp())
-            bad = 'register' if c.get('register', False) else r.select(c['tool_name'], c['tcp_name'])
-            if bad:   # register:=true 이거나 컨트롤러에 이름이 없으면 등록 (값을 바꿨을 때만 register:=true)
-                bad = r.register_tool_tcp(tool, tcp)
-                if bad:
-                    raise RuntimeError(bad)
-                say(f'[roll] 등록: 툴 {tool}, TCP {tcp}')
-            s.restore = prev
-            say(f'[roll] 선택: 툴 {c["tool_name"]!r}, TCP {c["tcp_name"]!r} (이전 선택 {prev})')
-        bad = r.check_tool_tcp(c['tool_name'], c['tcp_name'])
+        # 툴·TCP 는 선택·등록하지 않고 확인만 (2026-12-15). 실기 TipRobot 은 이름 + TCP 거리 280 까지 본다
+        if hasattr(r, 'check_fixed'):
+            bad, info = r.check_fixed()
+            log.set_info(fixed_frame=info)
+            say(f'[roll] 고정 툴·TCP 확인: {info}')
+        else:
+            bad = r.check_tool_tcp(c['tool_name'], c['tcp_name'])
         if bad:
             raise RuntimeError(bad)
         start = r.get_pose()
@@ -348,23 +344,7 @@ def run(r, log, c, mode, say=print):
                 r.move_line([pose[0], pose[1], max(pose[2] + 5.0, start[2]), *pose[3:]], 5.0, 20.0, wait=True)
             except Exception:  # noqa: BLE001
                 pass
-        prev = getattr(s, 'restore', None)
-        if prev and None not in prev:   # 코드로 바꾼 툴·TCP 선택을 실행 전으로 되돌림 (공용 로봇)
-            try:   # 수동 한 번 → 둘 다 선택 → 자동 (robot.select). 자동으로 못 돌리면 예외 → 기록만
-                ok = r.select(prev[0], prev[1]) is None
-            except Exception as e:  # noqa: BLE001
-                ok = False
-                say(f'[roll] 되돌리기 오류: {e}')
-            say(f'[roll] 툴·TCP 선택 되돌림 {prev}: {"성공" if ok else "실패 — 펜던트에서 직접 선택"}')
     return result, rows
-
-
-def spec_from(c):
-    """설정 c 에서 등록할 툴·TCP 값. tool_weight_kg ≤ 0 이면 툴 등록 안 함, tcp_pos 가 비면 TCP 등록 안 함."""
-    tool = (dict(name=c['tool_name'], weight=c['tool_weight_kg'], cog=c['tool_cog_mm'], inertia=c['tool_inertia'])
-            if c.get('tool_weight_kg', 0.0) > 0 else None)
-    tcp = dict(name=c['tcp_name'], pos=c['tcp_pos']) if c.get('tcp_pos') else None
-    return tool, tcp
 
 
 def _stop(r):
@@ -383,11 +363,11 @@ def main(args=None):
     rclpy.init(args=args, signal_handler_options=SignalHandlerOptions.NO)
     pn = Node('flatten_roller_map')
     p = lambda n, v: pn.declare_parameter(n, v).value  # noqa: E731
-    from paving_flatten.params import PARAMS as P   # 롤러 집기 실기값 (2026-12-14): F1_ROLL_TCP 315.3, F1_ROLL_W 1.22 kg
+    from paving_flatten.params import PARAMS as P   # 롤러 플랜지 → 바퀴 바닥 315.3 (실기 2026-12-14)
+    from paving_flatten import tool_frame as tf
     mode = p('mode', 'air')
-    tcp_pos = [float(v) for v in p('tcp_pos', P['roller_tcp_pos'])]   # 6개일 때만 등록 ([0.0] 주면 등록 안 함)
     c = dict(
-        tool_name=p('tool_name', P['roller_tool_name']), tcp_name=p('tcp_name', P['roller_tcp_name']),   # 코드 등록 이름 (TCP = 바퀴 맨 아래)
+        tool_name=tf.FIXED_TOOL, tcp_name=tf.FIXED_TCP,   # 확인만 하는 팀 고정 이름 (2026-12-15)
         force_n=float(p('force_n', 1.0)), fz_sign=float(p('fz_sign', -1.0)),          # 두산 예제: 베이스 −Z 로 누름. hold 로 먼저 확인
         stx=[float(v) for v in p('stx', [3000.0, 3000.0, 500.0, 200.0, 200.0, 200.0])],
         vel=float(p('vel', 5.0)), vel_down=float(p('vel_down', 1.0)), vel_move=float(p('vel_move', 40.0)),
@@ -400,14 +380,7 @@ def main(args=None):
         tcp_mm=float(p('tcp_mm', P['roller_tcp_pos'][2])),
         # ROLL-1c 공중 굴리기 (2026-12-14): x air_x_from → air_x_to 왕복 air_repeat 번, 시작 z ≥ 바닥 한계 + air_clear_mm
         air_x_from=float(p('air_x_from', 600.0)), air_x_to=float(p('air_x_to', 530.0)),
-        air_repeat=int(p('air_repeat', 3)), air_clear_mm=float(p('air_clear_mm', 10.0)),   # B 계산용 플랜지→TCP 길이 (롤러 바퀴 바닥, 실기_준비 D). 힘 3축에는 영향 없음
-        # 툴 무게·TCP 코드 등록 (2026-12-14): 주면 tool_name·tcp_name(F1_ 로 시작)으로 등록·선택, 끝나면 원래 선택으로 되돌림.
-        # 무게 = 플랜지 아래 전체(RG2 + 롤러) kg, cog = 플랜지 기준 mm, tcp_pos = 플랜지 기준 [x, y, z mm, rx, ry, rz deg]
-        tool_weight_kg=float(p('tool_weight_kg', P['roller_tool_kg'])), tool_cog_mm=[float(v) for v in p('tool_cog_mm', P['roller_tool_cog'])],
-        tool_inertia=[float(v) for v in p('tool_inertia', [0.0] * 6)], tcp_pos=tcp_pos if len(tcp_pos) == 6 else [],
-        # 2026-12-14: 등록은 값을 바꿨을 때만(register:=true). 아니면 선택만, 컨트롤러에 없으면 그때 등록.
-        # select:=false 면 선택·되돌리기도 안 함 (scraper_pick action:=roll 이 이미 선택해 둠), 지금 선택 이름만 확인
-        register=bool(p('register', False)), select=bool(p('select', True)))
+        air_repeat=int(p('air_repeat', 3)), air_clear_mm=float(p('air_clear_mm', 10.0)))   # tcp_mm: B 계산용 플랜지→바퀴 바닥 길이. 힘 3축에는 영향 없음
     log_root = os.path.expanduser(p('log_root', '~/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten'))
     cfg = core.load_config(p('config', '') or None)
     tid = {'air': 'EXP-F06-ROLL-1a', 'hold': 'EXP-F06-ROLL-1b', 'air_roll': 'EXP-F06-ROLL-1c',
@@ -419,7 +392,7 @@ def main(args=None):
     log.open_samples(COLS)
     print(f'[roll] 로그 폴더: {log.dir}  mode {mode}')
     from paving_flatten.robot import RealRobot
-    r = RealRobot(cfg['srv_prefix'])
+    r = tf.TipRobot(RealRobot(cfg['srv_prefix']), 'roller')   # 자세 = 바퀴 맨 아래 (GripperDA_v1 + 35.3)
     for i in range(3, 0, -1):
         print(f'[roll] {i}초 뒤 시작 (Ctrl+C 취소)')
         time.sleep(1.0)

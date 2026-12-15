@@ -221,45 +221,36 @@ def test_tool_tcp_problem_checks():
     assert 'TCP z' in tool_tcp_problem(None, dict(ok_tcp, pos=[0, 0, 900, 0, 0, 0]))
 
 
-def test_no_values_no_register():
-    r = RegRobot()
-    res, _ = rm.run(r, FakeLog(), cfg(), 'air', say=lambda m: None)
-    assert res == 'ok' and not any(isinstance(c, tuple) for c in r.calls) and r.sel == ['Sk Weight', 'FLAT PLATE']
-
-
-def test_register_then_restore_selection():
-    r = RegRobot()
-    res, _ = rm.run(r, FakeLog(), cfg(**SPEC), 'air', say=lambda m: None)
-    assert res == 'ok' and ('register', 'F1_ROLLER_W', 'F1_ROLLER') in r.calls
-    assert r.sel == ['Sk Weight', 'FLAT PLATE']   # 끝나면 원래 선택으로
-
-
-def test_register_fail_stops_before_motion():
-    r = RegRobot(fail=True)
-    res, _ = rm.run(r, FakeLog(), cfg(**SPEC), 'roll', say=lambda m: None)
-    assert res.startswith('error') and '등록 실패' in res and 'comp_on' not in r.calls and r.sel == ['Sk Weight', 'FLAT PLATE']
-
-
-def test_known_names_select_only():
-    # 2026-12-14: 컨트롤러에 이미 있으면 등록하지 않고 선택만 (모드 전환 줄이기)
+@pytest.mark.parametrize('mode', ['air', 'hold', 'roll'])
+def test_never_selects_or_registers(mode):
+    """2026-12-15: 툴·TCP 는 팀 고정값 그대로. 등록 값을 줘도 선택·등록·되돌리기를 하지 않는다."""
     r = RegRobot(known=('F1_ROLLER_W', 'F1_ROLLER'))
-    res, _ = rm.run(r, FakeLog(), cfg(**SPEC), 'air', say=lambda m: None)
-    assert res == 'ok' and not any(c[0] == 'register' for c in r.calls if isinstance(c, tuple))
-    assert r.sel == ['Sk Weight', 'FLAT PLATE']
+    res, _ = rm.run(r, FakeLog(), cfg(register=True, select=True, **SPEC), mode, say=lambda m: None)
+    assert res == 'ok' and not [c for c in r.calls if isinstance(c, tuple)] and r.sel == ['Sk Weight', 'FLAT PLATE']
 
 
-def test_register_flag_forces_register():
-    r = RegRobot(known=('F1_ROLLER_W', 'F1_ROLLER'))
-    res, _ = rm.run(r, FakeLog(), cfg(register=True, **SPEC), 'air', say=lambda m: None)
-    assert res == 'ok' and ('register', 'F1_ROLLER_W', 'F1_ROLLER') in r.calls
+def test_fixed_check_fail_stops_before_motion():
+    """실기 TipRobot 의 고정 툴·TCP 검사가 실패하면 움직이기·순응제어 전에 끝난다."""
+    from paving_flatten import tool_frame as tf
+
+    class Tip(tf.TipRobot):
+        def _read_tcp_flange(self):
+            flange = [500.0, -200.0, 400.0, 0.0, 180.0, 0.0]
+            return tf.tip_from_tcp(flange, 290.0), flange     # 펜던트 TCP 가 280 이 아님
+
+    log = InfoLog()
+    r = FakeRobot()
+    res, _ = rm.run(Tip(r, 'roller'), log, cfg(), 'hold', say=lambda m: None)
+    assert res.startswith('error') and 'GripperDA_v1' in res and 'comp_on' not in r.calls and r.target == r.p
+    assert log.info['fixed_frame']['tcp_offset_mm'][2] == pytest.approx(290.0)
 
 
-def test_select_false_only_checks():
-    # scraper_pick action:=roll 이 이미 선택해 둔 경우: 선택·등록·되돌리기 없음
-    r = RegRobot(known=('F1_ROLLER_W', 'F1_ROLLER'))
-    r.sel = ['F1_ROLLER_W', 'F1_ROLLER']
-    res, _ = rm.run(r, FakeLog(), cfg(select=False, **SPEC), 'air', say=lambda m: None)
-    assert res == 'ok' and not [c for c in r.calls if isinstance(c, tuple)] and r.sel == ['F1_ROLLER_W', 'F1_ROLLER']
+class InfoLog(FakeLog):
+    def __init__(self):
+        self.info = {}
+
+    def set_info(self, **kw):
+        self.info.update(kw)
 
 
 # ---------- 로그에 관절 각도·B 힘 (2026-12-14) ----------

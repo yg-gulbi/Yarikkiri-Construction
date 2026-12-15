@@ -72,7 +72,8 @@ def main(args=None):
     print(f'[diag] 로그 폴더: {log.dir}')
     from paving_flatten.robot import RealRobot
     from dsr_msgs2.srv import CheckMotion, ReadDataRt
-    r = RealRobot(cfg['srv_prefix'])
+    from paving_flatten import tool_frame as tf
+    r = tf.TipRobot(RealRobot(cfg['srv_prefix']), 'scraper')   # 자세 = V5 날 끝 (툴·TCP 는 바꾸지 않음 2026-12-15)
     t0 = time.monotonic()
     out, result = {}, 'error'
     tcp_mm = cfg['plate']['tcp_length_mm']
@@ -182,9 +183,10 @@ def main(args=None):
             say('INFO', f"[noise] σ A Fx {out['noise']['a_fx_sd_n']} Fz {out['noise']['a_fz_sd_n']} · B Fx {out['noise']['b_fx_sd_n']} Fz {out['noise']['b_fz_sd_n']} N")
 
         if 'step' in tests:   # 3) 계단 (공중만)
-            bad = r.check_tool_tcp(cfg['plate']['tool_name'], cfg['plate']['tcp_name'])
+            bad, info = tf.check_robot(r, cfg['plate']['tool_name'], cfg['plate']['tcp_name'])
             if bad:
                 raise RuntimeError(bad)
+            log.set_info(fixed_frame=info)
             start = r.get_pose()
             if start[2] < air_z_min:
                 raise RuntimeError(f'지금 z {start[2]:.1f} < {air_z_min} → 공중이 아님. 판을 자갈 위 z ≥ {air_z_min} 로 올린 뒤 다시')

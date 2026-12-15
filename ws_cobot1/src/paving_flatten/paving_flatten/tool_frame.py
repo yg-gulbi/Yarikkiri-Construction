@@ -76,6 +76,28 @@ def offset_problem(local, ang):
     return None
 
 
+def check_pair(pair, info):
+    """시작 검사의 거리 부분. pair = (TCP 자세, 플랜지 자세) 또는 None. info 에 실측값을 적고 (오류 문구 또는 None)."""
+    if pair is None:
+        return 'TCP·플랜지 자세 읽기 실패 (read_data_rt 응답 없음)'
+    local, ang = tcp_offset(*pair)
+    info.update(tcp_offset_mm=[round(v, 3) for v in local], tcp_rot_diff_deg=round(ang, 4))
+    return offset_problem(local, ang)
+
+
+def fixed_info(tool):
+    return dict(pose_frame=f'공구 끝 ({tool}) = {FIXED_TCP} + {tip_d(tool):.1f} mm (공구 축)', tool=FIXED_TOOL, tcp=FIXED_TCP,
+                tcp_z=FIXED_TCP_Z, tip_tool=tool, tip_d=tip_d(tool))
+
+
+def names_problem(names):
+    """(툴 이름, TCP 이름) 이 고정값이면 None."""
+    if tuple(names) != (FIXED_TOOL, FIXED_TCP):
+        return (f'툴/TCP 불일치: 현재 툴 {names[0]!r}, TCP {names[1]!r} — 필요 툴 {FIXED_TOOL!r}, TCP {FIXED_TCP!r}. '
+                f'펜던트에서 선택 (코드는 바꾸지 않음)')
+    return None
+
+
 class TipRobot:
     """RealRobot(또는 같은 모양의 시험용 가짜)을 감싸 자세를 공구 끝 기준으로 주고받는다.
     read·get_pose·move_line 만 바꾸고 나머지(힘제어·정지·동작 확인·툴 이름 확인 등)는 그대로 넘긴다."""
@@ -99,16 +121,11 @@ class TipRobot:
     def check_fixed(self, read_tcp_flange=None):
         """움직이기 전 검사 (읽기만). 툴·TCP 이름이 고정값이고 TCP 거리가 [0, 0, 280] 이면 (None, 정보), 아니면 (오류 문구, 정보).
         read_tcp_flange: () → (TCP 자세, 플랜지 자세). 없으면 read_data_rt 를 직접 부른다."""
-        info = dict(tool=FIXED_TOOL, tcp=FIXED_TCP, tcp_z=FIXED_TCP_Z, tip_tool=self.tool, tip_d=self.d)
+        info = fixed_info(self.tool)
         bad = self.r.check_tool_tcp(FIXED_TOOL, FIXED_TCP)
         if bad:
             return bad, info
-        pair = (read_tcp_flange or self._read_tcp_flange)()
-        if pair is None:
-            return 'TCP·플랜지 자세 읽기 실패 (read_data_rt 응답 없음)', info
-        local, ang = tcp_offset(*pair)
-        info.update(tcp_offset_mm=[round(v, 3) for v in local], tcp_rot_diff_deg=round(ang, 4))
-        return offset_problem(local, ang), info
+        return check_pair((read_tcp_flange or self._read_tcp_flange)(), info), info
 
     def _read_tcp_flange(self):
         from dsr_msgs2.srv import ReadDataRt   # 실기에서만 (시험은 read_tcp_flange 를 넘김)
@@ -117,3 +134,10 @@ class TipRobot:
             if res is not None:
                 return [float(v) for v in res.data.actual_tcp_position], [float(v) for v in res.data.actual_flange_position]
         return None
+
+
+def check_robot(r, tool_name=FIXED_TOOL, tcp_name=FIXED_TCP):
+    """노드 공통 시작 검사 → (오류 문구 또는 None, 정보 또는 None). 실기 TipRobot 은 이름 + 거리 280, 시험용 가짜는 이름만."""
+    if hasattr(r, 'check_fixed'):
+        return r.check_fixed()
+    return r.check_tool_tcp(tool_name, tcp_name), None
