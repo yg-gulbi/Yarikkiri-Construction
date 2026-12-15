@@ -98,18 +98,17 @@ class RobotIO:
 
     def ensure_tcp(self, tcp_name):
         """요청마다 TCP 확인 (12-15). 평탄화 정밀 모드가 F1_V5_TCP 를 되돌리지 못하고 꺼졌을 때를 막는다.
-        다르면 바꾸고(자동 모드에서 안 되면 수동 -> 설정 -> 자동), 그래도 다르면 RuntimeError."""
+        다르면 바꾸고(컨트롤러가 수동 모드에서만 받으므로 수동 -> 설정 -> 자동, 뒤에 1 s 대기), 그래도 다르면 RuntimeError."""
         if not tcp_name:
             return
         cur = self.dr.get_tcp()
         if cur == tcp_name:
             return
         self.log.warn(f"TCP 가 '{cur}' 임 → '{tcp_name}' 로 되돌림 (평탄화가 되돌리지 못했을 수 있음)")
-        if self.dr.set_tcp(tcp_name) != 0 or self.dr.get_tcp() != tcp_name:
-            self.dr.set_robot_mode(self.dr.ROBOT_MODE_MANUAL)
-            self.dr.set_tcp(tcp_name)
-            self.dr.set_robot_mode(self.dr.ROBOT_MODE_AUTONOMOUS)
-            time.sleep(0.5)
+        self.dr.set_robot_mode(self.dr.ROBOT_MODE_MANUAL)
+        self.dr.set_tcp(tcp_name)
+        self.dr.set_robot_mode(self.dr.ROBOT_MODE_AUTONOMOUS)
+        time.sleep(1.0)
         if self.dr.get_tcp() != tcp_name:
             raise RuntimeError(f"TCP 를 '{tcp_name}' 로 바꾸지 못함 (지금 '{self.dr.get_tcp()}') - 펜던트에서 확인")
 

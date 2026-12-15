@@ -69,6 +69,7 @@ PARAMS["fast_work_z"] = 12.6        # 아래쪽 인도 날 z (F1_V5_TCP). feat �
 PARAMS["upper_fast_work_z"] = 12.6  # 위쪽 인도 날 z
 PARAMS["fast_stroke_vel"] = 10.0    # 긁기 mm/s (feat 쓸기 vel_drag 10. 예전 스크래퍼는 3)
 PARAMS["fast_lift_dz"] = 10.0       # 끝에서 드는 높이 (feat lift_mm 10. 예전 100)
+PARAMS["mode_settle"] = 1.0         # 수동 → 자동 전환 뒤 기다리는 시간 s (feat 값: 바로 movel 하면 무시됨)
 PARAMS["log_dir"] = "~/c1_logs/flatten"   # 정밀 모드 결과 JSON
 AREA_KO = {"upper": "위쪽 인도", "lower": "아래쪽 인도"}
 MODES = ("fast", "precise")
@@ -89,7 +90,8 @@ def main(args=None):
         import DSR_ROBOT2
         from DSR_ROBOT2 import (
             movel, amovel, check_motion, get_tool_force, wait, get_current_posx, set_digital_output, set_tcp, get_tcp,
-            set_robot_mode, ROBOT_MODE_MANUAL, ROBOT_MODE_AUTONOMOUS, DR_BASE, DR_MV_MOD_ABS, DR_QSTOP,
+            set_robot_mode, get_robot_mode, add_tcp, del_tcp, ROBOT_MODE_MANUAL, ROBOT_MODE_AUTONOMOUS,
+            DR_BASE, DR_MV_MOD_ABS, DR_QSTOP,
         )
         from dsr_msgs2.srv import MoveStop
         from DR_common2 import posx
@@ -322,54 +324,49 @@ def main(args=None):
         line([g["px"], g["py"], g["pz"], *g["pr"]], p["down_vel"], "1. 집으러 내려감")
         gripper(True)
 
-    tcp_cli = {}
-
-    def register_tcp(name, pos):
-        """TCP 를 컨트롤러에 등록 (feat robot.register_tool_tcp 와 같게: 있으면 지우고 다시). F1_ 이름만. 실패 사유 또는 None."""
-        if not name.startswith("F1_"):
-            return None   # 팀 공용 TCP 는 건드리지 않음
-        from dsr_msgs2.srv import ConfigCreateTcp, ConfigDeleteTcp
-        if not tcp_cli:
-            tcp_cli["create"] = node.create_client(ConfigCreateTcp, "dsr_controller2/tcp/config_create_tcp")
-            tcp_cli["delete"] = node.create_client(ConfigDeleteTcp, "dsr_controller2/tcp/config_delete_tcp")
-
-        def call(k, req):
-            c = tcp_cli[k]
-            if not c.wait_for_service(timeout_sec=2.0):
-                return False
-            fut = c.call_async(req)
-            rclpy.spin_until_future_complete(node, fut, timeout_sec=2.0)
-            return bool(fut.done() and fut.result() is not None and fut.result().success)
-
-        req = ConfigCreateTcp.Request(name=name, pos=[float(v) for v in pos])
-        ok = call("create", req)
-        if not ok and call("delete", ConfigDeleteTcp.Request(name=name)):
-            ok = call("create", req)
-        return None if ok else f"TCP 등록 실패: {name!r}"
-
-    def set_tcp_checked(name):
-        """TCP 선택 후 확인. 자동 모드에서 안 되면 수동 → 선택 → 자동 (설치 노드가 켤 때와 같은 순서). 성공 여부."""
-        if set_tcp(name) == 0 and get_tcp() == name:
-            return True
-        set_robot_mode(ROBOT_MODE_MANUAL)
-        set_tcp(name)
-        set_robot_mode(ROBOT_MODE_AUTONOMOUS)
-        wait(0.5)
-        return get_tcp() == name
+    def in_manual(job, what):
+        """두산 컨트롤러는 TCP 등록·선택을 수동 모드에서만 받는다 (자동 모드면 success=False).
+        feat scraper_pick.select/register 와 같게: 수동 → job() → 자동 → 자동인지 확인 → mode_settle 대기.
+        자동으로 돌린 직후 보낸 movel 은 성공으로 돌아와도 실행되지 않았다 (feat 2026-12-12). job() 의 결과를 돌려준다."""
+        if set_robot_mode(ROBOT_MODE_MANUAL) != 0:
+            raise RuntimeError(f"{what}: 수동 모드 전환 실패")
+        try:
+            return job()
+        finally:
+            if set_robot_mode(ROBOT_MODE_AUTONOMOUS) != 0 or get_robot_mode() != ROBOT_MODE_AUTONOMOUS:
+                raise RuntimeError(f"{what}: 자동 모드로 되돌리기 실패 — 펜던트에서 자동 모드 확인")
+            wait(p["mode_settle"])
 
     def select_tool_tcp():
-        """평탄화 시작: F1_V5_TCP 등록·선택. 좌표가 전부 이 TCP 기준이라 실패하면 움직이지 않고 RuntimeError."""
-        bad = register_tcp(g["tcp"], p["prec_tcp_pos"])
+        """평탄화 시작: F1_V5_TCP 등록(있으면 지우고 다시) + 선택. 좌표가 전부 이 TCP 기준이라 실패하면 움직이지 않고 RuntimeError."""
+        name, pos = g["tcp"], [float(v) for v in p["prec_tcp_pos"]]
+
+        def job():
+            if name.startswith("F1_"):            # 팀 공용 TCP 는 등록하지 않음 (선택만)
+                if add_tcp(name, pos) != 0:
+                    del_tcp(name)
+                    if add_tcp(name, pos) != 0:
+                        return f"TCP {name!r} 등록 실패 (지우고 다시 만들어도 실패)"
+            rc = set_tcp(name)
+            now = get_tcp()
+            return None if rc == 0 and now == name else f"TCP {name!r} 선택 실패 (set 결과 {rc}, 지금 {now!r})"
+
+        bad = in_manual(job, "TCP 등록·선택")
         if bad:
-            raise RuntimeError(bad)
-        if not set_tcp_checked(g["tcp"]):
-            raise RuntimeError(f"TCP '{g['tcp']}' 선택 실패 (지금 '{get_tcp()}') — 움직이지 않고 멈춤")
-        log.info(f"TCP → {g['tcp']} {list(p['prec_tcp_pos'])}")
+            raise RuntimeError(bad + " — 움직이지 않고 멈춤")
+        log.info(f"TCP → {name} {pos}")
 
     def restore_tcp():
-        """평탄화 끝: 다른 공정(적재대·설치·검사)이 쓰는 TCP(GripperDA_v1)로 되돌림.
+        """평탄화 끝: 다른 공정(적재대·설치·검사)이 쓰는 TCP(GripperDA_v1)로 되돌림 (수동 모드에서).
         노드가 강제로 꺼져 여기까지 못 오면 설치·검사 노드가 공정 시작 때 다시 확인한다 (ensure_tcp)."""
-        if set_tcp_checked(p["tcp"]):
+        if get_tcp() == p["tcp"]:
+            return
+        try:
+            ok = in_manual(lambda: set_tcp(p["tcp"]) == 0 and get_tcp() == p["tcp"], "TCP 되돌리기")
+        except RuntimeError as e:
+            ok = False
+            log.error(str(e))
+        if ok:
             log.info(f"TCP → {p['tcp']} 로 되돌림")
         else:
             log.error(f"TCP 를 '{p['tcp']}' 로 되돌리지 못함 (지금 '{get_tcp()}') — 펜던트에서 확인")

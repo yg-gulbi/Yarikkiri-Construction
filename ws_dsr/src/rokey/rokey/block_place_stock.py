@@ -306,16 +306,16 @@ def main(args=None):
     def ensure_tcp(why):
         """공정 시작 전 TCP 확인 (12-15). 평탄화 정밀 모드는 F1_V5_TCP 로 바꿨다가 끝나면 되돌리는데,
         평탄화 노드가 강제로 꺼지면 되돌리지 못한 채 남는다. 이 노드는 켤 때 한 번만 TCP 를 정하므로 공정마다 다시 본다.
-        자동 모드에서 바꾸기가 안 되면 켤 때와 같은 순서(수동 -> 설정 -> 자동)로. 그래도 다르면 멈춘다."""
+        컨트롤러는 TCP 선택을 수동 모드에서만 받으므로 켤 때와 같은 순서(수동 -> 설정 -> 자동)로. 그래도 다르면 멈춘다.
+        자동으로 돌린 직후의 이동은 무시될 수 있어 1 s 기다린다 (feat scraper_pick mode_settle)."""
         cur = get_tcp()
         if cur == TCP_NAME:
             return
         log.warn(f"[{why}] TCP 가 '{cur}' 임 -> '{TCP_NAME}' 로 되돌림 (평탄화가 되돌리지 못했을 수 있음)")
-        if set_tcp(TCP_NAME) != 0 or get_tcp() != TCP_NAME:
-            set_robot_mode(ROBOT_MODE_MANUAL)
-            set_tcp(TCP_NAME)
-            set_robot_mode(ROBOT_MODE_AUTONOMOUS)
-            wait(0.5)
+        set_robot_mode(ROBOT_MODE_MANUAL)
+        set_tcp(TCP_NAME)
+        set_robot_mode(ROBOT_MODE_AUTONOMOUS)
+        wait(1.0)
         if get_tcp() != TCP_NAME:
             raise StopJob(f"TCP 를 '{TCP_NAME}' 로 되돌리지 못함 (지금 '{get_tcp()}') - 펜던트에서 확인")
 
