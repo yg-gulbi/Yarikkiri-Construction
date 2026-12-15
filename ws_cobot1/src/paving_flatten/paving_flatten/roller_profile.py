@@ -21,6 +21,19 @@ def guard(z, mag, z_contact, lim):
     return None
 
 
+def steady(ts, vs, win, tol):
+    """마지막 win 초 평균이 그 앞 win 초 평균과 tol 안이면 그 평균, 아니면 None (2026-12-15)."""
+    if not ts or ts[-1] - ts[0] < 2 * win - 1e-6:
+        return None
+    t1 = ts[-1] - win
+    last = [v for t, v in zip(ts, vs) if t > t1]
+    prev = [v for t, v in zip(ts, vs) if t1 - win < t <= t1]
+    if not last or not prev:
+        return None
+    m = sum(last) / len(last)
+    return m if abs(m - sum(prev) / len(prev)) < tol else None
+
+
 def bin_profile(xs, zs, step=1.0):
     """x 칸(step mm)마다 z 중앙값. 반환 [{x, z, n}] (x 오름차순)."""
     by = {}

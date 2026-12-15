@@ -1,8 +1,13 @@
 """roller_map 순서 시험 (가짜 로봇). 핵심: 어떤 끝(정상·부호 반대·힘 한계·Ctrl+C)이든 힘제어 → 순응제어 순서로 해제."""
+import types
+
 import pytest
 
 from paving_flatten import roller_map as rm
 from paving_flatten import roller_profile as rp
+
+
+CLOCK = [0.0]   # 가짜 시계: read() 한 번 = 0.1 s
 
 
 class FakeLog:
@@ -70,6 +75,7 @@ class FakeRobot:
 
     def read(self, timeout=None):
         self.n += 1
+        CLOCK[0] += 0.1
         if self.interrupt_at and self.fd and self.n >= self.interrupt_at:
             raise KeyboardInterrupt
         step = self.vel * 0.1
@@ -92,14 +98,16 @@ def cfg(**kw):
     c = dict(tool_name='R', tcp_name='T', force_n=1.0, fz_sign=-1.0, stx=[3000, 3000, 500, 200, 200, 200],
              vel=5.0, vel_down=1.0, vel_move=40.0, x_end=440.0, lanes=[0.0], repeat=1, hold_s=0.5,
              x_min=392.0, x_max=638.0, stop_n=1.0, n_stop=3, air_mm=2.0, force_max_n=20.0, sink_mm=4.0, lift_mm=3.0,
-             floor_z=6.2, floor_margin=1.0, gap_s=0.1, gap_abort_s=5.0)
+             settle_mm=0.05, settle_max_s=10.0, floor_z=6.2, floor_margin=1.0, gap_s=0.1, gap_abort_s=5.0)
     c.update(kw)
     return c
 
 
 @pytest.fixture(autouse=True)
 def no_sleep(monkeypatch):
-    monkeypatch.setattr(rm.time, 'sleep', lambda s: None)
+    def sleep(s):
+        CLOCK[0] += s
+    monkeypatch.setattr(rm, 'time', types.SimpleNamespace(sleep=sleep, monotonic=lambda: CLOCK[0]))
 
 
 def released_in_order(calls):
@@ -378,3 +386,55 @@ def test_rel_mode_engages_in_air_above_contact():
     assert res == 'ok' and mod == 1 and fd[2] == pytest.approx(-1.0)
     assert z_on == pytest.approx(z_c + 2.0, abs=0.05)                 # 닿은 z + air_mm 공중에서 켬
     assert any(abs(m[2] - (z_c + 2.0)) < 0.05 for m in r.moves)
+
+
+# ---------- 닿음 판정 0점·출발 대기 (2026-12-15) ----------
+class DriftRobot(FakeRobot):
+    """내려가기 시작하면 닿지 않아도 Fz 가 drift N 올라간다. 힘제어를 켜면 z 가 sink_v mm/s 로 천천히 내려간다."""
+
+    def __init__(self, drift=1.6, sink_v=None, **kw):
+        super().__init__(**kw)
+        self.drift, self.sink_v, self.up, self.z_start = drift, sink_v, 0.0, None
+
+    def force_on(self, *a, **kw):
+        self.z_force = self.p[2]
+        return super().force_on(*a, **kw)
+
+    def move_line(self, pos, vel, acc, wait=True):
+        if self.fd and self.z_start is None:
+            self.z_start = self.p[2]   # 굴리기 출발 순간의 z
+        super().move_line(pos, vel, acc, wait)
+
+    def read(self, timeout=None):
+        pose, ext = super().read(timeout)
+        if self.fd and self.sink_v:
+            self.z_force = max(pose[2], self.z_force - self.sink_v * 0.1)
+            pose[2] = self.p[2] = self.z_force
+        moving = not self.fd and self.p[2] > self.target[2] + 1e-6
+        self.up = min(self.drift, self.up + self.drift / 8) if moving else 0.0   # 0.8 s 에 걸쳐 올라감
+        ext[2] += self.up
+        return pose, ext
+
+
+def test_moving_drift_is_not_contact():
+    r = DriftRobot(drift=1.6)   # 정지 0점만 쓰면 1.5 N 기준을 공중에서 넘는다
+    res, rows = rm.run(r, FakeLog(), cfg(stop_n=1.5, repeat=3), 'roll', say=lambda m: None)
+    assert res == 'ok' and len(rows) == 3 and all(abs(x['z_contact'] - 12.0) < 0.6 for x in rows)
+
+
+def test_contact_before_rezero_is_caught():
+    r = DriftRobot(drift=0.0, surface=lambda x: 29.7)   # 시작 30.0: 0점을 다시 잡기 전(1 s)에 닿음
+    res, rows = rm.run(r, FakeLog(), cfg(stop_n=1.5), 'roll', say=lambda m: None)
+    assert rows and rows[0]['z_contact'] > 28.0
+
+
+def test_waits_until_settled_before_rolling():
+    r = DriftRobot(drift=0.0, sink_v=0.5)
+    res, rows = rm.run(r, FakeLog(), cfg(force_mode='rel'), 'roll', say=lambda m: None)
+    assert res == 'ok' and abs(r.z_start - 11.8) < 0.05   # 바닥 12.0 − 0.2 까지 내려간 뒤 출발
+
+
+def test_not_settled_stops_without_rolling():
+    r = DriftRobot(drift=0.0, sink_v=0.15)   # 10 s 안에 다 못 내려감
+    res, _ = rm.run(r, FakeLog(), cfg(force_mode='rel'), 'roll', say=lambda m: None)
+    assert 'not_settled' in res and r.z_start is None and released_in_order(r.calls)

@@ -11,7 +11,9 @@ mode
   hold (ROLL-1b) 지금 x·y 에서 내려가 닿은 뒤 힘제어를 hold_s 동안. 힘 방향 부호 확인 (들리면 lift 로 멈춤).
   roll (ROLL-2·3) 측정선(lanes: 시작 y 에 더하는 값)마다: 시작 x 에서 닿음 → 힘제어 → x_end 까지 굴림 → 해제 → 위로.
        repeat 2 면 같은 줄을 두 번 (밀린 양 비교, ROLL-3).
-닿음 판정: surface_probe 와 같은 방식 (공중 기준 대비 Fz 가 stop_n 이상 n_stop 샘플 연속).
+닿음 판정 (2026-12-15): 움직이기 시작하면 닿지 않아도 Fz 가 0~1.5 N 올라간다 → 내려가는 중 힘이 일정해지면(1~3 s) 그때를 0점으로 다시 잡고,
+  거기서 stop_n 이상 n_stop 샘플 연속이면 닿음. 다시 잡기 전에는 정지 0점 대비 stop_n + PRE_ZERO_EXTRA_N 이상이면 닿음. 로그 dfz 는 정지 0점 대비 그대로.
+출발 대기 (roll): 힘제어를 켠 뒤 z 가 0.5 s 사이 settle_mm 안으로 멈추면 출발 (phase settle). settle_max_s 안에 안 멈추면 중단.
 안전 (샘플마다, roller_profile.guard): 힘 크기 > force_max_n, z < floor_z + floor_margin, 닿은 z 아래 sink_mm, 위 lift_mm.
   값 끊김 > gap_s 이면 x 이동을 멈추고 기다림, gap_abort_s 넘으면 중단. 오류·Ctrl+C 에도 힘제어·순응제어를 반드시 해제.
 로그: logs/flatten/<시각>_s05_roll/ (samples.csv, summary.json: 줄마다 닿은 z, 힘·z 흔들림, 1 mm 곡선)
@@ -27,6 +29,11 @@ import time
 
 from paving_flatten import core
 from paving_flatten import roller_profile as rp
+
+WIN_S = 0.5              # 0점·출발 대기 판정 창
+ZERO_TOL_N = 0.1         # 내려가는 중 힘이 일정하다고 보는 차이
+ZERO_MAX_S = 3.0         # 이때까지 안 일정해지면 마지막 창 평균을 0점으로
+PRE_ZERO_EXTRA_N = 2.0   # 0점을 다시 잡기 전 닿음 여유 (움직일 때 뜨는 양 실측 최대 1.5 N)
 
 FT = ['fx', 'fy', 'fz', 'mx', 'my', 'mz']
 POSE = ['x', 'y', 'z', 'rx', 'ry', 'rz']
@@ -112,6 +119,7 @@ class Session:
         down = [x, y, z_low, *rot]
         self.r.move_line(down, c['vel_down'], 10.0, wait=False)
         over, z_first, last_ok, paused, t_chk = 0, None, time.monotonic(), False, time.monotonic()
+        zero, ts, fs, t_z = None, [], [], time.monotonic()   # zero: 움직이는 중의 0점 (정지 0점 base 대비)
         while True:
             s = self.rec('down', base[2], c['gap_s'])
             now = time.monotonic()
@@ -128,7 +136,19 @@ class Session:
             if mag > c['force_max_n']:
                 self.r.stop(1)
                 raise RuntimeError(f'내려가는 중 힘 한계 {mag:.1f} N')
-            over = over + 1 if ext[2] - base[2] >= c['stop_n'] else 0
+            dfz = ext[2] - base[2]
+            if zero is None and not paused:
+                ts.append(now)
+                fs.append(dfz)
+                if now - t_z >= 0.05:
+                    t_z = now
+                    zero = rp.steady(ts, fs, WIN_S, ZERO_TOL_N)
+                    if zero is None and now - ts[0] >= ZERO_MAX_S:
+                        zero = st.mean(f for t, f in zip(ts, fs) if t > now - WIN_S)
+                    if zero is not None:
+                        over = 0
+                        self.log.event('INFO', f'[roll] 내려가는 중 0점 {zero:+.2f} N (정지 0점 대비, {now - ts[0]:.1f} s, z {pose[2]:.1f})')
+            over = over + 1 if dfz >= (c['stop_n'] + PRE_ZERO_EXTRA_N if zero is None else zero + c['stop_n']) else 0
             if over == 1:
                 z_first = pose[2]   # 연속 구간의 첫 샘플 = 닿은 높이 (멈춘 샘플은 n_stop 만큼 더 내려간 값)
             if over >= c['n_stop']:
@@ -136,6 +156,7 @@ class Session:
                 return z_first
             if paused:
                 paused = False
+                zero, ts, fs = None, [], []   # 멈췄다 다시 움직이면 힘이 또 떠서 0점을 새로
                 self.r.move_line(down, c['vel_down'], 10.0, wait=False)
                 continue
             if pose[2] <= z_low + 0.3 or now - t_chk > 1.0:
@@ -143,8 +164,8 @@ class Session:
                 if not self.r.is_moving():
                     return None
 
-    def follow(self, phase, z_c, base, target=None, hold_s=None):
-        """힘제어 중 기록. target 이 있으면 그 자세까지 이동, 없으면 hold_s 동안. 반환 (샘플 [(x, z, dfz)], 멈춘 이유)."""
+    def follow(self, phase, z_c, base, target=None, hold_s=None, settle=False):
+        """힘제어 중 기록. target 이 있으면 그 자세까지 이동, settle 이면 z 가 멈출 때까지, 없으면 hold_s 동안. 반환 (샘플 [(x, z, dfz)], 멈춘 이유)."""
         c = self.c
         lim = dict(fmax=c['force_max_n'], sink=c['sink_mm'], lift=c['lift_mm'], z_low=c['floor_z'] + c['floor_margin'])
         t_max = None
@@ -153,6 +174,7 @@ class Session:
             # 힘제어 중 동작 상태가 끝나지 않는 경우 대비 (실기 미확인): 예상 시간 × 2 + 10 s 넘으면 정지
             t_max = abs(target[0] - self.r.get_pose()[0]) / c['vel'] * 2 + 10.0
         out, t_s, last_ok, paused, t_chk = [], time.monotonic(), time.monotonic(), False, time.monotonic()
+        ts = []
         while True:
             s = self.rec(phase, base[2], c['gap_s'])
             now = time.monotonic()
@@ -175,6 +197,15 @@ class Session:
                 paused = False
                 self.r.move_line(target, c['vel'], 10.0, wait=False)
                 continue
+            if settle:
+                ts.append(now)
+                if now - t_chk >= 0.05:
+                    t_chk = now
+                    i = max(0, len(ts) - sum(1 for t in reversed(ts) if t > now - 2.2 * WIN_S))
+                    if rp.steady(ts[i:], [o[1] for o in out[i:]], WIN_S, c['settle_mm']) is not None:
+                        return out, 'done'
+                if now - t_s >= c['settle_max_s']:
+                    return out, f'not_settled {now - t_s:.0f}s'
             if hold_s is not None and now - t_s >= hold_s:
                 return out, 'done'
             if t_max is not None and now - t_s > t_max:
@@ -322,7 +353,11 @@ def run(r, log, c, mode, say=print):
                     out, why = s.follow('hold', z_c, base, hold_s=c['hold_s'])
                     x1 = None
                 else:
-                    out, why = s.follow('roll', z_c, base, target=[c['x_end'], y, z_c, *rot])
+                    t_w = time.monotonic()
+                    out, why = s.follow('settle', z_c, base, settle=True)
+                    if why == 'done':
+                        log.event('INFO', f'[roll] 출발 대기 {time.monotonic() - t_w:.1f} s, z {out[-1][1]:.2f}')
+                        out, why = s.follow('roll', z_c, base, target=[c['x_end'], y, z_c, *rot])
                     x1 = c['x_end']
                 s.release()
                 r.move_line(top, 20.0, 40.0, wait=True)
@@ -382,7 +417,8 @@ def main(args=None):
         vel=float(p('vel', 5.0)), vel_down=float(p('vel_down', 1.0)), vel_move=float(p('vel_move', 40.0)),
         x_end=float(p('x_end', 420.0)), lanes=[float(v) for v in p('lanes', [0.0])], repeat=int(p('repeat', 1)),
         hold_s=float(p('hold_s', 5.0)), x_min=float(p('x_min', 385.0)), x_max=float(p('x_max', 630.0)),   # X480 실측 벽 354.6·659.4 − 바퀴 반지름 32 − 여유 (2026-12-14)
-        stop_n=float(p('stop_n', 0.5)), n_stop=int(p('n_stop', 3)), air_mm=float(p('air_mm', 2.0)),   # stop_n 2026-12-15: 1.0 → 0.5 (목표 1 N 보다 작게 → 켤 때 되튐 줄이기)
+        stop_n=float(p('stop_n', 1.5)), n_stop=int(p('n_stop', 30)), air_mm=float(p('air_mm', 2.0)),   # 2026-12-15: 공중 흔들림 실측 최대 0.75 N 의 2배, 30 샘플 ≈ 25 ms (logs/flatten/20261215_touch_fix)
+        settle_mm=float(p('settle_mm', 0.05)), settle_max_s=float(p('settle_max_s', 10.0)),   # 출발 대기
         force_max_n=float(p('force_max_n', 20.0)), sink_mm=float(p('sink_mm', 4.0)), lift_mm=float(p('lift_mm', 3.0)),
         floor_z=float(p('floor_z', 6.2)), floor_margin=float(p('floor_margin', 1.0)),
         gap_s=float(p('gap_s', 0.1)), gap_abort_s=float(p('gap_abort_s', 5.0)),
