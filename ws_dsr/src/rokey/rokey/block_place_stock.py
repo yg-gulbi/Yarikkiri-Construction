@@ -295,6 +295,28 @@ def main(args=None):
     else:
         log.info(f"두산 서비스 {len(dsr_clients)}개 찾음 ({time.monotonic() - t_wait:.1f} s)")
 
+    # 12-15: 서비스를 찾아도 첫 요청이 사라져 멈추는 일이 또 있었다 (브링업 켠 지 12 s 만에 launch. 컨트롤러는
+    #        ros2 service call 로 물으면 바로 답함). DSR_ROBOT2 는 시간 제한 없이 기다려서 한 번 사라지면 영원히 멈추고,
+    #        HMI [홈]·그리퍼도 안 됨. 그래서 두산 함수를 부르기 전에 우리 클라이언트로 get_robot_mode 를
+    #        3 s 제한으로 물어서, 답이 올 때까지 다시 묻는다 (최대 60 s). 답이 오면 요청·응답 길이 열린 것
+    from dsr_msgs2.srv import GetRobotMode
+    ping_cli = node.create_client(GetRobotMode, "dsr_controller2/system/get_robot_mode")
+    t_ping, n_ping = time.monotonic(), 0
+    while True:
+        n_ping += 1
+        fut = ping_cli.call_async(GetRobotMode.Request())
+        rclpy.spin_until_future_complete(node, fut, timeout_sec=3.0)
+        if fut.done() and fut.result() is not None:
+            log.info(f"컨트롤러 응답 확인 ({n_ping}번째, {time.monotonic() - t_ping:.1f} s, 모드 {fut.result().robot_mode})")
+            break
+        fut.cancel()
+        if time.monotonic() - t_ping > 60.0:
+            log.error("컨트롤러가 60 s 동안 답하지 않음 -> 브링업 확인 후 launch 를 다시 띄우세요")
+            node.destroy_node()
+            rclpy.shutdown()
+            return
+        log.warn(f"컨트롤러 응답 없음 ({n_ping}번째) -> 다시 물어봄")
+
     # 브링업이 모드를 자동으로 바꾸므로: 수동 -> 툴/TCP 설정 -> 자동
     set_robot_mode(ROBOT_MODE_MANUAL)
     set_tool(TOOL_NAME)

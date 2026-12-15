@@ -351,8 +351,8 @@ def main(args=None):
                     if add_tcp(name, pos) != 0:
                         return f"TCP {name!r} 등록 실패 (지우고 다시 만들어도 실패)"
             rc = set_tcp(name)
-            now = get_tcp()
-            return None if rc == 0 and now == name else f"TCP {name!r} 선택 실패 (set 결과 {rc}, 지금 {now!r})"
+            now = get_tcp()       # 12-15: set_tcp 가 0 이 아니어도 실제로는 바뀐 적이 있어 다시 읽은 이름으로만 판단
+            return None if now == name else f"TCP {name!r} 선택 실패 (set 결과 {rc}, 지금 {now!r})"
 
         bad = in_manual(job, "TCP 등록·선택")
         if bad:
@@ -365,7 +365,8 @@ def main(args=None):
         if get_tcp() == p["tcp"]:
             return
         try:
-            ok = in_manual(lambda: set_tcp(p["tcp"]) == 0 and get_tcp() == p["tcp"], "TCP 되돌리기")
+            # 12-15: 바뀌었는데 '되돌리지 못함 (지금 GripperDA_v1)' 으로 찍힘 -> set_tcp 반환값 대신 다시 읽은 이름으로 판단
+            ok = in_manual(lambda: (set_tcp(p["tcp"]), get_tcp() == p["tcp"])[1], "TCP 되돌리기")
         except RuntimeError as e:
             ok = False
             log.error(str(e))
