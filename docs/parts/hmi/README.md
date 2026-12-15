@@ -265,6 +265,8 @@ sudo apt install python3-pyqtgraph python3-opengl python3-pyqt5.qtopengl
 - ③④ 실제 좌표 3D 칸 번호가 RViz 와 좌우 반대 (사용자 "RViz 는 로봇 기준 1 2 3, HMI 는 3 2 1"): HMI 칸 c 를 rokey 칸 c 자리에 놨음 →
   RViz(`sim_local/world.hmi_index_to_n`)와 같게 칸 (r, c) = 설치 순서 r·cols + (cols−1−c) 자리 (`real3d.RealPlace3D`). 카메라 시점은 그대로.
 - 스크래퍼를 받침에서 집는 동안 높이 지도·단면에 날이 그려짐: 받침도 인도 x 범위 안 → 날 y 가 인도 안(± 15 mm)일 때만 (`SandLogic.free_blade`).
+- 고속 모드 슥삭 표현 (사용자 "슥삭할 때 모래 움직이는 것"): 쓸기 계획이 없을 때 관절값 날이 모래 근처(평평 높이 + 4 mm 아래)로 인도 위를 움직이면
+  움직인 거리 × 0.02 (최대 5 mm) 높이 더미를 날 앞 30 mm 에 그림, 들면 사라짐 (`SandLogic._push_update`, `view_g`). 측정값 아닌 그림 효과. 2D·높이 지도·위 작업장 공용.
 - 자갈 단면 오른쪽 위 "모래 이동은 평탄화 v2 모델 예상" 글 뺌 (사용자) → "세로 과장".
 - 스크래퍼 방향(사용자 "세로로 잡혀 있고 날을 위로"): 확인 중 (그림은 플랜지 z = 툴 방향으로 날을 끝에 그림, 날 끝 계산과 같은 축).
 

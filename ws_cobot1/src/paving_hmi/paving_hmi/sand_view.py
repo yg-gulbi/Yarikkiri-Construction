@@ -160,7 +160,23 @@ class SandLogic:
             if (plan or {}).get("state") != "sweeping":
                 self.done_k = self.start_k = -1
         self._target()
+        self._push_update()
         self.changed = True
+
+    def _push_update(self):
+        """고속 모드(쓸기 계획 없음) 슥삭 표현 (12-15 사용자 "슥삭할 때 모래 움직이는 것"): 관절값 날이 모래 높이 근처로 내려와
+        인도 위를 움직이면 움직인 거리만큼 날 앞에 모래 더미를 그림 (들면 사라짐). 측정값이 아니라 그림 효과."""
+        b = self.tcp if not self.sweeps else None
+        on = b is not None and self.free_blade() is not None and b[2] < self.NOMINAL_Z + 4.0
+        if not on:
+            self._px, self._ptr, self.push = None, 0.0, None
+            return
+        x = b[0]
+        if getattr(self, "_px", None) is not None and abs(x - self._px) > 0.3:
+            self._pdir = 1 if x > self._px else -1
+            self._ptr = getattr(self, "_ptr", 0.0) + abs(x - self._px)
+        self._px = x
+        self.push = (min(max(x, WALL_X[0]), WALL_X[1]), getattr(self, "_pdir", -1), getattr(self, "_ptr", 0.0))
 
     def _target(self):
         """지금 보여 줄 쓸기 번호 tk 와 날 x tx."""
@@ -214,6 +230,14 @@ class SandLogic:
             last = next((r for r in self.runs if r.get("tag") != "after"), None)
             pts = sorted((q["x"], q["z"]) for q in (last or {}).get("pts", []) if q.get("z") is not None)
             g = grid([a for a, _ in pts], [b for _, b in pts]) if len(pts) >= 2 else self.flat_g()
+        if getattr(self, "push", None):                   # 고속 슥삭: 날 앞 더미 (높이 ≤ 5 mm, 폭 30 mm)
+            x, d, tr = self.push
+            h = min(0.02 * tr, 5.0)
+            g = list(g)
+            for k in range(31):
+                i = int(round(x + d * k)) - WALL_X[0]
+                if 0 <= i < len(g):
+                    g[i] += h * (1.0 - k / 30.0) ** 0.7
         return g, bx, cur
 
     def flat_g(self):
@@ -851,11 +875,7 @@ if V3.HAVE_3D:
             return True       # 저절로 공전하지 않음 (Scene3D 는 6 s 손 안 대면 돎. 12-15 실제 좌표 작업장은 고정 시점)
 
         def _draw(self):
-            g, bx, cur = self._now()
-            if g is None:
-                last = next((r for r in self.runs if r.get("tag") != "after"), None)
-                pts = sorted((q["x"], q["z"]) for q in (last or {}).get("pts", []) if q.get("z") is not None)
-                g = grid([a for a, _ in pts], [b for _, b in pts]) if len(pts) >= 2 else None
+            g, bx, cur = self.view_g()                     # 12-15: 2D·높이 지도와 같은 높이 (슥삭 더미 포함)
             sig = (self.side, None if g is None else tuple(round(v, 2) for v in g[::3]))
             if sig == self.sig and self._dyn:
                 return
