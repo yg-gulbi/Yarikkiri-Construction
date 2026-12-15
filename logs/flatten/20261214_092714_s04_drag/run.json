@@ -1,0 +1,87 @@
+{
+  "run_id": "20261214_092714_s04_drag",
+  "test_id": "EXP-F06-FLAT",
+  "start": "2026-12-14T09:27:14.163+09:00",
+  "end": "2026-12-14T09:28:28.969+09:00",
+  "command": "/home/ms-01/ws_cobot_pjt/c-1_flat/ws_cobot1/install/paving_flatten/lib/paving_flatten/drag_probe --ros-args -p floor_z:=6.2 -p floor_margin:=2.0 -p length_mm:=263.0 -p max_depth_mm:=8.30 -p depths:=[8.287, 8.29, 8.29, 7.287, 8.287, 8.287, 7.287, 8.287, 8.29] -p starts_x:=[435.0, 419.0, 659.0, 418.0, 360.0, 620.0, 630.0, 505.0, 628.0] -p lengths:=[-70.0, -207.0, 32.0, 58.0, -160.0, 110.0, 140.0, 110.0, 263.0] -p test_id:=EXP-F06-FLAT -p pause_between:=false -p x_end_min:=355.0 -p skip_mm:=10.0 -p labels:=[r1_435to505_z12.913, r2_419to626_z12.91, r3_659to627_z12.91, r4_418to360_z13.913, r5_360to520_z12.913, r6_620to510_z12.913, r7_630to490_z13.913, r8_505to395_z12.913, r9_628to365_z12.91] -p log_root:=/home/ms-01/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten",
+  "git": {
+    "branch": "",
+    "commit": "",
+    "status_short": ""
+  },
+  "config": {
+    "depths": [
+      8.287,
+      8.29,
+      8.29,
+      7.287,
+      8.287,
+      8.287,
+      7.287,
+      8.287,
+      8.29
+    ],
+    "labels": [
+      "r1_435to505_z12.913",
+      "r2_419to626_z12.91",
+      "r3_659to627_z12.91",
+      "r4_418to360_z13.913",
+      "r5_360to520_z12.913",
+      "r6_620to510_z12.913",
+      "r7_630to490_z13.913",
+      "r8_505to395_z12.913",
+      "r9_628to365_z12.91"
+    ],
+    "starts_x": [
+      435.0,
+      419.0,
+      659.0,
+      418.0,
+      360.0,
+      620.0,
+      630.0,
+      505.0,
+      628.0
+    ],
+    "lengths": [
+      -70.0,
+      -207.0,
+      32.0,
+      58.0,
+      -160.0,
+      110.0,
+      140.0,
+      110.0,
+      263.0
+    ],
+    "end_skip_mm": 10.0,
+    "drag_gain_n_per_mm": 0.2,
+    "pause_between": false,
+    "length_mm": 263.0,
+    "vel_drag": 10.0,
+    "vel_z": 2.0,
+    "vel_air_z": 15.0,
+    "vel_move": 50.0,
+    "lift_mm": 10.0,
+    "force_max_n": 20.0,
+    "max_depth_mm": 8.3,
+    "x_end_min": 355.0,
+    "floor_z": 6.2,
+    "floor_margin": 2.0,
+    "skip_mm": 10.0,
+    "tare_s": 1.0,
+    "force_sign": 1,
+    "tcp_offset_y": -1.5,
+    "scraper": "현재 스크래퍼 (테이프 고정, k≈0.6 N/mm)",
+    "environment": "real (로봇이 움직임)"
+  },
+  "result": "error: 힘 20.0 N > 20.0 N — 정지 (descend)",
+  "start_pose": [
+    657.9454956054688,
+    -121.47090148925781,
+    21.116195678710938,
+    171.7852020263672,
+    179.01483154296875,
+    172.30369567871094
+  ]
+}

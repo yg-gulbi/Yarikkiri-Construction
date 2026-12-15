@@ -1,0 +1,19 @@
+# src /home/ms-01/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten/20261213_175252_s04_surf, commit a2c01ff
+before n 2 mean 13.01 sd 1.37 range 11.65~14.38
+[scr] 예상 결과 (시뮬레이션 모델): σ 1.37 → 0.06 mm, 벽 밖으로 잃는 양 0 mm²
+[scr] 예상 범위 (12가지 가정 δ 1~2.5 mm × 구멍 채움 η 1·0.5·0.2): σ 평균 0.24, 가장 나쁜 0.56 mm, 잃는 양 평균 2 mm² — 실제 δ·η 를 몰라서 위 한 값보다 이 범위로 판단
+[scr] 계획 방식 robust (강건 지역 탐색): 출발 greedy (12가지 가정 평균 J {'greedy': 0.323, 'ot_점T': 0.332, 'ot_벽T': 0.437}), 1500번 중 28번 채택 → J 0.122, 쓸기 1번, 목표 Tw 11.78 (벽~벽 평균)
+[scr] 쓸기 1: x 630 → 650, 날 z 13.78 (깎는 높이 Tw+0.0)
+[scr] 계획 방식 robust, 한 번에 옮기는 양 상한 193 mm² (날 앞 더미가 벽 윗면 z 31.2 − 3 아래, 안식각 tan 0.7)
+
+[scr] ===== 쓸기 계획 (승인 대기) =====
+[scr] 높이 지도: 위 표 · 그림 /home/ms-01/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten/20261213_175252_s04_surf/surface_report.png
+[scr] 계획쓸기 1번
+[scr]   1. r1_630to650_z13.777: x 630.0에 꽂아 +X 밂 → x 650.0에서 듦 (20 mm)
+[scr] 기본쓸기(마무리 왕복) 없음 — robust 는 탐색이 마지막 쓸기까지 정함
+[scr] 예상 지도: live_view 화면 (ros2 run paving_flatten live_view)
+drag_args -p floor_z:=6.2 -p floor_margin:=2.0 -p length_mm:=20.0 -p max_depth_mm:=7.43 -p depths:="[7.423]" -p starts_x:="[630.0]" -p lengths:="[-20.0]" -p test_id:=EXP-F06-FLAT -p pause_between:=false -p x_end_min:=355.0 -p skip_mm:=10.0 -p labels:="[r1_630to650_z13.777]"
+
+real	0m0.715s
+user	0m0.706s
+sys	0m0.008s

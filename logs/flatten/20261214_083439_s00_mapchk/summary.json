@@ -1,0 +1,53 @@
+{
+  "points": [
+    {
+      "name": "dock_roller",
+      "group": "docks",
+      "x": 405.0,
+      "y": -203.0,
+      "kind": "dock",
+      "hover_z": 140.0,
+      "dx": 0.0,
+      "dy": 0.0,
+      "method": "ok",
+      "note": "",
+      "pose_x": 404.86,
+      "pose_y": -203.02
+    },
+    {
+      "name": "dock_scraper",
+      "group": "docks",
+      "x": 505.0,
+      "y": -222.0,
+      "kind": "dock",
+      "hover_z": 140.0,
+      "dx": 0.0,
+      "dy": 0.0,
+      "method": "ok",
+      "note": "",
+      "pose_x": 505.18,
+      "pose_y": -221.97
+    }
+  ],
+  "groups": {
+    "docks": {
+      "n_dx": 2,
+      "dx": 0.0,
+      "n_dy": 2,
+      "dy": 0.0
+    }
+  },
+  "fit": {
+    "tx": 0.0,
+    "ty": 0.0,
+    "theta_deg": 0.0,
+    "center": [
+      455.0,
+      -212.5
+    ],
+    "rms_after": 0.0,
+    "n_eq": 4,
+    "n_x": 2,
+    "n_y": 2
+  }
+}

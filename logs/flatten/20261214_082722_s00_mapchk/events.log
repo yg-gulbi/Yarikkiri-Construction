@@ -1,0 +1,2 @@
+2026-12-14T08:27:22.719+09:00 INFO run start 20261214_082722_s00_mapchk
+2026-12-14T08:27:23.776+09:00 INFO run end result=error: 툴/TCP 불일치: 현재 툴 'Tool Weight', TCP 'FLAT PLATE' — 필요 툴 'Tool Weight', TCP 'GripperDA_v1'. 펜던트에서 선택 (빈 그리퍼로 확인)

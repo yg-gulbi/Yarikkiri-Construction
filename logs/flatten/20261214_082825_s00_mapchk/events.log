@@ -1,0 +1,13 @@
+2026-12-14T08:28:25.189+09:00 INFO run start 20261214_082825_s00_mapchk
+2026-12-14T08:28:52.691+09:00 INFO [map] near_right: ok dx 0.0 dy 0.0
+2026-12-14T08:29:42.953+09:00 INFO [map] right_edge_center: ok dx None dy 0.0
+2026-12-14T08:30:20.625+09:00 INFO [map] C17R3: ok dx 0.0 dy 0.0
+2026-12-14T08:30:43.964+09:00 INFO [map] C17R20: ok dx 0.0 dy 0.0
+2026-12-14T08:31:03.549+09:00 INFO [map] C8R3: ok dx 0.0 dy 0.0
+2026-12-14T08:31:24.988+09:00 INFO [map] C8R20: ok dx 0.0 dy 0.0
+2026-12-14T08:31:43.035+09:00 INFO [map] C12R12: ok dx 0.0 dy 0.0
+2026-12-14T08:32:03.525+09:00 INFO [map] near_wall_W07: ok dx 0.0 dy None
+2026-12-14T08:32:38.964+09:00 INFO [map] far_wall_W10: ok dx 0.0 dy None
+2026-12-14T08:32:52.796+09:00 INFO [map] right_wall_W09: ok dx None dy 0.0
+2026-12-14T08:33:16.542+09:00 INFO [map] left_wall_W08: ok dx None dy 0.0
+2026-12-14T08:33:25.496+09:00 INFO run end result=ok

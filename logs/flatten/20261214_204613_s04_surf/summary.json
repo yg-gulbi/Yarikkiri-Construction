@@ -1,0 +1,84 @@
+{
+  "points": [
+    {
+      "point": 1,
+      "x": 654.0,
+      "z_contact": 12.988594055175781,
+      "z_contact_old": 14.131784439086914,
+      "above_floor_mm": 6.788594055175781,
+      "stop_reason": "stop_n",
+      "z_min": 12.891012191772461,
+      "dfz_max": 1.0953719628106269,
+      "air_fz_sd": 0.08957855256908571,
+      "jw_dfz_max": 1.5807326877763963,
+      "gaps": 0,
+      "gap_max_s": null,
+      "gap_dz_max": null
+    },
+    {
+      "point": 2,
+      "x": 640.0,
+      "z_contact": 13.795653343200684,
+      "z_contact_old": 21.200937271118164,
+      "above_floor_mm": 7.595653343200683,
+      "stop_reason": "stop_n",
+      "z_min": 13.688044548034668,
+      "dfz_max": 1.107732607351116,
+      "air_fz_sd": 0.06596584814708663,
+      "jw_dfz_max": 0.5457639932445839,
+      "gaps": 0,
+      "gap_max_s": null,
+      "gap_dz_max": null
+    },
+    {
+      "point": 3,
+      "x": 630.0,
+      "z_contact": 13.408924102783203,
+      "z_contact_old": 13.704819679260254,
+      "above_floor_mm": 7.208924102783203,
+      "stop_reason": "stop_n",
+      "z_min": 13.160449981689453,
+      "dfz_max": 1.103969422206175,
+      "air_fz_sd": 0.07721343950468282,
+      "jw_dfz_max": 0.6361757007399857,
+      "gaps": 0,
+      "gap_max_s": null,
+      "gap_dz_max": null
+    },
+    {
+      "point": 4,
+      "x": 620.0,
+      "z_contact": 13.924358367919922,
+      "z_contact_old": 14.244507789611816,
+      "above_floor_mm": 7.724358367919922,
+      "stop_reason": "stop_n",
+      "z_min": 13.811861038208008,
+      "dfz_max": 1.0311634481332492,
+      "air_fz_sd": 0.11005283580093002,
+      "jw_dfz_max": 0.731004744888347,
+      "gaps": 0,
+      "gap_max_s": null,
+      "gap_dz_max": null
+    },
+    {
+      "point": 5,
+      "x": 610.0,
+      "z_contact": 16.222763061523438,
+      "z_contact_old": 16.35266876220703,
+      "above_floor_mm": 10.022763061523438,
+      "stop_reason": "stop_n",
+      "z_min": 16.01900291442871,
+      "dfz_max": 1.0155529260341032,
+      "air_fz_sd": 0.13652537211459226,
+      "jw_dfz_max": 0.9992382863218616,
+      "gaps": 0,
+      "gap_max_s": null,
+      "gap_dz_max": null
+    }
+  ],
+  "z_contact_mean": 14.068058586120605,
+  "z_contact_range": [
+    12.988594055175781,
+    16.222763061523438
+  ]
+}

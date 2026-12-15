@@ -1,0 +1,3 @@
+2026-12-15T08:51:30.104+09:00 INFO run start 20261215_085130_s04_drag
+2026-12-15T08:51:31.197+09:00 ERROR 툴/TCP 불일치: 현재 툴 'F1_ROLL_W', TCP 'F1_ROLL_TCP' — 필요 툴 'F1_V5_W', TCP 'F1_V5_TCP'. 펜던트에서 선택
+2026-12-15T08:51:31.203+09:00 INFO run end result=error: 툴/TCP 불일치: 현재 툴 'F1_ROLL_W', TCP 'F1_ROLL_TCP' — 필요 툴 'F1_V5_W', TCP 'F1_V5_TCP'. 펜던트에서 선택

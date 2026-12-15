@@ -1,0 +1,12 @@
+name,group,kind,x,y,hover_z,pose_x,pose_y,method,dx,dy,note
+near_right,board,corner,330.0,-175.0,40.0,329.92,-174.97,ok,0.0,0.0,
+right_edge_center,board,edge,522.5,-175.0,40.0,522.43,-174.97,ok,,0.0,
+C17R3,studs,stud,370.104,-54.688,40.0,370.01,-54.67,ok,0.0,0.0,
+C17R20,studs,stud,642.812,-54.688,40.0,642.69,-54.66,ok,0.0,0.0,
+C8R3,studs,stud,370.104,89.688,40.0,370.09,89.68,ok,0.0,0.0,
+C8R20,studs,stud,642.812,89.688,40.0,642.72,89.69,ok,0.0,0.0,
+C12R12,studs,stud,514.479,25.521,40.0,514.43,25.53,ok,0.0,0.0,
+near_wall_W07,sidewalk,wall_x,362.083,-118.854,40.0,362.05,-118.84,ok,0.0,,
+far_wall_W10,sidewalk,wall_x,666.875,-126.875,40.0,666.95,-126.86,ok,0.0,,
+right_wall_W09,sidewalk,wall_y,522.5,-158.958,40.0,522.38,-158.91,ok,,0.0,
+left_wall_W08,sidewalk,wall_y,522.5,-78.75,40.0,522.41,-78.72,ok,,0.0,

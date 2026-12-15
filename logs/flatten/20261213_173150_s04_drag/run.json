@@ -1,0 +1,79 @@
+{
+  "run_id": "20261213_173150_s04_drag",
+  "test_id": "EXP-F06-FLAT",
+  "start": "2026-12-13T17:31:50.705+09:00",
+  "end": "2026-12-13T17:35:08.514+09:00",
+  "command": "/home/ms-01/ws_cobot_pjt/c-1_flat/ws_cobot1/install/paving_flatten/lib/paving_flatten/drag_probe --ros-args -p floor_z:=6.2 -p floor_margin:=2.0 -p length_mm:=298.0 -p max_depth_mm:=8.23 -p depths:=[8.22, 8.22, 8.22, 8.22, 8.22, 8.22, 8.22] -p starts_x:=[570.0, 365.0, 655.0, 475.0, 535.0, 658.0, 658.0] -p lengths:=[-70.0, -35.0, 105.0, 20.0, -20.0, 298.0, 298.0] -p test_id:=EXP-F06-FLAT -p pause_between:=false -p x_end_min:=355.0 -p skip_mm:=10.0 -p labels:=[plan1_580-610to620-640_z12.98, plan2_370-390to400-400_z12.98, plan3_650-650to550-550_z12.98, plan4_470-470to460-460_z12.98, plan5_540-540to550-550_z12.98, finish1_pull_z12.98, finish2_pull_z12.98] -p log_root:=/home/ms-01/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten",
+  "git": {
+    "branch": "",
+    "commit": "",
+    "status_short": ""
+  },
+  "config": {
+    "depths": [
+      8.22,
+      8.22,
+      8.22,
+      8.22,
+      8.22,
+      8.22,
+      8.22
+    ],
+    "labels": [
+      "plan1_580-610to620-640_z12.98",
+      "plan2_370-390to400-400_z12.98",
+      "plan3_650-650to550-550_z12.98",
+      "plan4_470-470to460-460_z12.98",
+      "plan5_540-540to550-550_z12.98",
+      "finish1_pull_z12.98",
+      "finish2_pull_z12.98"
+    ],
+    "starts_x": [
+      570.0,
+      365.0,
+      655.0,
+      475.0,
+      535.0,
+      658.0,
+      658.0
+    ],
+    "lengths": [
+      -70.0,
+      -35.0,
+      105.0,
+      20.0,
+      -20.0,
+      298.0,
+      298.0
+    ],
+    "end_skip_mm": 10.0,
+    "drag_gain_n_per_mm": 0.2,
+    "pause_between": false,
+    "length_mm": 298.0,
+    "vel_drag": 10.0,
+    "vel_z": 2.0,
+    "vel_air_z": 15.0,
+    "vel_move": 50.0,
+    "lift_mm": 10.0,
+    "force_max_n": 20.0,
+    "max_depth_mm": 8.23,
+    "x_end_min": 355.0,
+    "floor_z": 6.2,
+    "floor_margin": 2.0,
+    "skip_mm": 10.0,
+    "tare_s": 1.0,
+    "force_sign": 1,
+    "tcp_offset_y": -1.5,
+    "scraper": "현재 스크래퍼 (테이프 고정, k≈0.6 N/mm)",
+    "environment": "real (로봇이 움직임)"
+  },
+  "result": "ok",
+  "start_pose": [
+    657.9819946289062,
+    -121.47901916503906,
+    21.13527488708496,
+    171.7998046875,
+    179.01953125,
+    172.31849670410156
+  ]
+}

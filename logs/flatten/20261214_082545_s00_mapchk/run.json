@@ -1,0 +1,29 @@
+{
+  "run_id": "20261214_082545_s00_mapchk",
+  "test_id": "MAP-XY-01",
+  "start": "2026-12-14T08:25:45.814+09:00",
+  "end": "2026-12-14T08:25:46.878+09:00",
+  "command": "/home/ms-01/ws_cobot_pjt/c-1_flat/ws_cobot1/install/paving_flatten/lib/paving_flatten/map_check --ros-args -p map_path:=/home/ms-01/ws_cobot_pjt/c-1_flat/docs/parts/system/작업맵/AI_절대좌표.json",
+  "git": {
+    "branch": "",
+    "commit": "",
+    "status_short": ""
+  },
+  "config": {
+    "map_path": "/home/ms-01/ws_cobot_pjt/c-1_flat/docs/parts/system/작업맵/AI_절대좌표.json",
+    "groups": [
+      "board",
+      "studs",
+      "sidewalk"
+    ],
+    "travel_z": 140.0,
+    "hover_z": 40.0,
+    "dock_hover_z": 140.0,
+    "vel": 80.0,
+    "down_vel": 20.0,
+    "tool_name": "Tool Weight",
+    "tcp_name": "GripperDA_v1",
+    "n_points": 11
+  },
+  "result": "error: 툴/TCP 불일치: 현재 툴 'Tool Weight', TCP 'FLAT PLATE' — 필요 툴 'Tool Weight', TCP 'GripperDA_v1'. 펜던트에서 선택 (빈 그리퍼로 확인)"
+}

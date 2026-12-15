@@ -1,0 +1,191 @@
+{
+  "points": [
+    {
+      "name": "near_right",
+      "group": "board",
+      "x": 330.0,
+      "y": -175.0,
+      "kind": "corner",
+      "hover_z": 40.0,
+      "dx": 0.0,
+      "dy": 0.0,
+      "method": "ok",
+      "note": "",
+      "pose_x": 329.92,
+      "pose_y": -174.97
+    },
+    {
+      "name": "right_edge_center",
+      "group": "board",
+      "x": 522.5,
+      "y": -175.0,
+      "kind": "edge",
+      "hover_z": 40.0,
+      "dx": null,
+      "dy": 0.0,
+      "method": "ok",
+      "note": "",
+      "pose_x": 522.43,
+      "pose_y": -174.97
+    },
+    {
+      "name": "C17R3",
+      "group": "studs",
+      "x": 370.104,
+      "y": -54.688,
+      "kind": "stud",
+      "hover_z": 40.0,
+      "dx": 0.0,
+      "dy": 0.0,
+      "method": "ok",
+      "note": "",
+      "pose_x": 370.01,
+      "pose_y": -54.67
+    },
+    {
+      "name": "C17R20",
+      "group": "studs",
+      "x": 642.812,
+      "y": -54.688,
+      "kind": "stud",
+      "hover_z": 40.0,
+      "dx": 0.0,
+      "dy": 0.0,
+      "method": "ok",
+      "note": "",
+      "pose_x": 642.69,
+      "pose_y": -54.66
+    },
+    {
+      "name": "C8R3",
+      "group": "studs",
+      "x": 370.104,
+      "y": 89.688,
+      "kind": "stud",
+      "hover_z": 40.0,
+      "dx": 0.0,
+      "dy": 0.0,
+      "method": "ok",
+      "note": "",
+      "pose_x": 370.09,
+      "pose_y": 89.68
+    },
+    {
+      "name": "C8R20",
+      "group": "studs",
+      "x": 642.812,
+      "y": 89.688,
+      "kind": "stud",
+      "hover_z": 40.0,
+      "dx": 0.0,
+      "dy": 0.0,
+      "method": "ok",
+      "note": "",
+      "pose_x": 642.72,
+      "pose_y": 89.69
+    },
+    {
+      "name": "C12R12",
+      "group": "studs",
+      "x": 514.479,
+      "y": 25.521,
+      "kind": "stud",
+      "hover_z": 40.0,
+      "dx": 0.0,
+      "dy": 0.0,
+      "method": "ok",
+      "note": "",
+      "pose_x": 514.43,
+      "pose_y": 25.53
+    },
+    {
+      "name": "near_wall_W07",
+      "group": "sidewalk",
+      "x": 362.083,
+      "y": -118.854,
+      "kind": "wall_x",
+      "hover_z": 40.0,
+      "dx": 0.0,
+      "dy": null,
+      "method": "ok",
+      "note": "",
+      "pose_x": 362.05,
+      "pose_y": -118.84
+    },
+    {
+      "name": "far_wall_W10",
+      "group": "sidewalk",
+      "x": 666.875,
+      "y": -126.875,
+      "kind": "wall_x",
+      "hover_z": 40.0,
+      "dx": 0.0,
+      "dy": null,
+      "method": "ok",
+      "note": "",
+      "pose_x": 666.95,
+      "pose_y": -126.86
+    },
+    {
+      "name": "right_wall_W09",
+      "group": "sidewalk",
+      "x": 522.5,
+      "y": -158.958,
+      "kind": "wall_y",
+      "hover_z": 40.0,
+      "dx": null,
+      "dy": 0.0,
+      "method": "ok",
+      "note": "",
+      "pose_x": 522.38,
+      "pose_y": -158.91
+    },
+    {
+      "name": "left_wall_W08",
+      "group": "sidewalk",
+      "x": 522.5,
+      "y": -78.75,
+      "kind": "wall_y",
+      "hover_z": 40.0,
+      "dx": null,
+      "dy": 0.0,
+      "method": "ok",
+      "note": "",
+      "pose_x": 522.41,
+      "pose_y": -78.72
+    }
+  ],
+  "groups": {
+    "studs": {
+      "n_dx": 5,
+      "dx": 0.0,
+      "n_dy": 5,
+      "dy": 0.0
+    },
+    "board": {
+      "n_dx": 1,
+      "dx": 0.0,
+      "n_dy": 2,
+      "dy": 0.0
+    },
+    "sidewalk": {
+      "n_dx": 2,
+      "dx": 0.0,
+      "n_dy": 2,
+      "dy": 0.0
+    }
+  },
+  "fit": {
+    "tx": -0.0,
+    "ty": 0.0,
+    "theta_deg": 0.0,
+    "center": [
+      497.0,
+      -67.1
+    ],
+    "rms_after": 0.0,
+    "n_eq": 17,
+    "n_x": 8,
+    "n_y": 9
+  }
+}

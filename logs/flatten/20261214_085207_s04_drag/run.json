@@ -1,0 +1,55 @@
+{
+  "run_id": "20261214_085207_s04_drag",
+  "test_id": "EXP-F06-08",
+  "start": "2026-12-14T08:52:07.304+09:00",
+  "end": "2026-12-14T08:55:45.911+09:00",
+  "command": "/home/ms-01/ws_cobot_pjt/c-1_flat/ws_cobot1/install/paving_flatten/lib/paving_flatten/drag_probe --ros-args -p floor_z:=6.2 -p max_depth_mm:=11.3 -p length_mm:=100.0 -p depths:=[0.0, 10.2, 11.2, 10.2, 11.2, 10.2, 11.2] -p log_root:=/home/ms-01/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten",
+  "git": {
+    "branch": "",
+    "commit": "",
+    "status_short": ""
+  },
+  "config": {
+    "depths": [
+      0.0,
+      10.2,
+      11.2,
+      10.2,
+      11.2,
+      10.2,
+      11.2
+    ],
+    "labels": [],
+    "starts_x": [],
+    "lengths": [],
+    "end_skip_mm": 10.0,
+    "drag_gain_n_per_mm": 0.2,
+    "pause_between": true,
+    "length_mm": 100.0,
+    "vel_drag": 10.0,
+    "vel_z": 2.0,
+    "vel_air_z": 15.0,
+    "vel_move": 50.0,
+    "lift_mm": 10.0,
+    "force_max_n": 20.0,
+    "max_depth_mm": 11.3,
+    "x_end_min": 490.0,
+    "floor_z": 6.2,
+    "floor_margin": 1.0,
+    "skip_mm": 20.0,
+    "tare_s": 1.0,
+    "force_sign": 1,
+    "tcp_offset_y": -1.5,
+    "scraper": "현재 스크래퍼 (테이프 고정, k≈0.6 N/mm)",
+    "environment": "real (로봇이 움직임)"
+  },
+  "result": "error: 힘 20.1 N > 20.0 N — 정지 (descend)",
+  "start_pose": [
+    619.968505859375,
+    -121.47734832763672,
+    21.179462432861328,
+    171.78439331054688,
+    179.0158233642578,
+    172.30274963378906
+  ]
+}

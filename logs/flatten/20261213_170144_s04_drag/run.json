@@ -1,0 +1,75 @@
+{
+  "run_id": "20261213_170144_s04_drag",
+  "test_id": "EXP-F06-FLAT",
+  "start": "2026-12-13T17:01:44.885+09:00",
+  "end": "2026-12-13T17:04:53.029+09:00",
+  "command": "/home/ms-01/ws_cobot_pjt/c-1_flat/ws_cobot1/install/paving_flatten/lib/paving_flatten/drag_probe --ros-args -p floor_z:=6.2 -p floor_margin:=2.0 -p length_mm:=298.0 -p max_depth_mm:=10.76 -p depths:=[10.25, 10.25, 10.25, 10.25, 10.75, 10.75] -p starts_x:=[405.0, 475.0, 635.0, 655.0, 658.0, 658.0] -p lengths:=[-65.0, -75.0, 45.0, 75.0, 298.0, 298.0] -p test_id:=EXP-F06-FLAT -p pause_between:=false -p x_end_min:=355.0 -p skip_mm:=10.0 -p labels:=[plan1_410-440to450-470_z10.95, plan2_480-510to520-600_z10.95, plan3_610-630to580-600_z10.95, plan4_650-650to580-580_z10.95, finish1_pull_z10.45, finish2_pull_z10.45]",
+  "git": {
+    "branch": "",
+    "commit": "",
+    "status_short": ""
+  },
+  "config": {
+    "depths": [
+      10.25,
+      10.25,
+      10.25,
+      10.25,
+      10.75,
+      10.75
+    ],
+    "labels": [
+      "plan1_410-440to450-470_z10.95",
+      "plan2_480-510to520-600_z10.95",
+      "plan3_610-630to580-600_z10.95",
+      "plan4_650-650to580-580_z10.95",
+      "finish1_pull_z10.45",
+      "finish2_pull_z10.45"
+    ],
+    "starts_x": [
+      405.0,
+      475.0,
+      635.0,
+      655.0,
+      658.0,
+      658.0
+    ],
+    "lengths": [
+      -65.0,
+      -75.0,
+      45.0,
+      75.0,
+      298.0,
+      298.0
+    ],
+    "end_skip_mm": 10.0,
+    "drag_gain_n_per_mm": 0.2,
+    "pause_between": false,
+    "length_mm": 298.0,
+    "vel_drag": 10.0,
+    "vel_z": 2.0,
+    "vel_air_z": 15.0,
+    "vel_move": 50.0,
+    "lift_mm": 10.0,
+    "force_max_n": 20.0,
+    "max_depth_mm": 10.76,
+    "x_end_min": 355.0,
+    "floor_z": 6.2,
+    "floor_margin": 2.0,
+    "skip_mm": 10.0,
+    "tare_s": 1.0,
+    "force_sign": 1,
+    "tcp_offset_y": -1.5,
+    "scraper": "현재 스크래퍼 (테이프 고정, k≈0.6 N/mm)",
+    "environment": "real (로봇이 움직임)"
+  },
+  "result": "ok",
+  "start_pose": [
+    657.9533081054688,
+    -121.47119903564453,
+    21.123882293701172,
+    171.7888641357422,
+    179.0159912109375,
+    172.30740356445312
+  ]
+}
