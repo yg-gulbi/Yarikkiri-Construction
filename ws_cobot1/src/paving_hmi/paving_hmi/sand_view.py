@@ -256,7 +256,8 @@ class SandLogic:
         # 12-15 사용자 "스크래퍼 집고 있는데 높이 지도에 왜 스크래퍼가 뜸": 받침(x 509.96, y −227)도 인도 x 범위 안이라 그려졌음
         #   → 로봇 y 가 인도(위쪽 113.8~194.0 · 아래쪽 −159.0~−78.8, 맵 값) 안 ± 15 mm 일 때만
         y = self.tcp[1]
-        if not (113.75 - 15 <= y <= 193.96 + 15 or -158.96 - 15 <= y <= -78.75 + 15):
+        from paving_hmi.real3d import LOWER_IN as _L, UPPER_IN as _U      # 12-15: 실측 인도 y
+        if not (_U[2] - 15 <= y <= _U[3] + 15 or _L[2] - 15 <= y <= _L[3] + 15):
             return None
         if WALL_X[0] - 20 <= x <= WALL_X[1] + 20 and z < self.AIR_Z:
             return min(max(x, WALL_X[0]), WALL_X[1]), z

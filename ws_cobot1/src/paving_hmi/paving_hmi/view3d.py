@@ -443,7 +443,8 @@ if HAVE_3D:
                 # 12-15 사용자 "블록 쥔 동안은 집은 자세로": 쥔 판단 = 작업 노드 gripper_closed + 단계 이동·내려놓기 (hold).
                 #   쥔 동안 손끝 간격 = 그림 블록 폭(BW·75 = 37.5 mm) → 손가락 관절 0.42 (RG2 메시로 잰 값: 0.40 → 39.7, 0.45 → 34.5 mm).
                 #   전엔 끝까지(0.75, 2.3 mm) 닫혀 손가락이 블록을 뚫고 들어가 보였음
-                tgt = 0.42 if self.hold else (robot_model.RG2.Q_CLOSED if closed else robot_model.RG2.Q_OPEN)
+                #   12-15 다시 (사용자 "블럭도 90도 돌려서 잡네"): 손가락은 블록 길이(75 mm)를 잡음 → 손끝 간격 75 mm = 관절 0.01 (0.0 → 75.6)
+                tgt = 0.01 if self.hold else (robot_model.RG2.Q_CLOSED if closed else robot_model.RG2.Q_OPEN)
                 self.gq = approach(self.gq, tgt, dt, 8.0)
             sig = (tuple(round(v, 2) for v in self.q), self.base_y, self.hold, round(self.gq, 3), self.scraper)
             if sig == self._sig:
@@ -470,14 +471,18 @@ if HAVE_3D:
             L = P.FLAT_TCP_MM / 1000.0
             for it in self.scr:
                 it.setVisible(self.scraper)
-            if self.scraper:     # 날 판: 폭 75 mm (flatten.yaml plate.width) 은 플랜지 Y, 두께 3 mm, 높이 30 mm
+            if self.scraper:     # 날 판: 폭 75 mm (flatten.yaml plate.width), 두께 3 mm, 높이 30 mm
+                # 12-15 사용자 "잡으니까 90도 돔": 폭을 플랜지 Y 로 그렸음. 집는·긁는 자세(171.80, 179.02, 82.32)에서
+                #   플랜지 X = 로봇 −Y (인도 폭 방향), 플랜지 Y = 로봇 −X (긁는 방향) → 폭은 플랜지 X (받침에 놓인 모양과 같음)
                 self.scr[0].setTransform(_np_mat(box(0, 0, tip - 0.03, 0.012, 0.012, L - tip + 0.0)))
-                self.scr[1].setTransform(_np_mat(box(0, 0, L - 0.03, 0.003, 0.075, 0.03)))
+                self.scr[1].setTransform(_np_mat(box(0, 0, L - 0.03, 0.075, 0.003, 0.03)))
             if self.hold:
                 bl, bw, bt = BL * UNIT_MM / 1000, BW * UNIT_MM / 1000, BT * UNIT_MM / 1000
                 tip = self.rg2.tip if self.rg2 else 0.2
-                # 손가락 끝 사이. 손가락은 플랜지 X 방향으로 벌어짐 → 블록 폭(짧은 쪽)을 X 로 잡음
-                self.block.setTransform(_np_mat(box(0, 0, tip - bt - 0.004, bw, bl, bt)))
+                # 손가락 끝 사이. 12-15 사용자 "블럭도 90도 돌려서 잡네": 블록 길이를 플랜지 Y 로 그렸음.
+                #   놓는 자세(PLACE_ORI 131.15, 179.97, 131.66)에서 플랜지 X = 로봇 −X = 설치 블록 길이 방향,
+                #   잡는 자세(RZ + 90)에서 플랜지 X = 로봇 Y = 적재대 블록 길이 방향 → 길이는 플랜지 X (손가락이 길이를 잡음)
+                self.block.setTransform(_np_mat(box(0, 0, tip - bt - 0.004, bl, bw, bt)))
                 self.block.show()
             else:
                 self.block.hide()

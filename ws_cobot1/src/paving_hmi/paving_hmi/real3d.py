@@ -10,7 +10,7 @@
   적재대 칸 = rokey block_place_stock.py SLOTS (1번 280.01, 152.38 / X −51 / Y −112.37). 1·2번 = 로봇에서 먼 쪽
   설치 칸 = rokey block_place_stock.py ROW1_X 415 + 줄마다 80, 칸 Y 175.14·150.46·124.32, 4줄 X 628.4 (1번 Y 178.9),
     아래쪽 인도 = Y −272.71 (AREA_DY). HMI 칸 번호 i = rokey 작업 번호 i+1 (줄마다 1→3번) 로 봄
-  스크래퍼 받침 (504.96, −226.99) = paving_scraper pick_x/y, 스터드 윗면 z 6.2, 벽 높이 25 (flatten.yaml)
+  스크래퍼 받침 = paving_scraper flat_precise prec_pick_x/y (12-15 실측 573.87, −222.85), 스터드 윗면 z 6.2, 벽 높이 25 (flatten.yaml)
   z 기준: M0609 메시 밑면이 base_link −45 mm → 로봇이 놓인 탁자 = z −45. 판·적재대 실물 z 는 안 잼 (그림만)
 """
 import math
@@ -31,8 +31,25 @@ WALLS = [(330.0, 362.083333, 177.916667, 210.0), (362.083333, 458.333333, 193.95
          (362.083333, 682.916667, -175.0, -158.958333), (666.875, 682.916667, -158.958333, -94.791667)]   # W01~W10
 UPPER_IN = (362.083333, 666.875, 113.75, 193.958333)      # 위쪽 인도 안쪽 (맵)
 LOWER_IN = (362.083333, 666.875, -158.958333, -78.75)     # 아래쪽 인도 안쪽 (맵)
+# 12-15 사용자 "인도 y 도 실측값으로": 인도 가운데 y = 평탄화 실측 (flat_precise upper_prec_start_y 153.11 / prec_start_y −120.15).
+#   맵 가운데(153.85 / −118.85)와의 차이만큼 인도 안쪽·그 인도 벽·설치 칸 y 를 옮김 (폭 80.2 는 맵 그대로)
+try:
+    from paving_scraper.flat_precise import PRECISE_PARAMS as _PPY
+    _YU, _YL = float(_PPY["upper_prec_start_y"]), float(_PPY["prec_start_y"])
+except Exception:
+    _YU, _YL = 153.11, -120.15
+SIDE_DY = {"upper": _YU - (UPPER_IN[2] + UPPER_IN[3]) / 2, "lower": _YL - (LOWER_IN[2] + LOWER_IN[3]) / 2}
+UPPER_IN = (UPPER_IN[0], UPPER_IN[1], UPPER_IN[2] + SIDE_DY["upper"], UPPER_IN[3] + SIDE_DY["upper"])
+LOWER_IN = (LOWER_IN[0], LOWER_IN[1], LOWER_IN[2] + SIDE_DY["lower"], LOWER_IN[3] + SIDE_DY["lower"])
+WALLS = [(x0, x1, y0 + SIDE_DY["upper"], y1 + SIDE_DY["upper"]) if y0 >= 97.7 and not (x0 == 330.0) else
+         (x0, x1, y0 + SIDE_DY["lower"], y1 + SIDE_DY["lower"]) if y1 <= -62.7 and not (x0 == 330.0) else (x0, x1, y0, y1)
+         for x0, x1, y0, y1 in WALLS]     # 로봇 쪽 W01·W03·W07(x 330) 은 그대로
 RACK = (194.0, 330.0, -25.0, 221.0)                       # 적재대 판 (맵)
-SCRAPER_DOCK = (509.96, -226.99)    # 12-15 실측 "받침 위치 오차": scraper_node 집는 x 509.96 (전엔 504.96)
+try:   # 12-15 사용자 "실측값으로 전부": 받침 = 평탄화 노드가 집는 실측 자리 (flat_precise prec_pick_x/y, 12-15 실측 573.87, −222.85)
+    from paving_scraper.flat_precise import PRECISE_PARAMS as _PP
+    SCRAPER_DOCK = (float(_PP["prec_pick_x"]), float(_PP["prec_pick_y"]))
+except Exception:       # paving_scraper 없이 HMI 만 띄울 때
+    SCRAPER_DOCK = (573.87, -222.85)
 
 # ---- rokey block_place_stock.py (실측 로봇 좌표, mm)
 SLOT1_X, SLOT1_Y, SLOT_DX, SLOT_DY = 280.01, 152.38, -51.0, -112.37
@@ -41,10 +58,17 @@ ROW1_X, ROW_DX = 415.0, 80.0
 ROW_Y = [175.14, 150.46, 124.32]
 ROW4_X, ROW4_Y = 628.4, [178.90, 150.46, 124.32]
 COL_DY = 25.4                           # 3칸 넘을 때 늘이는 칸 간격 (ROW_Y 평균 간격)
-AREA_DY = {"upper": 0.0, "lower": -272.71}
+AREA_DY = {"upper": SIDE_DY["upper"], "lower": -272.71 + (SIDE_DY["lower"] - SIDE_DY["upper"]) + SIDE_DY["upper"]}   # 칸 y 도 실측 인도로 (12-15)
 BLOCK = (75.0, 25.0, 15.0)              # 블록 길이(로봇 X) · 폭 · 두께 (적재대에서는 길이가 로봇 Y)
 
-Z_TABLE, Z_STUD, WALL_H = -45.0, 6.2, 25.0
+Z_TABLE, WALL_H = -45.0, 25.0
+# 12-15 사용자 "실측값으로 전부": 바닥(스터드 윗면) z = 평탄화 노드 실측 바닥 (flat_model PARAMS floor_z = flat_precise prec_floor_z).
+#   TCP GripperDA_v1 = 플랜지 + 281 (jhk 실측)이면 작업 노드 놓는 높이(PLACE_Z −45.42 → 손가락 끝 ≈ 18.6)와도 맞음. 전엔 작업맵 6.2
+try:
+    from paving_hmi.flat_model import PARAMS as _FP
+    Z_STUD = float(_FP["floor_z"])
+except Exception:
+    Z_STUD = 5.79
 Z_RACK = Z_TABLE + 6.0                  # 적재대 칸 윗면 (그림)
 SAND_TOP = Z_STUD + WALL_H - BLOCK[2]   # 설치할 모래 윗면 → 놓인 블록 윗면 = 벽 윗면
 
@@ -71,8 +95,10 @@ INSP = _inspect_layout()
 
 
 def cell_xy(side, r, c, shift=False, cols=3):
-    """설치 칸 (줄 r, 설치 순서 칸 c: 0 = Y 큰 쪽) 의 최종 블록 가운데 (x, y) mm. 줄 = 로봇에서 멀어지는 쪽 (RViz 와 같음)."""
-    x = INSP["ox"] + INSP["L"] / 2 + INSP["L"] * r
+    """설치 칸 (줄 r, 설치 순서 칸 c: 0 = Y 큰 쪽) 의 최종 블록 가운데 (x, y) mm. 줄 = 로봇에서 멀어지는 쪽 (RViz 와 같음).
+    12-15 "실측값으로 전부": 작업 노드는 놓은 뒤 −X 로 벽에 닿을 때까지 밀므로 1줄 = 실측 벽(354.6)에 붙음 → x 는 실측 벽부터 블록 길이씩.
+    y 는 검사 설정(inspect.yaml) 원점·간격."""
+    x = UPPER_IN[0] + MAP_X_SHIFT + INSP["L"] / 2 + INSP["L"] * r
     y = INSP["oy"] + INSP["W"] / 2 + (INSP["W"] + INSP["gap"]) * (cols - 1 - c)
     if shift and r % 2:
         y -= COL_DY / 2
@@ -254,9 +280,10 @@ if V3.HAVE_3D:
         # 12-15 사용자 A: 작업 노드 설치 좌표와 판(작업맵·평탄화 실측)이 X 23 mm · Z 62 mm 어긋나 블록이 벽에서 떨어지고
         #   그리퍼가 모래에 파묻혀 보였음 → ③④ 에서만 판을 설치 좌표로 옮김 (② 평탄화 판은 그대로)
         #   (12-15 다시: 놓는 점 대신 검사 설정의 최종 칸 위치·윗면 기준 — RViz 와 같음. 첫 판은 놓는 점 기준이라 4줄이 겹쳤음)
-        BED_DX = -MAP_X_SHIFT                       # 12-15: 검사 칸 원점 = 작업맵 위쪽 인도 안쪽 (x 보정 없이)
-        BED_DZ = (INSP["top"] - BLOCK[2]) - SAND_TOP # 놓인 블록 윗면 = 검사 target_z (−11.55)
-        STOP = SAND_TOP + BED_DZ
+        # 12-15 "실측값으로 전부": 판을 따로 옮기지 않음 (② 와 같은 실측 판). 전엔 X 23 · Z 62 mm 어긋남을 판 이동으로 메웠는데
+        #   원인은 TCP 길이(200 가정, 실측 281)였음. 놓인 블록 윗면 = 벽 윗면 (모래 윗면 SAND_TOP)
+        BED_DX = BED_DZ = 0.0
+        STOP = SAND_TOP
 
         def __init__(self, empty_text):
             super().__init__(empty_text)
