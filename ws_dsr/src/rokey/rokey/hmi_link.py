@@ -110,6 +110,11 @@ class HmiLink:
         self.on_speed = None            # 작업 스크립트가 넣는 함수 (change_operation_speed)
         self.req_id = 0
         self.area_locked = False        # 첫 블록을 놓기 시작하면 설치 구역을 못 바꿈 (12-14)
+        # 12-15 chan (사용자 "정지하고 계획 적용하면 다 초기화"): 정지·완료 뒤 [계획 적용] = 처음부터 다시.
+        #   can_reset() 은 작업 스크립트가 넣는 함수 (못 하는 이유 문구 또는 None), on_reset() 은 작업 스크립트 쪽 진행 상황 초기화
+        #   (wait_start 안, 작업 스레드에서 부름). 블록을 들고 있거나 밀기 중이면 초기화 안 함
+        #   정지 명령 직후엔 상태가 STOPPED 여도 작업 스레드가 아직 멈추는 중 → 초기화는 작업 스레드가 wait_start 에 들어온 뒤 (_take_reset)
+        self.can_reset, self.on_reset, self.reset_req, self.waiting = None, None, False, False
 
         # 비상정지용 move_stop (이 노드의 클라이언트, 이 스레드의 executor 가 응답을 받음)
         self.stop_cli = None
@@ -261,12 +266,24 @@ class HmiLink:
                                             "msg": "이미 블록을 놓기 시작해서 설치 구역을 바꿀 수 없습니다 (작업 노드를 다시 켜세요)"}
                         return
                     self._set_area(area)
+                reset_note = ""
+                if s["state"] in (STOPPED, DONE):          # 12-15 chan: 처음부터 다시 (화면 초기화는 아래 값 검사 뒤)
+                    why = self.can_reset() if self.can_reset else "작업 스크립트가 초기화를 지원하지 않음"
+                    if why:
+                        reset_note = f" (초기화 안 함: {why}, [시작]은 이어서 하기)"
+                    else:
+                        self.area_locked = False
+                        reset_note = " (처음부터 다시: 진행 상황 초기화)"
                 fm = c.get("flat_mode") or self.plan.get("flat_mode", "fast")
                 if fm not in ("fast", "precise"):
                     s["plan_result"] = {"accepted": False, "need": len(self.order),
                                         "msg": f"평탄화 모드 '{fm}' 없음 (fast 또는 precise)"}
                     return
                 self.plan.update(passes=passes, tol=tol, flat_force=ff, flat_mode=fm)
+                if reset_note.startswith(" (처음부터"):
+                    self.reset_req = True
+                    if self.waiting:                       # 이미 멈춰서 기다리는 중이면 화면은 바로 초기화
+                        self._reset_view()
                 s["flat"]["passes"] = passes
                 fixed = (c.get("rows"), c.get("cols")) != (self.plan["rows"], self.plan["cols"])
                 s["plan_result"] = {"accepted": True, "need": len(self.order),
@@ -274,7 +291,9 @@ class HmiLink:
                                            + (f"평탄화 {passes}회" if fm == "fast" else "평탄화 정밀 모드")
                                            + f", 단차 ±{tol:.1f} mm"
                                            + (f" (배치는 티칭한 고정 {self.plan['rows']}줄 x {self.plan['cols']}칸"
-                                              f" {len(self.order)}개)" if fixed else "")}
+                                              f" {len(self.order)}개)" if fixed else "") + reset_note}
+                if reset_note:
+                    s["action"] = "계획 적용" + reset_note
             elif cmd == "calibrate":
                 s["action"] = (f"기준값은 설치 코드 고정값을 씁니다 (바닥 Z {s['calib']['floor_z']:.2f}, "
                                f"블록 두께 {s['calib']['block_t']:.2f} mm)") if s.get("calib") else "기준값 없음"
@@ -302,6 +321,21 @@ class HmiLink:
                             self.controls.append(("move_joint", pos))
                         else:
                             s["action"] = "관절 이동 요청이 잘못됨 (각도 6개 필요)"
+
+    def _reset_view(self):
+        """12-15 chan: HMI 로 보내는 진행 상황을 처음 상태로 (lock 잡은 상태에서). 작업 스크립트 쪽은 on_reset 이 [시작] 전에 지움."""
+        s = self.st
+        n = len(self.order)
+        s.update(state=READY, stage=-1, stage_st=[S_WAIT] * 4, alarm=None, ok=0, fail=0, skip=0, resume=None)
+        k = s["stock"]
+        m = len(k["counts"])
+        k.update(heights=[None] * m, counts=[None] * m, current=-1, measured=[False] * m, failed=[False] * m,
+                 measuring=False, next=None, need=n)
+        s["flat"] = {"pass_done": 0, "passes": self.plan["passes"], "progress": 0.0, "tool": "보관",
+                     "mode": self.plan.get("flat_mode", "fast"), "phase": None, "step": None, "steps": None,
+                     "before_sd": None, "predict_sd": None, "after_sd": None}
+        s["place"] = {"cells": [CELL_WAIT] * n, "current": -1, "phase": ""}
+        s["inspect"] = {"dz": [None] * n, "judge": [J_NONE] * n, "current": -1}
 
     def _set_area(self, area):
         """설치 구역을 바꾸고 칸 수를 맞춤 (lock 잡은 상태 또는 시작 전에 부름)."""
@@ -348,9 +382,29 @@ class HmiLink:
     def wait_start(self, handler=None):
         """HMI [시작] 을 기다림 (처음 + 정지 뒤 이어서 하기). 한 번 쓰면 다음 [시작] 까지 다시 기다림.
         handler 를 주면 기다리는 동안 수동 조작을 실행한다 (작업 스크립트 스레드에서)."""
-        while not self.started.wait(0.2):
-            self.serve_controls(handler)
+        self.waiting = True
+        try:
+            while not self.started.wait(0.2):
+                self._take_reset()
+                self.serve_controls(handler)
+        finally:
+            self.waiting = False
         self.started.clear()
+        self._take_reset()
+
+    def _take_reset(self):
+        """[계획 적용] 초기화를 작업 스레드에서 (12-15 chan). 그 사이 블록을 들게 됐으면 안 함."""
+        if not (self.reset_req and self.on_reset):
+            return
+        self.reset_req = False
+        why = self.can_reset() if self.can_reset else None
+        with self.lock:
+            if why:
+                self.st["action"] = f"계획 적용: 초기화 안 함 ({why}), [시작]은 이어서 하기"
+                return
+            self._reset_view()
+            self.st["action"] = "계획 적용 (처음부터 다시: 진행 상황 초기화)"
+        self.on_reset()
 
     def serve_controls(self, handler):
         """쌓인 수동 조작·속도를 작업 스크립트 스레드에서 실행. handler(이름) 는 두산 함수를 부르는 쪽."""

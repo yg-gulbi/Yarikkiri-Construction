@@ -120,6 +120,10 @@ class HmiNode(Node):
         self.create_subscription(String, P.FLAT_PLAN_TOPIC, self.on_flat_plan,       # 쓸기 계획·진행 (scraper_pick)
                                  QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
         self.flat_plan = None
+        # 12-15 사용자 "평탄화 집기도 그리퍼 ON/OFF 로": 평탄화 노드 상태를 직접 받아 gripper_closed (scraper_node 에 12-15 추가)
+        self.create_subscription(String, "/paving/flat_status", self.on_flat_status,
+                                 QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
+        self.flat_st, self.flat_st_time = {}, 0.0
         self.joint_deg, self.joint_time = None, 0.0
         self.guard = Guard(self)          # 사전 차단 감시 (두산 서비스 직접 호출)
         self.dsr_events = []              # ("error", RobotError) / ("disconnect", None)
@@ -171,6 +175,12 @@ class HmiNode(Node):
             runs = []
             self.flat_plan = None     # 12-15: 새 평탄화면 앞 회의 계획도 지움 (재는 중에 "평탄화 끝" 이 뜨던 것)
         self.flat_surf = (runs + [d])[-2:]
+
+    def on_flat_status(self, msg):
+        try:
+            self.flat_st, self.flat_st_time = json.loads(msg.data), time.time()
+        except json.JSONDecodeError:
+            pass
 
     def on_flat_plan(self, msg):
         try:
@@ -645,11 +655,20 @@ class MainWindow(QMainWindow):
         def _scraper_held():
             st = getattr(node, "status", None) or {}
             tool = str((st.get("flat") or {}).get("tool"))
-            # 12-15 사용자 "아직도 집은 상태": 집는 중에 gripper_closed 를 봤더니 ① 적재대 잴 때 오므린 값(True)이 남아
-            #   스크래퍼에 닿기 전부터 손에 그려졌음. 평탄화 노드 그리퍼는 이 값에 안 잡힘 → 집음·사용 중·반납 중만 손에
+            # 12-15 사용자 "아직도 집은 상태": 집는 중에 작업 노드 gripper_closed(① 적재대 잴 때 오므린 값)를 봐서 미리 쥐었음.
+            # 12-15 사용자 "그리퍼 ON/OFF 로": 평탄화 노드 gripper_closed (/paving/flat_status) 가 있으면 그것으로 — 집는 중·반납 중에 다물면 손에
+            fs = node.flat_st
+            if "gripper_closed" in fs and tool in ("집는 중", "집음", "사용 중", "반납 중"):
+                return bool(fs["gripper_closed"])
             return tool in ("집음", "사용 중", "반납 중")
         view3d.SCRAPER_SOURCE = _scraper_held
-        view3d.GRIP_SOURCE = lambda: bool((getattr(node, "status", None) or {}).get("gripper_closed"))
+        def _grip_closed():
+            # 12-15: 평탄화 노드가 스크래퍼를 다루는 동안(tool 보관 아님)은 평탄화 노드 gripper_closed, 그 밖엔 작업 노드 값
+            fs = node.flat_st
+            if "gripper_closed" in fs and fs.get("tool") not in (None, "보관"):
+                return bool(fs["gripper_closed"])
+            return bool((getattr(node, "status", None) or {}).get("gripper_closed"))
+        view3d.GRIP_SOURCE = _grip_closed
         self.role = None          # 로그인 역할 (None = 로그인 안 함)
         self.last = {}            # 로그용 이전 값
         self.alarm_key = None
@@ -1108,7 +1127,19 @@ class MainWindow(QMainWindow):
         self.lbl_need.setToolTip(why or "필요 블록 수")
         self.lbl_need.setStyleSheet("color: #c0392b; font-weight: bold;" if why else "font-weight: bold;")
 
+    FLAT_SIG = ("tool", "mode", "phase", "step", "pass_done", "progress", "before_sd", "after_sd")
+
+    def reset_flat_view(self):
+        """12-15 사용자 "정지하고 계획 적용하면 다 초기화": HMI 가 모아 둔 평탄화 그림(잰 점·쓸기·깎임)을 비움.
+        작업 노드 flat 상태는 마지막 값이 남아 있으므로, 그 값이 바뀔 때(새 평탄화 시작)까지 빈 그림."""
+        nd = self.node
+        self.probe_rec = ProbeRecorder()
+        nd.flat_surf, nd.flat_plan = [], None
+        f = (nd.status or {}).get("flat") or {}
+        self.flat_hold = tuple(f.get(k) for k in self.FLAT_SIG)
+
     def apply_plan(self):
+        self.reset_flat_view()
         kw = self.plan_values()
         self.cmd("plan", "INFO", f"계획 적용: {P.AREAS[kw['area']]} {kw['rows']}x{kw['cols']} "
                  f"({P.plan_cells(kw)}칸) {P.PATTERNS[kw['pattern']]}, "
@@ -1324,6 +1355,12 @@ class MainWindow(QMainWindow):
 
     def update_flat(self, s):
         f, plan = s["flat"], s["plan"]
+        hold = getattr(self, "flat_hold", None)          # 계획 적용 뒤 새 평탄화 전 = 빈 그림 (reset_flat_view)
+        if hold is not None:
+            if tuple(f.get(k) for k in self.FLAT_SIG) == hold:
+                f = dict(f, pass_done=0, progress=0.0, mode=None, phase=None, step=None, before_sd=None, predict_sd=None, after_sd=None)
+            else:
+                self.flat_hold = None
         ratio = plan["rows"] / plan["cols"] * 0.6 if plan else 0.75
         if plan:
             self.flat_view.set_extra(rows=plan["rows"], cols=plan["cols"],      # 3D: 시공 구역 크기·인도 (V2)

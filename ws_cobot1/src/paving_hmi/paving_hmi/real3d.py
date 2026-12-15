@@ -14,6 +14,7 @@
   z 기준: M0609 메시 밑면이 base_link −45 mm → 로봇이 놓인 탁자 = z −45. 판·적재대 실물 z 는 안 잼 (그림만)
 """
 import math
+import os
 
 from paving_hmi import view3d as V3
 
@@ -48,13 +49,31 @@ Z_RACK = Z_TABLE + 6.0                  # 적재대 칸 윗면 (그림)
 SAND_TOP = Z_STUD + WALL_H - BLOCK[2]   # 설치할 모래 윗면 → 놓인 블록 윗면 = 벽 윗면
 
 
-def cell_xy(side, r, c, shift=False):
-    """설치 칸 (줄 r, 칸 c, 0부터) 의 블록 가운데 (x, y) mm. 줄 = 로봇에서 멀어지는 쪽."""
-    if r == 3:
-        x, ys = ROW4_X, ROW4_Y
-    else:
-        x, ys = ROW1_X + ROW_DX * r, ROW_Y
-    y = ys[c] if c < len(ys) else ys[-1] - COL_DY * (c - len(ys) + 1)
+def _inspect_layout():
+    """설치 칸 최종 위치 (paving_inspect config/inspect.yaml: area.origin_xy, layout.block, joint_gap_v, judge.target_z).
+    12-15 사용자 "10 11 12 가 7 8 9 와 겹침": 예전엔 rokey 가 처음 놓는 점(4줄 X 628.4 = 3줄 575 와 53 mm)을 썼는데
+    실제로는 놓은 뒤 −X 로 밀어 붙이고 4줄은 끌어 맞춤 → RViz(sim_local/world.py)처럼 최종 위치 = 원점부터 블록 길이씩."""
+    d = {"ox": 362.08, "oy": 114.32, "L": 75.0, "W": 24.0, "gap": 1.41, "top": -11.55}
+    try:
+        import yaml
+        from ament_index_python.packages import get_package_share_directory
+        c = yaml.safe_load(open(os.path.join(get_package_share_directory("paving_inspect"), "config", "inspect.yaml")))
+        lay = c["layout"]
+        d.update(ox=float(c["area"]["origin_xy"][0]), oy=float(c["area"]["origin_xy"][1]), L=float(lay["block"]["length"]),
+                 W=float(lay["block"]["width"]), gap=float(lay.get("joint_gap_v", lay.get("joint_gap", 0.0))),
+                 top=float(c["judge"]["target_z"]))
+    except Exception:
+        pass
+    return d
+
+
+INSP = _inspect_layout()
+
+
+def cell_xy(side, r, c, shift=False, cols=3):
+    """설치 칸 (줄 r, 설치 순서 칸 c: 0 = Y 큰 쪽) 의 최종 블록 가운데 (x, y) mm. 줄 = 로봇에서 멀어지는 쪽 (RViz 와 같음)."""
+    x = INSP["ox"] + INSP["L"] / 2 + INSP["L"] * r
+    y = INSP["oy"] + INSP["W"] / 2 + (INSP["W"] + INSP["gap"]) * (cols - 1 - c)
     if shift and r % 2:
         y -= COL_DY / 2
     return x, y + AREA_DY.get(side, 0.0)
@@ -234,9 +253,9 @@ if V3.HAVE_3D:
 
         # 12-15 사용자 A: 작업 노드 설치 좌표와 판(작업맵·평탄화 실측)이 X 23 mm · Z 62 mm 어긋나 블록이 벽에서 떨어지고
         #   그리퍼가 모래에 파묻혀 보였음 → ③④ 에서만 판을 설치 좌표로 옮김 (② 평탄화 판은 그대로)
-        #   X: 1줄 블록 시작(ROW1_X 415 − 37.5) = 위쪽 인도 안쪽 벽. Z: 놓는 TCP z(PLACE_Z −45.42) = 모래 윗면
-        BED_DX = (ROW1_X - BLOCK[0] / 2) - (UPPER_IN[0] + MAP_X_SHIFT)
-        BED_DZ = -45.42 - SAND_TOP
+        #   (12-15 다시: 놓는 점 대신 검사 설정의 최종 칸 위치·윗면 기준 — RViz 와 같음. 첫 판은 놓는 점 기준이라 4줄이 겹쳤음)
+        BED_DX = -MAP_X_SHIFT                       # 12-15: 검사 칸 원점 = 작업맵 위쪽 인도 안쪽 (x 보정 없이)
+        BED_DZ = (INSP["top"] - BLOCK[2]) - SAND_TOP # 놓인 블록 윗면 = 검사 target_z (−11.55)
         STOP = SAND_TOP + BED_DZ
 
         def __init__(self, empty_text):
@@ -260,7 +279,7 @@ if V3.HAVE_3D:
                     for c in range(cols):
                         # 12-15 사용자 "RViz 는 로봇 기준 1 2 3 인데 HMI 는 3 2 1": HMI 칸 c 를 그대로 rokey 칸 c 자리에 놨었음 →
                         #   RViz(sim_local/world.hmi_index_to_n)와 같게 HMI 칸 (r, c) = 설치 순서 r*cols + (cols−1−c) 자리
-                        x, y = cell_xy(side, r, cols - 1 - c, shift)
+                        x, y = cell_xy(side, r, cols - 1 - c, shift, cols)
                         self.pos.append((x, y))
                         it = {"pad": self.mesh(V3.C_SLOT), "block": self.mesh(V3.C_BLOCK), "halo": self.glow(),
                               "label": self.textr(8), "h": 0.0, "drop": 0.0}
