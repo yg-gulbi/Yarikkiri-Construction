@@ -7,6 +7,7 @@ import csv
 import json
 import math
 import os
+import re
 import statistics as st
 import sys
 
@@ -19,6 +20,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..',
 LOGS = os.path.join(ROOT, 'logs', 'flatten')
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'img')
 sys.path.insert(0, os.path.join(ROOT, 'ws_cobot1', 'src', 'paving_flatten'))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from paving_flatten.run_log import RunLog  # noqa: E402
 from paving_flatten.stiffness_probe import fit_stiffness  # noqa: E402
 from paving_flatten import core, drag_analysis  # noqa: E402
@@ -715,11 +717,114 @@ def e18():
                '양쪽 쓸기 3번', 'e18_flatten_two_way.png')
 
 
+# 12-13 평탄화 시도 (scraper_pick action:=flatten): (차, 상위 실행, 전 측정, 쓸기, 후 측정, 방식)
+TRIALS = [
+    (1, '113046', '113131', '113431', '113721', '한쪽 쓸기 658→372, 높이 평균+2/+1/0'),
+    (2, '114457', '114643', '114947', '115339', '양쪽에서 가운데로, 평균+2/+1/0'),
+    (3, '120451', '120531', '121033', '121430', '2차와 같음, 측정 14점'),
+    (4, '122201', '122531', '123043', '123451', 'flat_rel [2, 0.5, 0], 끝 x 360'),
+    (5, '125723', '125802', '130630', '131049', '3구간 당기기 + 가운데서 양쪽, 승인 화면'),
+    (6, '132247', '132327', '132827', None, '측정 T 한 높이로 3번'),
+    (7, '142322', '142419', '143150', '143720', '9b 계획 쓸기 T + 마무리 왕복 T+0.5'),
+    (8, '144757', '144859', '145645', None, '9b 계획 T+0.5 + 마무리 같은 방향 T 2번'),
+    (9, '165336', '165447', '170144', '170458', '8차와 같음, 측정 27점'),
+    (10, '172306', '172456', '173150', '173514', '계획·마무리 T+2, flat_drag_mm 2'),
+    (11, '174209', '174300', '174948', '175252', '10차 + flat_end_margin 20'),
+]
+
+
+def _trial_pts(run):
+    """{x: z} — 빈 곳(하한까지 닿지 않음)은 7.2, 측정 실패는 뺌 (E17 과 같은 규칙)."""
+    return {x: z for x, z, s in _surf_pts('20261213_' + run + '_s04_surf') if s != 'fail'}
+
+
+def _res(run):
+    return json.load(open(os.path.join(LOGS, run, 'run.json'), encoding='utf-8')).get('result')
+
+
+def e21():
+    """9a 평탄화 시도 1~11차 (12-13) 전후 윗면. 비교는 전·후 모두 잰 공통 x 만."""
+    rows = []
+    fig, axs = plt.subplots(4, 3, figsize=(13, 11), sharey=True)
+    for ax, (n, par, pre, drg, post, how) in zip(axs.flat, TRIALS):
+        a = _trial_pts(pre)
+        b = _trial_pts(post) if post else {}
+        dsum = json.load(open(os.path.join(LOGS, f'20261213_{drg}_s04_drag', 'summary.json'), encoding='utf-8'))
+        rmax = max([s['stats']['R_max'] for s in dsum.get('strokes', []) if s.get('stats')] or [float('nan')])
+        common = sorted(set(a) & set(b))
+        r = {'n': n, 'parent': f'20261213_{par}_scr_flatten', 'pre': f'20261213_{pre}_s04_surf', 'drag': f'20261213_{drg}_s04_drag',
+             'post': f'20261213_{post}_s04_surf' if post else None, 'how': how, 'pre_n': len(a), 'post_n': len(b),
+             'common': len(common), 'strokes': len(dsum.get('strokes', [])), 'R_max': rmax,
+             'drag_result': _res(f'20261213_{drg}_s04_drag'), 'post_result': _res(f'20261213_{post}_s04_surf') if post else '측정 안 함'}
+        if len(common) >= 3:
+            A, B = [a[x] for x in common], [b[x] for x in common]
+            r.update(sd=(st.pstdev(A), st.pstdev(B)), rng=(max(A) - min(A), max(B) - min(B)), mean=(st.mean(A), st.mean(B)))
+        rows.append(r)
+        ax.axhspan(5.2, 7.2, color=SHADE, zorder=0)
+        xs = sorted(a, reverse=True)
+        ax.plot(xs, [a[x] for x in xs], 's-', color=GRAY, ms=3.5, lw=1, label='전')
+        if b:
+            xb = sorted(b, reverse=True)
+            ax.plot(xb, [b[x] for x in xb], 'o-', color=C1, ms=3.5, lw=1.2, label='후')
+        ax.invert_xaxis() if not ax.xaxis_inverted() else None
+        t = f'{n}차 {par[:2]}:{par[2:4]} — {how}'
+        if 'sd' in r:
+            t += f'\nσ {r["sd"][0]:.2f} → {r["sd"][1]:.2f}, 범위 {r["rng"][0]:.1f} → {r["rng"][1]:.1f} (공통 {len(common)}점)'
+        else:
+            t += f'\n후 측정 {"없음" if not post else f"공통 {len(common)}점뿐"} ({str(r["post_result"] if post else r["drag_result"])[:28]})'
+        ax.set_title(t, fontsize=8.5, loc='left')
+        ax.set_xlim(665, 355)
+    ax = axs.flat[11]
+    ok = [r for r in rows if 'sd' in r]
+    xi = range(len(ok))
+    ax.bar([i - 0.2 for i in xi], [r['sd'][0] for r in ok], 0.4, color=GRAY, label='전 σ')
+    ax.bar([i + 0.2 for i in xi], [r['sd'][1] for r in ok], 0.4, color=C1, label='후 σ')
+    ax.set_xticks(list(xi), [f'{r["n"]}차' for r in ok])
+    ax.set_title('공통 점 σ (mm) 전 → 후', fontsize=9, loc='left')
+    ax.legend(frameon=False, fontsize=8)
+    ax.tick_params(labelleft=True)
+    axs.flat[0].legend(frameon=False, fontsize=8)
+    for a_ in axs[:, 0]:
+        a_.set_ylabel('윗면 z (mm)')
+    fig.suptitle('12-13 평탄화 시도 1~11차: 전(회색)·후(파랑) 윗면, x 는 먼 쪽(왼쪽) → 가까운 쪽. 회색 띠: 하한 7.2 아래(빈 곳은 7.2)', fontsize=10)
+    return save(fig, 'e21_flatten_trials.png'), rows
+
+
+def e22():
+    """12-11~12-13 로봇 실행의 결과 분류 (run_notes.classify)."""
+    from run_notes import classify, read_events   # 같은 폴더
+    runs = sorted(r for r in os.listdir(LOGS) if re.match(r'2026121[1-3]_\d{6}_', r) and '_evid_' not in r and os.path.exists(os.path.join(LOGS, r, 'run.json')))
+    cats = {}
+    for r in runs:
+        info = json.load(open(os.path.join(LOGS, r, 'run.json'), encoding='utf-8'))
+        res = info.get('result') or ('미종료' if not info.get('end') else '?')
+        c = classify(res, read_events(os.path.join(LOGS, r)))[0]
+        cats.setdefault(c, {}).setdefault(r[:8], []).append(r)
+    order = sorted(cats, key=lambda c: -sum(len(v) for v in cats[c].values()))
+    days = ['20261211', '20261212', '20261213']
+    fig, ax = plt.subplots(figsize=(9.5, 6))
+    left = [0] * len(order)
+    for d_, c_ in zip(days, (C4, C2, C1)):
+        v = [len(cats[c].get(d_, [])) for c in order]
+        ax.barh(range(len(order)), v, left=left, color=c_, label=f'{d_[4:6]}-{d_[6:]}')
+        left = [a + b for a, b in zip(left, v)]
+    for i, tot in enumerate(left):
+        ax.text(tot + 0.4, i, str(tot), va='center', fontsize=8)
+    ax.set_yticks(range(len(order)), order)
+    ax.invert_yaxis()
+    ax.set_xlabel('실행 수')
+    ax.set_title(f'12-11~12-13 로봇 실행 {len(runs)}개의 결과 분류 (run.json result + events.log ERROR 문구)', fontsize=10)
+    ax.legend(frameon=False)
+    return save(fig, 'e22_run_outcomes.png'), {c: {d_: v for d_, v in cats[c].items()} for c in order}
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     log = RunLog(LOGS, 'evid', 'fig', 'EVIDENCE', ' '.join(sys.argv), {'out': OUT}, repo=ROOT)
     out, result = {}, 'ok'
-    for fn in (e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12, e13, e14, e15, e16, e17, e18):
+    fns = (e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12, e13, e14, e15, e16, e17, e18, e21, e22)
+    pick = sys.argv[1:]   # 예: make_figures.py e21 e22 (없으면 전부)
+    for fn in [f for f in fns if not pick or f.__name__ in pick]:
         try:
             name, data = fn()
             out[fn.__name__] = {'file': name, 'data': data}
