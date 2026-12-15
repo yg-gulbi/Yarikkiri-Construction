@@ -106,20 +106,22 @@ if V3.HAVE_3D:
             self.addItem(t)
             return t
 
+        BED_DX = BED_DZ = 0.0    # 판(레고판·도로·벽·모래) 옮김 mm. ③④ 는 작업 노드 설치 좌표에 맞춤 (RealGrid3D, 12-15 사용자 A)
+
         def _static(self):
-            dx = MAP_X_SHIFT
+            dx, oz = MAP_X_SHIFT + self.BED_DX, self.BED_DZ
             b = BOARD
-            self.boxr(V3.rgba("#d5d8dc"), b[0] + dx, b[1] + dx, b[2], b[3], Z_TABLE, Z_STUD - 3)      # 받침 (높이 미측정)
-            self.boxr(V3.rgba("#9fb8a4"), b[0] + dx, b[1] + dx, b[2], b[3], Z_STUD - 3, Z_STUD)        # 레고판
+            self.boxr(V3.rgba("#d5d8dc"), b[0] + dx, b[1] + dx, b[2], b[3], Z_TABLE + min(oz, 0.0), Z_STUD - 3 + oz)   # 받침 (높이 미측정)
+            self.boxr(V3.rgba("#9fb8a4"), b[0] + dx, b[1] + dx, b[2], b[3], Z_STUD - 3 + oz, Z_STUD + oz)        # 레고판
             r = ROAD
-            self.boxr(V3.rgba("#5f6a6a"), r[0] + dx, r[1] + dx, r[2], r[3], Z_STUD, Z_STUD + 1)        # 도로
+            self.boxr(V3.rgba("#5f6a6a"), r[0] + dx, r[1] + dx, r[2], r[3], Z_STUD + oz, Z_STUD + 1 + oz)        # 도로
             yc = (r[2] + r[3]) / 2
-            self.boxr(V3.rgba("#f4d03f"), r[0] + dx, r[1] + dx, yc - 1.5, yc + 1.5, Z_STUD + 1, Z_STUD + 1.3)
+            self.boxr(V3.rgba("#f4d03f"), r[0] + dx, r[1] + dx, yc - 1.5, yc + 1.5, Z_STUD + 1 + oz, Z_STUD + 1.3 + oz)
             for x0, x1, y0, y1 in WALLS:                                                              # 벽 W01~W10
-                self.boxr(V3.rgba("#bdc3c7"), x0 + dx, x1 + dx, y0, y1, Z_STUD, Z_STUD + WALL_H)
+                self.boxr(V3.rgba("#bdc3c7"), x0 + dx, x1 + dx, y0, y1, Z_STUD + oz, Z_STUD + WALL_H + oz)
             for side in self.SAND_SIDES:                                                              # 인도 모래 (평평)
                 u = UPPER_IN if side == "upper" else LOWER_IN
-                self.boxr(V3.C_SAND, u[0] + dx, u[1] + dx, u[2], u[3], Z_STUD, self.sand_top(side))
+                self.boxr(V3.C_SAND, u[0] + dx, u[1] + dx, u[2], u[3], Z_STUD + oz, self.sand_top(side) + oz)
             k = RACK                                                                                  # 적재대 판
             self.boxr(V3.rgba("#e5e8e8"), k[0] + dx, k[1] + dx, k[2], k[3], Z_TABLE, Z_RACK - 1)
             for sx_, sy_ in SLOTS:                                                                    # 칸 자리
@@ -230,6 +232,13 @@ if V3.HAVE_3D:
     class RealGrid3D(RealCell3D):
         """view3d.Grid3D 와 같은 set_data(rows, cols, cells, current, shift, areas). 칸 위치 = cell_xy (rokey 놓는 위치)."""
 
+        # 12-15 사용자 A: 작업 노드 설치 좌표와 판(작업맵·평탄화 실측)이 X 23 mm · Z 62 mm 어긋나 블록이 벽에서 떨어지고
+        #   그리퍼가 모래에 파묻혀 보였음 → ③④ 에서만 판을 설치 좌표로 옮김 (② 평탄화 판은 그대로)
+        #   X: 1줄 블록 시작(ROW1_X 415 − 37.5) = 위쪽 인도 안쪽 벽. Z: 놓는 TCP z(PLACE_Z −45.42) = 모래 윗면
+        BED_DX = (ROW1_X - BLOCK[0] / 2) - (UPPER_IN[0] + MAP_X_SHIFT)
+        BED_DZ = -45.42 - SAND_TOP
+        STOP = SAND_TOP + BED_DZ
+
         def __init__(self, empty_text):
             super().__init__(empty_text)
             self.key, self.cells_it, self.pos = None, [], []
@@ -255,7 +264,7 @@ if V3.HAVE_3D:
                         self.pos.append((x, y))
                         it = {"pad": self.mesh(V3.C_SLOT), "block": self.mesh(V3.C_BLOCK), "halo": self.glow(),
                               "label": self.textr(8), "h": 0.0, "drop": 0.0}
-                        self.putr(it["pad"], x, y, SAND_TOP - 0.3, BLOCK[0] + 2, BLOCK[1] + 2, 0.9)
+                        self.putr(it["pad"], x, y, self.STOP - 0.3, BLOCK[0] + 2, BLOCK[1] + 2, 0.9)
                         it["items"] = [it["pad"], it["label"], it["block"], it["halo"]]
                         self.cells_it.append(it)
             return True
@@ -329,17 +338,17 @@ if V3.HAVE_3D:
                 it["pad"].setColor(pad)
                 if it["h"] > 0.02:
                     it["block"].show()
-                    self.putr(it["block"], x, y, SAND_TOP + it["drop"], BLOCK[0], BLOCK[1], BLOCK[2] * it["h"])
+                    self.putr(it["block"], x, y, self.STOP + it["drop"], BLOCK[0], BLOCK[1], BLOCK[2] * it["h"])
                 else:
                     it["block"].hide()
                 if s == P_.CELL_DOING:
                     it["halo"].show()
                     it["halo"].setColor((1.0, 0.69, 0.25, self.pulse(4.0)))
-                    self.putr(it["halo"], x, y, SAND_TOP, BLOCK[0] + 6, BLOCK[1] + 6, 6)
+                    self.putr(it["halo"], x, y, self.STOP, BLOCK[0] + 6, BLOCK[1] + 6, 6)
                 else:
                     it["halo"].hide()
                 col = V3.T_ON if (it["h"] > 0.5 or s == P_.CELL_DOING) else (V3.T_DIM if s == P_.CELL_SKIP else V3.T_MAIN)
-                it["label"].setData(pos=self.w(x - 8, y + 4, SAND_TOP + BLOCK[2] * it["h"] + 2 + it["drop"]),
+                it["label"].setData(pos=self.w(x - 8, y + 4, self.STOP + BLOCK[2] * it["h"] + 2 + it["drop"]),
                                     text=self.labels_text[i].split(" ")[0], color=col)
             self._fly(dt)
 
@@ -355,8 +364,8 @@ if V3.HAVE_3D:
             x, y = self.pos[self.current]
             hi = Z_STUD + WALL_H + 60
             pick = (SLOTS[0][0], SLOTS[0][1], Z_RACK + 6 * BLOCK[2] + 20)
-            tgt = {"집기": pick, "이동": (x, y, hi), "내려놓기": (x, y, SAND_TOP + 10),
-                   "누르기": (x, y, SAND_TOP + 1 * math.sin(self.t * 14))}.get(self.phase, pick)
+            tgt = {"집기": pick, "이동": (x, y, hi), "내려놓기": (x, y, self.STOP + 10),
+                   "누르기": (x, y, self.STOP + 1 * math.sin(self.t * 14))}.get(self.phase, pick)
             if self.fly_cell != self.current or self.fly_pos is None:
                 self.fly_cell, self.fly_pos = self.current, list(pick)
             self.fly_pos[2] = V3.approach(self.fly_pos[2], tgt[2], dt, 6.4)
@@ -403,7 +412,7 @@ if V3.HAVE_3D:
             P_ = V3.P
             if not self.rows or len(self.dz) != len(self.cells_it):
                 return
-            top0 = SAND_TOP + BLOCK[2]
+            top0 = self.STOP + BLOCK[2]
             if self.tol:
                 xs = [p[0] for p in self.pos]
                 ys = [p[1] for p in self.pos]
@@ -425,18 +434,18 @@ if V3.HAVE_3D:
                 else:
                     it["block"].show()
                     it["block"].setColor(col)
-                    self.putr(it["block"], x, y, SAND_TOP, BLOCK[0], BLOCK[1], it["h"])
+                    self.putr(it["block"], x, y, self.STOP, BLOCK[0], BLOCK[1], it["h"])
                 if i == self.current:
                     it["halo"].show()
                     it["halo"].setColor((0.24, 0.65, 1.0, self.pulse(4.0)))
-                    self.putr(it["halo"], x, y, SAND_TOP, BLOCK[0] + 6, BLOCK[1] + 6, it["h"] + 4)
+                    self.putr(it["halo"], x, y, self.STOP, BLOCK[0] + 6, BLOCK[1] + 6, it["h"] + 4)
                 else:
                     it["halo"].hide()
-                it["label"].setData(pos=self.w(x - 20, y + 4, SAND_TOP + (0 if empty else it["h"]) + 2),
+                it["label"].setData(pos=self.w(x - 20, y + 4, self.STOP + (0 if empty else it["h"]) + 2),
                                     text=self.labels_text[i], color=V3.T_DIM if empty else V3.T_ON)
             if 0 <= self.current < len(self.cells_it) and not (self.arm and self.arm.live):
                 x, y = self.pos[self.current]
-                top = SAND_TOP + self.cells_it[self.current]["h"]
+                top = self.STOP + self.cells_it[self.current]["h"]
                 self.probe_z = V3.approach(self.probe_z, top + 6 + 22 * (0.5 + 0.5 * math.sin(self.t * 3)), dt, 6)
                 self.probe.show()
                 self.putr(self.probe, x, y, self.probe_z, 9, 9, 45)
