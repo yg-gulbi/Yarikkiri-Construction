@@ -197,6 +197,12 @@ PLACE_TIMEOUT = 15.0        # 블록 하나 최대 누름 하강 시간 [s]
 PUSH_VEL, PUSH_ACC = 5, 5
 PUSH_STIFFNESS = 200
 PUSH_CONTACT_FORCE = 4     # 3N은 바닥 마찰만으로 벽 전에 멈춤 -> 4N (block_place_rows와 같음)
+# 12-15 사용자: "밀 때 물체가 안 느껴지면 멈추게 해 줘야 할 듯, 이미 들어가 있으면 허공을 밀고 있더라"
+#   (예전엔 벽 힘 4 N 이 올 때까지 최대 거리(1~3줄 PUSH_MAX_DIST, 4줄 100 mm)를 다 감).
+#   블록을 끌면 바닥 마찰이 약 3 N 이라, 이 거리를 가는 동안 PUSH_LOAD_FORCE 도 한 번 안 느껴지면 밀 블록이 없다고 보고 멈춤.
+#   거리: 4줄 당기는 자리(X 701.53) → 블록 뒷면 약 33 mm (+ 여유), 1~3줄도 블록까지 SHIFT_DX 60 − 반 블록 정도라 같은 값.
+PUSH_FREE_MM = 45.0        # 이만큼 가도록 블록이 안 느껴지면 멈춤 [mm]
+PUSH_LOAD_FORCE = 1.5      # 이 힘 이상이 한 번이라도 느껴지면 '블록을 밀고 있음' [N] (마찰 약 3 N, 잡음 약 0.3 N)
 # 줄마다 따로 (1~3줄 번호: 접촉 판단 힘 [N]). 없는 줄은 PUSH_CONTACT_FORCE
 #   3줄: 실기에서 X, Y 밀기 모두 덜 밀림 (자갈 없을 때도) -> 6N으로 올리니 잘 밀림 (2026-12-12)
 #   1, 2줄도 같은 값으로 맞춤 (4줄은 밀기 방식이 달라 PUSH_CONTACT_FORCE 4N 그대로)
@@ -735,11 +741,23 @@ def main(args=None):
 
         hit = None
         t0 = time.monotonic()
+        loaded, t_pos = False, 0.0          # 블록이 한 번이라도 느껴졌나 / 마지막으로 위치를 읽은 시각
         try:
             while True:
                 force = get_tool_force(DR_BASE)
                 df = (force[axis] - base_f) if force != -1 else 0.0
                 link.force(abs(df), contact_force)
+                loaded = loaded or abs(df) >= PUSH_LOAD_FORCE
+
+                if not loaded and time.monotonic() - t_pos >= 0.2:     # 0.2 s 마다 민 거리 확인 (서비스 호출 줄임)
+                    t_pos = time.monotonic()
+                    cur, _ = get_current_posx(ref=DR_BASE)
+                    if abs(cur[axis] - start[axis]) >= PUSH_FREE_MM:
+                        move_stop()
+                        log.warn(f"{label} 밀기: {PUSH_FREE_MM:.0f} mm 가도록 블록이 안 느껴짐 (|dF| < {PUSH_LOAD_FORCE} N) "
+                                 f"-> 이미 들어간 것으로 보고 멈춤 ({'XY'[axis]}={cur[axis]:.2f})")
+                        link.action(f"{label} 밀기: 블록이 안 느껴져 멈춤 (이미 들어간 것으로 봄)")
+                        break
 
                 if abs(df) >= contact_force:
                     move_stop()
