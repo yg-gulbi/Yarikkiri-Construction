@@ -9,6 +9,8 @@ setup(
     data_files=[
         ('share/ament_index/resource_index/packages', ['resource/' + package_name]),
         ('share/' + package_name, ['package.xml']),
+        # 12-15: 파트1 CAD (origin/main hardware/cad) 스크래퍼 V5·받침 V1 STL → HMI 3D·RViz 그림
+        ('share/' + package_name + '/cad', ['resource/cad/rg2_scraper_v5.stl', 'resource/cad/rg2_scraper_stand_v1.stl']),
     ],
     install_requires=['setuptools'],
     zip_safe=True,

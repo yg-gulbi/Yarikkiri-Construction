@@ -188,6 +188,23 @@ def load_stl(path):
     return v, np.arange(len(v), dtype=np.int32).reshape(-1, 3)
 
 
+def cad_stl(name):
+    """파트1 CAD STL (share/paving_hmi/cad/<name>.stl) → (꼭짓점 Nx3 mm, 삼각형) 또는 None. (12-15)
+    rg2_scraper_v5: 원점 = 날끝 가운데, X 두께(당김), Y 날 폭 75, Z 위(손잡이) 69.
+    rg2_scraper_stand_v1: 원점 = 밑판 밑면 가운데, X 당김, Y 날 폭 94, Z 위 35. 날끝은 받침 밑면 위 7.5."""
+    try:
+        from ament_index_python.packages import get_package_share_directory
+        path = os.path.join(get_package_share_directory("paving_hmi"), "cad", name + ".stl")
+    except Exception:
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "resource", "cad", name + ".stl")
+    if not os.path.isfile(path):
+        return None
+    try:
+        return load_stl(path)
+    except Exception:
+        return None
+
+
 def _rx(q):
     return _tf((0, 0, 0), (q, 0, 0))
 

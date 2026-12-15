@@ -403,6 +403,15 @@ if HAVE_3D:
             # 스크래퍼 (12-15): 손가락 사이에서 툴 z 방향으로 날 끝까지 P.FLAT_TCP_MM. scraper=True 일 때만 보임
             self.scraper = False
             self.scr = [scene.mesh(rgba("#566573")), scene.mesh(rgba("#2c3e50"))]   # 손잡이 막대, 날 판
+            # 12-15 사용자 "스크래퍼 받침 CAD 있을 텐데": 파트1 CAD 스크래퍼 V5 메시가 있으면 상자 대신 그것
+            cad = robot_model.cad_stl("rg2_scraper_v5")
+            if cad is not None:
+                for it in self.scr:
+                    scene.removeItem(it)
+                it = gl.GLMeshItem(meshdata=gl.MeshData(vertexes=cad[0] / 1000.0, faces=cad[1]), shader=BRIGHT,
+                                   smooth=False, color=rgba("#2c3e50"), glOptions="opaque")
+                scene.addItem(it)
+                self.scr = [it]
             for it in self.scr:
                 it.hide()
             self.gq = robot_model.RG2.Q_OPEN if self.rg2 else 0.0
@@ -474,8 +483,12 @@ if HAVE_3D:
             if self.scraper:     # 날 판: 폭 75 mm (flatten.yaml plate.width), 두께 3 mm, 높이 30 mm
                 # 12-15 사용자 "잡으니까 90도 돔": 폭을 플랜지 Y 로 그렸음. 집는·긁는 자세(171.80, 179.02, 82.32)에서
                 #   플랜지 X = 로봇 −Y (인도 폭 방향), 플랜지 Y = 로봇 −X (긁는 방향) → 폭은 플랜지 X (받침에 놓인 모양과 같음)
-                self.scr[0].setTransform(_np_mat(box(0, 0, tip - 0.03, 0.012, 0.012, L - tip + 0.0)))
-                self.scr[1].setTransform(_np_mat(box(0, 0, L - 0.03, 0.075, 0.003, 0.03)))
+                if len(self.scr) == 1:    # CAD: 날끝 = TCP(플랜지 z L), CAD Y(날 폭) = 플랜지 X, CAD X = 플랜지 Y, CAD Z(위) = −플랜지 z
+                    T = np.array([[0, 1, 0, 0], [1, 0, 0, 0], [0, 0, -1, L], [0, 0, 0, 1]], dtype=float)
+                    self.scr[0].setTransform(_np_mat(F @ T))
+                else:
+                    self.scr[0].setTransform(_np_mat(box(0, 0, tip - 0.03, 0.012, 0.012, L - tip + 0.0)))
+                    self.scr[1].setTransform(_np_mat(box(0, 0, L - 0.03, 0.075, 0.003, 0.03)))
             if self.hold:
                 bl, bw, bt = BL * UNIT_MM / 1000, BW * UNIT_MM / 1000, BT * UNIT_MM / 1000
                 tip = self.rg2.tip if self.rg2 else 0.2

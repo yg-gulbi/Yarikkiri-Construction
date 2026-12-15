@@ -20,7 +20,13 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import world as W  # noqa: E402
 
 FRAME = "base_link"
-TOOL_FRAME = "link_6"          # TCP 는 link_6 의 +Z 200 mm (에뮬레이터에 등록한 GripperDA_v1)
+TOOL_FRAME = "link_6"          # TCP 는 link_6 의 +Z 281 mm (에뮬레이터에 등록한 GripperDA_v1, 12-15 실측)
+try:
+    from ament_index_python.packages import get_package_share_directory
+    CAD_DIR = os.path.join(get_package_share_directory("paving_hmi"), "cad")
+except Exception:
+    CAD_DIR = ""
+HAVE_CAD = os.path.isfile(os.path.join(CAD_DIR, "rg2_scraper_v5.stl"))
 TCP_LEN = 0.281   # 12-15 jhk 실측 GripperDA_v1 = 플랜지 + 281 (날 끝)
 CELL_RGBA = {0: (0.85, 0.86, 0.87, 0.35), 1: (0.96, 0.69, 0.25, 0.9), 2: (0.35, 0.84, 0.55, 1.0),
              3: (0.93, 0.44, 0.39, 1.0), 4: (0.52, 0.57, 0.62, 0.8)}
@@ -61,6 +67,13 @@ class WorldNode(Node):
         k.color = ColorRGBA(r=float(rgba[0]), g=float(rgba[1]), b=float(rgba[2]), a=float(rgba[3]))
         if text:
             k.text = text
+        return k
+
+    def cad(self, ns, i, name, xyz, quat, rgba, frame=FRAME):
+        """파트1 CAD STL (share/paving_hmi/cad, mm) 메시 마커. xyz 는 m, quat (x, y, z, w). (12-15)"""
+        k = self.mk(ns, i, Marker.MESH_RESOURCE, xyz, (0.001, 0.001, 0.001), rgba, frame)
+        k.mesh_resource = "file://" + os.path.join(CAD_DIR, name + ".stl")
+        k.pose.orientation.x, k.pose.orientation.y, k.pose.orientation.z, k.pose.orientation.w = quat
         return k
 
     def box(self, ns, i, cx, cy, z0, z1, sx, sy, rgba, frame=FRAME):
@@ -132,12 +145,22 @@ class WorldNode(Node):
                              f"평탄화 {f.get('pass_done', 0)}/{f.get('passes', '-')}회", 16))
         # 스크래퍼 날은 긁는 방향(X)과 직각 → Y 로 150 mm (12-13: 가로로 돌림)
         held = f.get("tool") in ("집음", "반납 중")
-        if held:
+        dark = (0.17, 0.24, 0.31, 1.0)
+        if HAVE_CAD:     # 12-15 파트1 CAD: 스크래퍼 V5 (원점 = 날끝) · 받침 V1 (원점 = 밑면, 날끝은 밑면 위 7.5)
+            out.append(self.cad("stand", 0, "rg2_scraper_stand_v1", (P["pick_x"] * mm, P["pick_y"] * mm, (P["pick_z"] - 7.5) * mm),
+                                (0, 0, 0, 1), (0.67, 0.72, 0.72, 1.0)))
+            if held:     # 툴: CAD Y(날 폭) = 툴 X, CAD X = 툴 Y, CAD Z(위) = −툴 z → (x, y, z, w) = (√½, √½, 0, 0)
+                out.append(self.cad("scraper", 0, "rg2_scraper_v5", (0.0, 0.0, TCP_LEN), (0.70710678, 0.70710678, 0.0, 0.0),
+                                    dark, frame=TOOL_FRAME))
+            else:
+                out.append(self.cad("scraper", 0, "rg2_scraper_v5", (P["pick_x"] * mm, P["pick_y"] * mm, P["pick_z"] * mm),
+                                    (0, 0, 0, 1), dark))
+        elif held:
             out.append(self.box("scraper", 0, 0, 0, TCP_LEN / mm - 80, TCP_LEN / mm, 75, 20,      # 손가락 끝 ~ 날 끝(TCP). 폭 = 툴 X (집는 자세에서 로봇 −Y)
-                                (0.17, 0.24, 0.31, 1.0), frame=TOOL_FRAME))
+                                dark, frame=TOOL_FRAME))
         else:
             out.append(self.box("scraper", 0, P["pick_x"], P["pick_y"], P["pick_z"], P["pick_z"] + 80, 20, 75,   # 날 끝 = 집는 TCP z
-                                (0.17, 0.24, 0.31, 1.0)))
+                                dark))
 
         # 집고 있는 블록 (설치 칸 진행 중 집기 뒤 ~ 내려놓기)
         ph = (s.get("place") or {}).get("phase")

@@ -112,6 +112,8 @@ def cell_xy(side, r, c, shift=False, cols=3):
 
 if V3.HAVE_3D:
     gl = V3.gl
+    import numpy as np
+    from paving_hmi import robot_model
     from PyQt5.QtGui import QFont
 
     class RealCell3D(V3.Scene3D):
@@ -135,6 +137,17 @@ if V3.HAVE_3D:
         # 로봇 베이스 mm → 장면 (RobotArm.base_tf 와 같은 방향)
         def w(self, x, y, z):
             return -y / self.U, x / self.U, (z - Z_TABLE) / self.U
+
+        def cad_item(self, vf, color, x, y, z):
+            """CAD 메시 (mm, 원점 → 로봇 (x, y, z), 축은 로봇과 같음) → 장면 항목. (12-15)"""
+            v = vf[0].astype(float)
+            sv = np.stack([-(v[:, 1] + y) / self.U, (v[:, 0] + x) / self.U, (v[:, 2] + z - Z_TABLE) / self.U], axis=1)
+            it = gl.GLMeshItem(meshdata=gl.MeshData(vertexes=sv, faces=vf[1]), shader=V3.BRIGHT, smooth=False,
+                               color=color, glOptions="opaque")
+            self.addItem(it)
+            if self.world is not None:
+                it.setParentItem(self.world)
+            return it
 
         def putr(self, it, xc, yc, z0, lx, ly, lz):
             """가운데 (xc, yc) mm, 밑면 z0, 크기 lx(로봇 X)·ly(로봇 Y)·lz mm."""
@@ -177,7 +190,12 @@ if V3.HAVE_3D:
             for sx_, sy_ in SLOTS:                                                                    # 칸 자리
                 self.boxr(V3.rgba("#aab7b8"), sx_ - 12.75, sx_ + 12.75, sy_ - 37.75, sy_ + 37.75, Z_RACK - 1, Z_RACK)
             dk = SCRAPER_DOCK                                                                         # 스크래퍼 받침
-            self.boxr(V3.rgba("#85929e"), dk[0] - 30, dk[0] + 30, dk[1] - 20, dk[1] + 20, Z_TABLE, Z_STUD)
+            # 12-15 CAD: 받침 V1(56 x 94 x 35) 밑면 = 집는 날끝 z − 7.5. 그 아래 지지대(높이 미측정)는 상자
+            zst = (float(_PP["prec_pick_z"]) if "_PP" in globals() else 3.92) - 7.5
+            stand = robot_model.cad_stl("rg2_scraper_stand_v1")
+            self.boxr(V3.rgba("#85929e"), dk[0] - 30, dk[0] + 30, dk[1] - 50, dk[1] + 50, Z_TABLE, zst if stand else Z_STUD)
+            if stand is not None:
+                self.cad_item(stand, V3.rgba("#aab7b8"), dk[0], dk[1], zst)
             self.label("적재대", 200, 225, Z_TABLE + 20)
             self.label("아래쪽 인도", 500, -175, Z_STUD + 45)
             self.label("위쪽 인도", 500, 215, Z_STUD + 45)
@@ -190,8 +208,12 @@ if V3.HAVE_3D:
                 zb = float(_PP["prec_pick_z"])
             except Exception:
                 zb = 3.92
-            self.dock_scr = [self.boxr(V3.rgba("#2c3e50"), dk[0] - 1.5, dk[0] + 1.5, dk[1] - 37.5, dk[1] + 37.5, zb, zb + 30),
-                             self.boxr(V3.rgba("#566573"), dk[0] - 6, dk[0] + 6, dk[1] - 6, dk[1] + 6, zb + 30, 75.5 + 40)]
+            scr = robot_model.cad_stl("rg2_scraper_v5")
+            if scr is not None:      # CAD 스크래퍼: 날끝 = 집는 TCP, 날 폭(CAD Y) = 로봇 Y
+                self.dock_scr = [self.cad_item(scr, V3.rgba("#2c3e50"), dk[0], dk[1], zb)]
+            else:
+                self.dock_scr = [self.boxr(V3.rgba("#2c3e50"), dk[0] - 1.5, dk[0] + 1.5, dk[1] - 37.5, dk[1] + 37.5, zb, zb + 30),
+                                 self.boxr(V3.rgba("#566573"), dk[0] - 6, dk[0] + 6, dk[1] - 6, dk[1] + 6, zb + 30, 75.5 + 40)]
 
         def sand_top(self, side):
             return SAND_TOP
