@@ -1,0 +1,25 @@
+{
+  "bin_mm": 5.0,
+  "skip_mm": 10.0,
+  "end_skip_mm": 10.0,
+  "boundary_excluded_A": [
+    555.0,
+    575.0
+  ],
+  "strokes": {
+    "1": {
+      "seg": 590.0,
+      "x_first_sample": 589.989,
+      "x_last_sample": 651.988,
+      "depth": 6.101,
+      "label": "r1_590to652_z15.099",
+      "z": 15.057323033707865,
+      "x_start": 589.9514069579288,
+      "x_end": 651.988
+    }
+  },
+  "air_strokes": [],
+  "signals": {},
+  "note": "깊이 0 (공중) 줄이 없어 기준선을 뺄 수 없음",
+  "level_map": {}
+}

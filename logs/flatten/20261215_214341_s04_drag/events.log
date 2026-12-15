@@ -1,0 +1,4 @@
+2026-12-15T21:43:41.480+09:00 INFO run start 20261215_214341_s04_drag
+2026-12-15T21:43:43.574+09:00 INFO tool/tcp ok: 'Tool Weight', 'GripperDA_v1', {'pose_frame': '공구 끝 (scraper) = GripperDA_v1 + -4.7 mm (공구 축)', 'tool': 'Tool Weight', 'tcp': 'GripperDA_v1', 'tcp_z': 280.0, 'tip_tool': 'scraper', 'tip_d': -4.699999999999989, 'tcp_offset_mm': [-0.0, -0.0, 280.0], 'tcp_rot_diff_deg': 0.0}
+2026-12-15T21:44:10.123+09:00 INFO [drag] 1/7 깊이 6.1 mm: R 평균 3.34 N σ 1.66 최대 8.39 y_c 133.51340534936867 · 당긴 뒤 기준값 변화 Fx +0.13 Fz +0.09
+2026-12-15T21:44:54.027+09:00 INFO run end result=user_stop

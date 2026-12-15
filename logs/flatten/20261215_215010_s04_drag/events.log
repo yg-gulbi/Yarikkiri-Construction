@@ -1,0 +1,5 @@
+2026-12-15T21:50:10.379+09:00 INFO run start 20261215_215010_s04_drag
+2026-12-15T21:50:11.721+09:00 INFO tool/tcp ok: 'Tool Weight', 'GripperDA_v1', {'pose_frame': '공구 끝 (scraper) = GripperDA_v1 + -4.7 mm (공구 축)', 'tool': 'Tool Weight', 'tcp': 'GripperDA_v1', 'tcp_z': 280.0, 'tip_tool': 'scraper', 'tip_d': -4.699999999999989, 'tcp_offset_mm': [0.0, 0.0, 280.0], 'tcp_rot_diff_deg': 0.0}
+2026-12-15T21:50:53.820+09:00 INFO 90° 1: x 566.0 y 32.0→-20.0 z 21.21, |Fy| 최대 2.48 N, 샘플 1841
+2026-12-15T21:51:17.408+09:00 INFO 90° 2: x 564.0 y -32.0→0.0 z 21.21, |Fy| 최대 3.06 N, 샘플 1254
+2026-12-15T21:51:23.590+09:00 INFO run end result=user_stop
