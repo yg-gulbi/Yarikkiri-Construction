@@ -449,8 +449,9 @@ def test_lane_end_lifts_straight_then_returns():
     assert res == 'ok' and r.moves[i + 1][0] == r.moves[0][0] and r.moves[i + 1][2] == z_top
 
 
-def test_press_n_follows_fake_force_table():
-    """press_n: x 10 mm 마다 지시 힘 = 누를 힘 + 그 자리의 가짜 힘, 항상 절대값 힘제어, 공중에서 켬."""
+def test_press_n_follows_fake_force_table(monkeypatch):
+    """press_n: x FORCE_STEP_MM 마다 지시 힘 = 누를 힘 + 그 자리의 가짜 힘, 항상 절대값 힘제어, 공중에서 켬."""
+    monkeypatch.setattr(rm, "FORCE_STEP_MM", 10.0)   # 시험 줄이 30 mm 라 여러 번 바뀌도록
     table = [[450.0, 1.0], [440.0, 2.0]]
     r = ModRobot()
     res, rows = rm.run(r, FakeLog(), cfg(press_n=1.5, fake_fz=table, force_n=9.0, force_mode='rel', x_end=420.0), 'roll', say=lambda m: None)

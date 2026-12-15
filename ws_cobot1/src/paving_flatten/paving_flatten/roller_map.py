@@ -33,7 +33,7 @@ from paving_flatten import roller_profile as rp
 WIN_S = 0.5              # 0점·출발 대기 판정 창
 ZERO_TOL_N = 0.1         # 내려가는 중 힘이 일정하다고 보는 차이
 ZERO_MAX_S = 3.0         # 이때까지 안 일정해지면 마지막 창 평균을 0점으로
-FORCE_STEP_MM = 10.0     # 위치별 힘(press_n): 이만큼 움직일 때마다 지시 힘을 바꿈
+FORCE_STEP_MM = 30.0     # 위치별 힘(press_n): 이만큼 움직일 때마다 지시 힘을 바꿈. 명령마다 감시가 약 0.5 s 멈춰 10 → 30 (2026-12-16, 082342)
 PRE_ZERO_EXTRA_N = 2.0   # 0점을 다시 잡기 전 닿음 여유 (움직일 때 뜨는 양 실측 최대 1.5 N)
 
 FT = ['fx', 'fy', 'fz', 'mx', 'my', 'mz']
