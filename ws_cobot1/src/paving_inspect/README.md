@@ -16,6 +16,7 @@
 | `topics.py` | 토픽 이름 상수 (HMI 연동 이름은 여기 한 곳) | 아니요 |
 | `hmi_state.py` | HMI로 보내는 상태 JSON(`/paving/inspect_result`), 요청·답 해석, 칸 번호 → HMI 위치 인덱스 | 아니요 |
 | `inspect_node.py` | ROS2 노드: 요청 대기(기본) 또는 한 번 실행(`once:=true`) | 예 |
+| `tamp_flat.py` | 다짐판 평탄화 노드 (따로 실행, 토픽 없음). 자세한 내용은 [TAMP_FLAT.md](TAMP_FLAT.md) | 예 |
 
 ## 칸 번호 (`layout.numbering: ui`, HMI와 같음)
 HMI(`paving_hmi/protocol.py` `install_order`)의 설치 순서 번호를 그대로 씁니다. 로봇에서 가장 먼 줄(Y가 큰 쪽)이 r=0이고, 줄마다 지그재그, 줄 안의 첫 칸(c=0)은 로봇 쪽입니다. 위에서 본 그림(로봇은 아래, +X가 위, +Y가 왼쪽):

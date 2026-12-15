@@ -41,6 +41,7 @@ HMI가 3초쯤 아무것도 받지 못하면 "검사 노드 없음"으로 보면
 - `cells`: 설치번호 목록입니다. 생략하거나 빈 목록이면 전체 12칸을 검사합니다.
 - `tol`: 허용치(mm, 0 < tol ≤ 5)입니다. 생략하거나 범위를 벗어나면 yaml 값(1.5)을 씁니다.
 - 빈 문자열이나 `{}`도 받으며, 이때는 전체 칸을 yaml 허용치로 검사합니다.
+- `{"cancel": true}`: 진행 중인 검사를 칸 사이에서 멈춥니다 (작업 노드 [정지], 2026-12-13 추가). 검사 중이 아니면 무시합니다.
 
 ### 결과 `/paving/inspect_result`
 아래 예시는 실제 코드(가짜 로봇, 9번 칸만 3 mm 높게 놓음)로 만든 값입니다.
@@ -157,15 +158,21 @@ rows 3, cols 4일 때 `install_order` = `[0, 1, 2, 3, 7, 6, 5, 4, 8, 9, 10, 11]`
 - **낮은(꺼진) 칸은 repress하지 않습니다.** 메모 "꺼진 블록은 repress 불가 → replace 필요"를 남기고 상태는 그대로입니다.
 
 ## 5. HMI·설치 쪽에 요청·합의할 것
-- [ ] `protocol.py`에 `INSPECT_REQ_TOPIC`, `INSPECT_TOPIC`, `INSPECT_DECISION_TOPIC`, `INSTALL_TOPIC` 상수 추가 (이름은 위 표, `topics.py`와 같게)
-- [ ] "단차 검사" 버튼으로 요청 발행, 결과 맵 표시 (재고처럼 공정 노드 없이도 동작)
-- [ ] `ask`가 오면 알람 패널에 `msg`와 `actions` 버튼 표시, 누르면 `/paving/inspect_decision` 발행 (`id`, `cell` 같이)
-- [ ] `ACTIONS["repress"]` 버튼 글자: 지금 "다시 눌러 넣기" → "두드려 넣기"로 바꿀지
-- [ ] 허용치: 계획의 `tol`을 요청 `tol`로 보낼지, yaml(1.5) 값을 쓸지
+2026-12-13 `chan`에서 반영한 항목은 체크했습니다 (자세한 내용은 `docs/parts/hmi/README.md` 「공정 통합 (2단계)」).
+
+- [x] `protocol.py`에 `INSPECT_REQ_TOPIC`, `INSPECT_TOPIC`, `INSPECT_DECISION_TOPIC`, `INSTALL_TOPIC` 상수 추가 (이름은 위 표, `topics.py`와 같게)
+- [x] "단차 검사" 버튼으로 요청 발행, 결과 맵 표시 (재고처럼 공정 노드 없이도 동작)
+- [x] `ask`가 오면 알람 패널에 `msg`와 `actions` 버튼 표시, 누르면 `/paving/inspect_decision` 발행 (`id`, `cell` 같이)
+- [x] `ACTIONS["repress"]` 버튼 글자: "두드려 넣기"로 바꿈
+- [x] 허용치: 계획의 `tol`을 요청 `tol`로 보냄 (기본 1.5)
+- [x] 공정 연결: 작업 노드가 ④ 단계에서 요청하고 `state: done`까지 기다림. 정지면 `{"cancel": true}`를 보냄 (검사 노드가 칸 사이에서 멈춤)
+- [x] 칸 번호: `layout.numbering: install` 추가 = jhk가 놓는 순서 (X 415 줄 Y 175/150/124 = 1 2 3, X 495 줄 = 4 5 6, …). HMI 격자는 `hmi_grid()` = 4줄 × 3칸, 화면 번호는 3 2 1 / 6 5 4 / 9 8 7 / 12 11 10
+- [x] 요청 대기 모드에서는 켜질 때 홈으로 움직이지 않음 (요청을 받은 뒤 홈 → 검사)
+- [x] 칸별 메모 `notes`·작업자 선택 `actions`를 결과에 추가 (2026-12-13). HMI는 두드려 넣기 불가(`fixable` 아님)·실패(INSERT_FAIL 등) 메모를 팝업으로 띄움
 - [ ] `reasons`(step/tilt/neighbor/missing_after_place) 표시 방법
 - [ ] 판정은 모든 칸을 잰 뒤 나오므로, 그전에는 `dz`가 null이라는 점 (측정 중에는 `current`로 진행만 표시)
 - [ ] replace 뒤 다시 검사할 때 그 칸만 요청하면 평균이 그 칸만으로 잡힘 → 재검사는 이웃 칸까지 같이 요청하거나 전체로 할지
 - [ ] calibrate(기준 높이 측정)도 요청 토픽으로 받을지 (지금은 `mode:=calibrate`로 따로 실행)
-- [ ] upper/lower 인도와 Y 방향: 지금 검사 영역은 한 인도(3×4)뿐. HMI의 r=0(먼 줄)이 실물 Y≈175 줄과 맞는지 화면에서 확인
+- [ ] upper/lower 인도와 Y 방향: 지금 검사 영역은 한 인도(3×4)뿐. `install` 번호에서는 HMI 줄 = jhk의 X 줄(415→628), 칸 = Y(175→124)
 - [ ] `area: both`(24칸) 지원 시점
-- [ ] 설치 담당(이준혁): `/paving/install_result`의 `cell_id`를 `install_order` 설치번호(1부터)로 보낼 것
+- [x] 설치 담당: `/paving/install_result`의 `cell_id`를 설치번호(1부터, 놓은 순서)로 보냄 (`hmi_link.cell`, PLACED만)

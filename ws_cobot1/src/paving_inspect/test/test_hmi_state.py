@@ -22,13 +22,13 @@ def test_topic_names_follow_hmi_rule():
 
 
 def test_install_order_matches_protocol():
-    # protocol.install_order(3, 4): 먼 줄 r=0 왼→오, r=1 오→왼, r=2 왼→오
-    assert H.install_order(3, 4) == [0, 1, 2, 3, 7, 6, 5, 4, 8, 9, 10, 11]
-    assert H.pos_index(1, 3, 4) == 0
+    # protocol.install_order(3, 4): 먼 줄 r=0 부터, 줄마다 오른쪽→왼쪽 (4 3 2 1 / 8 7 6 5 / 12 11 10 9)
+    assert H.install_order(3, 4) == [3, 2, 1, 0, 7, 6, 5, 4, 11, 10, 9, 8]
+    assert H.pos_index(1, 3, 4) == 3
     assert H.pos_index(5, 3, 4) == 7
     assert H.pos_index(8, 3, 4) == 4
-    assert H.pos_index(9, 3, 4) == 8
-    assert H.pos_index(12, 3, 4) == 11
+    assert H.pos_index(9, 3, 4) == 11
+    assert H.pos_index(12, 3, 4) == 8
 
 
 def test_judge_code_mapping():
@@ -111,4 +111,17 @@ def test_missing_after_place_is_fail():
     st.result({'cell_id': 1, 'status': 'MISSING', 'install_status': 'PLACED', 'worst_dev_mm': None,
                'ref_z_mm': 0.0})
     d = json.loads(st.to_json())
-    assert d['judge'][0] == H.J_FAIL and d['reasons'][0] == 'missing_after_place'
+    i = H.pos_index(1, 3, 4)                    # 1번 칸 = 먼 줄 오른쪽 끝 (인덱스 3)
+    assert d['judge'][i] == H.J_FAIL and d['reasons'][i] == 'missing_after_place'
+
+
+def test_note_and_action_are_sent():
+    # 두드려 넣기를 못 하는 칸의 메모가 HMI 로 간다
+    st = H.InspectState(3, 4)
+    st.start([2], 1.5)
+    st.result({'cell_id': 2, 'status': 'STEP_FAIL', 'worst_dev_mm': -2.0, 'ref_z_mm': 0.0, 'fail_reason': 'step',
+               'note': '꺼진 블록은 repress 불가 → replace 필요', 'operator_action': 'repress'})
+    d = json.loads(st.to_json())
+    i = H.pos_index(2, 3, 4)
+    assert d['notes'][i] == '꺼진 블록은 repress 불가 → replace 필요' and d['actions'][i] == 'repress'
+    assert d['reasons'][i] == 'step'

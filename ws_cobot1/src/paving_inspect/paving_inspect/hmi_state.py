@@ -9,6 +9,11 @@
    "summary", "csv", "seq", "msg"}
 위치 인덱스 = r*cols + c (r=0 로봇에서 가장 먼 줄). protocol.install_order 와 같은 규칙으로
 설치번호 k+1 은 install_order[k] 위치 (paving_inspect layout numbering: ui 와 같은 번호).
+변경 (2026-12-13, chan): install_order 를 HMI 와 같게 "먼 줄부터, 줄마다 오른쪽 → 왼쪽" (3 2 1 / 6 5 4 / 9 8 7) 으로.
+  numbering: install 이면 격자는 layout.hmi_grid() (jhk 설치 격자 4줄 x 3칸) 로 만든다 (inspect_node).
+  "notes": [칸별 inspector 메모 또는 null] 추가 (예: "꺼진 블록은 repress 불가 → replace 필요",
+           "두드려 넣기 3회차까지 해도 불합격 → INSERT_FAIL"). "actions": [칸별 작업자 선택 또는 null].
+           HMI 는 두드려 넣기를 못 한·실패한 칸을 팝업으로 알린다.
 """
 import json
 
@@ -18,9 +23,8 @@ J_NONE, J_PASS, J_FAIL, J_ACCEPT, J_MEAS_FAIL, J_NOT_INST = 0, 1, 2, 3, 4, 5
 def install_order(rows, cols):
     """paving_hmi protocol.install_order (인도 하나) 와 같은 규칙."""
     order = []
-    for r in range(rows):
-        cs = range(cols) if r % 2 == 0 else range(cols - 1, -1, -1)
-        order += [r * cols + c for c in cs]
+    for r in range(rows):                      # 먼 줄부터, 줄마다 오른쪽(c 큰 쪽) → 왼쪽: 3 2 1 / 6 5 4 / 9 8 7
+        order += [r * cols + c for c in range(cols - 1, -1, -1)]
     return order
 
 
@@ -103,7 +107,7 @@ class InspectState:
         self.s = {'state': 'idle', 'current': -1, 'rows': rows, 'cols': cols, 'numbering': 'ui',
                   'dz': [None] * n, 'judge': [J_NONE] * n, 'status': [None] * n, 'reasons': [None] * n,
                   'tilt': [None] * n, 'ref_z': None, 'tol': None, 'ask': None, 'summary': None, 'csv': None,
-                  'cells': [], 'seq': 0, 'msg': '요청 대기'}
+                  'cells': [], 'seq': 0, 'msg': '요청 대기', 'notes': [None] * n, 'actions': [None] * n}
         self._ask_id = 0
 
     def idx(self, cell_no):
@@ -113,7 +117,8 @@ class InspectState:
         n = self.rows * self.cols
         self.s.update(state='measuring', current=-1, dz=[None] * n, judge=[J_NONE] * n, status=[None] * n,
                       reasons=[None] * n, tilt=[None] * n, ref_z=None, tol=tol, ask=None, summary=None,
-                      csv=None, cells=list(cells), seq=self.s['seq'] + 1, msg='측정 중')
+                      csv=None, cells=list(cells), seq=self.s['seq'] + 1, msg='측정 중',
+                      notes=[None] * n, actions=[None] * n)
 
     def measuring(self, cell_no):
         self.s['current'] = self.idx(cell_no)
@@ -130,6 +135,8 @@ class InspectState:
         self.s['status'][i] = res.get('status')
         self.s['reasons'][i] = reason or res.get('note')
         self.s['tilt'][i] = res.get('tilt_mm')
+        self.s['notes'][i] = res.get('note')
+        self.s['actions'][i] = res.get('operator_action')
         self.s['ref_z'] = res.get('ref_z_mm')
         self.s['current'] = -1 if self.s['ask'] is None else self.s['current']
 

@@ -23,6 +23,7 @@ setup(
     entry_points={
         'console_scripts': [
             'inspect_node = paving_inspect.inspect_node:main',
+            'tamp_flat = paving_inspect.tamp_flat:main',
         ],
     },
 )

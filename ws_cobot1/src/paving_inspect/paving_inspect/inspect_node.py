@@ -10,10 +10,20 @@ HMI 연동 (재고 노드 paving_stock 과 같은 방식, 토픽 이름은 topic
 실행 예:
   ros2 run paving_inspect inspect_node                                        # 요청 대기 (HMI 연동)
   ros2 run paving_inspect inspect_node --ros-args -p once:=true -p cells:="[9,10,11,12]"   # 한 번 실행 (터미널 선택)
+  ros2 run paving_inspect inspect_node --ros-args -p once:=true -p area:=lower          # 아래쪽 인도 한 번 검사
   ros2 run paving_inspect inspect_node --ros-args -p mode:=calibrate
   ros2 run paving_inspect inspect_node --ros-args -p decision_source:=terminal   # hmi | terminal | auto
 
 예전 칸별 이벤트(/paving/inspect/result type cell|measured|need_decision|summary)도 기록용으로 같이 발행한다.
+
+변경 (2026-12-13, chan, 공정 통합)
+  - 요청 대기 모드에서는 켜질 때 홈으로 움직이지 않는다 (설치 노드가 시작 자세를 읽는 중일 수 있음). 요청을 받은 뒤 홈 → 검사
+  - /paving/inspect_request {"cancel": true}: 진행 중인 검사를 칸 사이에서 멈춤 (작업 노드 [정지])
+  - 칸 번호 numbering: install (jhk 가 놓는 순서), HMI 격자는 layout.hmi_grid() 의 4줄 x 3칸
+
+변경 (2026-12-14, 설치 구역)
+  - 요청 {"area": "upper" | "lower"}: 그 인도를 검사 (생략시 upper). 아래쪽은 area.offset_y.lower 만큼 Y 이동
+  - 설치 결과 {"cell_id", "area", "status"}: 인도마다 따로 모음 (area 없으면 upper). 결과 상태에 "area"
 """
 import copy
 import json
@@ -35,6 +45,7 @@ from .topics import (INSPECT_DECISION_TOPIC, INSPECT_REQ_TOPIC, INSPECT_TOPIC, I
                      LEGACY_CMD_TOPIC, LEGACY_INSTALL_TOPIC, LEGACY_RESULT_TOPIC)
 from .calibration import apply_calibration, make_record, measure_points, save_calibration, thickness_warning
 from .inspector import run_inspection, summarize, write_csv
+from .layout import hmi_grid
 
 
 def load_config(path):
@@ -137,13 +148,14 @@ def main(args=None):
     cells = list(tmp.declare_parameter('cells', [0]).value)
     decision_source = tmp.declare_parameter('decision_source', '').value
     once = bool(tmp.declare_parameter('once', False).value)
+    once_area = str(tmp.declare_parameter('area', 'upper').value)   # once:=true 일 때 검사할 인도 (upper | lower)
     tmp.destroy_node()
 
     cfg = load_config(cfg_path)
     node = rclpy.create_node('paving_inspect', namespace=cfg['robot']['id'])
     log = node.get_logger()
     log.info(f'설정 파일: {cfg_path}, 모드: {mode}, once: {once}, 칸: {cells}')
-    rows, cols = int(cfg['layout']['rows']), int(cfg['layout']['cols'])
+    rows, cols = hmi_grid(cfg['layout'])          # HMI 격자 (install 번호면 jhk 설치 격자 4줄 x 3칸)
     state = InspectState(rows, cols)
     qos = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
     out = node.create_publisher(String, INSPECT_TOPIC, qos)
@@ -155,12 +167,16 @@ def main(args=None):
     def legacy_pub(d):
         legacy.publish(String(data=json.dumps(d, ensure_ascii=False)))
 
-    install_status = {}
+    install_status = {}                           # (인도, 칸 번호) -> PLACED/FAILED/SKIPPED
 
     def on_install(m):
         r = parse_install_result(m.data)
         if r:
-            install_status[r[0]] = r[1]
+            try:
+                area = json.loads(m.data).get('area') or 'upper'
+            except (ValueError, AttributeError):
+                area = 'upper'
+            install_status[(area, r[0])] = r[1]
     node.create_subscription(String, INSTALL_TOPIC, on_install, 10)
     node.create_subscription(String, LEGACY_INSTALL_TOPIC, on_install, 10)
     ws = Workspace(**{k: (tuple(v) if isinstance(v, list) else v) for k, v in cfg['workspace'].items()})
@@ -169,8 +185,15 @@ def main(args=None):
     try:
         r = cfg['robot']
         robot.setup(r.get('tool_name', ''), r.get('tcp_name', ''), r.get('set_autonomous', True))
-        robot.movej(r.get('home_j', [0, 0, 90, 0, 90, 0]), r.get('home_vel', 30), r.get('home_acc', 30))
-        robot.gripper_close()  # 닫은 손가락 끝으로 접촉한다
+
+        def go_home():
+            robot.movej(r.get('home_j', [0, 0, 90, 0, 90, 0]), r.get('home_vel', 30), r.get('home_acc', 30))
+            robot.gripper_close()  # 닫은 손가락 끝으로 접촉한다
+        # 요청 대기(통합 실행)에서는 켜질 때 움직이지 않는다: 설치 노드가 시작 자세를 읽는 중일 수 있음.
+        # 홈 이동은 요청을 받은 뒤 검사 직전에 한다.
+        if mode == 'calibrate' or once:
+            robot.ensure_tcp(r.get('tcp_name', ''))   # 12-15: 단독 실행도 TCP 확인 (펜던트 TCP 가 바뀌어 도로를 찍은 사고)
+            go_home()
         if mode == 'calibrate':
             run_calibrate(robot, cfg, log)
             return
@@ -228,17 +251,30 @@ def main(args=None):
         decider.on_question, decider.on_answer = on_question, on_answer
         log.info(f'작업자 선택: {src} (응답 제한 {dcfg.get("timeout_s", 0)} s, 초과 시 {dcfg.get("on_timeout", "stop")})')
 
-        def run(ids, tol):
+        cancel = []                               # 비어 있지 않으면 검사 멈춤
+
+        offsets = cfg['area'].get('offset_y') or {'upper': 0.0}
+
+        def run(ids, tol, area='upper'):
             c = copy.deepcopy(cfg)
             if tol is not None:
                 c['judge']['tolerance'] = tol
+            dy = float(offsets.get(area, 0.0))       # 인도: 작업 영역 전체를 Y 로 옮김
+            for k in ('origin_xy', 'x_axis_point_xy'):
+                c['area'][k] = [c['area'][k][0], c['area'][k][1] + dy]
+            ist = {cid: st for (a, cid), st in install_status.items() if a == area}
             all_ids = list(range(1, rows * cols + 1))
             state.start(ids or all_ids, c['judge']['tolerance'])
+            state.s['area'] = area
             publish_state()
-            log.info(f"검사 시작: 칸 {ids or '전체'}, tolerance ±{c['judge']['tolerance']}, "
-                     f"설치 결과 {len(install_status)}칸: {dict(sorted(install_status.items()))}")
-            results = run_inspection(robot, c, ids, on_result=on_result, should_stop=lambda: not rclpy.ok(),
-                                     on_measured=measured, decider=decider, install_status=dict(install_status),
+            log.info(f"검사 시작: {area} 인도 (Y {dy:+.1f}, origin {c['area']['origin_xy']}), 칸 {ids or '전체'}, "
+                     f"tolerance ±{c['judge']['tolerance']}, 설치 결과 {len(ist)}칸: {dict(sorted(ist.items()))}")
+            cancel.clear()
+            if not once:
+                go_home()
+            results = run_inspection(robot, c, ids, on_result=on_result,
+                                     should_stop=lambda: not rclpy.ok() or bool(cancel),
+                                     on_measured=measured, decider=decider, install_status=ist,
                                      on_cell_start=on_cell_start)
             summary = summarize(results)
             path = write_csv(results, c['output']['csv_dir'])
@@ -252,7 +288,7 @@ def main(args=None):
             t_end = time.monotonic() + 1.0
             while time.monotonic() < t_end and rclpy.ok():
                 rclpy.spin_once(node, timeout_sec=0.1)
-            run([i for i in cells if i > 0] or None, None)
+            run([i for i in cells if i > 0] or None, None, once_area if once_area in offsets else 'upper')
             time.sleep(0.5)  # 결과 토픽이 나가도록
             return
 
@@ -260,10 +296,25 @@ def main(args=None):
         pending = []
 
         def on_req(m):
+            try:                                  # {"cancel": true}: 진행 중인 검사를 칸 사이에서 멈춤 (관제 [정지])
+                if json.loads(m.data or '{}').get('cancel'):
+                    if state.s['state'] in ('measuring', 'deciding'):
+                        cancel.append(True)
+                        log.warn('검사 취소 요청: 지금 칸이 끝나면 멈춥니다')
+                    return
+            except (ValueError, AttributeError):
+                pass
             if state.s['state'] in ('measuring', 'deciding'):
                 log.warn('검사 중에 온 요청은 무시합니다')
                 return
-            pending.append(parse_request(m.data))
+            try:
+                area = json.loads(m.data or '{}').get('area') or 'upper'
+            except (ValueError, AttributeError):
+                area = 'upper'
+            if area not in offsets:
+                log.warn(f'모르는 인도 {area} → upper')
+                area = 'upper'
+            pending.append((*parse_request(m.data), area))
         node.create_subscription(String, INSPECT_REQ_TOPIC, on_req, 10)
         publish_state()
         log.info(f'단차 검사 요청 대기: {INSPECT_REQ_TOPIC} → 결과 {INSPECT_TOPIC}, 작업자 답 {INSPECT_DECISION_TOPIC}')
@@ -271,10 +322,11 @@ def main(args=None):
         while rclpy.ok():
             rclpy.spin_once(node, timeout_sec=0.1)
             if pending:
-                ids, tol = pending.pop(0)
+                ids, tol, area = pending.pop(0)
                 pending.clear()
                 try:
-                    run(ids, tol)
+                    robot.ensure_tcp(r.get('tcp_name', ''))   # 12-15: 평탄화가 TCP 를 못 되돌렸을 때 대비
+                    run(ids, tol, area)
                 except Exception as e:  # 한 번 실패해도 다음 요청은 받는다
                     log.error(f'검사 중단: {e}')
                     state.s.update(state='done', current=-1, ask=None, msg=f'검사 중단: {e}')
