@@ -17,7 +17,7 @@ from paving_flatten.blade import Y_CENTER
 from paving_flatten.params import PARAMS
 from paving_flatten.run_log import RunLog
 
-ROLL_ARGS = ('-p mode:=roll -p lanes:=[0.0,22.0,-22.0] -p x_end:=395.0 -p repeat:=1 -p force_n:=2.0 -p force_mode:=rel '
+ROLL_ARGS = ('-p mode:=roll -p lanes:=[0.0,22.0,-22.0] -p x_end:=395.0 -p repeat:=1 -p force_n:=1.5 -p force_mode:=rel '
              '-p floor_z:=6.2 -p floor_margin:=-0.5 -p sink_mm:=8.0 -p lift_mm:=8.0')
 N_LANES = 3
 

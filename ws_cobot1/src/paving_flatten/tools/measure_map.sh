@@ -3,7 +3,7 @@
 #   bash measure_map.sh
 # 도구마다 시작점에서 Enter 확인을 한 번씩 받는다. scraper_pick 은 실패해도 종료 코드가 0 일 수 있어 로그(run.json, summary.json)로 확인한다.
 START_Y=-118.5
-ROLL="-p mode:=roll -p lanes:=[0.0,22.0,-22.0] -p x_end:=395.0 -p repeat:=1 -p force_n:=2.0 -p force_mode:=rel -p floor_z:=6.2 -p floor_margin:=-0.5 -p sink_mm:=8.0 -p lift_mm:=8.0"
+ROLL="-p mode:=roll -p lanes:=[0.0,22.0,-22.0] -p x_end:=395.0 -p repeat:=1 -p force_n:=1.5 -p force_mode:=rel -p floor_z:=6.2 -p floor_margin:=-0.5 -p sink_mm:=8.0 -p lift_mm:=8.0"
 SURF="-p xs:=[652.0,635.0,615.0,595.0,560.0,380.0,361.0] -p floor_z:=6.2"
 N_LANES=3
 N_POINTS=7   # 560 만 롤러 길과 겹침 (두 도구 높이 차이 맞춤용, 빼면 안 됨)
