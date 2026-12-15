@@ -1,0 +1,78 @@
+{
+  "run_id": "20261215_201128_s05_roll",
+  "test_id": "EXP-F06-ROLL-2",
+  "start": "2026-12-15T20:11:28.311+09:00",
+  "end": "2026-12-15T20:12:30.089+09:00",
+  "command": "/home/ms-01/ws_cobot_pjt/c-1_flat/ws_cobot1/install/paving_flatten/lib/paving_flatten/roller_map --ros-args -p mode:=roll -p x_end:=395.0 -p repeat:=1 -p force_n:=3.0 -p floor_z:=6.2 -p stop_n:=1.5 -p n_stop:=30 -p force_mode:=rel -p sink_mm:=6.0 -p lift_mm:=6.0 -p log_root:=/home/ms-01/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten -p force_max_n:=20.0",
+  "git": {
+    "branch": "",
+    "commit": "",
+    "status_short": ""
+  },
+  "config": {
+    "tool_name": "Tool Weight",
+    "tcp_name": "GripperDA_v1",
+    "force_n": 3.0,
+    "fz_sign": -1.0,
+    "force_bias_n": 0.0,
+    "force_mode": "rel",
+    "stx": [
+      3000.0,
+      3000.0,
+      500.0,
+      200.0,
+      200.0,
+      200.0
+    ],
+    "vel": 5.0,
+    "vel_down": 1.0,
+    "vel_move": 40.0,
+    "x_end": 395.0,
+    "lanes": [
+      0.0
+    ],
+    "repeat": 1,
+    "hold_s": 5.0,
+    "x_min": 385.0,
+    "x_max": 630.0,
+    "stop_n": 1.5,
+    "n_stop": 30,
+    "air_mm": 2.0,
+    "force_max_n": 20.0,
+    "sink_mm": 6.0,
+    "lift_mm": 6.0,
+    "floor_z": 6.2,
+    "floor_margin": 1.0,
+    "gap_s": 0.1,
+    "gap_abort_s": 5.0,
+    "tcp_mm": 315.3,
+    "air_x_from": 600.0,
+    "air_x_to": 530.0,
+    "air_repeat": 3,
+    "air_clear_mm": 10.0,
+    "mode": "roll"
+  },
+  "result": "ok",
+  "fixed_frame": {
+    "pose_frame": "공구 끝 (roller) = GripperDA_v1 + 35.3 mm (공구 축)",
+    "tool": "Tool Weight",
+    "tcp": "GripperDA_v1",
+    "tcp_z": 280.0,
+    "tip_tool": "roller",
+    "tip_d": 35.30000000000001,
+    "tcp_offset_mm": [
+      0.0,
+      0.0,
+      280.0
+    ],
+    "tcp_rot_diff_deg": 0.0
+  },
+  "start_pose": [
+    570.0035796378354,
+    -119.49987580288813,
+    21.202995982833748,
+    171.79827880859375,
+    179.0204315185547,
+    82.31816864013672
+  ]
+}
