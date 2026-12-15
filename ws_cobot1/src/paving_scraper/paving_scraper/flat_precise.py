@@ -24,19 +24,20 @@ from paving_scraper import flat_plan as fp
 
 # 정밀 모드 로봇 설정 (scraper_node PARAMS 에 prec_ 로 들어감, -p 로 바꿈)
 PRECISE_PARAMS = {
-    # 스크래퍼 V5 와 TCP (feat/part1-flatten-v2-scraper-integration params.py, 실기 2026-12-14). 정밀 모드 좌표는 전부 이 TCP 기준
-    "prec_pick_x": 572.2, "prec_pick_y": -220.0, "prec_pick_z": 7.50,   # V5 받침 (맵 582, −222 에서 x −9.8, y +2)
-    "prec_pick_a": 171.80, "prec_pick_b": 179.02, "prec_pick_c": 82.32,  # V5 는 툴 z −90° (C 82.32) 로 쥐고, 이 자세 그대로 긁는다
+    # 스크래퍼·좌표 기준 (12-15 사용자 실측, 새 스크래퍼, TCP GripperDA_v1 = 그리퍼 손가락 끝).
+    #   TCP 를 바꾸지 않는다: 강사님 "da_v1 → F1_V5_TCP → da_v1 왕복은 오류를 부를 수 있다" (컨트롤러 전체 설정이고 수동/자동 전환이 필요).
+    #   그래서 좌표를 전부 GripperDA_v1 로 다시 찍음. 여기 z 는 '날끝'이 아니라 '손가락 끝' z 이고, 바닥 z 도 날이 바닥에 닿았을 때의 손가락 z.
+    #   (예전 feat 값: 받침 572.2 / -220 / 7.5, 바닥 6.2, y -119.5 / 151.79 는 F1_V5_TCP·V5 스크래퍼 기준이라 버림)
+    "prec_pick_x": 573.87, "prec_pick_y": -222.85, "prec_pick_z": 3.92,   # 받침에서 집는 자리 (12-15 실측 1번)
+    "prec_pick_a": 171.80, "prec_pick_b": 179.02, "prec_pick_c": 82.32,  # 집는 자세 = 긁는 자세. feat 값 그대로 (12-15 A·B·C 미확인 → 실측값으로 바꿀 것)
     "prec_approach_dz": 70.0,    # 집기 접근 높이 = pick_z + 이 값 (feat approach_dz 70)
-    "prec_travel_z": 130.0,      # 수평 이동 높이 (feat travel_z 130: V5 TCP 로 x 572~660 IK 확인. 더 높으면 먼 쪽 특이점)
+    "prec_travel_z": 130.0,      # 수평 이동 높이 (feat 130. 손가락 끝 기준이 되며 플랜지가 예전보다 낮아짐 → 먼 쪽 특이점 쪽으로는 여유가 늘어남)
     "prec_slow_dz": 30.0,        # 재기 시작 높이 위 이만큼부터 down_vel 로 내려감 (feat start_slow_dz 30)
-    "prec_tcp": "F1_V5_TCP",     # 정밀 모드 TCP. 시작할 때 아래 값으로 등록·선택, 끝나면 tcp(GripperDA_v1) 로 되돌림
-    "prec_tcp_pos": [0.0, 0.0, 275.3, 0.0, 0.0, 0.0],   # 플랜지 → V5 날끝 (feat tcp_pos, 실기 정정 2026-12-14)
-    "prec_start_y": -119.5,      # 아래쪽 인도 긁는 y (feat start_y, V5 실기 2026-12-14)
-    "upper_prec_start_y": 151.79,  # 위쪽 인도 y (빠른 모드 실측값. TCP 는 z 만 달라서 y 는 같다고 봄, V5 실기 미확인)
-    "prec_floor_z": 6.2,         # 아래쪽 인도 바닥(스터드 윗면) 로봇 z. 원본 floor_z 그대로 (사용자 12-15: 날 기준이 틀렸던 것이라 6.2 로, 실기 후 조정)
-                                 # 6.2 는 날끝 TCP(prec_tcp) 기준이다 (이전 추정 74.2 는 GripperDA_v1 기준이었음)
-    "upper_prec_floor_z": 6.2,   # 위쪽 인도 바닥 z (아래쪽과 같게)
+    "prec_tcp": "GripperDA_v1",  # 평탄화도 팀 공용 TCP. 바꾸지 않고, 시작할 때 이것인지 확인만 (다르면 움직이지 않고 실패)
+    "prec_start_y": -120.15,     # 아래쪽 인도 긁는 y = 폭 가운데 (12-15 실측 2번)
+    "upper_prec_start_y": 153.11,  # 위쪽 인도 y (12-15 실측 3번)
+    "prec_floor_z": 11.79,       # 아래쪽 인도 바닥: 날이 바닥에 막 닿았을 때 손가락 z (12-15 실측 2번, x 655.68)
+    "upper_prec_floor_z": 11.79,  # 위쪽 인도 바닥 (12-15 실측 3번: x·z 가 2번과 같음)
     "prec_probe_dz": 20.0,       # 재기 시작 높이 = 바닥 + 이 값 (원본 flat_probe_z 26.2 = 6.2 + 20)
     "prec_entry_dz": 15.0,       # 쓸기 진입 높이 = 바닥 + 이 값 (원본 start_z 21.2 = 6.2 + 15). 계획 날 높이 상한은 이보다 1 mm 아래
     "prec_floor_margin": 1.0,    # 재기 하한 = 바닥 + 이 값 (원본 surface_probe floor_margin 1.0). 쓸기 하한은 flat_plan floor_margin 2.0

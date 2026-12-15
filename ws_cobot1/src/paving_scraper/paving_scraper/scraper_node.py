@@ -1,8 +1,9 @@
 """② 바닥 평탄화 노드: 요청을 받으면 스크래퍼 집기 → 평탄화(빠른 / 정밀) → 제자리에 내려놓기.
 
-스크래퍼·좌표 (12-15): 두 모드 모두 파트1 feat/part1-flatten-v2-scraper-integration 설정을 쓴다.
-  스크래퍼 V5, 받침 (572.2, −220, 7.5), TCP F1_V5_TCP(플랜지 Z 275.3) — 시작할 때 등록·선택, 끝나면 GripperDA_v1 로 되돌림.
-  바닥 z 6.2, x 654 ↔ 361, 아래쪽 인도 y −119.5. 모드 차이는 알고리즘뿐이다.
+스크래퍼·좌표 (12-15): 알고리즘·순서는 파트1 feat/part1-flatten-v2-scraper-integration 그대로, 좌표는 TCP GripperDA_v1 기준.
+  TCP 를 바꾸지 않는다 (강사님: da_v1 ↔ F1_V5_TCP 왕복은 오류를 부를 수 있음). 시작할 때 GripperDA_v1 인지 확인만.
+  새 스크래퍼 실측: 받침 (573.87, −222.85, 3.92), 바닥 z 11.79 (날이 닿을 때 손가락 z), y 아래 −120.15 / 위 153.11, x 654 ↔ 361.
+  모드 차이는 알고리즘뿐이다.
   (예전 스크래퍼 값은 scraper_sweep.py 단독 실행용으로만 남김)
 
 모드 (12-15, 요청의 "mode")
@@ -64,14 +65,14 @@ PARAMS["passes"] = 4          # 요청에 passes 가 없을 때 긁는 횟수 (1
 # 위쪽 인도 y 151.79 는 12-14 예전 스크래퍼 실측 (TP X 660.09 Y 151.79 Z 80.61, GripperDA_v1).
 #   처음엔 아래쪽 + Y 286 으로 계산했다가 16.5 mm 어긋나 실측값으로 바꿨음. 지금은 PRECISE_PARAMS upper_prec_start_y 로 씀
 PARAMS.update(PRECISE_PARAMS)
-# 빠른 모드 (12-15: feat 설정 V5 + F1_V5_TCP 로 옮김). 측정 없이 정해진 날 높이로 x 654 ↔ 361 왕복
-PARAMS["fast_work_z"] = 12.6        # 아래쪽 인도 날 z (F1_V5_TCP). feat 실측 모래 윗면 11.3~12.7, 예전 긁기 80.61 − 68 ≈ 12.6. 실기 후 조정
-PARAMS["upper_fast_work_z"] = 12.6  # 위쪽 인도 날 z
+# 빠른 모드: 측정 없이 정해진 높이로 x 654 ↔ 361 왕복. 12-15 GripperDA_v1 로 통합하며 '바닥 + 6.4' 를 유지
+#   (V5·F1_V5_TCP 때 바닥 6.2 에 날 12.6 = 바닥 위 6.4. 새 바닥 11.79 + 6.4 = 18.19). 실기 후 조정
+PARAMS["fast_work_z"] = 18.19       # 아래쪽 인도 손가락 z
+PARAMS["upper_fast_work_z"] = 18.19  # 위쪽 인도
 PARAMS["fast_stroke_vel"] = 10.0    # 긁기 mm/s (feat 쓸기 vel_drag 10. 예전 스크래퍼는 3)
 PARAMS["fast_lift_dz"] = 10.0       # 끝에서 드는 높이 (feat lift_mm 10. 예전 100)
 PARAMS["pick_travel_vel"] = 150.0  # 스크래퍼 집으러 가는 이동 mm/s (빈손이라 블록 설치 이동 VEL 150 과 같게, 2026-12-15 사용자 요청.
                                     # 집는 위치 70 mm 위까지. 집으러 내려가기·들고 이동·반납은 그대로 move_vel 60 / down_vel)
-PARAMS["mode_settle"] = 1.0         # 수동 → 자동 전환 뒤 기다리는 시간 s (feat 값: 바로 movel 하면 무시됨)
 PARAMS["log_dir"] = "~/c1_logs/flatten"   # 정밀 모드 결과 JSON
 AREA_KO = {"upper": "위쪽 인도", "lower": "아래쪽 인도"}
 MODES = ("fast", "precise")
@@ -91,8 +92,7 @@ def main(args=None):
     try:
         import DSR_ROBOT2
         from DSR_ROBOT2 import (
-            movel, amovel, check_motion, get_tool_force, wait, get_current_posx, set_digital_output, set_tcp, get_tcp,
-            set_robot_mode, get_robot_mode, add_tcp, del_tcp, ROBOT_MODE_MANUAL, ROBOT_MODE_AUTONOMOUS,
+            movel, amovel, check_motion, get_tool_force, wait, get_current_posx, set_digital_output, get_tcp,
             DR_BASE, DR_MV_MOD_ABS, DR_QSTOP,
         )
         from dsr_msgs2.srv import MoveStop
@@ -154,7 +154,7 @@ def main(args=None):
         log.error(f"로봇 컨트롤러 서비스를 찾지 못했습니다: {missing}")
         node.destroy_node(); rclpy.shutdown(); return
 
-    # 스크래퍼·TCP 기준 (12-15): 두 모드 모두 feat/part1-flatten-v2-scraper-integration 설정 (스크래퍼 V5, TCP F1_V5_TCP).
+    # 스크래퍼·TCP 기준 (12-15): 두 모드 모두 GripperDA_v1 기준 실측 좌표 (PRECISE_PARAMS prec_*).
     # 모드 차이는 알고리즘뿐. go_u·put_back·pick 이 이 값을 쓴다. (예전 스크래퍼 값 pick_*·work_*·start_* 는 scraper_sweep 단독 실행용)
     g = dict(px=p["prec_pick_x"], py=p["prec_pick_y"], pz=p["prec_pick_z"],
              pr=[p["prec_pick_a"], p["prec_pick_b"], p["prec_pick_c"]], dz=p["prec_approach_dz"],
@@ -208,7 +208,7 @@ def main(args=None):
         line, gate, set_state, stop_motion, log)
 
     def area_pose(area):
-        """인도의 (긁는 y, 바닥 z) — F1_V5_TCP 기준."""
+        """인도의 (긁는 y, 바닥 z) — GripperDA_v1 기준."""
         if area == "upper":
             return p["upper_prec_start_y"], p["upper_prec_floor_z"]
         return p["prec_start_y"], p["prec_floor_z"]
@@ -318,8 +318,6 @@ def main(args=None):
             stroke.update(t0=None)
             set_state(state="failed", msg=f"정지: {e} (스크래퍼 {'잡고 있음' if held else '안 잡음'})")
             log.error(f"결과: {st['msg']}")
-        finally:
-            restore_tcp()
 
     def pick():
         go_u([g["px"], g["py"], g["pz"] + g["dz"], *g["pr"]], "1. 집는 위치 위로", vel=p["pick_travel_vel"])
@@ -327,53 +325,14 @@ def main(args=None):
         line([g["px"], g["py"], g["pz"], *g["pr"]], p["down_vel"], "1. 집으러 내려감")
         gripper(True)
 
-    def in_manual(job, what):
-        """두산 컨트롤러는 TCP 등록·선택을 수동 모드에서만 받는다 (자동 모드면 success=False).
-        feat scraper_pick.select/register 와 같게: 수동 → job() → 자동 → 자동인지 확인 → mode_settle 대기.
-        자동으로 돌린 직후 보낸 movel 은 성공으로 돌아와도 실행되지 않았다 (feat 2026-12-12). job() 의 결과를 돌려준다."""
-        if set_robot_mode(ROBOT_MODE_MANUAL) != 0:
-            raise RuntimeError(f"{what}: 수동 모드 전환 실패")
-        try:
-            return job()
-        finally:
-            if set_robot_mode(ROBOT_MODE_AUTONOMOUS) != 0 or get_robot_mode() != ROBOT_MODE_AUTONOMOUS:
-                raise RuntimeError(f"{what}: 자동 모드로 되돌리기 실패 — 펜던트에서 자동 모드 확인")
-            wait(p["mode_settle"])
-
     def select_tool_tcp():
-        """평탄화 시작: F1_V5_TCP 등록(있으면 지우고 다시) + 선택. 좌표가 전부 이 TCP 기준이라 실패하면 움직이지 않고 RuntimeError."""
-        name, pos = g["tcp"], [float(v) for v in p["prec_tcp_pos"]]
-
-        def job():
-            if name.startswith("F1_"):            # 팀 공용 TCP 는 등록하지 않음 (선택만)
-                if add_tcp(name, pos) != 0:
-                    del_tcp(name)
-                    if add_tcp(name, pos) != 0:
-                        return f"TCP {name!r} 등록 실패 (지우고 다시 만들어도 실패)"
-            rc = set_tcp(name)
-            now = get_tcp()       # 12-15: set_tcp 가 0 이 아니어도 실제로는 바뀐 적이 있어 다시 읽은 이름으로만 판단
-            return None if now == name else f"TCP {name!r} 선택 실패 (set 결과 {rc}, 지금 {now!r})"
-
-        bad = in_manual(job, "TCP 등록·선택")
-        if bad:
-            raise RuntimeError(bad + " — 움직이지 않고 멈춤")
-        log.info(f"TCP → {name} {pos}")
-
-    def restore_tcp():
-        """평탄화 끝: 다른 공정(적재대·설치·검사)이 쓰는 TCP(GripperDA_v1)로 되돌림 (수동 모드에서).
-        노드가 강제로 꺼져 여기까지 못 오면 설치·검사 노드가 공정 시작 때 다시 확인한다 (ensure_tcp)."""
-        if get_tcp() == p["tcp"]:
-            return
-        try:
-            # 12-15: 바뀌었는데 '되돌리지 못함 (지금 GripperDA_v1)' 으로 찍힘 -> set_tcp 반환값 대신 다시 읽은 이름으로 판단
-            ok = in_manual(lambda: (set_tcp(p["tcp"]), get_tcp() == p["tcp"])[1], "TCP 되돌리기")
-        except RuntimeError as e:
-            ok = False
-            log.error(str(e))
-        if ok:
-            log.info(f"TCP → {p['tcp']} 로 되돌림")
-        else:
-            log.error(f"TCP 를 '{p['tcp']}' 로 되돌리지 못함 (지금 '{get_tcp()}') — 펜던트에서 확인")
+        """평탄화 시작: TCP 가 GripperDA_v1 인지 확인만 (12-15). 바꾸지 않는다 — TCP 는 컨트롤러 전체 설정이라
+        왕복하면 되돌리기 실패·모드 전환 실패로 다른 공정이 틀린 기준으로 움직일 수 있음 (강사님 지적).
+        다르면 좌표가 전부 어긋나므로 움직이지 않고 RuntimeError. (설치·검사 노드가 공정 시작 때 GripperDA_v1 로 맞춤)"""
+        now = get_tcp()
+        if now != g["tcp"]:
+            raise RuntimeError(f"TCP 가 {now!r} (평탄화 좌표는 {g['tcp']!r} 기준) — 움직이지 않고 멈춤. 펜던트에서 TCP 확인")
+        log.info(f"TCP 확인: {now}")
 
     def run_precise(req, areas):
         """정밀 모드: 집기 → 인도마다 (재기 → 계획 → 쓸기 → 다시 재기) → 반납."""
@@ -436,7 +395,6 @@ def main(args=None):
             log.error(f"결과: {st['msg']}")
         finally:
             save_log(req, results, result)
-            restore_tcp()
 
     def precise_first_x():
         from paving_scraper import flat_plan as fp
