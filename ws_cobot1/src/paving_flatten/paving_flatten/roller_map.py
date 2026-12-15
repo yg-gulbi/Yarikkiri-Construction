@@ -82,11 +82,13 @@ class Session:
             raise RuntimeError('task_compliance_ctrl 실패')
         self.comp = True
         time.sleep(0.3)
-        fd = [0.0, 0.0, c['fz_sign'] * c['force_n'], 0.0, 0.0, 0.0]
-        if not self.r.force_on(fd, [0, 0, 1, 0, 0, 0], 0, 0.3, 0):
-            raise RuntimeError(f'set_desired_force 실패 (fd {fd})')
+        # 2026-12-15: force_bias_n = 목표에 더하는 보정(툴 무게에 없는 롤러 0.49 N + 실측 부족분), force_mode rel = 두산 DR_FC_MOD_REL(1)
+        fd = [0.0, 0.0, c['fz_sign'] * (c['force_n'] + c.get('force_bias_n', 0.0)), 0.0, 0.0, 0.0]
+        mod = 1 if c.get('force_mode', 'abs') == 'rel' else 0
+        if not self.r.force_on(fd, [0, 0, 1, 0, 0, 0], 0, 0.3, mod):
+            raise RuntimeError(f'set_desired_force 실패 (fd {fd}, mod {mod})')
         self.force = True
-        self.log.event('INFO', f'[roll] 힘제어 켬 fd {fd}, stx {c["stx"]}')
+        self.log.event('INFO', f'[roll] 힘제어 켬 fd {fd}, mod {mod}, stx {c["stx"]}')
         time.sleep(0.5)
 
     def release(self):
@@ -310,6 +312,11 @@ def run(r, log, c, mode, say=print):
                     say(f'[roll] 줄 {li} y {y:.1f}: 하한까지 닿지 않음 → 건너뜀')
                     r.move_line(top, 20.0, 40.0, wait=True)
                     continue
+                if c.get('force_mode', 'abs') == 'rel':
+                    # 상대값 힘제어는 켜는 순간의 힘이 기준 → 닿은 채 켜면 닿음 힘이 더해진다.
+                    # 닿은 z 위 air_mm 로 올려 공중에서 켜고, 힘제어로 다시 내려가 닿게 한다 (2026-12-15, 실기 미확인)
+                    r.move_line([x0, y, z_c + c['air_mm'], *rot], c['vel_down'], 10.0, wait=True)
+                    s.still('pre_rel', 0.5)
                 s.engage()
                 if mode == 'hold':
                     out, why = s.follow('hold', z_c, base, hold_s=c['hold_s'])
@@ -369,11 +376,13 @@ def main(args=None):
     c = dict(
         tool_name=tf.FIXED_TOOL, tcp_name=tf.FIXED_TCP,   # 확인만 하는 팀 고정 이름 (2026-12-15)
         force_n=float(p('force_n', 1.0)), fz_sign=float(p('fz_sign', -1.0)),          # 두산 예제: 베이스 −Z 로 누름. hold 로 먼저 확인
+        force_bias_n=float(p('force_bias_n', 0.0)),   # 지시 힘 = force_n + force_bias_n (보정값, ROLL-1b 재측정으로 정함)
+        force_mode=p('force_mode', 'abs'),             # abs = 절대값(mod 0, 지금까지) | rel = 켜는 순간 기준(mod 1), 닿은 z + air_mm 공중에서 켬
         stx=[float(v) for v in p('stx', [3000.0, 3000.0, 500.0, 200.0, 200.0, 200.0])],
         vel=float(p('vel', 5.0)), vel_down=float(p('vel_down', 1.0)), vel_move=float(p('vel_move', 40.0)),
         x_end=float(p('x_end', 420.0)), lanes=[float(v) for v in p('lanes', [0.0])], repeat=int(p('repeat', 1)),
         hold_s=float(p('hold_s', 5.0)), x_min=float(p('x_min', 385.0)), x_max=float(p('x_max', 630.0)),   # X480 실측 벽 354.6·659.4 − 바퀴 반지름 32 − 여유 (2026-12-14)
-        stop_n=float(p('stop_n', 1.0)), n_stop=int(p('n_stop', 3)), air_mm=float(p('air_mm', 2.0)),
+        stop_n=float(p('stop_n', 0.5)), n_stop=int(p('n_stop', 3)), air_mm=float(p('air_mm', 2.0)),   # stop_n 2026-12-15: 1.0 → 0.5 (목표 1 N 보다 작게 → 켤 때 되튐 줄이기)
         force_max_n=float(p('force_max_n', 20.0)), sink_mm=float(p('sink_mm', 4.0)), lift_mm=float(p('lift_mm', 3.0)),
         floor_z=float(p('floor_z', 6.2)), floor_margin=float(p('floor_margin', 1.0)),
         gap_s=float(p('gap_s', 0.1)), gap_abort_s=float(p('gap_abort_s', 5.0)),
@@ -385,6 +394,9 @@ def main(args=None):
     cfg = core.load_config(p('config', '') or None)
     tid = {'air': 'EXP-F06-ROLL-1a', 'hold': 'EXP-F06-ROLL-1b', 'air_roll': 'EXP-F06-ROLL-1c',
            'roll': 'EXP-F06-ROLL-2'}.get(mode, 'EXP-F06-ROLL')
+    if c['force_mode'] not in ('abs', 'rel'):
+        print(f"[roll] force_mode 는 abs / rel: {c['force_mode']!r}")
+        return 1
     if mode not in ('air', 'hold', 'air_roll', 'roll'):
         print(f'[roll] mode 는 air / hold / air_roll / roll: {mode!r}')
         return 1

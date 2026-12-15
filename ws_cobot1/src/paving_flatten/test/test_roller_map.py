@@ -346,3 +346,35 @@ def test_air_roll_hit_and_ctrl_c_go_up():
     r = StepRobot(stop_at=40)
     res, _ = rm.run(r, FakeLog(), cfg(**c), 'air_roll', say=lambda m: None)
     assert res == 'user_stop' and r.p[2] >= 30.0
+
+
+# ---------- 힘 보정·상대값 방식 (2026-12-15) ----------
+class ModRobot(FakeRobot):
+    def __init__(self, **kw):
+        super().__init__(**kw)
+        self.mods, self.moves = [], []
+
+    def force_on(self, fd, axes, ref=0, t=0.3, mod=0):
+        self.mods.append((list(fd), mod, self.p[2]))
+        return super().force_on(fd, axes, ref, t, mod)
+
+    def move_line(self, pos, vel, acc, wait=True):
+        self.moves.append(list(pos))
+        return super().move_line(pos, vel, acc, wait)
+
+
+def test_force_bias_added_abs_default():
+    r = ModRobot()
+    res, _ = rm.run(r, FakeLog(), cfg(force_n=2.0, force_bias_n=0.7), 'hold', say=lambda m: None)
+    fd, mod, _ = r.mods[0]
+    assert res == 'ok' and fd[2] == pytest.approx(-2.7) and mod == 0
+
+
+def test_rel_mode_engages_in_air_above_contact():
+    r = ModRobot()
+    res, rows = rm.run(r, FakeLog(), cfg(force_mode='rel'), 'hold', say=lambda m: None)
+    fd, mod, z_on = r.mods[0]
+    z_c = rows[0]['z_contact']
+    assert res == 'ok' and mod == 1 and fd[2] == pytest.approx(-1.0)
+    assert z_on == pytest.approx(z_c + 2.0, abs=0.05)                 # 닿은 z + air_mm 공중에서 켬
+    assert any(abs(m[2] - (z_c + 2.0)) < 0.05 for m in r.moves)
