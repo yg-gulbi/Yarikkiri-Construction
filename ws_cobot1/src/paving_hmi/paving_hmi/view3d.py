@@ -437,6 +437,8 @@ if HAVE_3D:
             closed = GRIP_SOURCE() if GRIP_SOURCE else None
             if SCRAPER_SOURCE:
                 self.scraper = bool(SCRAPER_SOURCE())
+            if self.scraper:
+                closed = True        # 12-15: 스크래퍼를 쥐면 손가락 닫힘 (평탄화 노드 집기는 작업 노드 gripper_closed 에 안 잡힘)
             if self.rg2:                                                          # 손가락 천천히 (약 0.5 s)
                 self.gq = approach(self.gq, robot_model.RG2.Q_CLOSED if closed else robot_model.RG2.Q_OPEN, dt, 8.0)
             sig = (tuple(round(v, 2) for v in self.q), self.base_y, self.hold, round(self.gq, 3), self.scraper)

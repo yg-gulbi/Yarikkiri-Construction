@@ -31,7 +31,7 @@ WALLS = [(330.0, 362.083333, 177.916667, 210.0), (362.083333, 458.333333, 193.95
 UPPER_IN = (362.083333, 666.875, 113.75, 193.958333)      # 위쪽 인도 안쪽 (맵)
 LOWER_IN = (362.083333, 666.875, -158.958333, -78.75)     # 아래쪽 인도 안쪽 (맵)
 RACK = (194.0, 330.0, -25.0, 221.0)                       # 적재대 판 (맵)
-SCRAPER_DOCK = (504.96, -226.99)
+SCRAPER_DOCK = (509.96, -226.99)    # 12-15 실측 "받침 위치 오차": scraper_node 집는 x 509.96 (전엔 504.96)
 
 # ---- rokey block_place_stock.py (실측 로봇 좌표, mm)
 SLOT1_X, SLOT1_Y, SLOT_DX, SLOT_DY = 280.01, 152.38, -51.0, -112.37
@@ -131,12 +131,23 @@ if V3.HAVE_3D:
             self.label("위쪽 인도", 500, 215, Z_STUD + 45)
             self.label("도로", 690, 17, Z_STUD + 10)
             self.label("스크래퍼 받침", dk[0], dk[1] - 25, Z_TABLE + 60)
+            # 12-15 실측 "받침에 스크래퍼가 있어야 하고 집고 놓는 모션": 받침에 세워 둔 스크래퍼. 손에 쥐면(arm.scraper) 숨김
+            #   scraper_node: 받침 위 TCP z 75.5 에서 집음, 날 끝 = TCP − 65 → 날 밑 z 10.5. 날 폭 75 (로봇 Y 로 봄), 두께 3, 높이 30
+            zb = 75.5 - 65.0
+            self.dock_scr = [self.boxr(V3.rgba("#2c3e50"), dk[0] - 1.5, dk[0] + 1.5, dk[1] - 37.5, dk[1] + 37.5, zb, zb + 30),
+                             self.boxr(V3.rgba("#566573"), dk[0] - 6, dk[0] + 6, dk[1] - 6, dk[1] + 6, zb + 30, 75.5 + 40)]
 
         def sand_top(self, side):
             return SAND_TOP
 
         def busy(self):
             return True       # 저절로 공전하지 않음 (실제 좌표 작업장은 고정 시점)
+
+        def _tick(self):
+            held = bool(self.arm and getattr(self.arm, "scraper", False))
+            for it in getattr(self, "dock_scr", []):     # 손에 쥐면 받침에서 사라짐 (집기·반납이 보이게, 12-15)
+                it.setVisible(not held)
+            super()._tick()
 
     # ------------------------------------------------------------------ ① 적재대
     class RealStock3D(RealCell3D):
@@ -238,7 +249,9 @@ if V3.HAVE_3D:
             for side in sides:
                 for r in range(rows):
                     for c in range(cols):
-                        x, y = cell_xy(side, r, c, shift)
+                        # 12-15 사용자 "RViz 는 로봇 기준 1 2 3 인데 HMI 는 3 2 1": HMI 칸 c 를 그대로 rokey 칸 c 자리에 놨었음 →
+                        #   RViz(sim_local/world.hmi_index_to_n)와 같게 HMI 칸 (r, c) = 설치 순서 r*cols + (cols−1−c) 자리
+                        x, y = cell_xy(side, r, cols - 1 - c, shift)
                         self.pos.append((x, y))
                         it = {"pad": self.mesh(V3.C_SLOT), "block": self.mesh(V3.C_BLOCK), "halo": self.glow(),
                               "label": self.textr(8), "h": 0.0, "drop": 0.0}
