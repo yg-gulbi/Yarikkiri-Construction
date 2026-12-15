@@ -95,7 +95,8 @@ def main(args=None):
 
     st = {"state": "idle", "id": None, "passes": int(p["passes"]), "pass_done": 0, "progress": 0.0,
           "tool": "보관", "msg": "요청 대기", "seq": 0, "mode": None, "area": None,
-          "phase": None, "step": None, "steps": None, "before_sd": None, "predict_sd": None, "after_sd": None, "results": {}}
+          "phase": None, "step": None, "steps": None, "before_sd": None, "predict_sd": None, "after_sd": None, "results": {},
+          "gripper_closed": False}       # 12-15 chan (사용자 요청): 그리퍼 다묾/벌림을 바로 알림 → HMI 3D 손가락·스크래퍼 쥠 (동작 변화 없음)
     stroke = {"t0": None, "dur": 0.0}           # 진행 중인 긁기 (progress 계산용)
     ctl = {"cancel": False, "pause": False}
     pending = []
@@ -222,6 +223,7 @@ def main(args=None):
         for d in (1, 2, 3):
             set_digital_output(d, 0)
         set_digital_output(on, 1)
+        set_state(gripper_closed=bool(close))     # 12-15 chan: HMI 가 쥠을 보게 (준혁 hmi_link gripper() 와 같은 뜻). 동작 그대로
         wait(p["grip_settle"])
 
     def put_back():

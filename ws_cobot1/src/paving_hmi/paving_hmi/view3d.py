@@ -440,7 +440,11 @@ if HAVE_3D:
             if self.scraper:
                 closed = True        # 12-15: 스크래퍼를 쥐면 손가락 닫힘 (평탄화 노드 집기는 작업 노드 gripper_closed 에 안 잡힘)
             if self.rg2:                                                          # 손가락 천천히 (약 0.5 s)
-                self.gq = approach(self.gq, robot_model.RG2.Q_CLOSED if closed else robot_model.RG2.Q_OPEN, dt, 8.0)
+                # 12-15 사용자 "블록 쥔 동안은 집은 자세로": 쥔 판단 = 작업 노드 gripper_closed + 단계 이동·내려놓기 (hold).
+                #   쥔 동안 손끝 간격 = 그림 블록 폭(BW·75 = 37.5 mm) → 손가락 관절 0.42 (RG2 메시로 잰 값: 0.40 → 39.7, 0.45 → 34.5 mm).
+                #   전엔 끝까지(0.75, 2.3 mm) 닫혀 손가락이 블록을 뚫고 들어가 보였음
+                tgt = 0.42 if self.hold else (robot_model.RG2.Q_CLOSED if closed else robot_model.RG2.Q_OPEN)
+                self.gq = approach(self.gq, tgt, dt, 8.0)
             sig = (tuple(round(v, 2) for v in self.q), self.base_y, self.hold, round(self.gq, 3), self.scraper)
             if sig == self._sig:
                 return
