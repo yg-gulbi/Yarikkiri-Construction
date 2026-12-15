@@ -64,10 +64,13 @@ FLAT_SURF_TOPIC = "/paving/flat_surface"
 #    "predict_z": [점마다 예상 z], "predict_sd", "before"/"after": {"mean","sd","min","max","n"}}
 FLAT_PLAN_TOPIC = "/paving/flat_plan"
 FLAT_X_NEAR, FLAT_X_FAR = 354.6, 659.4      # 인도 양 끝 벽 x (paving_flatten params: 실측 벽 354.6 · 659.4)
-FLAT_TCP_MM = 200.0     # 플랜지 → 평탄화 좌표 기준점 [mm] = TCP GripperDA_v1 (그리퍼 손가락 끝, 플랜지 + 200).
-                        # 12-15: 평탄화를 GripperDA_v1 하나로 통합 (강사님: TCP 왕복은 오류 원인). 평탄화 노드의 z(바닥 11.79,
-                        #   빠른 모드 18.19 …)는 전부 '날끝'이 아니라 '손가락 끝' z 라서, HMI 도 같은 점(플랜지 + 200)을 그려야
-                        #   바닥·모래와 맞는다. (이전 265 = 예전 스크래퍼 날끝, 그 전 453.5 = 파트1 FLAT PLATE)
+FLAT_TCP_MM = 281.0     # 플랜지 → 평탄화 좌표 기준점 [mm] = TCP GripperDA_v1. 12-15 실측: 같은 자세에서 컨트롤러 TCP z 8.19,
+                        #   HMI 순기구학 플랜지 z 289.17 (툴 방향 거의 수직 아래) → 약 281 mm.
+                        # 12-15: 평탄화를 GripperDA_v1 하나로 통합 (강사님: TCP 왕복은 오류 원인). 평탄화 노드 z(바닥 1.79,
+                        #   빠른 모드 8.19 …)는 이 TCP 기준이라 HMI 도 같은 점을 그려야 바닥·모래와 맞는다.
+                        #   한때 200(UI 팀 주석 '플랜지 + 200')으로 넣었더니 RG2 손가락 끝(플랜지 + 217)보다 짧아
+                        #   스크래퍼 막대가 플랜지 쪽으로 뒤집혀 그려졌음 (사용자 "그리퍼가 뒤집힌 상태로 잡음").
+                        #   (그 전 265 = 예전 스크래퍼 날끝, 453.5 = 파트1 FLAT PLATE)
                         # HMI 는 /dsr01/joint_states 관절값 → 순기구학(플랜지) → 툴 z 방향으로 이만큼 = 그리는 점 (12-15)
 INSTALL_TOPIC = "/paving/install_result"             # 설치 → 검사: {"cell_id": 설치번호, "status": PLACED|FAILED|SKIPPED}
 INSPECT_LINK_TIMEOUT = 30.0                 # 이 시간 동안 소식이 없으면 검사 노드 없음
