@@ -54,6 +54,20 @@ STOCK_LINK_TIMEOUT = 3.0                    # 이 시간 동안 소식이 없으
 INSPECT_REQ_TOPIC = "/paving/inspect_request"        # 관제 → 검사: {"cells": [설치번호...] 생략시 전체, "tol": mm}
 INSPECT_TOPIC = "/paving/inspect_result"             # 검사 → 관제: 상태 전체 (transient_local, 1초마다)
 INSPECT_DECISION_TOPIC = "/paving/inspect_decision"  # 관제 → 검사: {"id": ask id, "cell": 설치번호, "choice": ...}
+# 평탄화 v2 높이 지도 (2026-12-14): paving_flatten surface_probe → 관제. 점 하나 잴 때마다 지금까지 잰 점 전체 (transient_local)
+#   {"run": 로그 폴더, "tag": "before"|"after"|"", "y": 측정 줄 y, "floor_z", "xs": [잴 x], "pts": [{"x", "z"|null}],
+#    "state": "measuring"|"ok"|"user_stop"|"error: ..."}   x·y·z 는 로봇 베이스 mm
+FLAT_SURF_TOPIC = "/paving/flat_surface"
+# 평탄화 v2 쓸기 계획 (2026-12-14): scraper_pick → 관제 (transient_local)
+#   {"run", "state": planned|rejected|sweeping|swept|sweep_failed|done, "T": 기준 높이, "xs",
+#    "sweeps": [{"x0": 꽂는 x, "x1": 드는 x, "dir": "-X"|"+X", "z": 날 높이, "label": plan..|finish..}],
+#    "predict_z": [점마다 예상 z], "predict_sd", "before"/"after": {"mean","sd","min","max","n"}}
+FLAT_PLAN_TOPIC = "/paving/flat_plan"
+FLAT_X_NEAR, FLAT_X_FAR = 354.6, 659.4      # 인도 양 끝 벽 x (paving_flatten params: 실측 벽 354.6 · 659.4)
+FLAT_TCP_MM = 265.0     # 플랜지 → 스크래퍼 날 끝 [mm]. 12-15: 453.5(파트1 paving_flatten 의 긴 판 "FLAT PLATE") → 265.
+                        #   지금 평탄화 노드 scraper_node 는 그리퍼(TCP GripperDA_v1 = 플랜지 + 200)로 스크래퍼를 쥐고, 날 끝은 그 TCP 보다 65 아래
+                        #   (scraper_sweep PARAMS 주석 "TP + 65 → GripperDA_v1"). 453.5 로 계산하니 날이 바닥 밑 약 190 mm 에 그려졌음 (사용자 12-15 스크린샷)
+                        # HMI 는 /dsr01/joint_states 관절값 → 순기구학(플랜지) → 툴 z 방향으로 이만큼 = 날 끝 위치 (12-15)
 INSTALL_TOPIC = "/paving/install_result"             # 설치 → 검사: {"cell_id": 설치번호, "status": PLACED|FAILED|SKIPPED}
 INSPECT_LINK_TIMEOUT = 30.0                 # 이 시간 동안 소식이 없으면 검사 노드 없음
 #   12-13: 3 s → 30 s. 접촉 측정 이동 중에는 검사 노드가 10 s 가까이 상태를 못 보내 '연결 끊김'이 잘못 떴다

@@ -26,6 +26,7 @@ V2 (2026-12-14, 브랜치 chan-hmi-v2. V1 = 태그 hmi-v1)
     각 그림을 view3d.DualView 로 감싸서 set_data 가 2D·3D 둘 다에 간다. 3D 전용 값은 set_extra (설치: 칸 상태·동작 단계,
     단차: dz·판정·허용값). 그 밖의 화면 동작은 V1 과 같음.
 """
+import html
 import json
 import math
 import signal
@@ -51,6 +52,8 @@ FLAT_FORCE_FIXED = 20.0   # 평탄화 힘 (화면에서 없앰, 작업 노드 pl
 from paving_hmi.guard import Guard
 from paving_hmi import auth
 from paving_hmi.view3d import DualView, Flat3D, Inspect3D, Place3D, Stock3D      # V2: 단계별 탭 2D/3D 전환
+from paving_hmi.real3d import RealInspect3D, RealPlace3D, RealStock3D            # 12-15 V3: ①③④ 3D 도 실제 좌표 작업장
+from paving_hmi.sand_view import FlatPanel2D, FlatPanel3D, ProbeRecorder, blade_from_joints                                   # 평탄화 자갈 단면 (12-14)
 from paving_hmi import view3d                                                    # V3: 관절값 연동 (JOINT_SOURCE)
 
 # 로그인 권한 (2026-12-14, chan). 역할은 auth.py. 비상정지·정지는 로그인 없이도 항상 된다.
@@ -110,6 +113,13 @@ class HmiNode(Node):
         self.create_subscription(String, P.INSPECT_TOPIC, self.on_inspect,
                                  QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
         self.insp_meas, self.insp_time = None, 0.0
+        # 평탄화 v2 높이 지도 (2026-12-14): surface_probe 가 점마다 보냄. 측정(run)마다 보관, 최근 2개 (쓸기 전·다시 잰 값)
+        self.create_subscription(String, P.FLAT_SURF_TOPIC, self.on_flat_surface,
+                                 QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
+        self.flat_surf = []
+        self.create_subscription(String, P.FLAT_PLAN_TOPIC, self.on_flat_plan,       # 쓸기 계획·진행 (scraper_pick)
+                                 QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
+        self.flat_plan = None
         self.joint_deg, self.joint_time = None, 0.0
         self.guard = Guard(self)          # 사전 차단 감시 (두산 서비스 직접 호출)
         self.dsr_events = []              # ("error", RobotError) / ("disconnect", None)
@@ -148,6 +158,25 @@ class HmiNode(Node):
             self.insp_time = time.time()
         except json.JSONDecodeError:
             self.get_logger().error("잘못된 단차 검사 메시지")
+
+    def on_flat_surface(self, msg):
+        """같은 run 이면 덮어씀. tag=before 가 새로 오면 새 평탄화 → 앞의 것을 지움."""
+        try:
+            d = json.loads(msg.data)
+        except json.JSONDecodeError:
+            self.get_logger().error("잘못된 평탄화 높이 메시지")
+            return
+        runs = [r for r in self.flat_surf if r.get("run") != d.get("run")]
+        if d.get("tag") == "before" and all(r.get("run") != d.get("run") for r in self.flat_surf):
+            runs = []
+            self.flat_plan = None     # 12-15: 새 평탄화면 앞 회의 계획도 지움 (재는 중에 "평탄화 끝" 이 뜨던 것)
+        self.flat_surf = (runs + [d])[-2:]
+
+    def on_flat_plan(self, msg):
+        try:
+            self.flat_plan = json.loads(msg.data)
+        except json.JSONDecodeError:
+            self.get_logger().error("잘못된 평탄화 계획 메시지")
 
     def request_inspect(self, tol=None):
         req = {} if tol is None else {"tol": tol}            # cells 생략 = 전체 칸
@@ -382,13 +411,14 @@ class FlatView(QWidget):
         if self.pf is not None:                  # 정밀 모드 (12-15)
             self.paint_precise(p)
             return
+        top_h = self.height()
         if self.passes == 0:
             p.setPen(QColor("#7f8c8d"))
-            p.drawText(self.rect(), Qt.AlignCenter, "시공 계획을 적용하세요")
+            p.drawText(QRectF(0, 0, self.width(), top_h), Qt.AlignCenter, "시공 계획을 적용하세요")
             return
         m = 20
         W = self.width() - 2 * m
-        H = min(self.height() - 2 * m - 60, W * self.ratio)
+        H = max(30, min(top_h - 2 * m - 60, W * self.ratio))
         area = QRectF(m, m, W, H)
         # 바닥: 평탄화 횟수만큼 진해짐
         level = self.done / self.passes
@@ -610,6 +640,9 @@ class MainWindow(QMainWindow):
         # 값이 1초(LINK_TIMEOUT) 넘게 끊기면 홈 자세. V2 는 이 줄이 없어서 홈 자세 고정
         view3d.JOINT_SOURCE = lambda: (node.joint_deg if node.joint_deg and time.time() - node.joint_time < LINK_TIMEOUT
                                        else None)
+        # 12-15 사용자 "그리퍼 열고 닫고 하게": 3D 그리퍼 손가락 = 작업 노드 상태의 gripper_closed (없으면 벌림)
+        view3d.SCRAPER_SOURCE = lambda: str(((getattr(node, "status", None) or {}).get("flat") or {}).get("tool")) in ("집음", "사용 중", "반납 중")   # 12-15: 모든 3D 탭 팔에 스크래퍼
+        view3d.GRIP_SOURCE = lambda: bool((getattr(node, "status", None) or {}).get("gripper_closed"))
         self.role = None          # 로그인 역할 (None = 로그인 안 함)
         self.last = {}            # 로그용 이전 값
         self.alarm_key = None
@@ -800,7 +833,7 @@ class MainWindow(QMainWindow):
 
         # ① 적재대
         w = QWidget(); l = QVBoxLayout(w)
-        self.stock_view = DualView(StockView(), lambda: Stock3D())
+        self.stock_view = DualView(StockView(), lambda: (RealStock3D or Stock3D)())
         l.addWidget(self.stock_view, 1)
         self.lbl_stock = QLabel("-"); self.lbl_stock.setFont(QFont(FONT, 12, QFont.Bold))
         l.addWidget(self.lbl_stock)
@@ -808,13 +841,14 @@ class MainWindow(QMainWindow):
 
         # ② 평탄화
         w = QWidget(); l = QVBoxLayout(w)
-        self.flat_view = DualView(FlatView(), lambda: Flat3D())
+        # 12-15 사용자: 위 절반 = 기존 그림, 아래 절반 = 2D 자갈 단면 / 3D 등고선 높이 지도 (등각 시점)
+        self.flat_view = DualView(FlatPanel2D(FlatView()), lambda: FlatPanel3D())
         l.addWidget(self.flat_view, 1)
         self.tabs.addTab(w, "② 평탄화")
 
         # ③ 설치
         w = QWidget(); l = QVBoxLayout(w)
-        self.place_view = DualView(GridView("시공 계획을 적용하세요"), lambda: Place3D("시공 계획을 적용하세요"))
+        self.place_view = DualView(GridView("시공 계획을 적용하세요"), lambda: (RealPlace3D or Place3D)("시공 계획을 적용하세요"))
         l.addWidget(self.place_view, 1)
         l.addWidget(self.legend([(CELL_COLOR[k], t) for k, t in [
             (P.CELL_WAIT, "대기"), (P.CELL_DOING, "작업 중"), (P.CELL_DONE, "완료"),
@@ -827,7 +861,7 @@ class MainWindow(QMainWindow):
 
         # ④ 단차
         w = QWidget(); l = QVBoxLayout(w)
-        self.insp_view = DualView(GridView("설치 후 검사합니다"), lambda: Inspect3D("설치 후 검사합니다"))
+        self.insp_view = DualView(GridView("설치 후 검사합니다"), lambda: (RealInspect3D or Inspect3D)("설치 후 검사합니다"))
         l.addWidget(self.insp_view, 1)
         l.addWidget(self.legend([(GRAY, "미검사"), (GREEN, "합격"), (RED, "불합격"), (ACCEPT_C, "통과(작업자)"),
                                  (MEASFAIL_C, "측정 실패"), (DARK, "미설치")]))
@@ -843,12 +877,13 @@ class MainWindow(QMainWindow):
         self.lbl_alarm = QLabel("알람 없음")
         self.lbl_alarm.setWordWrap(True)
         self.lbl_alarm.setAlignment(Qt.AlignLeft | Qt.AlignTop)
-        self.lbl_alarm.setFixedHeight(104)
-        self.lbl_alarm.setFont(QFont(FONT, 9))
+        self.lbl_alarm.setFixedHeight(140)              # 12-14 사용자: 글자가 너무 작음 → 9 → 12pt, 제목 14pt 굵게
+        self.lbl_alarm.setFont(QFont(FONT, 12))
+        self.lbl_alarm.setTextFormat(Qt.RichText)
         self.alarm_box.addWidget(self.lbl_alarm)
         self.alarm_btns = QHBoxLayout()
         self.alarm_box.addLayout(self.alarm_btns)
-        g3.setMinimumHeight(170)
+        g3.setMinimumHeight(210)
         v.addWidget(g3)
 
         g = QGroupBox("로봇 상태")
@@ -927,7 +962,7 @@ class MainWindow(QMainWindow):
         v.addLayout(h)
         self.txt_log = QTextEdit()
         self.txt_log.setReadOnly(True)
-        self.txt_log.setFixedHeight(96)
+        self.txt_log.setFixedHeight(44)   # 12-15 96 → 44: 창 최소 높이가 화면보다 커서 최대화가 안 됐음 (사용자 "로그 크기를 줄여"). 64 로는 실제 창 최소 1012 > 쓸 수 있는 1011 이라 여전히 안 됨
         v.addWidget(self.txt_log)
         self.logs = []
         return g
@@ -1100,6 +1135,18 @@ class MainWindow(QMainWindow):
         self.txt_log.setHtml("<br>".join(html))
         self.txt_log.verticalScrollBar().setValue(self.txt_log.verticalScrollBar().maximum())
 
+    def fill_plan_form(self, plan):
+        """작업 노드가 이미 가진 계획으로 계획 칸을 채움 (HMI 를 켠 뒤 처음 한 번, 12-15).
+        사용자 12-15 "HMI 문제 찾아": 시공 중에 HMI 를 다시 켜면 계획 칸이 기본값(고속 등)으로 보여서 실제 계획(정밀)과 달랐음."""
+        for cb, key in ((self.cb_area, "area"), (self.cb_pattern, "pattern"), (self.cb_flat_mode, "flat_mode")):
+            i = cb.findData(plan.get(key))
+            if i >= 0:
+                cb.setCurrentIndex(i)
+        for sp, key in ((self.sp_rows, "rows"), (self.sp_cols, "cols"), (self.sp_passes, "passes"), (self.sp_tol, "tol")):
+            if plan.get(key) is not None:
+                sp.setValue(plan[key])
+        self.apply_role()
+
     def changed(self, key, value):
         if self.last.get(key) != value:
             self.last[key] = value
@@ -1118,6 +1165,9 @@ class MainWindow(QMainWindow):
                                if jd and robot_ok else "수신 없음")
 
         s = self.node.status if task_ok else None
+        if s and s.get("plan") and not getattr(self, "_form_synced", False):
+            self.fill_plan_form(s["plan"])
+            self._form_synced = True
         self.update_buttons(s)
         self.update_stock(s)                 # 재고 측정 노드 결과는 작업 노드 없이도 보여 줌
         self.update_inspect(s)               # 단차 검사 노드 결과도 작업 노드 없이 보여 줌
@@ -1264,10 +1314,21 @@ class MainWindow(QMainWindow):
         if plan:
             self.flat_view.set_extra(rows=plan["rows"], cols=plan["cols"],      # 3D: 시공 구역 크기·인도 (V2)
                                      sides=P.plan_areas(plan))
-        precise = f.get("mode") == "precise"                                   # 12-15: 정밀 모드 그림
-        self.flat_view.view2d.set_precise(f if precise else None)
+        # 날 위치 (12-15): 관절값이 살아 있으면 관절값 → 순기구학으로 날 끝 (가상 로봇·실기 같음). 없으면 None
+        nd = self.node
+        blade = blade_from_joints(nd.joint_deg) if nd.joint_deg and time.time() - nd.joint_time < LINK_TIMEOUT else None
+        if f.get("tool") not in ("집는 중", "집음", "사용 중", "반납 중"):   # 12-15: 스크래퍼를 안 쥐었으면 날 안 그림 (적재대 재기 때 날이 나오던 것)
+            blade = None
+        precise = f.get("mode") == "precise"                                   # 12-15: 정밀 모드면 위 칸 그림 = 단계·σ
+        self.flat_view.view2d.legacy.set_precise(f if precise else None)
         passes = (f["passes"] or 1) if precise else f["passes"]                # 3D 는 정밀 재기·계획 중에도 빈 화면이 안 되게
-        self.flat_view.set_data(passes, f["pass_done"], f["progress"], f["tool"], ratio)
+        # 12-15: 평탄화 노드가 잰 점 토픽을 안 보내면(scraper_node) 관절값으로 만든 점 (sand_view.ProbeRecorder)
+        if not hasattr(self, "probe_rec"):
+            self.probe_rec = ProbeRecorder()
+        rec = self.probe_rec.update(f, blade)
+        runs = nd.flat_surf or rec
+        self.flat_view.set_data(runs, nd.flat_plan, blade,                                 # 자갈 단면·높이 지도
+                                (passes, f["pass_done"], f["progress"], f["tool"], ratio))         # 예전 회차 그림 값
 
     def update_place(self, s):
         plan, pl = s["plan"], s["place"]
@@ -1302,7 +1363,7 @@ class MainWindow(QMainWindow):
             rows, cols, n_areas = plan["rows"], plan["cols"], len(P.plan_areas(plan))
             ins = s["inspect"]
             dzs, judges, cur, tol = ins["dz"], ins["judge"], ins["current"], plan["tol"]
-            skip = [c == P.CELL_SKIP for c in s["place"]["cells"]]
+            skip = [c != P.CELL_DONE for c in s["place"]["cells"]]   # 12-15: 안 놓인 칸(대기·실패·건너뜀)은 3D 에 블록 없음 (전엔 설치 전에도 블록이 보였음)
             areas, shift = [P.AREAS[a] for a in P.plan_areas(plan)], plan["pattern"] == "running"
         else:
             self.insp_view.set_data(0, 0, [])
@@ -1424,7 +1485,8 @@ class MainWindow(QMainWindow):
             self.close_popup("alarm")                      # 처리되면 팝업 자동 닫기
             return
         self.popup_alarm(alarm)
-        self.lbl_alarm.setText(alarm_title(alarm) + "\n" + alarm["msg"])
+        self.lbl_alarm.setText(f"<span style='font-size:14pt; font-weight:bold'>{html.escape(alarm_title(alarm))}</span>"
+                               f"<br>{html.escape(alarm['msg'])}")
         self.lbl_alarm.setStyleSheet("background: #fadbd8; color: #922b21; padding: 6px; border-radius: 6px;")
         self.log("ERROR", f"알람 {alarm_title(alarm)} {alarm['msg']}")
         for name in alarm.get("actions", []):
@@ -1609,8 +1671,10 @@ class MainWindow(QMainWindow):
                 if getattr(self, "cur_alarm", None):
                     self.popup_alarm(self.cur_alarm)         # 이제 재시도/정지 선택
         ok = g.available and g.connected()
-        if self.changed("force_stale", g.force_stale()) and g.force_stale():
-            self.log("WARN", "힘/외력 값이 늦게 들어옵니다 (동기 이동 중?). 이동 중 힘 감시가 안 됩니다")
+        # 12-15: 실제 노드는 동기 이동이라 늦음↔정상이 몇 초마다 바뀌어 로그가 이 경고로 덮였음(가상 시험 20분에 191번) → 1분에 한 번만
+        if self.changed("force_stale", g.force_stale()) and g.force_stale() and time.time() - getattr(self, "_stale_t", 0.0) > 60.0:
+            self._stale_t = time.time()
+            self.log("WARN", "힘/외력 값이 늦게 들어옵니다 (동기 이동 중?). 이동 중 힘 감시가 안 됩니다 (1분에 한 번만 알림)")
         if not g.available:
             txt, css = "두산 패키지 없음", "color: #7f8c8d;"
         elif not g.enabled:

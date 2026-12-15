@@ -40,6 +40,9 @@ from paving_hmi import robot_model
 # 관절값 공급: () -> [J1..J6 deg] 또는 None(로봇 값 없음). None 이면 홈 자세로 서 있음
 # V2 는 아무도 안 넣음 → 로봇은 홈 자세 고정. V3 (브랜치 chan-hmi-v3) 에서 hmi_main 이 /dsr01/joint_states 를 넣음
 JOINT_SOURCE = None
+# 12-15: 그리퍼 열고 닫기 그림. hmi_main 이 상태의 gripper_closed 를 넣음 (True 다묾 / False 벌림 / None 모름 → 벌림)
+GRIP_SOURCE = None
+SCRAPER_SOURCE = None    # 12-15: () → 스크래퍼를 쥐었나 (hmi_main 이 작업 노드 평탄화 tool 로 정함). 모든 3D 탭 팔에 그림
 
 if HAVE_3D:
     # 탭 4개의 3D 장면이 OpenGL 셰이더를 같이 쓰게 함. QApplication 만들기 전에 켜야 해서 import 할 때 켠다
@@ -397,6 +400,12 @@ if HAVE_3D:
                              (scene.mesh(rgba("#7f8c8d")), None)]
             self.block = scene.mesh(C_BLOCK)
             self.block.hide()
+            # 스크래퍼 (12-15): 손가락 사이에서 툴 z 방향으로 날 끝까지 P.FLAT_TCP_MM. scraper=True 일 때만 보임
+            self.scraper = False
+            self.scr = [scene.mesh(rgba("#566573")), scene.mesh(rgba("#2c3e50"))]   # 손잡이 막대, 날 판
+            for it in self.scr:
+                it.hide()
+            self.gq = robot_model.RG2.Q_OPEN if self.rg2 else 0.0
             self._sig = None
 
         def set_base(self, y):
@@ -425,7 +434,12 @@ if HAVE_3D:
             self.live = src is not None and len(src) >= 6
             tgt = src[:6] if self.live else robot_model.HOME_DEG
             self.q = [approach(a, b, dt, 12.0) for a, b in zip(self.q, tgt)]     # 10 Hz 값 사이를 부드럽게
-            sig = (tuple(round(v, 2) for v in self.q), self.base_y, self.hold)
+            closed = GRIP_SOURCE() if GRIP_SOURCE else None
+            if SCRAPER_SOURCE:
+                self.scraper = bool(SCRAPER_SOURCE())
+            if self.rg2:                                                          # 손가락 천천히 (약 0.5 s)
+                self.gq = approach(self.gq, robot_model.RG2.Q_CLOSED if closed else robot_model.RG2.Q_OPEN, dt, 8.0)
+            sig = (tuple(round(v, 2) for v in self.q), self.base_y, self.hold, round(self.gq, 3), self.scraper)
             if sig == self._sig:
                 return
             self._sig = sig
@@ -440,12 +454,19 @@ if HAVE_3D:
                 m[:3, 3] = (cx, cy, z0)
                 return F @ m @ np.diag([sx, sy, sz, 1.0])
             if self.rg2:
-                for it, tf in self.grip:
+                for (it, _), tf in zip(self.grip, self.rg2.tfs(self.gq)):
                     it.setTransform(_np_mat(F @ tf))
             else:
                 self.grip[0][0].setTransform(_np_mat(box(0, 0, 0.0, 0.075, 0.09, 0.13)))     # RG2 몸체 (대략)
                 self.grip[1][0].setTransform(_np_mat(box(0, 0.03, 0.13, 0.02, 0.012, 0.07)))  # 손가락
                 self.grip[2][0].setTransform(_np_mat(box(0, -0.03, 0.13, 0.02, 0.012, 0.07)))
+            tip = self.rg2.tip if self.rg2 else 0.2
+            L = P.FLAT_TCP_MM / 1000.0
+            for it in self.scr:
+                it.setVisible(self.scraper)
+            if self.scraper:     # 날 판: 폭 75 mm (flatten.yaml plate.width) 은 플랜지 Y, 두께 3 mm, 높이 30 mm
+                self.scr[0].setTransform(_np_mat(box(0, 0, tip - 0.03, 0.012, 0.012, L - tip + 0.0)))
+                self.scr[1].setTransform(_np_mat(box(0, 0, L - 0.03, 0.003, 0.075, 0.03)))
             if self.hold:
                 bl, bw, bt = BL * UNIT_MM / 1000, BW * UNIT_MM / 1000, BT * UNIT_MM / 1000
                 tip = self.rg2.tip if self.rg2 else 0.2
