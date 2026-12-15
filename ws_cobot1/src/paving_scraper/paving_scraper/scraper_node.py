@@ -69,6 +69,8 @@ PARAMS["fast_work_z"] = 12.6        # 아래쪽 인도 날 z (F1_V5_TCP). feat �
 PARAMS["upper_fast_work_z"] = 12.6  # 위쪽 인도 날 z
 PARAMS["fast_stroke_vel"] = 10.0    # 긁기 mm/s (feat 쓸기 vel_drag 10. 예전 스크래퍼는 3)
 PARAMS["fast_lift_dz"] = 10.0       # 끝에서 드는 높이 (feat lift_mm 10. 예전 100)
+PARAMS["pick_travel_vel"] = 150.0  # 스크래퍼 집으러 가는 이동 mm/s (빈손이라 블록 설치 이동 VEL 150 과 같게, 2026-12-15 사용자 요청.
+                                    # 집는 위치 70 mm 위까지. 집으러 내려가기·들고 이동·반납은 그대로 move_vel 60 / down_vel)
 PARAMS["mode_settle"] = 1.0         # 수동 → 자동 전환 뒤 기다리는 시간 s (feat 값: 바로 movel 하면 무시됨)
 PARAMS["log_dir"] = "~/c1_logs/flatten"   # 정밀 모드 결과 JSON
 AREA_KO = {"upper": "위쪽 인도", "lower": "아래쪽 인도"}
@@ -171,18 +173,19 @@ def main(args=None):
         if movel(posx(list(pos)), vel=vel, acc=vel * 2, ref=DR_BASE, mod=DR_MV_MOD_ABS) != 0:
             raise RuntimeError(f"직선 이동 거부·중단: {[round(v, 1) for v in pos]}")
 
-    def go_u(target, what, allow_cancel=True):
+    def go_u(target, what, allow_cancel=True, vel=None):
+        vel = vel or p["move_vel"]
         c = list(get_current_posx(DR_BASE)[0])
         t = list(target)
         zt = max(c[2], t[2], g["travel_z"])
         if zt - c[2] > 1.0:
-            line([c[0], c[1], zt, c[3], c[4], c[5]], p["move_vel"], f"{what}: 수직으로 올림", allow_cancel)
+            line([c[0], c[1], zt, c[3], c[4], c[5]], vel, f"{what}: 수직으로 올림", allow_cancel)
         if abs(t[1] - c[1]) > 1.0:
-            line([c[0], t[1], zt, *t[3:]], p["move_vel"], f"{what}: 수평 Y 이동", allow_cancel)
+            line([c[0], t[1], zt, *t[3:]], vel, f"{what}: 수평 Y 이동", allow_cancel)
         if abs(t[0] - c[0]) > 1.0 or any(abs(a - b) > 0.5 for a, b in zip(c[3:], t[3:])):
-            line([t[0], t[1], zt, *t[3:]], p["move_vel"], f"{what}: 수평 X 이동", allow_cancel)
+            line([t[0], t[1], zt, *t[3:]], vel, f"{what}: 수평 X 이동", allow_cancel)
         if zt - t[2] > 1.0:
-            line(t, p["move_vel"], f"{what}: 수직으로 내림", allow_cancel)
+            line(t, vel, f"{what}: 수직으로 내림", allow_cancel)
 
     stop_cli = node.create_client(MoveStop, "dsr_controller2/motion/move_stop")
 
@@ -319,7 +322,7 @@ def main(args=None):
             restore_tcp()
 
     def pick():
-        go_u([g["px"], g["py"], g["pz"] + g["dz"], *g["pr"]], "1. 집는 위치 위로")
+        go_u([g["px"], g["py"], g["pz"] + g["dz"], *g["pr"]], "1. 집는 위치 위로", vel=p["pick_travel_vel"])
         gripper(False)
         line([g["px"], g["py"], g["pz"], *g["pr"]], p["down_vel"], "1. 집으러 내려감")
         gripper(True)
