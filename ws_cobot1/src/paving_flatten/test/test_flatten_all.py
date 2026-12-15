@@ -166,9 +166,11 @@ def run_pick(monkeypatch, tmp_path, over, answers, drag_rc=0):
     return rec, json.load(open(tmp_path / d / 'run.json')), tmp_path / d
 
 
-@pytest.mark.parametrize('answers,drag_rc,swept', [(['', ''], 0, True), (['', '^C'], 0, False), (['', ''], 1, True)])
+@pytest.mark.parametrize('answers,drag_rc,swept', [([], 0, True), (['', ''], 0, True), (['', '^C'], 0, False), (['', ''], 1, True)])   # [] = Enter 없음 (기본)
 def test_pick_flow(monkeypatch, tmp_path, answers, drag_rc, swept):
     over = dict(action='flatten', start_y=-118.5, flat_roll_dir=write_roll(str(tmp_path / 'r')), log_root=str(tmp_path), flat_robust_iters=60)
+    if answers:
+        over['interactive'] = True
     rec, run, d = run_pick(monkeypatch, tmp_path, over, answers, drag_rc)
     runs = [r[1] for r in rec if r[0] == 'run']
     assert runs == (['surface_probe', 'drag_probe'] if swept else ['surface_probe'])

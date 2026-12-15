@@ -143,7 +143,7 @@ def drag_args(pl, p, pause=False):
 def lines(pl):
     """승인 화면."""
     pr = pl['predict']
-    L = ['', '[scr] ===== 쓸기 계획 (승인 대기) =====',
+    L = ['', '[scr] ===== 쓸기 계획 =====',
          f"[scr] 평균 높이 {pl['T']:.2f} mm, 면 σ {pr['sd0']:.2f} → 예상 {pr['sd']:.2f} (가장 나쁜 가정 {pr['sd_worst']:.2f}) mm, "
          f"벽 밖으로 잃는 양 예상 {pr['lost']:.1f} (최대 {pr['lost_worst']:.1f}) cm³ — 모델 값, 실측 미검증"]
     L += [f"[scr]  90° {k}. x {s['xc']:.0f}, y {s['y0']:+.0f} → {s['y1']:+.0f}, 날 z {s['z']:.2f}" for k, s in enumerate(pl['y_sweeps'], 1)]

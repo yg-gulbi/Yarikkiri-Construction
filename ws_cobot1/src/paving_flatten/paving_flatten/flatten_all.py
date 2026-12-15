@@ -1,6 +1,6 @@
-"""평탄화 전체: 롤러 3줄 → 스크래퍼 끝점 → 계획·승인 → 90°·길이 쓸기 → 롤러로 다시 재서 전후 비교 (2026-12-16).
+"""평탄화 전체: 롤러 3줄 → 스크래퍼 끝점 → 계획 → 90°·길이 쓸기 → 롤러로 다시 재서 전후 비교 (2026-12-16).
 
-  ros2 run paving_flatten flatten_all              쓸기 계획을 Enter 로 승인한 뒤 이어서 끝까지
+  ros2 run paving_flatten flatten_all              Enter 없이 끝까지 자동 진행 (중단은 Ctrl+C)
   ros2 run paving_flatten flatten_all --step       쓸기마다 Enter
   ros2 run paving_flatten flatten_all --roll <폴더> [--surf <폴더>]   이미 잰 값 사용 (그 뒤 모래를 건드리지 않았어야 함)
 로봇은 scraper_pick 이 움직인다 (공구마다 집기 → 작업 → 반납). 앞 단계가 정상으로 끝났을 때만 다음 단계로 간다.
@@ -128,7 +128,7 @@ def main(args=None):
     try:
         say('1/3 롤러 3줄' + (f' 생략 (기존 {o.roll})' if o.roll else ''))
         out['roll'] = check_roll(os.path.abspath(os.path.expanduser(o.roll))) if o.roll else roll(root, o.start_y)
-        say('2/3 스크래퍼: 끝점 측정 → 계획 → Enter 승인 → 쓸기')
+        say('2/3 스크래퍼: 끝점 측정 → 계획 → 쓸기 (자동)')
         a = dict(tool='scraper', action='flatten', start_y=o.start_y, flat_roll_dir=out['roll'], flat_pause=str(o.step).lower())
         if o.surf:
             a['flat_surf_dir'] = os.path.abspath(os.path.expanduser(o.surf))
