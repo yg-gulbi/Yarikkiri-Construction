@@ -72,11 +72,13 @@ def test_apply_tool_roller_swaps_pick_tcp_tool():
     p = {**PARAMS, 'tool': 'roller'}
     assert apply_tool(p) is None
     assert (p['pick_x'], p['pick_y'], p['pick_z']) == (508.2, -201.0, 8.0)
+    assert p['start_x'] == 590.0   # 620 은 이동 높이에서 특이점 옆
     assert p['tcp_name'] == 'F1_ROLL_TCP' and p['tcp_pos'][2] == 315.3 and p['tool_held'] == 'F1_ROLL_W'
     api = FakeApi()
     assert register_tool_tcp(p, api) is None and api.store['F1_ROLL_W'][0] == 1.22
     s = dict(PARAMS)
     assert apply_tool(s) is None and (s['pick_x'], s['pick_z'], s['tcp_name']) == (572.2, 7.5, 'F1_V5_TCP')
+    assert s['start_x'] == 620.0
     assert apply_tool({**PARAMS, 'tool': 'brush'})
 
 

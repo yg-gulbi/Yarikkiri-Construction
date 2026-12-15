@@ -91,12 +91,12 @@ def check_start(p):
 
 
 def apply_tool(p):
-    """tool:=roller 면 집는 위치·TCP·툴 무게를 roller_* 값으로 바꾼다 (자세 pick_a/b/c 는 같음: 둘 다 손가락 Y 닫힘). 오류 사유 또는 None."""
+    """tool:=roller 면 집는 위치·시작 x·TCP·툴 무게를 roller_* 값으로 바꾼다 (자세 pick_a/b/c 는 같음: 둘 다 손가락 Y 닫힘). 오류 사유 또는 None."""
     if p["tool"] == "scraper":
         return None
     if p["tool"] != "roller":
         return f"tool 은 scraper | roller: {p['tool']!r}"
-    p.update(pick_x=p["roller_pick_x"], pick_y=p["roller_pick_y"], pick_z=p["roller_pick_z"],
+    p.update(pick_x=p["roller_pick_x"], pick_y=p["roller_pick_y"], pick_z=p["roller_pick_z"], start_x=p["roller_start_x"],
              tcp_name=p["roller_tcp_name"], tcp_pos=p["roller_tcp_pos"],
              tool_held=p["roller_tool_name"], tool_held_kg=p["roller_tool_kg"], tool_held_cog=p["roller_tool_cog"])
     return None
