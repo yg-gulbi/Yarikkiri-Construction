@@ -185,7 +185,11 @@ if V3.HAVE_3D:
             self.label("스크래퍼 받침", dk[0], dk[1] - 25, Z_TABLE + 60)
             # 12-15 실측 "받침에 스크래퍼가 있어야 하고 집고 놓는 모션": 받침에 세워 둔 스크래퍼. 손에 쥐면(arm.scraper) 숨김
             #   scraper_node: 받침 위 TCP z 75.5 에서 집음, 날 끝 = TCP − 65 → 날 밑 z 10.5. 날 폭 75 (로봇 Y 로 봄), 두께 3, 높이 30
-            zb = 75.5 - 65.0
+            # 12-15 "전부 실측값": TCP 281 = 날 끝 → 날 밑 = 실측 집는 높이 prec_pick_z (3.92). 손잡이 위끝은 그대로
+            try:
+                zb = float(_PP["prec_pick_z"])
+            except Exception:
+                zb = 3.92
             self.dock_scr = [self.boxr(V3.rgba("#2c3e50"), dk[0] - 1.5, dk[0] + 1.5, dk[1] - 37.5, dk[1] + 37.5, zb, zb + 30),
                              self.boxr(V3.rgba("#566573"), dk[0] - 6, dk[0] + 6, dk[1] - 6, dk[1] + 6, zb + 30, 75.5 + 40)]
 

@@ -655,6 +655,10 @@ class MainWindow(QMainWindow):
         def _scraper_held():
             st = getattr(node, "status", None) or {}
             tool = str((st.get("flat") or {}).get("tool"))
+            # 12-15 사용자 "왜 못집음?": 평탄화만 따로 돌리면 작업 노드 상태에 tool 이 없어 받침에 남아 보였음
+            #   → 평탄화 노드가 직접 보내는 tool (/paving/flat_status) 을 먼저 봄
+            if node.flat_st.get("tool"):
+                tool = str(node.flat_st["tool"])
             # 12-15 사용자 "아직도 집은 상태": 집는 중에 작업 노드 gripper_closed(① 적재대 잴 때 오므린 값)를 봐서 미리 쥐었음.
             # 12-15 사용자 "그리퍼 ON/OFF 로": 평탄화 노드 gripper_closed (/paving/flat_status) 가 있으면 그것으로 — 집는 중·반납 중에 다물면 손에
             fs = node.flat_st
