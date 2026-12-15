@@ -1,0 +1,7 @@
+2026-12-15T19:55:45.068+09:00 INFO run start 20261215_195545_scr_flatten
+2026-12-15T19:55:45.068+09:00 INFO 로그 폴더: /home/ms-01/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten/20261215_195545_scr_flatten
+2026-12-15T19:55:45.200+09:00 INFO 로봇 컨트롤러 서비스 기다리는 중 (안 뜨면 bringup·dson·도메인 확인)
+2026-12-15T19:55:46.204+09:00 INFO 고정 툴·TCP 확인: {'pose_frame': '공구 끝 (roller) = GripperDA_v1 + 35.3 mm (공구 축)', 'tool': 'Tool Weight', 'tcp': 'GripperDA_v1', 'tcp_z': 280.0, 'tip_tool': 'roller', 'tip_d': 35.30000000000001}
+2026-12-15T19:55:46.204+09:00 ERROR 결과: 정지 (툴/TCP 불일치: 현재 툴 '', TCP '' — 필요 툴 'Tool Weight', TCP 'GripperDA_v1'. 펜던트에서 선택 (코드는 바꾸지 않음))
+2026-12-15T19:55:46.209+09:00 INFO 멈춘 위치 [367.48, 3.01, 388.17, 74.71, 179.98, 75.21], 움직임 0
+2026-12-15T19:55:46.230+09:00 INFO run end result=error: 툴/TCP 불일치: 현재 툴 '', TCP '' — 필요 툴 'Tool Weight', TCP 'GripperDA_v1'. 펜던트에서 선택 (코드는 바꾸지 않음)

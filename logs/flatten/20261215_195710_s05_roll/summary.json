@@ -1,0 +1,23 @@
+{
+  "mode": "air_roll",
+  "rows": [
+    {
+      "mode": "air_roll",
+      "pass": 1,
+      "dir": "fwd",
+      "n": 31973,
+      "stop": "done",
+      "step_a": null,
+      "step_b": null
+    },
+    {
+      "mode": "air_roll",
+      "pass": 1,
+      "dir": "back",
+      "n": 32208,
+      "stop": "done",
+      "step_a": null,
+      "step_b": null
+    }
+  ]
+}

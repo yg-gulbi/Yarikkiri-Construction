@@ -1,0 +1,5 @@
+2026-12-15T19:57:10.675+09:00 INFO run start 20261215_195710_s05_roll
+2026-12-15T19:57:13.773+09:00 INFO [roll] 고정 툴·TCP 확인: {'pose_frame': '공구 끝 (roller) = GripperDA_v1 + 35.3 mm (공구 축)', 'tool': 'Tool Weight', 'tcp': 'GripperDA_v1', 'tcp_z': 280.0, 'tip_tool': 'roller', 'tip_d': 35.30000000000001, 'tcp_offset_mm': [-0.0, -0.0, 280.0], 'tcp_rot_diff_deg': 0.0}
+2026-12-15T19:57:51.022+09:00 INFO [roll] 공중 굴리기 1 fwd: 샘플 31973, 멈춘 이유 done, 계단 A None N, B None N (x 530~550 중앙 − 580~600 중앙)
+2026-12-15T19:58:27.106+09:00 INFO [roll] 공중 굴리기 1 back: 샘플 32208, 멈춘 이유 done, 계단 A None N, B None N (x 530~550 중앙 − 580~600 중앙)
+2026-12-15T19:58:27.107+09:00 INFO run end result=ok
