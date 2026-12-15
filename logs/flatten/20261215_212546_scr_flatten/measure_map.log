@@ -1,0 +1,5 @@
+2026-12-15T21:25:45+09:00 시작. START_Y -118.5 | ROLL -p mode:=roll -p lanes:=[0.0,22.0,-22.0] -p x_end:=395.0 -p repeat:=1 -p force_n:=2.0 -p force_mode:=rel -p floor_z:=6.2 -p floor_margin:=-0.5 -p sink_mm:=8.0 -p lift_mm:=8.0 | SURF -p xs:=[654.0,635.0,615.0,595.0,560.0,410.0,380.0,361.0] -p floor_z:=6.2
+2026-12-15T21:25:45+09:00 1/2 롤러 3줄
+2026-12-15T21:31:21+09:00 롤러 정상: /home/ms-01/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten/20261215_212649_s05_roll
+2026-12-15T21:31:21+09:00 2/2 스크래퍼 8점
+2026-12-15T21:35:52+09:00 끝. 롤러 /home/ms-01/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten/20261215_212649_s05_roll | 스크래퍼 /home/ms-01/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten/20261215_213312_s04_surf
