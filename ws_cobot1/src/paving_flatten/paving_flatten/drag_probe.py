@@ -25,6 +25,7 @@ import rclpy
 from rclpy.signals import SignalHandlerOptions
 
 from paving_flatten import core, drag_analysis
+from paving_flatten.blade import Y_GAP, y_gap
 from paving_flatten.run_log import RunLog
 
 FT = ['fx', 'fy', 'fz', 'mx', 'my', 'mz']
@@ -82,19 +83,19 @@ def analyze(strokes):
     return res
 
 
-Y_REACH = 32.0            # 돌린 날 가운데가 갈 수 있는 |y|: 옆벽 40.1 − 벽 윗면 높이의 날 반두께 4.3 (STL, 날 z 13.6) → 틈 3.8
 Y_XC = (396.0, 618.0)     # 돌린 날(폭 75)이 양 끝벽(354.6·659.4) 사이에 들어가는 x (plan_y.XC_RANGE 와 같음)
 
 
-def y_problem(sweeps, z_start, z_min):
+def y_problem(sweeps, z_start, z_min, y_start):
     """sweeps: [(xc, y0, y1, z)] (y 는 시작 y 기준). 문제 없으면 None, 있으면 사유."""
     for xc, y0, y1, z in sweeps:
         if not Y_XC[0] <= xc <= Y_XC[1]:
             return f'y_xc {xc} 는 {Y_XC[0]:.0f}~{Y_XC[1]:.0f}'
-        if max(abs(y0), abs(y1)) > Y_REACH or abs(y1 - y0) < 5.0:
-            return f'y {y0}→{y1}: |y| ≤ {Y_REACH:.0f}, 길이 ≥ 5'
         if not z_min <= z <= z_start:
             return f'y_z {z} 는 {z_min:.1f}~{z_start:.1f}'
+        gap = min(y_gap(y_start + v, z) for v in (y0, y1))
+        if gap < Y_GAP or abs(y1 - y0) < 5.0:
+            return f'y {y0}→{y1} z {z}: 옆벽 틈 {gap:.1f} ≥ {Y_GAP}, 길이 ≥ 5'
     return None
 
 
@@ -248,7 +249,7 @@ def main(args=None):
         for k, (xc, y0, y1, z) in enumerate(y_sweeps, 1):
             zc = start[2] if y_dry else z
             ya, yb = start[1] + y0, start[1] + y1
-            print(f"[drag] 90° {k}/{len(y_sweeps)}{' 공중' if y_dry else ''}: x {xc:.0f}, y {ya:.1f} → {yb:.1f}, 날 z {zc:.2f}")
+            print(f"[drag] 90° {k}/{len(y_sweeps)}{' 공중' if y_dry else ''}: x {xc:.0f}, y {ya:.1f} → {yb:.1f}, 날 z {zc:.2f}, 옆벽 틈 {min(y_gap(ya, zc), y_gap(yb, zc)):.1f} mm (계산)")
             if pause_between:
                 input('[drag] 모래는 건드리지 말고, 날 방향·옆벽 틈 확인 후 Enter (Ctrl+C 중단) ')
             ref = tare(0, 0.0, 'y_ref')
@@ -291,7 +292,7 @@ def main(args=None):
         if floor_z > -999 and start[2] - max(depths) < floor_z + floor_margin:
             raise RuntimeError(f'가장 깊은 높이 z={start[2] - max(depths):.2f} < 스터드 {floor_z} + {floor_margin}. '
                                f'깊이를 {start[2] - floor_z - floor_margin:.1f} mm 이하로')
-        bad = y_problem(y_sweeps, start[2], max(floor_z, 0.0) + floor_margin)
+        bad = y_problem(y_sweeps, start[2], max(floor_z, 0.0) + floor_margin, start[1])
         if bad:
             raise RuntimeError(f'90° 쓸기 설정: {bad}')
         print(f'[drag] 시작 {[round(v, 1) for v in start]} → 끝 x {x_end:.1f}, 깊이 {depths} mm, 속도 {v_drag} mm/s')

@@ -33,7 +33,9 @@ setup(
             'live_view = paving_flatten.live_view:main',
             'offset_report = paving_flatten.offset_report:main',
             'roller_map = paving_flatten.roller_map:main',
+            'height_map = paving_flatten.height_map:main',
             'map_check = paving_flatten.map_check:main',
+            'flatten_all = paving_flatten.flatten_all:main',
         ],
     },
 )

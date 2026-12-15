@@ -49,6 +49,7 @@ import DR_init
 
 from paving_flatten import core
 from paving_flatten import flatten_steps as fs
+from paving_flatten import plan_roller as pr
 from paving_flatten import tool_frame as tf
 from paving_flatten.run_log import RunLog
 
@@ -76,6 +77,10 @@ def check_start(p):
             return f"360 ≤ flat_end_x {p['flat_end_x']} < flat_mid_x {p['flat_mid_x']} < flat_far_x {p['flat_far_x']} ≤ 660"
         p["sweep_far_x"], p["sweep_end_x"] = p["flat_far_x"], p["flat_end_x"]
         p["flat_xs"] = probe_xs(p)   # 측정·전후 비교 모두 양 끝 포함
+        if p["flat_roll_dir"]:       # 가운데는 롤러가 쟀으므로 끝점만
+            if not os.path.isfile(os.path.join(os.path.expanduser(p["flat_roll_dir"]), "summary.json")):
+                return f"flat_roll_dir 에 summary.json 없음: {p['flat_roll_dir']}"
+            p["flat_xs"] = [float(v) for v in p["roll_point_xs"]]
     if p["action"] == "sweep":     # 단계 실험: 절대 높이 sweep_z 마다 먼 쪽 끝에서 한 번 당김
         zs = [float(v) for v in p["sweep_z"]]
         z_lo = p["floor_z"] + p["floor_margin"]
@@ -281,7 +286,8 @@ def main(args=None):
         gripper(True)
         held["v"] = True
         line([x, y, z_lift, *r], p["down_vel"], "2. 집고 들어 올림")
-        transit(p["start_x"], p["start_y"], p["start_z"], p["down_vel"], p["start_slow_dz"])
+        z0 = p["flat_probe_z"] if p["action"] == "flatten" and p["flat_roll_dir"] else p["start_z"]   # 모래 높이를 알기 전이라 더 높게
+        transit(p["start_x"], p["start_y"], z0, p["down_vel"], p["start_slow_dz"])
         say("INFO", "3. 평탄화 시작점 도착")
 
     def grip_test():
@@ -307,7 +313,7 @@ def main(args=None):
             line([c[0], c[1], p["flat_probe_z"], *c[3:]], p["down_vel"], "점 측정 높이로 올림")
         rc, d = run_node("surface_probe", f'-p xs:="{[float(v) for v in p["flat_xs"]]}" -p floor_z:={p["floor_z"]}', "s04_surf")
         c = cur()
-        if c[2] - p["start_z"] > 0.5:
+        if c[2] - p["start_z"] > 0.5 and not p["flat_roll_dir"]:
             line([c[0], c[1], p["start_z"], *c[3:]], p["down_vel"], "쓸기 시작 높이(start_z)로 내림")
         return rc, d, fs.summarize_surface(d, p["floor_z"])
 
@@ -349,16 +355,30 @@ def main(args=None):
         if rc != 0 or before is None or before["n"] < 3:   # 쓸지 않고 바로 반납 단계로
             say("ERROR", f"윗면 재기 실패 (rc={rc}, 유효 점 {before and before['n']}) → 쓸기 안 함")
             return "skip"
-        pl = fs.make_plan(d, p)   # 지도·T → 계획쓸기 + 기본쓸기
-        flat["plan"] = dict(pl["info"], sweeps=pl["sweeps"], T=round(pl["T_plan"], 3), predict=pl["predict"])
+        rolled = bool(p["flat_roll_dir"])
+        if rolled:   # 롤러 지도 + 스크래퍼 끝점 → 90° 쓸기 + 길이 쓸기
+            say("INFO", "계획 계산 중 (약 20초)")
+            try:
+                pl = pr.plan(*pr.load(os.path.expanduser(p["flat_roll_dir"]), d, p), p)
+            except (ValueError, OSError, KeyError) as e:
+                say("ERROR", f"계획 실패 ({e}) → 쓸기 안 함")
+                return "skip"
+            p["start_z"] = pl["start_z"]   # 높은 더미가 있으면 쓸기 시작 높이를 올림
+            pl["drag_args"] = pr.drag_args(pl, p, pause=p["flat_pause"])
+            pr.plot(pl, os.path.join(log.dir, "plan.png"))
+            say("INFO", f"계획 그림 {log.dir}/plan.png")
+        else:
+            pl = fs.make_plan(d, p)   # 지도·T → 계획쓸기 + 기본쓸기
+        flat["plan"] = dict(pl["info"], sweeps=pl["sweeps"], y_sweeps=pl.get("y_sweeps", []), T=round(pl["T_plan"], 3), predict=pl["predict"],
+                            warnings=pl.get("warnings", []))
         flat.update(target=pl["T"], passes_z=[s_["z"] for s_ in pl["sweeps"]])
-        for ln_ in fs.plan_lines(pl, before, p):
+        for ln_ in ([] if rolled else fs.plan_lines(pl, before, p)):
             print(ln_)
         log.set_info(flatten=flat)   # live_view 가 승인 전에 계획·예상을 그린다
         say("INFO", f"윗면 T(사다리꼴 평균) {pl['T']:.2f}, 단순 평균 {before['mean']:.2f} (범위 {before['min']:.2f}~{before['max']:.2f}, "
                     f"σ {before['sd']:.2f}, {before['n']}점) → 계획 {pl['info']['planner']}, 쓸기 {len(pl['sweeps'])}번, 날 z {flat['passes_z']}")
         if p["approve_plan"]:   # 승인 (사용자 지시 2026-12-13): 처음 잰 높이 지도를 보여 주고 승인받은 뒤에만 쓴다
-            for ln_ in fs.approval_lines(pl, d):
+            for ln_ in (pr.lines(pl) if rolled else fs.approval_lines(pl, d)):
                 print(ln_)
             try:   # Enter = 진행, Ctrl+C = 쓸지 않고 반납 (사용자 지시 2026-12-13)
                 if p["interactive"]:
@@ -370,12 +390,21 @@ def main(args=None):
                 print()
                 say("WARN", "사용자가 쓸기 계획 거부 (Ctrl+C) → 쓸지 않고 반납")
                 return "skip"
-        far = p["sweep_far_x"] > p["start_x"] + 0.5   # sweep_far_x = flat_far_x (check_start)
+        far = not rolled and p["sweep_far_x"] > p["start_x"] + 0.5   # sweep_far_x = flat_far_x (check_start)
         if far:
             to_far_end()
+        if rolled:   # 90° 쓸기는 시작점에서 z 80 으로 올리므로 x 620 에서 시작 (먼 쪽에서는 높이 올리기 거부)
+            c = cur()
+            line([c[0], c[1], p["flat_probe_z"], *r], p["down_vel"], "모래 위로 올림")
+            line([p["start_x"], p["start_y"], p["flat_probe_z"], *r], p["move_vel"], "쓸기 시작점으로 수평 이동")
+            line([p["start_x"], p["start_y"], p["start_z"], *r], p["down_vel"], "start_z 로 내림")
         rc, flat["drag_dir"] = run_node("drag_probe", pl["drag_args"], "s04_drag")
         if far:
             back_to_start(10.0)   # 가운데 더미 위로 지나가게 10 mm 더 높이
+        if rolled:   # 다시 재기는 롤러로 (flatten_all)
+            flat["drag_rc"] = rc
+            log.set_info(flatten=flat)
+            return f"rc={rc}"
         if rc == 0:           # 다시 재서 전후 비교
             _, _, flat["after"] = measure()
             if flat["after"] and flat["after"].get("n"):
