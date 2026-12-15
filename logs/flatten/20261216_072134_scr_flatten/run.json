@@ -1,0 +1,355 @@
+{
+  "run_id": "20261216_072134_scr_flatten",
+  "test_id": "EXP-F06-SCR",
+  "start": "2026-12-16T07:21:34.670+09:00",
+  "end": "2026-12-16T07:31:00.424+09:00",
+  "command": "/home/ms-01/ws_cobot_pjt/c-1_flat/ws_cobot1/install/paving_flatten/lib/paving_flatten/scraper_pick --ros-args -p log_root:=/home/ms-01/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten -p tool:=scraper -p action:=flatten -p start_y:=-118.5 -p flat_roll_dir:=/home/ms-01/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten/20261216_071657_s05_roll -p flat_pause:=true",
+  "git": {
+    "branch": "",
+    "commit": "",
+    "status_short": ""
+  },
+  "config": {
+    "mode": "flatten",
+    "pick_x": 572.2,
+    "pick_y": -220.0,
+    "pick_z": 7.5,
+    "tool": "scraper",
+    "roller_pick_x": 508.2,
+    "roller_pick_y": -201.0,
+    "roller_pick_z": 8.0,
+    "roller_tcp_name": "F1_ROLL_TCP",
+    "roller_tcp_pos": [
+      0.0,
+      0.0,
+      315.3,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "roller_tool_name": "F1_ROLL_W",
+    "roller_tool_kg": 1.22,
+    "roller_tool_cog": [
+      6.962,
+      10.377,
+      50.951
+    ],
+    "roller_start_x": 590.0,
+    "roller_clear_z": 50.0,
+    "pick_a": 171.8,
+    "pick_b": 179.02,
+    "pick_c": 82.32,
+    "approach_dz": 70.0,
+    "lift_dz": 70.0,
+    "travel_z": 130.0,
+    "move_vel": 100.0,
+    "empty_vel": 150.0,
+    "down_vel": 10.0,
+    "mode_settle": 1.0,
+    "grip_settle": 1.5,
+    "hold_time": 2.0,
+    "close_do": 1,
+    "open_do": 3,
+    "repeat": 3,
+    "tcp_name": "F1_V5_TCP",
+    "tool_empty": "Tool Weight",
+    "tool_held": "F1_V5_W",
+    "register_tool_tcp": false,
+    "tcp_pos": [
+      0.0,
+      0.0,
+      275.3,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "tool_held_kg": 1.206,
+    "tool_held_cog": [
+      7.043,
+      10.497,
+      47.565
+    ],
+    "tool_held_inertia": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "restore_tool_tcp": true,
+    "start_x": 620.0,
+    "start_y": -118.5,
+    "start_z": 21.2,
+    "flat_probe_z": 26.2,
+    "start_slow_dz": 30.0,
+    "action": "flatten",
+    "roll_args": "-p mode:=air",
+    "roll_force_max_n": 20.0,
+    "surface_args": "-p xs:=\"[610.0, 590.0, 545.0, 525.0]\"",
+    "flat_xs": [
+      652.0,
+      635.0,
+      615.0,
+      595.0,
+      560.0,
+      380.0,
+      361.0
+    ],
+    "flat_far_x": 652.0,
+    "flat_mid_x": 507.0,
+    "flat_end_x": 361.0,
+    "flat_surf_dir": "",
+    "flat_roll_dir": "/home/ms-01/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten/20261216_071657_s05_roll",
+    "roll_point_xs": [
+      652.0,
+      635.0,
+      615.0,
+      595.0,
+      560.0,
+      380.0,
+      361.0
+    ],
+    "roller_sleeve_mm": 1.0,
+    "flat_pause": true,
+    "approve_plan": true,
+    "flat_plan_max": 6,
+    "flat_plan_dz": 0.0,
+    "flat_finish_dz": 0.0,
+    "flat_drag_mm": 0.0,
+    "flat_finish_n": 2,
+    "flat_planner": "robust",
+    "flat_robust_iters": 1500,
+    "flat_robust_seed": 0,
+    "flat_wall_top_z": 31.2,
+    "flat_wall_margin": 3.0,
+    "flat_repose_tan": 0.7,
+    "flat_max_load": 0.0,
+    "flat_finish_up": 0.0,
+    "flat_end_margin": 10.0,
+    "sweep_z": [
+      18.2
+    ],
+    "sweep_far_x": 652.0,
+    "sweep_end_x": 361.0,
+    "floor_z": 6.2,
+    "floor_margin": 2.0,
+    "drag_args": "-p floor_z:=6.2 -p max_depth_mm:=11.3 -p length_mm:=100.0 -p depths:=\"[0.0, 10.2, 11.2, 10.2, 11.2, 10.2, 11.2]\"",
+    "pause_at_start": true,
+    "interactive": true,
+    "force_max_n": 30.0,
+    "run_drag": true,
+    "return_scraper": true,
+    "log_root": "/home/ms-01/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten",
+    "robot_id": "dsr01"
+  },
+  "result": "ok",
+  "fixed_frame": {
+    "pose_frame": "공구 끝 (scraper) = GripperDA_v1 + -4.7 mm (공구 축)",
+    "tool": "Tool Weight",
+    "tcp": "GripperDA_v1",
+    "tcp_z": 280.0,
+    "tip_tool": "scraper",
+    "tip_d": -4.699999999999989,
+    "tcp_offset_mm": [
+      -0.0,
+      -0.0,
+      280.0
+    ],
+    "tcp_rot_diff_deg": 0.0
+  },
+  "flatten": {
+    "before": {
+      "n": 7,
+      "z": [
+        7.354575495667196,
+        9.193195973532436,
+        18.489222503517304,
+        20.23759444850512,
+        11.13184103295896,
+        13.11472789405763,
+        19.471902970323335
+      ],
+      "mean": 14.14186575979457,
+      "min": 7.354575495667196,
+      "max": 20.23759444850512,
+      "sd": 4.857080522341379
+    },
+    "plan": {
+      "planner": "roller2d",
+      "ends": [
+        [
+          361.0,
+          19.471902970323335
+        ],
+        [
+          380.0,
+          13.11472789405763
+        ],
+        [
+          595.0,
+          20.23759444850512
+        ],
+        [
+          615.0,
+          18.489222503517304
+        ],
+        [
+          635.0,
+          9.193195973532436
+        ],
+        [
+          652.0,
+          7.354575495667196
+        ]
+      ],
+      "y": {
+        "J0": 0.832,
+        "J": 0.449,
+        "n": 3,
+        "accepted": 14
+      },
+      "seed": {
+        "start": "greedy",
+        "seed_J": {
+          "greedy": 1.665,
+          "ot_점T": 1.685,
+          "ot_벽T": 1.685
+        },
+        "J": 0.679,
+        "accepted": 60,
+        "iters": 1500
+      },
+      "x": {
+        "J": 1.611,
+        "accepted": 24,
+        "iters": 300
+      },
+      "sweeps": [
+        {
+          "axis": "x",
+          "x0": 575.0,
+          "x1": 605.0,
+          "z": 14.272,
+          "cut": 14.272,
+          "label": "r1_575to605_z14.272",
+          "cap": 138.56370285714283
+        },
+        {
+          "axis": "x",
+          "x0": 425.0,
+          "x1": 540.0,
+          "z": 15.272,
+          "cut": 15.272,
+          "label": "r2_425to540_z15.272",
+          "cap": 119.3808457142857
+        },
+        {
+          "axis": "x",
+          "x0": 400.0,
+          "x1": 550.0,
+          "z": 14.272,
+          "cut": 14.272,
+          "label": "r3_400to550_z14.272",
+          "cap": 138.56370285714283
+        },
+        {
+          "axis": "x",
+          "x0": 610.0,
+          "x1": 540.0,
+          "z": 14.772,
+          "cut": 14.772,
+          "label": "r4_610to540_z14.772",
+          "cap": 128.79370285714285
+        },
+        {
+          "axis": "x",
+          "x0": 582.0,
+          "x1": 423.0,
+          "z": 15.782,
+          "cut": 15.782,
+          "label": "r5_582to423_z15.782",
+          "cap": 110.14765999999999
+        },
+        {
+          "axis": "x",
+          "x0": 525.0,
+          "x1": 628.0,
+          "z": 14.782,
+          "cut": 14.782,
+          "label": "r6_525to628_z14.782",
+          "cap": 128.6019457142857
+        },
+        {
+          "axis": "x",
+          "x0": 384.0,
+          "x1": 529.0,
+          "z": 15.282,
+          "cut": 15.282,
+          "label": "r7_384to529_z15.282",
+          "cap": 119.19623142857142
+        },
+        {
+          "axis": "x",
+          "x0": 361.0,
+          "x1": 652.0,
+          "z": 15.272,
+          "cut": 15.272,
+          "label": "r8_361to652_z15.272",
+          "cap": 119.3808457142857
+        }
+      ],
+      "y_sweeps": [
+        {
+          "axis": "y",
+          "xc": 480,
+          "y0": 34.2,
+          "y1": -10,
+          "z": 13.282,
+          "cut": 13.282,
+          "label": "y1_x480_+34to-10_z13.282"
+        },
+        {
+          "axis": "y",
+          "xc": 507,
+          "y0": -34.5,
+          "y1": -5,
+          "z": 14.782,
+          "cut": 14.782,
+          "label": "y2_x507_-34to-5_z14.782"
+        },
+        {
+          "axis": "y",
+          "xc": 475,
+          "y0": 35.5,
+          "y1": -30,
+          "z": 19.782,
+          "cut": 19.782,
+          "label": "y3_x475_+36to-30_z19.782"
+        }
+      ],
+      "T": 14.282,
+      "predict": {
+        "sd0": 3.27,
+        "sd": 1.25,
+        "sd_worst": 1.7,
+        "lost": 1.9,
+        "lost_worst": 6.7
+      },
+      "warnings": []
+    },
+    "target": 14.281805343947115,
+    "passes_z": [
+      14.272,
+      15.272,
+      14.272,
+      14.772,
+      15.782,
+      14.782,
+      15.282,
+      15.272
+    ],
+    "drag_dir": "/home/ms-01/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten/20261216_072457_s04_drag",
+    "drag_rc": 0
+  }
+}

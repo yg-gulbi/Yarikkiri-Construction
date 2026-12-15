@@ -1,0 +1,120 @@
+{
+  "run_id": "20261216_072457_s04_drag",
+  "test_id": "EXP-F06-FLAT",
+  "start": "2026-12-16T07:24:57.577+09:00",
+  "end": "2026-12-16T07:30:35.954+09:00",
+  "command": "/home/ms-01/ws_cobot_pjt/c-1_flat/ws_cobot1/install/paving_flatten/lib/paving_flatten/drag_probe --ros-args -p floor_z:=6.2 -p floor_margin:=2.0 -p length_mm:=291.0 -p max_depth_mm:=7.44 -p depths:=[7.428, 6.428, 7.428, 6.928, 5.918, 6.918, 6.418, 6.428] -p starts_x:=[575.0, 425.0, 400.0, 610.0, 582.0, 525.0, 384.0, 361.0] -p lengths:=[-30.0, -115.0, -150.0, 70.0, 159.0, -103.0, -145.0, -291.0] -p test_id:=EXP-F06-FLAT -p pause_between:=true -p x_end_min:=355.0 -p skip_mm:=10.0 -p labels:=[r1_575to605_z14.272, r2_425to540_z15.272, r3_400to550_z14.272, r4_610to540_z14.772, r5_582to423_z15.782, r6_525to628_z14.782, r7_384to529_z15.282, r8_361to652_z15.272] -p y_xc:=[480.00, 507.00, 475.00] -p y_from:=[33.80, -34.90, 35.10] -p y_to:=[-10.40, -5.40, -30.40] -p y_z:=[13.28, 14.78, 19.78] -p log_root:=/home/ms-01/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten -p force_max_n:=30.0",
+  "git": {
+    "branch": "",
+    "commit": "",
+    "status_short": ""
+  },
+  "config": {
+    "y_sweeps": [
+      [
+        480.0,
+        33.8,
+        -10.4,
+        13.28
+      ],
+      [
+        507.0,
+        -34.9,
+        -5.4,
+        14.78
+      ],
+      [
+        475.0,
+        35.1,
+        -30.4,
+        19.78
+      ]
+    ],
+    "y_dry": false,
+    "y_yaw": -90.0,
+    "y_safe_z": 80.0,
+    "depths": [
+      7.428,
+      6.428,
+      7.428,
+      6.928,
+      5.918,
+      6.918,
+      6.418,
+      6.428
+    ],
+    "labels": [
+      "r1_575to605_z14.272",
+      "r2_425to540_z15.272",
+      "r3_400to550_z14.272",
+      "r4_610to540_z14.772",
+      "r5_582to423_z15.782",
+      "r6_525to628_z14.782",
+      "r7_384to529_z15.282",
+      "r8_361to652_z15.272"
+    ],
+    "starts_x": [
+      575.0,
+      425.0,
+      400.0,
+      610.0,
+      582.0,
+      525.0,
+      384.0,
+      361.0
+    ],
+    "lengths": [
+      -30.0,
+      -115.0,
+      -150.0,
+      70.0,
+      159.0,
+      -103.0,
+      -145.0,
+      -291.0
+    ],
+    "end_skip_mm": 10.0,
+    "drag_gain_n_per_mm": 0.2,
+    "pause_between": true,
+    "length_mm": 291.0,
+    "vel_drag": 10.0,
+    "vel_z": 2.0,
+    "vel_air_z": 15.0,
+    "vel_move": 50.0,
+    "lift_mm": 10.0,
+    "force_max_n": 30.0,
+    "max_depth_mm": 7.44,
+    "x_end_min": 355.0,
+    "floor_z": 6.2,
+    "floor_margin": 2.0,
+    "skip_mm": 10.0,
+    "tare_s": 1.0,
+    "force_sign": 1,
+    "tcp_offset_y": 0.0,
+    "scraper": "현재 스크래퍼 (테이프 고정, k≈0.6 N/mm)",
+    "environment": "real (로봇이 움직임)"
+  },
+  "result": "ok",
+  "fixed_frame": {
+    "pose_frame": "공구 끝 (scraper) = GripperDA_v1 + -4.7 mm (공구 축)",
+    "tool": "Tool Weight",
+    "tcp": "GripperDA_v1",
+    "tcp_z": 280.0,
+    "tip_tool": "scraper",
+    "tip_d": -4.699999999999989,
+    "tcp_offset_mm": [
+      -0.0,
+      -0.0,
+      280.0
+    ],
+    "tcp_rot_diff_deg": 0.0
+  },
+  "start_pose": [
+    619.946722881646,
+    -118.5011163784819,
+    21.596339099720677,
+    171.7540740966797,
+    179.00820922851562,
+    82.27537536621094
+  ]
+}
