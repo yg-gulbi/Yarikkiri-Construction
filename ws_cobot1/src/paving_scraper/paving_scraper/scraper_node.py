@@ -70,7 +70,6 @@ PARAMS.update(PRECISE_PARAMS)
 PARAMS["fast_work_z"] = 18.19       # 아래쪽 인도 손가락 z
 PARAMS["upper_fast_work_z"] = 18.19  # 위쪽 인도
 PARAMS["fast_stroke_vel"] = 10.0    # 긁기 mm/s (feat 쓸기 vel_drag 10. 예전 스크래퍼는 3)
-PARAMS["fast_lift_dz"] = 10.0       # 끝에서 드는 높이 (feat lift_mm 10. 예전 100)
 PARAMS["pick_travel_vel"] = 150.0  # 스크래퍼 집으러 가는 이동 mm/s (빈손이라 블록 설치 이동 VEL 150 과 같게, 2026-12-15 사용자 요청.
                                     # 집는 위치 70 mm 위까지. 집으러 내려가기·들고 이동·반납은 그대로 move_vel 60 / down_vel)
 PARAMS["log_dir"] = "~/c1_logs/flatten"   # 정밀 모드 결과 JSON
@@ -279,13 +278,20 @@ def main(args=None):
                 az = p["fast_work_z"] if area == "lower" else p["upper_fast_work_z"]
                 if not (fz + 2.0 <= az < fz + p["prec_entry_dz"]):
                     raise RuntimeError(f"{ak} 긁기 z {az} 가 바닥 {fz} + 2 ~ + {p['prec_entry_dz']:g} 밖")
-                z_up = az + p["fast_lift_dz"]
+                # 12-15 사용자: "빠른 모드하고 정밀 모드 둘 다 동일한 위치로 가야 할 듯, 정밀 모드 기준으로 맞춰".
+                #   그래서 들어가는 길·드는 높이를 정밀 모드와 같게: 시작점 위(재기 시작 높이 + 30) → 재기 시작 높이(바닥 + 20)
+                #   → 진입 높이(바닥 + 15) → 2 mm/s 로 날 높이. 끝에서 드는 높이도 정밀 쓸기와 같은 진입 + 10 (바닥 + 25)
+                z_top = fz + p["prec_probe_dz"]
+                z_in = fz + p["prec_entry_dz"]
+                z_up = z_in + p["prec_lift_mm"]
                 set_state(tool="집음", area=area, msg=f"{ak} 긁기 시작점으로")
                 if ai > 0:                           # 앞 인도 끝에서 들어 올린 뒤 다음 인도로
                     cur = list(get_current_posx(DR_BASE)[0])
                     line([cur[0], cur[1], max(cur[2], g["travel_z"]), *cur[3:]], p["lift_vel"], f"{ak}: 들어 올림")
-                go_u([x_far, ay, az + p["prec_slow_dz"], *ori], f"2. {ak} 시작점 위로")
-                line([x_far, ay, az, *ori], p["down_vel"], f"2. {ak} 작업 높이로 천천히 내림")
+                go_u([x_far, ay, z_top + p["prec_slow_dz"], *ori], f"2. {ak} 시작점 위로")
+                line([x_far, ay, z_top, *ori], p["down_vel"], f"2. {ak} 시작 높이로 천천히 내림")
+                line([x_far, ay, z_in, *ori], p["prec_air_vel"], f"2. {ak} 진입 높이로")
+                line([x_far, ay, az, *ori], p["prec_z_vel"], f"2. {ak} 날 높이로 내림")
                 for k in range(1, n + 1):
                     fwd = k % 2 == 1                 # 홀수 회: 먼 쪽 → 가까운 쪽 (슥), 짝수 회: 반대 (삭)
                     to_x = x_near if fwd else x_far
@@ -297,10 +303,11 @@ def main(args=None):
                     done += 1
                     set_state(pass_done=done, progress=0.0)
                     if p["lift_at_end"] and k < n:  # 다음 회 전에 끝에서 들었다 내림 (날 앞 더미를 두고 감)
-                        line([to_x, ay, z_up, *ori], p["lift_vel"], f"{ak} [{k}/{n}] 끝에서 들어 올림")
-                        line([to_x, ay, az, *ori], p["lift_vel"], f"{ak} [{k}/{n}] 다시 내림")
+                        line([to_x, ay, z_up, *ori], p["prec_air_vel"], f"{ak} [{k}/{n}] 끝에서 들어 올림")
+                        line([to_x, ay, z_in, *ori], p["prec_air_vel"], f"{ak} [{k}/{n}] 진입 높이로")
+                        line([to_x, ay, az, *ori], p["prec_z_vel"], f"{ak} [{k}/{n}] 날 높이로 내림")
                 cur = list(get_current_posx(DR_BASE)[0])
-                line([cur[0], cur[1], z_up, *cur[3:]], p["lift_vel"], f"{ak}: 끝나고 들어 올림")
+                line([cur[0], cur[1], z_up, *cur[3:]], p["prec_air_vel"], f"{ak}: 끝나고 들어 올림")
             if p["put_back"]:
                 put_back(); held = False
             set_state(state="done", msg=f"평탄화 완료 ({', '.join(AREA_KO[a] for a in areas)} {n}회씩)")
