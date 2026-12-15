@@ -28,6 +28,8 @@ from paving_flatten import core, drag_analysis
 from paving_flatten.blade import Y_GAP, y_gap
 from paving_flatten.run_log import RunLog
 
+Y_NEAR_Z = 40.0   # 90° 쓸기: 이 높이 위(벽 윗면 31.2 + 약 9)에서는 빠르게
+
 FT = ['fx', 'fy', 'fz', 'mx', 'my', 'mz']
 POSE = ['x', 'y', 'z', 'rx', 'ry', 'rz']
 
@@ -115,7 +117,7 @@ def main(args=None):
     end_skip = float(p('end_skip_mm', 10.0).value)
     v_drag = float(p('vel_drag', 10.0).value)
     v_z = float(p('vel_z', 2.0).value)
-    v_move = float(p('vel_move', 50.0).value)   # 30 → 50 (사용자 2026-12-13: 필요할 때 빼고 빠르게)
+    v_move = float(p('vel_move', 120.0).value)   # 50 → 120 (2026-12-16), 30 → 50 (사용자 2026-12-13: 필요할 때 빼고 빠르게)
     v_air = float(p('vel_air_z', 15.0).value)   # 공중 위아래(들기·옮겨 내리기) mm/s. 예전 vel_z×2 = 4
     lift = float(p('lift_mm', 10.0).value)
     fmax = float(p('force_max_n', 20.0).value)
@@ -208,7 +210,7 @@ def main(args=None):
         return [a / n for a in acc]
 
     def move(target, vel, k, depth, phase, base, collect=None):
-        r.move_line(target, vel, 50.0, wait=False)
+        r.move_line(target, vel, 200.0 if vel > 20.0 else 50.0, wait=False)   # 공중 이동만 빨리 가속 (쓸기·꽂기는 그대로)
         t_prev, dts = None, []
         while r.is_moving():
             s = rec(k, depth, phase, base)
@@ -254,19 +256,22 @@ def main(args=None):
                 input('[drag] 모래는 건드리지 말고, 날 방향·옆벽 틈 확인 후 Enter (Ctrl+C 중단) ')
             ref = tare(0, 0.0, 'y_ref')
             go([xc, ya, y_safe_z, *turn], v_move, 'y_shift', ref)
+            go([xc, ya, max(start[2], Y_NEAR_Z), *turn], v_move, 'y_down', ref)   # 벽 윗면(31.2) 위까지 빠르게, 벽 사이는 천천히
             go([xc, ya, start[2], *turn], v_air, 'y_down', ref)
             base = tare(0, 0.0, 'y_base')
             if zc < start[2]:
                 go([xc, ya, zc, *turn], v_z, 'y_descend', base)
             got = []
             go([xc, yb, zc, *turn], v_drag, 'y_drag', base, got)
-            go([xc, yb, y_safe_z, *turn], v_air, 'y_lift', base)
+            go([xc, yb, max(start[2], Y_NEAR_Z), *turn], v_air, 'y_lift', base)
+            go([xc, yb, y_safe_z, *turn], v_move, 'y_lift', base)
             f = [abs(g['fy']) for g in got]
             log.event('INFO', f'90° {k}: x {xc} y {y0}→{y1} z {zc:.2f}, |Fy| 최대 {max(f, default=0.0):.2f} N, 샘플 {len(f)}')
             here_x, here_y = xc, yb
         ref = tare(0, 0.0, 'y_ref')
         go([here_x, here_y, y_safe_z, *start[3:]], v_move, 'y_turn_back', ref)
         go([start[0], start[1], y_safe_z, *start[3:]], v_move, 'y_shift', ref)
+        go([start[0], start[1], max(start[2], Y_NEAR_Z), *start[3:]], v_move, 'y_down', ref)
         go(list(start), v_air, 'y_down', ref)
 
     try:

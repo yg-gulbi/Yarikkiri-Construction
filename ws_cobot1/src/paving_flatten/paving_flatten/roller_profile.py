@@ -9,16 +9,25 @@ import statistics as st
 
 def guard(z, mag, z_contact, lim):
     """멈출 이유 문자열 또는 None.
-    lim: fmax (힘 크기 N), sink (닿은 z 아래로 허용 mm), lift (닿은 z 위로 허용 mm), z_low (절대 하한)."""
+    lim: fmax (힘 크기 N), sink (닿은 z 아래로 허용 mm), lift (닿은 z 위로 허용 mm)."""
     if mag > lim['fmax']:
         return f'force {mag:.1f}'
-    if z < lim['z_low']:
-        return f'z_low {z:.2f}'
     if z < z_contact - lim['sink']:
         return f'sink {z - z_contact:+.2f}'
     if z > z_contact + lim['lift']:   # 힘 방향 부호가 반대면 위로 올라간다
         return f'lift {z - z_contact:+.2f}'
     return None
+
+
+def interp(table, x):
+    """[[x, 값], ...] 직선 보간, 바깥은 끝값."""
+    t = sorted(table)
+    if x <= t[0][0]:
+        return t[0][1]
+    for (a, u), (b, v) in zip(t, t[1:]):
+        if x <= b:
+            return u + (v - u) * (x - a) / (b - a)
+    return t[-1][1]
 
 
 def steady(ts, vs, win, tol):

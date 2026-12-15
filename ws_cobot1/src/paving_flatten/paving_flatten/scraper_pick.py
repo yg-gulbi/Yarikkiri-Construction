@@ -207,6 +207,7 @@ def main(args=None):
     x, y, z = p["pick_x"], p["pick_y"], p["pick_z"]
     z_app = z + p["approach_dz"]
     z_lift = z + p["lift_dz"]
+    z_slow = z + p["dock_slow_dz"]
 
     def cur():
         """지금 공구 끝 자세 (로봇은 GripperDA_v1 자세를 줌)."""
@@ -252,13 +253,14 @@ def main(args=None):
         지금 위치가 더 높아도 travel_z 로 맞춘다: 높은 채로 수평 이동하면 먼 쪽에서 특이점에 걸린다."""
         vel = vel or p["move_vel"]
         c = cur()
-        if c[0] > p["start_x"] + 1.0 and c[2] < p["travel_z"] - 1.0:
+        x_far = max(p["start_x"], 620.0)   # 롤러(start_x 570)로 받침(x 572)에서 출발할 때 낮게 수평 이동하던 것 막음 (20261216_073101)
+        if c[0] > x_far + 1.0 and c[2] < p["travel_z"] - 1.0:
             # 먼 쪽(x > 620)에서 바로 travel_z 로 올리면 이동 거부 (실기 133746: x 650 z 21 → 80 이 3번 모두 실행 안 됨)
             # → 자갈 위 높이(start_z 이상)에서 x 620 까지 수평으로 먼저 온다
             zs_ = max(c[2], p["start_z"])
             if zs_ - c[2] > 0.5:
                 line([c[0], c[1], zs_, *c[3:]], p["down_vel"], "먼 쪽: 자갈 위로 올림")
-            line([p["start_x"], c[1], zs_, *c[3:]], vel, "먼 쪽: x 620 으로 수평 이동")
+            line([x_far, c[1], zs_, *c[3:]], vel, "먼 쪽: x 620 으로 수평 이동")
             c = cur()
         zt = max(tz + slow_dz, p["travel_z"])
         if abs(zt - c[2]) > 1.0:
@@ -282,10 +284,11 @@ def main(args=None):
 
     def pick_up():
         """들기: 내려가 다묾 → 들어 올림 → 시작점(620, start_y, start_z). 툴 무게는 바꾸지 않음 (2026-12-15)."""
+        line([x, y, z_slow, *r], p["empty_vel"], "1. 받침 바로 위까지 내려감")
         line([x, y, z, *r], p["down_vel"], "1. 수직으로 천천히 내려감")
         gripper(True)
         held["v"] = True
-        line([x, y, z_lift, *r], p["down_vel"], "2. 집고 들어 올림")
+        line([x, y, z_slow, *r], p["down_vel"], "2. 집고 받침에서 천천히 뺌")   # 그 위는 transit 이 travel_z 까지 빠르게
         z0 = p["flat_probe_z"] if p["action"] == "flatten" and p["flat_roll_dir"] else p["start_z"]   # 모래 높이를 알기 전이라 더 높게
         transit(p["start_x"], p["start_y"], z0, p["down_vel"], p["start_slow_dz"])
         say("INFO", "3. 평탄화 시작점 도착")
@@ -401,8 +404,15 @@ def main(args=None):
         rc, flat["drag_dir"] = run_node("drag_probe", pl["drag_args"], "s04_drag")
         if far:
             back_to_start(10.0)   # 가운데 더미 위로 지나가게 10 mm 더 높이
-        if rolled:   # 다시 재기는 롤러로 (flatten_all)
-            flat["drag_rc"] = rc
+        if rolled:   # 롤러 구간은 flatten_all 이 롤러로 다시 잼. 롤러가 못 가는 양 끝은 반납 전에 스크래퍼로 (사용자 2026-12-16)
+            flat["drag_rc"], flat["surf_dir"] = rc, d
+            if rc == 0 and p["flat_after"]:
+                c = cur()                # 쓸린 더미 위로 올린 뒤, 처음 잴 때와 같은 길·자세로 시작점에 (90° 쓸기로 끝났어도 안전 높이에서 자세 맞춤)
+                if p["flat_probe_z"] - c[2] > 0.5:
+                    line([c[0], c[1], p["flat_probe_z"], *c[3:]], p["down_vel"], "더미 위로 올림")
+                transit(p["start_x"], p["start_y"], p["flat_probe_z"], p["down_vel"], p["start_slow_dz"])
+                rc, flat["surf_after_dir"], flat["after"] = measure()
+                flat["after_rc"] = rc
             log.set_info(flatten=flat)
             return f"rc={rc}"
         if rc == 0:           # 다시 재서 전후 비교
@@ -434,11 +444,12 @@ def main(args=None):
     # ===== 단계: 내려놓기 =====
     def put_back():
         """내려놓기: 집는 위치 위 → 내려놓음 → 벌림 → 올림."""
-        transit(x, y, z_app, p["down_vel"])
+        transit(x, y, z_slow, p["down_vel"])
         line([x, y, z, *r], p["down_vel"], "5. 수직으로 내려놓음")
         gripper(False)
         held["v"] = False
-        line([x, y, z_app, *r], p["down_vel"], "6. 벌린 채 올림")   # 손잡이에서 빠지는 구간은 천천히
+        line([x, y, z_slow, *r], p["down_vel"], "6. 벌린 채 올림")   # 손잡이에서 빠지는 구간은 천천히
+        line([x, y, p["travel_z"], *r], p["empty_vel"], "7. 이동 높이로 올림")
 
     def recover():
         """사용자 중단(Ctrl+C) 뒤 반납 (사용자 지시 2026-12-13): 멈춤 확인 → 수직으로 자갈 위로 뺌 →

@@ -14,7 +14,7 @@ mode
 닿음 판정 (2026-12-15): 움직이기 시작하면 닿지 않아도 Fz 가 0~1.5 N 올라간다 → 내려가는 중 힘이 일정해지면(1~3 s) 그때를 0점으로 다시 잡고,
   거기서 stop_n 이상 n_stop 샘플 연속이면 닿음. 다시 잡기 전에는 정지 0점 대비 stop_n + PRE_ZERO_EXTRA_N 이상이면 닿음. 로그 dfz 는 정지 0점 대비 그대로.
 출발 대기 (roll): 힘제어를 켠 뒤 z 가 0.5 s 사이 settle_mm 안으로 멈추면 출발 (phase settle). settle_max_s 안에 안 멈추면 중단.
-안전 (샘플마다, roller_profile.guard): 힘 크기 > force_max_n, z < floor_z + floor_margin, 닿은 z 아래 sink_mm, 위 lift_mm.
+안전 (샘플마다, roller_profile.guard): 힘 크기 > force_max_n, 닿은 z 아래 sink_mm, 위 lift_mm.
   값 끊김 > gap_s 이면 x 이동을 멈추고 기다림, gap_abort_s 넘으면 중단. 오류·Ctrl+C 에도 힘제어·순응제어를 반드시 해제.
 로그: logs/flatten/<시각>_s05_roll/ (samples.csv, summary.json: 줄마다 닿은 z, 힘·z 흔들림, 1 mm 곡선)
 
@@ -33,6 +33,7 @@ from paving_flatten import roller_profile as rp
 WIN_S = 0.5              # 0점·출발 대기 판정 창
 ZERO_TOL_N = 0.1         # 내려가는 중 힘이 일정하다고 보는 차이
 ZERO_MAX_S = 3.0         # 이때까지 안 일정해지면 마지막 창 평균을 0점으로
+FORCE_STEP_MM = 10.0     # 위치별 힘(press_n): 이만큼 움직일 때마다 지시 힘을 바꿈
 PRE_ZERO_EXTRA_N = 2.0   # 0점을 다시 잡기 전 닿음 여유 (움직일 때 뜨는 양 실측 최대 1.5 N)
 
 FT = ['fx', 'fy', 'fz', 'mx', 'my', 'mz']
@@ -48,6 +49,7 @@ class Session:
     def __init__(self, r, log, c, say=print):
         self.r, self.log, self.c, self.say = r, log, c, say
         self.t0 = time.monotonic()
+        self.f_x, self.f_cmd = None, []
         self.comp = self.force = False   # 켜져 있는지 (finally 에서 해제)
         self.lane = self.k = 0
 
@@ -90,13 +92,31 @@ class Session:
         self.comp = True
         time.sleep(0.3)
         # 2026-12-15: force_bias_n = 목표에 더하는 보정(툴 무게에 없는 롤러 0.49 N + 실측 부족분), force_mode rel = 두산 DR_FC_MOD_REL(1)
-        fd = [0.0, 0.0, c['fz_sign'] * (c['force_n'] + c.get('force_bias_n', 0.0)), 0.0, 0.0, 0.0]
+        n = c['force_n'] + c.get('force_bias_n', 0.0)
         mod = 1 if c.get('force_mode', 'abs') == 'rel' else 0
+        if c.get('press_n', 0.0) > 0:   # 위치별 힘: 굴리는 중 다시 보내므로 절대값만 (상대값은 다시 보낼 때 그 순간 힘이 기준이 됨)
+            n, mod = self.force_at(self.r.get_pose()[0]), 0
+        self.f_x, self.f_cmd = None, []
+        fd = [0.0, 0.0, c['fz_sign'] * n, 0.0, 0.0, 0.0]
         if not self.r.force_on(fd, [0, 0, 1, 0, 0, 0], 0, 0.3, mod):
             raise RuntimeError(f'set_desired_force 실패 (fd {fd}, mod {mod})')
         self.force = True
         self.log.event('INFO', f'[roll] 힘제어 켬 fd {fd}, mod {mod}, stx {c["stx"]}')
         time.sleep(0.5)
+
+    def force_at(self, x):
+        """x 에서 지시할 힘 = 실제로 누를 힘 press_n + 그 자리의 가짜 힘 (공중에서 움직일 때 읽히는 힘, params.ROLL_FAKE_FZ)."""
+        return self.c['press_n'] + rp.interp(self.c['fake_fz'], x)
+
+    def update_force(self, x):
+        """굴리는 중 x 가 FORCE_STEP_MM 움직일 때마다 지시 힘을 바꿈 (1 s 에 걸쳐 부드럽게). 실패하면 바로 전 힘을 유지."""
+        if self.c.get('press_n', 0.0) <= 0 or (self.f_x is not None and abs(x - self.f_x) < FORCE_STEP_MM):
+            return
+        self.f_x, n = x, self.force_at(x)
+        ok = self.r.force_on([0.0, 0.0, self.c['fz_sign'] * n, 0.0, 0.0, 0.0], [0, 0, 1, 0, 0, 0], 0, 1.0, 0)
+        self.f_cmd.append([round(x, 1), round(n, 2), bool(ok)])
+        if not ok:
+            self.log.event('WARN', f'[roll] x {x:.0f} 힘 변경 실패 → 바로 전 힘 유지')
 
     def release(self):
         """힘제어 → 순응제어 순서로 해제. 실패해도 둘 다 시도."""
@@ -167,7 +187,7 @@ class Session:
     def follow(self, phase, z_c, base, target=None, hold_s=None, settle=False):
         """힘제어 중 기록. target 이 있으면 그 자세까지 이동, settle 이면 z 가 멈출 때까지, 없으면 hold_s 동안. 반환 (샘플 [(x, z, dfz)], 멈춘 이유)."""
         c = self.c
-        lim = dict(fmax=c['force_max_n'], sink=c['sink_mm'], lift=c['lift_mm'], z_low=c['floor_z'] + c['floor_margin'])
+        lim = dict(fmax=c['force_max_n'], sink=c['sink_mm'], lift=c['lift_mm'])   # 바닥 한계(z_low) 없음 (사용자 2026-12-16): 힘제어라 지시 힘만큼만 누름. 힘·sink·lift 한계는 유지
         t_max = None
         if target:
             self.r.move_line(target, c['vel'], 10.0, wait=False)
@@ -189,6 +209,8 @@ class Session:
             last_ok = now
             mag = sum((e - b) ** 2 for e, b in zip(ext[:3], base[:3])) ** 0.5
             out.append((pose[0], pose[2], ext[2] - base[2]))
+            if phase == 'roll' and not paused:
+                self.update_force(pose[0])
             why = rp.guard(pose[2], mag, z_c, lim)
             if why:
                 self.r.stop(1)
@@ -299,9 +321,9 @@ def run(r, log, c, mode, say=print):
             result = 'ok'
             return result, rows
         if mode == 'air_roll':   # ROLL-1c: 공중 굴리기 (힘제어 없음), 관절3 계단 크기 A·B 비교
-            clear = c['floor_z'] + c['floor_margin'] + c['air_clear_mm']
+            clear = c['floor_z'] + c['air_clear_mm']
             if z_top < clear:
-                raise RuntimeError(f'시작 z {z_top:.1f} 이 낮음: 공중 굴리기는 z ≥ {clear:.1f} (바닥 한계 + {c["air_clear_mm"]} mm)')
+                raise RuntimeError(f'시작 z {z_top:.1f} 이 낮음: 공중 굴리기는 z ≥ {clear:.1f} (스터드 + {c["air_clear_mm"]} mm)')
             xa, xb = c['air_x_from'], c['air_x_to']
             if not (c['x_min'] <= min(xa, xb) and max(xa, xb) <= c['x_max']):
                 raise RuntimeError(f'x {xa}→{xb} 는 {c["x_min"]}~{c["x_max"]} 안이어야 함')
@@ -334,16 +356,16 @@ def run(r, log, c, mode, say=print):
                 s.lane, s.k = li, k
                 y = start[1] + dy
                 top = [x0, y, z_top, *rot]
-                r.move_line(top, c['vel_move'], 40.0, wait=True)
+                r.move_line(top, c['vel_move'], 200.0, wait=True)
                 _, base = s.still('base', 1.0)
                 t1 = time.monotonic()
                 z_c = s.touchdown(x0, y, z_top, rot, base)
                 if z_c is None:
                     rows.append(lane_result(li, k, y, None, [], 'no_contact', x0, None, 0))
                     say(f'[roll] 줄 {li} y {y:.1f}: 하한까지 닿지 않음 → 건너뜀')
-                    r.move_line(top, 20.0, 40.0, wait=True)
+                    r.move_line(top, c['vel_up'], 100.0, wait=True)
                     continue
-                if c.get('force_mode', 'abs') == 'rel':
+                if c.get('force_mode', 'abs') == 'rel' or c.get('press_n', 0.0) > 0:
                     # 상대값 힘제어는 켜는 순간의 힘이 기준 → 닿은 채 켜면 닿음 힘이 더해진다.
                     # 닿은 z 위 air_mm 로 올려 공중에서 켜고, 힘제어로 다시 내려가 닿게 한다 (2026-12-15, 실기 미확인)
                     r.move_line([x0, y, z_c + c['air_mm'], *rot], c['vel_down'], 10.0, wait=True)
@@ -360,15 +382,20 @@ def run(r, log, c, mode, say=print):
                         out, why = s.follow('roll', z_c, base, target=[c['x_end'], y, z_c, *rot])
                     x1 = c['x_end']
                 s.release()
-                r.move_line(top, 20.0, 40.0, wait=True)
+                up = [r.get_pose()[0], y, z_top, *rot]   # 그 자리에서 수직으로 뺀 뒤 수평 복귀 (이전: 비스듬히 20 mm/s, 모래를 스침)
+                r.move_line(up, c['vel_up'], 100.0, wait=True)
+                r.move_line(top, c['vel_move'], 200.0, wait=True)
                 row = lane_result(li, k, y, z_c, out, why, x0, x1, time.monotonic() - t1)
+                row['force_cmd'] = s.f_cmd   # [x, 지시 힘 N, 성공]
+                if s.f_cmd:
+                    log.event('INFO', f'[roll] 위치별 지시 힘 {s.f_cmd}')
                 rows.append(row)
                 d = row['dfz'] or {}
                 say(f"[roll] 줄 {li} 회 {k} y {y:.1f}: 닿은 z {z_c:.2f}, 멈춘 이유 {why}, 샘플 {row['n']}, "
                     f"ΔFz 평균 {d.get('mean', 0):.2f} σ {d.get('sd', 0):.2f} N, z 범위 {(row['z'] or {}).get('min')}~{(row['z'] or {}).get('max')}")
                 if why != 'done':
                     raise RuntimeError(f'줄 {li} 중단: {why}')
-        r.move_line([x0, start[1], z_top, *rot], c['vel_move'], 40.0, wait=True)
+        r.move_line([x0, start[1], z_top, *rot], c['vel_move'], 200.0, wait=True)
         result = 'ok'
     except KeyboardInterrupt:
         result = 'user_stop'
@@ -405,25 +432,26 @@ def main(args=None):
     rclpy.init(args=args, signal_handler_options=SignalHandlerOptions.NO)
     pn = Node('flatten_roller_map')
     p = lambda n, v: pn.declare_parameter(n, v).value  # noqa: E731
-    from paving_flatten.params import PARAMS as P   # 롤러 플랜지 → 바퀴 바닥 315.3 (실기 2026-12-14)
+    from paving_flatten.params import PARAMS as P, ROLL_FAKE_FZ   # 롤러 플랜지 → 바퀴 바닥 315.3 (실기 2026-12-14)
     from paving_flatten import tool_frame as tf
     mode = p('mode', 'air')
     c = dict(
         tool_name=tf.FIXED_TOOL, tcp_name=tf.FIXED_TCP,   # 확인만 하는 팀 고정 이름 (2026-12-15)
         force_n=float(p('force_n', 1.0)), fz_sign=float(p('fz_sign', -1.0)),          # 두산 예제: 베이스 −Z 로 누름. hold 로 먼저 확인
+        press_n=float(p('press_n', 0.0)), fake_fz=ROLL_FAKE_FZ,   # press_n > 0: 지시 힘 = press_n + x 별 가짜 힘 (force_n·force_mode 무시)
         force_bias_n=float(p('force_bias_n', 0.0)),   # 지시 힘 = force_n + force_bias_n (보정값, ROLL-1b 재측정으로 정함)
         force_mode=p('force_mode', 'abs'),             # abs = 절대값(mod 0, 지금까지) | rel = 켜는 순간 기준(mod 1), 닿은 z + air_mm 공중에서 켬
         stx=[float(v) for v in p('stx', [3000.0, 3000.0, 500.0, 200.0, 200.0, 200.0])],
-        vel=float(p('vel', 5.0)), vel_down=float(p('vel_down', 1.0)), vel_move=float(p('vel_move', 40.0)),
+        vel=float(p('vel', 5.0)), vel_down=float(p('vel_down', 1.0)), vel_move=float(p('vel_move', 150.0)), vel_up=float(p('vel_up', 60.0)),   # 모래에 안 닿는 이동 (40·20 → 150·60, 사용자 2026-12-16)
         x_end=float(p('x_end', 420.0)), lanes=[float(v) for v in p('lanes', [0.0])], repeat=int(p('repeat', 1)),
         hold_s=float(p('hold_s', 5.0)), x_min=float(p('x_min', 385.0)), x_max=float(p('x_max', 630.0)),   # X480 실측 벽 354.6·659.4 − 바퀴 반지름 32 − 여유 (2026-12-14)
         stop_n=float(p('stop_n', 1.5)), n_stop=int(p('n_stop', 30)), air_mm=float(p('air_mm', 2.0)),   # 2026-12-15: 공중 흔들림 실측 최대 0.75 N 의 2배, 30 샘플 ≈ 25 ms (logs/flatten/20261215_touch_fix)
         settle_mm=float(p('settle_mm', 0.05)), settle_max_s=float(p('settle_max_s', 10.0)),   # 출발 대기
         force_max_n=float(p('force_max_n', 20.0)), sink_mm=float(p('sink_mm', 4.0)), lift_mm=float(p('lift_mm', 3.0)),
-        floor_z=float(p('floor_z', 6.2)), floor_margin=float(p('floor_margin', 1.0)),
+        floor_z=float(p('floor_z', 6.2)), floor_margin=float(p('floor_margin', -5.0)),   # 한계가 아니라 내려가기의 끝점 (스터드 5 mm 아래 → 그 전에 힘으로 닿아 멈춤)
         gap_s=float(p('gap_s', 0.1)), gap_abort_s=float(p('gap_abort_s', 5.0)),
         tcp_mm=float(p('tcp_mm', P['roller_tcp_pos'][2])),
-        # ROLL-1c 공중 굴리기 (2026-12-14): x air_x_from → air_x_to 왕복 air_repeat 번, 시작 z ≥ 바닥 한계 + air_clear_mm
+        # ROLL-1c 공중 굴리기 (2026-12-14): x air_x_from → air_x_to 왕복 air_repeat 번, 시작 z ≥ 스터드 + air_clear_mm
         air_x_from=float(p('air_x_from', 600.0)), air_x_to=float(p('air_x_to', 530.0)),
         air_repeat=int(p('air_repeat', 3)), air_clear_mm=float(p('air_clear_mm', 10.0)))   # tcp_mm: B 계산용 플랜지→바퀴 바닥 길이. 힘 3축에는 영향 없음
     log_root = os.path.expanduser(p('log_root', '~/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten'))

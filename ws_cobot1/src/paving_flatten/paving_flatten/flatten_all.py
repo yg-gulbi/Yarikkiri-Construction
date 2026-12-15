@@ -1,4 +1,4 @@
-"""평탄화 전체: 롤러 3줄 → 스크래퍼 끝점 → 계획 → 90°·길이 쓸기 → 롤러로 다시 재서 전후 비교 (2026-12-16).
+"""평탄화 전체: 롤러 3줄 → 스크래퍼 끝점 → 계획 → 90°·길이 쓸기 → 같은 끝점 다시 재기 → 롤러로 다시 재서 전후 비교 (2026-12-16).
 
   ros2 run paving_flatten flatten_all              Enter 없이 끝까지 자동 진행 (중단은 Ctrl+C)
   ros2 run paving_flatten flatten_all --step       쓸기마다 Enter
@@ -17,8 +17,8 @@ from paving_flatten.blade import Y_CENTER
 from paving_flatten.params import PARAMS
 from paving_flatten.run_log import RunLog
 
-ROLL_ARGS = ('-p mode:=roll -p lanes:=[0.0,22.0,-22.0] -p x_end:=395.0 -p repeat:=1 -p force_n:=1.5 -p force_mode:=rel '
-             '-p floor_z:=6.2 -p floor_margin:=-0.5 -p sink_mm:=8.0 -p lift_mm:=8.0')
+ROLL_ARGS = ('-p mode:=roll -p lanes:=[0.0,22.0,-22.0] -p x_end:=395.0 -p repeat:=1 -p press_n:=1.5 '
+             '-p floor_z:=6.2 -p sink_mm:=8.0 -p lift_mm:=8.0')
 N_LANES = 3
 
 
@@ -74,6 +74,36 @@ def roll(root, y):
     return check_roll(newest(root, '_s05_roll', t0))
 
 
+def compare_map(before, after, path=None, c=PARAMS):
+    """롤러 + 스크래퍼 끝점을 합친 지도로 전체(x 365~650 × 인도 폭) 전후 비교. before/after = (롤러 폴더, 스크래퍼 점 폴더).
+    sd 는 계획의 예상 σ(predict)와 같은 계산 → 예상과 바로 비교. ends 는 롤러 밖 끝점 {x: [전, 후]}."""
+    from paving_flatten import plan_roller as pr
+    m = {}
+    for k, (r, s) in (('before', before), ('after', after)):
+        lanes, pts = pr.load(r, s, c)
+        H, surf, ends, warn = pr.make_map(lanes, pts, float(c['roller_sleeve_mm']))
+        m[k] = dict(sd=round(float(pr.P.flat2d(H[None])[0]), 2), surf=surf, ends=dict(ends), warn=warn)
+    out = {k: dict(sd=v['sd'], warnings=v['warn']) for k, v in m.items()}
+    a, b = m['before']['ends'], m['after']['ends']
+    out['ends'] = {f'{x:g}': [round(a[x], 2) if x in a else None, round(b[x], 2) if x in b else None] for x in sorted({*a, *b})}
+    if path:
+        import matplotlib
+        matplotlib.use('Agg')
+        import matplotlib.pyplot as plt
+        fig, ax = plt.subplots(2, 1, figsize=(10, 6.5), sharex=True, sharey=True, layout='constrained')
+        for q, k in zip(ax, ('before', 'after')):
+            for y, v in m[k]['surf'].items():
+                q.plot(*zip(*v), label=f'roller y {y:+.0f}')
+            q.plot(*zip(*sorted(m[k]['ends'].items())), 'ko', label='scraper')
+            q.set(title=f"{k}: sd {m[k]['sd']} mm (x 365-650)", ylabel='sand top z (mm)')
+            q.legend(ncol=4)
+            q.grid(alpha=.3)
+        ax[1].set_xlabel('x (mm), right = far from robot')
+        fig.savefig(path, dpi=120)
+        plt.close(fig)
+    return out
+
+
 def compare(before, after, path=None):
     """롤러 구간 전후: 줄마다 σ·평균, 전체 σ, 같은 x 의 좌우 차(평균)."""
     from paving_flatten.height_map import load_lanes
@@ -110,7 +140,7 @@ def main(args=None):
     ap.add_argument('--roll', default='', help='이미 잰 롤러 로그 폴더 (s05_roll)')
     ap.add_argument('--surf', default='', help='이미 잰 스크래퍼 점 로그 폴더 (s04_surf, --roll 과 함께)')
     ap.add_argument('--step', action='store_true', help='쓸기마다 Enter')
-    ap.add_argument('--no-after', action='store_true', help='쓸기 뒤 롤러로 다시 재지 않음')
+    ap.add_argument('--no-after', action='store_true', help='쓸기 뒤 다시 재지 않음 (스크래퍼 끝점·롤러 모두)')
     ap.add_argument('--start-y', type=float, default=-118.5)
     ap.add_argument('--log-root', default=PARAMS['log_root'])
     o = ap.parse_args(args)
@@ -128,8 +158,9 @@ def main(args=None):
     try:
         say('1/3 롤러 3줄' + (f' 생략 (기존 {o.roll})' if o.roll else ''))
         out['roll'] = check_roll(os.path.abspath(os.path.expanduser(o.roll))) if o.roll else roll(root, o.start_y)
-        say('2/3 스크래퍼: 끝점 측정 → 계획 → 쓸기 (자동)')
-        a = dict(tool='scraper', action='flatten', start_y=o.start_y, flat_roll_dir=out['roll'], flat_pause=str(o.step).lower())
+        say('2/3 스크래퍼: 끝점 측정 → 계획 → 쓸기 → 끝점 다시 재기 (자동)')
+        a = dict(tool='scraper', action='flatten', start_y=o.start_y, flat_roll_dir=out['roll'], flat_pause=str(o.step).lower(),
+                 flat_after=str(not o.no_after).lower())
         if o.surf:
             a['flat_surf_dir'] = os.path.abspath(os.path.expanduser(o.surf))
         d, _ = scraper_pick(root, a)
@@ -139,11 +170,21 @@ def main(args=None):
         if f.get('drag_rc') != 0:
             raise StepError('쓸기를 하지 않았거나 중간에 멈춤 (거부·측정 실패·힘 한계). 다음 실행은 처음부터 다시 잴 것')
         if not o.no_after:
+            if f.get('after_rc') != 0:
+                raise StepError('쓸기는 끝났지만 스크래퍼로 끝점 다시 재기 실패')
             say('3/3 롤러로 다시 재기')
             out['roll_after'] = roll(root, o.start_y)
             c = out['compare'] = compare(out['roll'], out['roll_after'], os.path.join(log.dir, 'compare.png'))
             say(f"롤러 구간 σ {c['before']['sd']} → {c['after']['sd']} mm, 높이 폭 {c['before']['span']} → {c['after']['span']}, "
                 f"좌우 차 {c['before']['side']} → {c['after']['side']}, 평균 {c['before']['mean']} → {c['after']['mean']}")
+            c = out['compare_map'] = compare_map((out['roll'], f['surf_dir']), (out['roll_after'], f['surf_after_dir']),
+                                                 os.path.join(log.dir, 'compare_map.png'))
+            pred = ((f.get('plan') or {}).get('predict') or {}).get('sd')
+            say(f"전체(끝 포함) σ {c['before']['sd']} → {c['after']['sd']} mm (예상 {pred})")
+            for x, (z0, z1) in c['ends'].items():
+                say(f'  스크래퍼 x {x}: {z0} → {z1} mm')
+            for w in c['after']['warnings']:
+                say(f'  주의 (다시 잰 지도) {w}')
         result = 'ok'
     except KeyboardInterrupt:
         result = 'user_stop'

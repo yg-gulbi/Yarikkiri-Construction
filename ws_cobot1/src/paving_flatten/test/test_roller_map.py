@@ -96,7 +96,7 @@ class FakeRobot:
 
 def cfg(**kw):
     c = dict(tool_name='R', tcp_name='T', force_n=1.0, fz_sign=-1.0, stx=[3000, 3000, 500, 200, 200, 200],
-             vel=5.0, vel_down=1.0, vel_move=40.0, x_end=440.0, lanes=[0.0], repeat=1, hold_s=0.5,
+             vel=5.0, vel_down=1.0, vel_move=40.0, vel_up=60.0, x_end=440.0, lanes=[0.0], repeat=1, hold_s=0.5,
              x_min=392.0, x_max=638.0, stop_n=1.0, n_stop=3, air_mm=2.0, force_max_n=20.0, sink_mm=4.0, lift_mm=3.0,
              settle_mm=0.05, settle_max_s=10.0, floor_z=6.2, floor_margin=1.0, gap_s=0.1, gap_abort_s=5.0)
     c.update(kw)
@@ -162,10 +162,10 @@ def test_roll_timeout_when_motion_never_ends():
 
 
 def test_guard_and_bins():
-    lim = dict(fmax=20, sink=4, lift=3, z_low=7.2)
+    lim = dict(fmax=20, sink=4, lift=3)
     assert rp.guard(12.0, 1.0, 12.0, lim) is None
     assert rp.guard(15.5, 1.0, 12.0, lim).startswith('lift')
-    assert rp.guard(7.0, 1.0, 9.0, lim).startswith('z_low')
+    assert rp.guard(6.0, 1.0, 9.0, lim) is None   # 바닥 한계 없음 (사용자 2026-12-16)
     assert rp.guard(12.0, 25.0, 12.0, lim).startswith('force')
     assert rp.bin_profile([1.04, 0.96, 2.2], [1.0, 3.0, 5.0]) == [dict(x=1.0, z=2.0, n=2), dict(x=2.0, z=5.0, n=1)]
 
@@ -438,3 +438,31 @@ def test_not_settled_stops_without_rolling():
     r = DriftRobot(drift=0.0, sink_v=0.15)   # 10 s 안에 다 못 내려감
     res, _ = rm.run(r, FakeLog(), cfg(force_mode='rel'), 'roll', say=lambda m: None)
     assert 'not_settled' in res and r.z_start is None and released_in_order(r.calls)
+
+
+def test_lane_end_lifts_straight_then_returns():
+    """줄 끝에서 그 자리(x 440) 수직으로 뺀 뒤에만 시작 x 로 돌아온다 (비스듬히 나오면 모래를 스침)."""
+    r = ModRobot()
+    res, _ = rm.run(r, FakeLog(), cfg(force_mode='rel'), 'roll', say=lambda m: None)
+    z_top = r.moves[0][2]
+    i = next(k for k, m in enumerate(r.moves) if abs(m[0] - 440.0) < 0.5 and m[2] == z_top)
+    assert res == 'ok' and r.moves[i + 1][0] == r.moves[0][0] and r.moves[i + 1][2] == z_top
+
+
+def test_press_n_follows_fake_force_table():
+    """press_n: x 10 mm 마다 지시 힘 = 누를 힘 + 그 자리의 가짜 힘, 항상 절대값 힘제어, 공중에서 켬."""
+    table = [[450.0, 1.0], [440.0, 2.0]]
+    r = ModRobot()
+    res, rows = rm.run(r, FakeLog(), cfg(press_n=1.5, fake_fz=table, force_n=9.0, force_mode='rel', x_end=420.0), 'roll', say=lambda m: None)
+    assert res == 'ok' and released_in_order(r.calls)
+    assert all(mod == 0 for _, mod, _ in r.mods) and r.mods[0][2] > rows[0]['z_contact'] + 1.0
+    cmd = rows[0]['force_cmd']
+    assert len(cmd) >= 3 and all(ok for *_, ok in cmd)
+    assert all(n == pytest.approx(1.5 + rp.interp(table, x), abs=0.02) for x, n, _ in cmd)
+    assert max(n for _, n, _ in cmd) == pytest.approx(3.5) and [f[0][2] for f in r.mods[1:]] == pytest.approx([-n for _, n, _ in cmd], abs=0.01)
+
+
+def test_fake_force_table_covers_lane():
+    from paving_flatten.params import PARAMS, ROLL_FAKE_FZ as t
+    assert not any(isinstance(v, list) and v and isinstance(v[0], list) for v in PARAMS.values())   # PARAMS 는 모두 ROS 파라미터로 선언됨 (이중 목록 불가)
+    assert min(x for x, _ in t) <= 400 and max(x for x, _ in t) >= 560 and all(1.0 < f < 2.0 for _, f in t)

@@ -143,10 +143,12 @@ def run_pick(monkeypatch, tmp_path, over, answers, drag_rc=0):
             rec.append(('run', cmd[3], cmd))
             self.rc = 0
             if cmd[3] == 'surface_probe':
-                write_surf(str(tmp_path / '20991231_000001_s04_surf'))
+                n = sum(r[0] == 'run' and r[1] == 'surface_probe' for r in rec)
+                write_surf(str(tmp_path / f'2099123{n}_000001_s04_surf'))
                 pos[0] = 361.0
             else:
                 os.makedirs(tmp_path / '20991231_000002_s04_drag')
+                pos[0], pos[5] = 590.0, pos[5] - 90.0   # 90° 쓸기로 끝난 것처럼
                 self.rc = drag_rc
 
         def wait(self, timeout=None):
@@ -173,18 +175,28 @@ def test_pick_flow(monkeypatch, tmp_path, answers, drag_rc, swept):
         over['interactive'] = True
     rec, run, d = run_pick(monkeypatch, tmp_path, over, answers, drag_rc)
     runs = [r[1] for r in rec if r[0] == 'run']
-    assert runs == (['surface_probe', 'drag_probe'] if swept else ['surface_probe'])
+    assert runs == ['surface_probe'] + (['drag_probe'] if swept else []) + (['surface_probe'] if swept and drag_rc == 0 else [])   # 정상 쓸기 뒤에만 끝점 다시 재기
     assert run['result'] == 'ok' and (d / 'plan.png').exists() and run['flatten']['plan']['sweeps']
     assert [r for r in rec if r[0] == 'do'][-1] == ('do', PARAMS['open_do'], 1)                   # 언제나 반납
+    mv = [r[1] for r in rec if r[0] == 'move']
+    assert mv[-1][2] == PARAMS['travel_z']                                                        # 반납 뒤 높은 곳에서 끝남
+    low = [(p, q) for p, q in zip(mv, mv[1:]) if p[:2] != q[:2] and max(p[2], q[2]) < PARAMS['travel_z'] and min(p[1], q[1]) < -160]
+    assert not low                                                                                # 받침 쪽에서는 낮게 수평 이동하지 않음
     if swept:
         i = [k for k, r in enumerate(rec) if r[0] == 'run'][1]
         assert rec[i - 1][1][:3] == [620.0, -118.5, 21.2] and rec[i - 2][1][2] >= 26.2             # x 620, 높은 길로 이동 뒤 내림
         assert run['flatten']['drag_rc'] == drag_rc
+    if swept and drag_rc == 0:
+        f, i0 = run['flatten'], [k for k, r in enumerate(rec) if r[0] == 'run'][0]
+        assert f['after_rc'] == 0 and f['surf_after_dir'] != f['surf_dir'] and f['after']['n'] == len(XS)
+        assert [k for k, r in enumerate(rec) if r[0] == 'run'][-1] < [k for k, r in enumerate(rec) if r[0] == 'do'][-1]   # 반납 전에 잼
+        j = [k for k, r in enumerate(rec) if r[0] == 'run'][-1]
+        assert rec[j - 1][1][:3] == [620.0, -118.5, 26.2] and rec[j - 1][1][3:] == rec[i0 - 1][1][3:]   # 처음 잴 때와 같은 위치·자세
 
 
 # ----- flatten_all 순서 -----
 
-def fake_ros(monkeypatch, root, *, roll_stop='done', pick_result='ok', drag_rc=0):
+def fake_ros(monkeypatch, root, *, roll_stop='done', pick_result='ok', drag_rc=0, after_rc=0):
     calls = []
 
     class Popen:
@@ -200,7 +212,8 @@ def fake_ros(monkeypatch, root, *, roll_stop='done', pick_result='ok', drag_rc=0
             if kv['tool'] == 'roller':
                 write_roll(f'{root}/{s}_s05_roll', (lambda x, y: 14.0) if Popen.n > 1 else ground, roll_stop)
             else:
-                res['flatten'] = dict(plan={}, drag_dir='d', drag_rc=drag_rc)
+                res['flatten'] = dict(plan=dict(predict=dict(sd=0.5)), drag_dir='d', drag_rc=drag_rc, after_rc=after_rc,
+                                      surf_dir=write_surf(f'{root}/{s}_b_s04_surf'), surf_after_dir=write_surf(f'{root}/{s}_c_s04_surf'))
             json.dump(res, open(f'{root}/{s}_scr_flatten/run.json', 'w'))
 
         def wait(self):
@@ -221,9 +234,11 @@ def test_all_ok(monkeypatch, tmp_path):
     assert calls[1]['flat_roll_dir'].endswith('_s05_roll') and calls[1]['flat_pause'] == 'true'
     s, r = summary(tmp_path)
     assert r == 'ok' and s['compare']['after']['sd'] == 0 < s['compare']['before']['sd']
+    m = s['compare_map']   # 끝점까지 합친 비교: 롤러가 못 가는 끝점 6곳 모두, 끝이 안 평평하면 전체 σ 에 나타남
+    assert len(m['ends']) == 6 and m['after']['sd'] > 0 and calls[1]['flat_after'] == 'true'
 
 
-@pytest.mark.parametrize('kw,n', [(dict(roll_stop='force'), 1), (dict(pick_result='user_stop_returned'), 1), (dict(drag_rc=1), 2)])
+@pytest.mark.parametrize('kw,n', [(dict(roll_stop='force'), 1), (dict(pick_result='user_stop_returned'), 1), (dict(drag_rc=1), 2), (dict(after_rc=1), 2)])
 def test_all_stops_after_failure(monkeypatch, tmp_path, kw, n):
     calls = fake_ros(monkeypatch, tmp_path, **kw)
     assert fa.main(['--log-root', str(tmp_path)]) == 1
@@ -234,4 +249,4 @@ def test_all_reuses_logs(monkeypatch, tmp_path):
     calls = fake_ros(monkeypatch, tmp_path)
     r = write_roll(str(tmp_path / 'old_s05_roll'))
     assert fa.main(['--log-root', str(tmp_path), '--roll', r, '--no-after']) == 0
-    assert [c['tool'] for c in calls] == ['scraper'] and calls[0]['flat_roll_dir'] == r
+    assert [c['tool'] for c in calls] == ['scraper'] and calls[0]['flat_roll_dir'] == r and calls[0]['flat_after'] == 'false'
