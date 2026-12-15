@@ -1,0 +1,5 @@
+2026-12-15T16:38:57.013+09:00 INFO run start 20261215_163857_s05_roll
+2026-12-15T16:39:00.112+09:00 INFO [roll] 고정 툴·TCP 확인: {'pose_frame': '공구 끝 (roller) = GripperDA_v1 + 35.3 mm (공구 축)', 'tool': 'Tool Weight', 'tcp': 'GripperDA_v1', 'tcp_z': 280.0, 'tip_tool': 'roller', 'tip_d': 35.30000000000001, 'tcp_offset_mm': [-0.0, 0.0, 280.0], 'tcp_rot_diff_deg': 0.0}
+2026-12-15T16:39:04.434+09:00 INFO [roll] 힘·순응제어 해제 ok
+2026-12-15T16:39:06.444+09:00 INFO [roll] 공중 순응제어: 켠 뒤 z -0.167, 끈 뒤 z -0.274 mm (기준 ROLL-1a: |Δz| < 1)
+2026-12-15T16:39:06.444+09:00 INFO run end result=ok
