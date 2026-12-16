@@ -34,7 +34,7 @@ tamper:                           # 다짐판 거치대 (12-15 실기 교시·�
 
 areas:                            # 인도 홈. y = 홈 가운데 (판 가운데가 갈 Y)
   upper: {y: 153.11}              # 스크래퍼 12-15 실측 3번 (paving_scraper flat_precise upper_prec_start_y, 폭 가운데). dry_run 으로 양쪽 벽 여유 확인
-  lower: {y: -120.15}             # 스크래퍼 12-15 실측 2번 (flat_precise prec_start_y, 폭 가운데). dry_run 으로 확인
+  lower: {y: -118.15}             # 스크래퍼와 같은 y (flat_precise prec_start_y). 12-16 사용자 "스크래퍼처럼 y축 옮겨줄래": -120.15 → +2 mm
 wall_x: [354.6, 659.4]            # 인도 양 끝 벽 X (스크래퍼 코드 실측)
 wall_margin_mm: 3.0               # 판 끝과 벽 사이 최소 여유. 판 가운데 X 범위 = [벽 + 35 + 여유, 벽 - 35 - 여유]
 step_mm: 57.0                     # 판 가운데 X 간격 이하 (판 70 → 13 mm 이상 겹침). 이 값 이하로 고르게 나눔 → X 392.6~621.4 에 6 자리
