@@ -1,0 +1,385 @@
+"""롤러로 블록 한 줄 윗면 재기 시험 (12-16). ④ 단차 검사를 롤러로 바꾸기 전에 실기로 확인하는 용도.
+
+흐름: home → 받침에서 롤러 집기 → 위쪽 인도 한 줄의 먼 쪽(x 625)에 살짝 닿기 → 5 N 으로 누르며 로봇 쪽(x 390)으로 굴리기
+      → 들어서 되돌아가 한 번 더 → 롤러 반납 → home. 두 번의 블록별 높이를 비교해 출력한다.
+
+실행 (launch 는 끈 상태):
+  ros2 run paving_inspect roller_test --ros-args -p dry_run:=true    # 롤러를 들고 줄 위 45 mm 높이로만 지나감 (안 닿음)
+  ros2 run paving_inspect roller_test                                # 실제로 굴림 (가운데 줄)
+  row: 1(도로 쪽) | 2(가운데, 기본) | 3(바깥 벽 쪽)
+
+멈춤: Ctrl+C, 힘 초과, 빈 자리에 빠짐 → 정지 → 힘·순응 제어 해제 → Z 먼저 올림 → 롤러 반납. 올리지 못하면 옆으로 가지 않는다.
+설정: config/roller_test.yaml. 결과: log_dir 의 roller_YYYYmmdd_HHMMSS.csv(샘플), .json(요약)
+롤러 좌표·힘 값은 파트1(feat/part1-flatten-v3 roller_map, scraper_pick, tool_frame)에서 가져왔다.
+"""
+import csv
+import json
+import math
+import os
+import statistics as st
+import time
+
+CSV_FIELDS = ['pass', 't', 'x', 'y', 'z', 'dfz']
+ARRIVE_MM = 3.0
+
+
+class RollAbort(RuntimeError):
+    """측정 중단 (롤러는 반납한다)."""
+
+
+# ------------------------------------------------------------------ 계산 (로봇 없음)
+def tool_axis(orient):
+    """두산 ZYZ (deg) 자세의 공구 축 (플랜지 → 공구 끝 방향)."""
+    a, b = math.radians(orient[0]), math.radians(orient[1])
+    return [math.cos(a) * math.sin(b), math.sin(a) * math.sin(b), math.cos(b)]
+
+
+def wheel_to_tcp(pos, orient, d):
+    """바퀴 바닥 [x, y, z] → 로봇에 줄 TCP 자세."""
+    ax = tool_axis(orient)
+    return [pos[i] - d * ax[i] for i in range(3)] + list(orient)
+
+
+def tcp_to_wheel(pose, d):
+    """로봇이 준 TCP 자세 → 바퀴 바닥 [x, y, z]."""
+    ax = tool_axis(pose[3:6])
+    return [pose[i] + d * ax[i] for i in range(3)]
+
+
+def guard(z, dfz, z_c, c):
+    """굴리는 중 멈출 이유 또는 None."""
+    if abs(dfz) > c['force_max_n']:
+        return f'force {dfz:+.1f} N'
+    if z < z_c - c['sink_mm']:
+        return f'sink {z - z_c:+.2f} mm'
+    if z > z_c + c['lift_mm']:
+        return f'lift {z - z_c:+.2f} mm'
+    return None
+
+
+def block_heights(samples, lane):
+    """샘플 [(x, z)] → 블록마다 높이(중앙값) 또는 None. 이음 근처(edge_mm)는 뺀다. 0번이 로봇 쪽."""
+    out = []
+    for i in range(int(lane['block_n'])):
+        lo = lane['block_x0'] + i * lane['block_len'] + lane['edge_mm']
+        hi = lane['block_x0'] + (i + 1) * lane['block_len'] - lane['edge_mm']
+        zs = [z for x, z in samples if lo <= x <= hi]
+        out.append(round(st.median(zs), 3) if len(zs) >= 5 else None)
+    return out
+
+
+def summarize(passes, lane, repeat_mm):
+    """passes: [[(x, z)], ...] → 블록별 높이, 첫 번과 마지막의 차이, 통과 여부."""
+    hs = [block_heights(s, lane) for s in passes]
+    diff = []
+    if len(hs) >= 2:
+        diff = [None if a is None or b is None else round(b - a, 3) for a, b in zip(hs[0], hs[-1])]
+    known = [abs(d) for d in diff if d is not None]
+    ok = len(known) == int(lane['block_n']) and max(known) <= repeat_mm
+    return {'heights': hs, 'diff': diff, 'max_diff': max(known) if known else None, 'repeat_ok': ok}
+
+
+# ------------------------------------------------------------------ 동작
+class RollerRun:
+    """robot: RobotIO (또는 시험용 가짜). 좌표는 모두 바퀴 바닥 기준으로 쓴다."""
+
+    def __init__(self, robot, cfg, log, rows=None):
+        self.r, self.c, self.log = robot, cfg, log
+        self.rows = [] if rows is None else rows
+        self.o = list(cfg['roller']['orient'])
+        self.d = float(cfg['roller']['wheel_from_tcp'])
+        self.p = cfg['path']
+        self.held = False
+        self.force = self.comp = False
+
+    def wheel(self):
+        return tcp_to_wheel(self.r.current_pos(), self.d)
+
+    def go(self, x, y, z, vel=None):
+        v = vel or self.p['move_vel']
+        self.r.movel(wheel_to_tcp([x, y, z], self.o, self.d), v, min(v, self.p['move_acc']))
+
+    # ---- 집기·반납
+    def pick(self):
+        c = self.c['roller']
+        x, y, z = c['pick']
+        tz = self.p['travel_z']
+        cur = self.r.current_pos()
+        self.r.movel(list(cur[:3]) + self.o, 30, 30)     # 제자리에서 자세만 (그리퍼 90°)
+        w = self.wheel()
+        self.go(w[0], w[1], tz)
+        self.go(x, y, tz)
+        self.r.gripper_open(c['grip_wait_s'])
+        self.go(x, y, z + c['slow_dz'])
+        self.go(x, y, z, c['slow_vel'])
+        self.held = True                                 # 닫는 중에 끊겨도 반납 순서를 타게 먼저
+        self.r.gripper_close(c['grip_wait_s'])
+        self.go(x, y, z + c['slow_dz'], c['slow_vel'])
+        self.go(x, y, tz)
+
+    def put_back(self):
+        """어디서든: Z 먼저 → (먼 쪽이면 낮은 채로 x 590 까지) → 이동 높이 → 받침. 이동이 실패하면 예외라 다음으로 안 간다."""
+        c = self.c['roller']
+        x, y, z = c['pick']
+        self.raise_straight()
+        w = self.wheel()
+        if w[0] > self.p['high_x_max'] + 0.5 and w[2] < self.p['travel_z'] - 1.0:
+            self.go(self.p['high_x_max'], w[1], w[2], self.p['hover_vel'])
+            w = self.wheel()
+        if w[2] < self.p['travel_z'] - 1.0:
+            self.go(w[0], w[1], self.p['travel_z'])
+        self.go(x, y, self.p['travel_z'])
+        self.go(x, y, z + c['slow_dz'])
+        self.go(x, y, z, c['slow_vel'])
+        self.r.gripper_open(c['grip_wait_s'])
+        self.held = False
+        self.go(x, y, z + c['slow_dz'], c['slow_vel'])
+        self.go(x, y, self.p['travel_z'])
+        self.r.gripper_close(c['grip_wait_s'])
+
+    def raise_straight(self):
+        """지금 X·Y 그대로 hover_z 까지 (이미 높으면 안 움직임)."""
+        w = self.wheel()
+        if w[2] < self.p['hover_z'] - 0.5:
+            self.go(w[0], w[1], self.p['hover_z'], self.p['hover_vel'])
+
+    # ---- 힘 제어
+    def engage(self):
+        dr, c = self.r.dr, self.c['roll']
+        dr.set_ref_coord(dr.DR_BASE)
+        self.comp = True
+        dr.task_compliance_ctrl(c['stiffness'])
+        time.sleep(c['zero_s'])
+        f0 = st.mean(dr.get_tool_force(dr.DR_BASE)[2] for _ in range(5))
+        self.force = True
+        ret = dr.set_desired_force([0, 0, -float(c['force_n']), 0, 0, 0], [0, 0, 1, 0, 0, 0], time=c['ramp_s'],
+                                   mod=dr.DR_FC_MOD_REL)   # 공중에서 켜는 순간을 0 으로 (롤러 무게 상쇄, 다지기와 같은 방식)
+        if ret not in (0, None):
+            raise RollAbort(f'set_desired_force 실패 (ret={ret})')
+        return f0
+
+    def release(self):
+        """힘 제어 → 순응 제어 순서로 해제. 하나가 실패해도 둘 다 시도."""
+        dr = self.r.dr
+        try:
+            if self.force:
+                self.force = False
+                dr.release_force(time=0.3)
+                time.sleep(0.4)
+        finally:
+            if self.comp:
+                self.comp = False
+                dr.release_compliance_ctrl()
+                time.sleep(0.3)
+
+    def halt(self):
+        """정지 명령 → 멈출 때까지 기다림 → 힘·순응 해제."""
+        try:
+            self.r._move_stop()
+            t0 = time.monotonic()
+            while self.r.dr.check_motion() != 0 and time.monotonic() - t0 < 5.0:
+                time.sleep(0.1)
+        except Exception as e:  # noqa: BLE001
+            self.log.warn(f'정지 명령 실패: {e}')
+        self.release()
+
+    def sample(self, k, t0, f0, keep=True):
+        x, y, z = self.wheel()
+        dr = self.r.dr
+        dfz = dr.get_tool_force(dr.DR_BASE)[2] - f0
+        if keep:
+            self.rows.append({'pass': k, 't': round(time.monotonic() - t0, 3), 'x': round(x, 3), 'y': round(y, 3),
+                              'z': round(z, 3), 'dfz': round(dfz, 3)})
+        return x, z, dfz
+
+    # ---- 한 줄 한 번
+    def touch(self, x, y):
+        """살짝 닿은 높이 (바퀴 바닥 z)."""
+        top = self.c['top']
+        z_hi = wheel_to_tcp([x, y, self.p['hover_z']], self.o, self.d)
+        z_lo = wheel_to_tcp([x, y, top['expect_z'] - top['max_below']], self.o, self.d)
+        r = self.r.probe_z(z_hi[0], z_hi[1], z_hi[2], z_lo[2], self.o, self.c['probe'])
+        if not r.ok:
+            raise RollAbort(f'x {x:.0f} 에서 블록에 안 닿음 ({r.reason}) → 블록 없음 또는 예상 높이(top.expect_z) 확인')
+        z_c = r.z + self.d * tool_axis(self.o)[2]
+        if z_c > top['expect_z'] + top['max_above']:
+            raise RollAbort(f'예상보다 높게 닿음: 바퀴 z {z_c:.1f} (예상 {top["expect_z"]:.1f}) → 벽·물체에 걸림')
+        return z_c
+
+    def roll_once(self, k, y):
+        c, ln = self.c['roll'], self.c['lane']
+        x0, x1 = ln['x_start'], ln['x_end']
+        self.go(x0, y, self.p['hover_z'], self.p['hover_vel'])
+        z_c = self.touch(x0, y)
+        self.log.info(f'{k}번째: x {x0:.0f} 닿은 높이 {z_c:.2f} → {c["force_n"]} N 으로 x {x1:.0f} 까지')
+        self.go(x0, y, z_c + c['start_gap'], self.c['roller']['slow_vel'])
+        out, why = [], None
+        dr = self.r.dr
+        try:
+            f0 = self.engage()
+            t0 = time.monotonic()
+            hist = []
+            while True:                                  # 눌린 높이가 멈출 때까지
+                t = time.monotonic() - t0
+                _, z, dfz = self.sample(k, t0, f0, keep=False)
+                why = guard(z, dfz, z_c, c)
+                if why:
+                    raise RollAbort(f'{k}번째 누르기 시작에서 중단: {why}')
+                hist = [h for h in hist if t - h[0] <= 0.6] + [(t, z)]
+                still = t - hist[0][0] >= 0.5 and max(h[1] for h in hist) - min(h[1] for h in hist) <= c['settle_mm']
+                if t >= c['ramp_s'] + 0.5 and (still or t >= c['settle_max_s']):
+                    break
+                time.sleep(c['sample_dt_s'])
+            ret = dr.amovel(self.r.posx(*wheel_to_tcp([x1, y, z_c], self.o, self.d)), vel=c['vel'], acc=c['acc'],
+                            ref=dr.DR_BASE, mod=dr.DR_MV_MOD_ABS)
+            if ret not in (0, None):
+                raise RollAbort(f'굴리기 명령 실패 (ret={ret})')
+            t0, t_chk = time.monotonic(), time.monotonic()
+            t_max = abs(x1 - x0) / c['vel'] * 1.5 + 10.0
+            while True:
+                x, z, dfz = self.sample(k, t0, f0)
+                out.append((x, z))
+                why = guard(z, dfz, z_c, c)
+                now = time.monotonic()
+                if why is None and now - t0 > t_max:
+                    why = f'시간 초과 {t_max:.0f} s'
+                if why is None and now - t_chk > 0.5:
+                    t_chk = now
+                    m = dr.check_motion()
+                    if m == 0:
+                        if abs(x - x1) <= ARRIVE_MM:
+                            break
+                        why = '로봇이 중간에 멈춤'
+                    elif m is None or m < 0:
+                        why = f'동작 확인 실패 {m}'
+                if why:
+                    raise RollAbort(f'{k}번째 x {x:.1f} 에서 중단: {why}')
+                time.sleep(c['sample_dt_s'])
+        except BaseException:                            # Ctrl+C 포함: 먼저 세운 뒤 힘 제어를 푼다
+            self.halt()
+            raise
+        self.release()
+        self.raise_straight()
+        self.log.info(f'{k}번째 끝: {len(out)}점, x {out[0][0]:.1f} → {out[-1][0]:.1f}')
+        return out
+
+    def run(self, row, dry_run=False):
+        """반환: 굴린 샘플 목록 [[(x, z)], ...]."""
+        ln = self.c['lane']
+        y = float(ln['row_y'][row])
+        passes = []
+        try:
+            self.pick()
+            self.go(self.p['over_x'], y, self.p['travel_z'])
+            self.go(self.p['over_x'], y, self.p['hover_z'], self.p['hover_vel'])
+            if dry_run:
+                self.go(ln['x_start'], y, self.p['hover_z'], self.p['hover_vel'])
+                self.go(ln['x_end'], y, self.p['hover_z'], self.p['hover_vel'])
+            else:
+                for k in range(1, int(self.c['roll']['repeat']) + 1):
+                    passes.append(self.roll_once(k, y))
+            self.put_back()
+        except BaseException as e:
+            self.log.warn(f'중단 → Z 로 올린 뒤 롤러 반납: {e or type(e).__name__}')
+            self.halt()                                  # 이동 중 Ctrl+C 면 로봇은 아직 가고 있음
+            if self.held:
+                try:
+                    self.put_back()
+                except BaseException:                    # 반납 중 다시 Ctrl+C·이동 실패 → 그 자리에 세움
+                    self.halt()
+                    raise
+            raise
+        return passes
+
+
+def use_real_stop(robot, node):
+    """정지 서비스를 실제 이름으로 바꾼다. RobotIO 는 motion/move_stop 을 부르는데 이 드라이버에는 없어서
+    (실제 이름 dsr_controller2/motion/move_stop, 12-16 bringup 서비스 목록으로 확인) 정지가 안 되고 2 s 기다리기만 한다.
+    굴리는 중에는 정지가 꼭 되어야 하므로, 서비스가 없으면 움직이기 전에 끝낸다."""
+    from dsr_msgs2.srv import MoveStop
+    robot._stop_cli = node.create_client(MoveStop, 'dsr_controller2/motion/move_stop')
+    if not robot._stop_cli.wait_for_service(timeout_sec=5.0):
+        raise RuntimeError('정지 서비스(dsr_controller2/motion/move_stop)가 없음 → bringup 확인')
+
+
+def write_result(rows, info, log_dir, now=None):
+    d = os.path.expanduser(log_dir)
+    os.makedirs(d, exist_ok=True)
+    base = os.path.join(d, time.strftime('roller_%Y%m%d_%H%M%S', time.localtime(now)))
+    with open(base + '.csv', 'w', newline='', encoding='utf-8') as f:
+        w = csv.DictWriter(f, fieldnames=CSV_FIELDS)
+        w.writeheader()
+        w.writerows(rows)
+    with open(base + '.json', 'w', encoding='utf-8') as f:
+        json.dump(info, f, ensure_ascii=False, indent=1)
+    return base
+
+
+def result_lines(s, repeat_mm):
+    fmt = lambda v: '  없음' if v is None else f'{v:+6.2f}'  # noqa: E731
+    out = ['블록 윗면 (바퀴 기준 z, 왼쪽이 로봇 쪽 블록)']
+    out += [f'  {k}번째: ' + ' '.join(fmt(v) for v in h) for k, h in enumerate(s['heights'], 1)]
+    if s['diff']:
+        out.append('  차이  : ' + ' '.join(fmt(v) for v in s['diff']))
+        out.append(f'두 번 높이 차 최대 {s["max_diff"]} mm → {"통과" if s["repeat_ok"] else "불통과"} (기준 {repeat_mm} mm, 블록 4개 모두)')
+    return out
+
+
+def main(args=None):
+    import rclpy
+    import yaml
+    from ament_index_python.packages import get_package_share_directory
+    from paving_common.geometry import Workspace
+    from paving_common.robot_io import RobotIO
+    from rclpy.signals import SignalHandlerOptions
+
+    # Ctrl+C 뒤에도 정지·반납 명령을 보내야 하므로 rclpy 가 먼저 닫지 않게 한다
+    rclpy.init(args=args, signal_handler_options=SignalHandlerOptions.NO)
+    tmp = rclpy.create_node('roller_test_param')
+    path = tmp.declare_parameter('config', os.path.join(get_package_share_directory('paving_inspect'), 'config',
+                                                         'roller_test.yaml')).value
+    row = int(tmp.declare_parameter('row', 2).value)
+    dry_run = bool(tmp.declare_parameter('dry_run', False).value)
+    tmp.destroy_node()
+    with open(path, encoding='utf-8') as f:
+        cfg = yaml.safe_load(f)
+    node = rclpy.create_node('roller_test', namespace=cfg['robot']['id'])
+    log = node.get_logger()
+    rows, info = [], {'row': row, 'dry_run': dry_run, 'result': 'error'}
+    run = None
+    try:
+        if row not in cfg['lane']['row_y']:
+            raise ValueError(f'row 는 {sorted(cfg["lane"]["row_y"])} 중 하나: {row}')
+        ws = Workspace(**{k: (tuple(v) if isinstance(v, list) else v) for k, v in cfg['workspace'].items()})
+        r = cfg['robot']
+        robot = RobotIO(node, ws, r['id'], r['model'])
+        use_real_stop(robot, node)
+        robot.setup(r['tool_name'], r['tcp_name'], r['set_autonomous'])
+        robot.ensure_tcp(r['tcp_name'])
+        log.info(f'설정 {path}, 줄 {row}, dry_run {dry_run}')
+        robot.movej(r['home_j'], r['home_vel'], r['home_acc'])
+        run = RollerRun(robot, cfg, log, rows)
+        passes = run.run(row, dry_run)
+        robot.movej(r['home_j'], r['home_vel'], r['home_acc'])
+        info['result'] = 'ok'
+        if not dry_run:
+            s = summarize(passes, cfg['lane'], cfg['judge']['repeat_mm'])
+            info.update(s)
+            for line in result_lines(s, cfg['judge']['repeat_mm']):
+                log.info(line)
+        log.info('롤러 시험 끝')
+    except (KeyboardInterrupt, Exception) as e:  # noqa: B014
+        info['result'] = f'{type(e).__name__}: {e}'
+        log.error(f'롤러 시험 중단: {info["result"]}')
+        if run is not None and run.held:
+            log.error('롤러를 아직 쥐고 있음 → 펜던트로 Z 먼저 올린 뒤 받침에 반납')
+    finally:
+        if rows:
+            log.info(f"결과 기록 {write_result(rows, info, cfg['log_dir'])}.csv / .json")
+        node.destroy_node()
+        if rclpy.ok():
+            rclpy.shutdown()
+
+
+if __name__ == '__main__':
+    main()

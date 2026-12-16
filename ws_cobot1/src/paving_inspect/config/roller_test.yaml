@@ -1,0 +1,81 @@
+# 롤러로 블록 한 줄 윗면 재기 시험 (roller_test 노드, 12-16). 길이 mm, 힘 N, 속도 mm/s, 좌표는 로봇 베이스.
+# 이 파일의 z 는 모두 **바퀴 맨 아래** 높이. 보낼 때 코드가 TCP(GripperDA_v1) 로 바꾼다 (공구 축 방향 wheel_from_tcp).
+# 손끝으로 잰 값(블록 윗면 TCP z 약 -11)과 기준이 다르다: 바퀴 기준 블록 윗면은 약 +28.
+
+robot:
+  id: dsr01
+  model: m0609
+  set_autonomous: true
+  home_j: [0, 0, 90, 0, 90, 0]
+  home_vel: 30
+  home_acc: 30
+  tool_name: "Tool Weight"
+  tcp_name: "GripperDA_v1"
+
+workspace:                        # TCP 기준 (SR-S06)
+  x_range: [-800, 800]
+  y_range: [-800, 800]
+  z_range: [-55, 600]
+  max_reach: 850
+
+roller:
+  wheel_from_tcp: 35.3            # GripperDA_v1 → 바퀴 바닥. 파트1 실기 보정 315.3 - 280 (feat/part1-flatten-v3 params.py roller_tcp_pos)
+  pick: [508.2, -201.0, 8.0]      # 받침에 꽂힌 바퀴 바닥. 파트1 실기 확인 12-14 (roller_pick_*)
+  orient: [171.80, 179.02, 82.32] # 집는 자세 = 굴리는 자세 (손가락이 Y 로 닫힘, 바퀴는 X 로 구름)
+  slow_dz: 30.0                   # 받침에서 이 높이까지는 천천히
+  slow_vel: 10
+  grip_wait_s: 1.5
+
+path:
+  travel_z: 130.0                 # 옆으로 멀리 갈 때 높이 (롤러 받침에 꽂힌 공구 윗면 117 위)
+  high_x_max: 590.0               # travel_z 로 오르내리는 x 한계. 파트1 실기: 이보다 먼 x 620 은 z 130 에서 팔꿈치가 거의 펴짐(특이점 옆)
+  over_x: 570.0                   # 인도 위에서 내려가는 x
+  hover_z: 45.0                   # 인도 위에서 x 로 옮길 때 높이 (벽 윗면 31.2, 블록 윗면 약 28 위)
+  move_vel: 60
+  move_acc: 60
+  hover_vel: 30
+
+lane:
+  row_y: {1: 124.32, 2: 150.46, 3: 175.14}   # 위쪽 인도 블록 줄 가운데 (설치 코드 값). 1 = 도로 쪽, 3 = 바깥 벽 쪽
+  x_start: 625.0                  # 여기서 닿아 로봇 쪽으로 굴림. 먼 벽 659.4 - 바퀴 반지름 32 = 627.4
+  x_end: 390.0                    # 가까운 벽 354.6 + 32 = 386.6
+  block_x0: 362.08                # 1번째 블록의 로봇 쪽 끝 (inspect.yaml area.origin_xy)
+  block_len: 75.0
+  block_n: 4
+  edge_mm: 10.0                   # 블록 높이를 낼 때 양 끝에서 빼는 길이 (바퀴가 이음에서 옆 블록에 걸쳐 있는 구간)
+
+top:
+  expect_z: 28.0                  # 블록 윗면 예상 = 손끝 실측 -9.8~-11.55 + 38.5 (손끝이 TCP 보다 38.5 아래: 플랜지 → 손끝 241.5, TCP 280). 계산값, 실기 전
+  max_above: 8.0                  # 예상보다 이만큼 높게 닿으면 걸린 것으로 보고 중단
+  max_below: 8.0                  # 여기까지 내려가도 안 닿으면 블록 없음 (빈 자리 자갈은 약 14 아래)
+
+probe:                            # 굴리기 전 닿기 (검사·다지기와 같은 RobotIO.probe_z)
+  probe_vel: 5.0
+  contact_n: 3.0
+  timeout_s: 8.0
+  settle_s: 0.3
+  approach_vel: 30
+  approach_acc: 30
+  rest_margin_mm: 2.0
+  stiffness: [3000, 3000, 200, 200, 200, 200]
+
+roll:
+  repeat: 2
+  vel: 5.0
+  acc: 10.0
+  force_n: 5.0                    # 누르는 힘. 움직이기만 해도 읽히는 힘이 1~1.6 N 이고 x 560~580 에서 약 3 N 뛰므로(파트1 실측) 2 N 보다 크게
+  start_gap: 1.0                  # 닿은 높이 + 이 값에서 힘 제어를 켬 (그때 힘을 0 으로 봄)
+  ramp_s: 0.5
+  stiffness: [3000, 3000, 500, 200, 200, 200]
+  zero_s: 0.3
+  settle_mm: 0.05                 # 힘을 건 뒤 0.5 s 동안 z 변화가 이 안이면 출발
+  settle_max_s: 8.0
+  sink_mm: 5.0                    # 닿은 높이보다 이만큼 내려가면 중단 (빈 자리에 빠짐)
+  lift_mm: 5.0                    # 이만큼 올라가면 중단 (걸림, 힘 방향 반대)
+  force_max_n: 20.0               # 힘 변화가 이를 넘으면 중단
+  sample_dt_s: 0.05               # 다지기에서 통신 끊김이 없던 간격. 5 mm/s 에서 0.25 mm 마다 한 점
+
+judge:
+  repeat_mm: 0.5                  # 두 번 굴린 블록 높이 차가 이 안이면 통과 (파트1 롤러 기준과 같음)
+
+log_dir: "~/c1_logs/roller_test"
