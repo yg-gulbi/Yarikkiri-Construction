@@ -54,6 +54,16 @@ def find_contact_back(zs, dfz, why, rise=0.3, win_mm=3.0, n_avg=5):
     return zs[0]
 
 
+def rising(zs, fzs, ref, stop_n, rise):
+    """마지막 샘플이 닿음인가: 공중 기준보다 stop_n 이상 크고, 바로 위 1~4 mm 중앙값보다도 rise 이상 커야 함 (2026-12-16).
+    184257 x 570: 다시 재려고 올라온 직후 공중에서 힘이 천천히 2 N 변해, 기준만 보면 모래 위에서 멈췄다. 기준보다 2·stop_n 크면 천천히 늘었어도 닿음."""
+    d = fzs[-1] - ref
+    if d < stop_n or d >= 2 * stop_n:
+        return d >= stop_n
+    above = [f for z, f in zip(zs, fzs) if zs[-1] + 1.0 <= z <= zs[-1] + 4.0]
+    return len(above) < 3 or fzs[-1] - st.median(above) >= rise
+
+
 def find_contact(zs, dfz, thr, n_hit):
     """|ΔFz| 가 thr 이상으로 n_hit 개 연속인 첫 샘플의 z. 없으면 None (부호는 실기에서 +로 나왔지만 절댓값으로 본다)."""
     run = 0
@@ -77,18 +87,19 @@ def main(args=None):
     thr = float(p('thr_n', 0.5).value)
     n_hit = int(p('n_hit', 5).value)
     stop_n = float(p('stop_n', 1.0).value)   # 2.0 → 1.0 (사용자 2026-12-13: 민감도 높여 모래를 덜 누름)
+    rise_n = float(p('rise_n', 0.4).value)   # 바로 위 1~4 mm 보다 이만큼 커야 닿음 (실측 힘 기록 재생: 닿은 165점 늦어짐 0)
     fmax = float(p('force_max_n', 20.0).value)
     floor_z = float(p('floor_z', 6.2).value)
     floor_margin = float(p('floor_margin', 1.0).value)
     gap_s = float(p('gap_s', 0.1).value)            # 하강 중 이 시간 넘게 값이 없으면 정지 (읽기 대기 시간도 이 값)
     gap_abort_s = float(p('gap_abort_s', 5.0).value)
     v_move = float(p('vel_move', 100.0).value)   # 40 → 100 (2026-12-16), 20 → 40 (점 사이 공중 이동, 사용자 2026-12-13)
-    near_mm = float(p('near_mm', 6.0).value)
+    near_mm = float(p('near_mm', 10.0).value)
     near_n = float(p('near_n', 0.5).value)
     v_near = float(p('vel_near', 20.0).value)
     log_root = os.path.expanduser(p('log_root', '~/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten').value)
     cfg = core.load_config(p('config', '').value or None)
-    conf = dict(xs=xs, vel=vel, air_mm=air_mm, thr_n=thr, n_hit=n_hit, stop_n=stop_n, force_max_n=fmax,
+    conf = dict(xs=xs, vel=vel, air_mm=air_mm, thr_n=thr, n_hit=n_hit, stop_n=stop_n, rise_n=rise_n, force_max_n=fmax,
                 floor_z=floor_z, floor_margin=floor_margin, vel_move=v_move, gap_s=gap_s, gap_abort_s=gap_abort_s,
                 near_mm=near_mm, near_n=near_n, vel_near=v_near)
     log = RunLog(log_root, 's04', 'surf', 'EXP-F06-SURF', ' '.join(sys.argv), conf)
@@ -209,7 +220,7 @@ def main(args=None):
                 air = [f for z, f in zip(zs, fzs) if in_air(z)]
                 if len(air) >= 3 and pose[2] <= z0 - air_mm - air_skip:   # 공중 기준 구간을 지난 뒤에만 멈춤 판정
                     ref = st.mean(air)
-                    over = over + 1 if ext[2] - ref >= stop_n else 0   # + 방향(위로 미는 힘)만. 133400 x 630: 통신 공백 뒤 ±2.8 N 흔들림에 멈춤
+                    over = over + 1 if rising(zs, fzs, ref, stop_n, rise_n) else 0   # + 방향(위로 미는 힘)만. 133400 x 630: 통신 공백 뒤 ±2.8 N 흔들림에 멈춤
                     if over >= n_stop:
                         r.stop(1)
                         why = 'stop_n'

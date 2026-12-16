@@ -134,7 +134,7 @@ ros2 run paving_flatten scraper_pick --ros-args -p action:=flatten -p interactiv
 
 | 항목 | 이전 | 지금 | 위치 |
 |---|---|---|---|
-| 천천히 재기 시작하는 높이 `flat_near_mm` | 매번 26.2 | 둘째 점부터 앞 점 높이 + 6 mm. 시작부터 닿으면 26.2로 올라가 다시 잼 | `surface_probe.py` |
+| 천천히 재기 시작하는 높이 `flat_near_mm` | 매번 26.2 | 둘째 점부터 앞 점 높이 + 10 mm. 시작부터 닿으면 26.2로 올라가 다시 잼. 공중 기준 +1 N 이면서 바로 위 1~4 mm 보다 0.4 N 클 때 닿음 (+2 N 이면 무조건) | `surface_probe.py` |
 | 측정 점 사이 이동 | 40 mm/s | 100 mm/s | `surface_probe.py` |
 | 쓸기 사이 이동 | 50 mm/s | 120 mm/s | `drag_probe.py` |
 | 쥐고 이동 / 빈 그리퍼 이동 | 100 / 150 mm/s | 200 / 250 mm/s | `params.py` |
