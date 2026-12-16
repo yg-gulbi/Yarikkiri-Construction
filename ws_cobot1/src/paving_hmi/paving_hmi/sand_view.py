@@ -61,6 +61,7 @@ class ProbeRecorder:
     def __init__(self):
         self.runs, self.run, self.k, self.best, self.n = [], None, None, None, 0
         self.sweeps, self.plan = {}, None      # 12-15 실측: 쓸기 계획도 안 옴 → 상태 글에서 만든 쓸기 (k → x0·x1·z)
+        self.n_total = 0                       # 12-16: 상태 글 "쓸기 k/n" 의 n (전체 쓸기 수)
 
     def _make_plan(self, state):
         """노드 상태 글 "쓸기 k/n (x a → b, 날 z c)" 로 모은 쓸기 → /paving/flat_plan 모양 (12-15 실측 "평탄화하면서 실시간 반영 없음").
@@ -70,7 +71,7 @@ class ProbeRecorder:
             return
         sw = [self.sweeps[k] for k in sorted(self.sweeps)]
         self.plan = {"state": state, "T": round(sum(q["z"] for q in sw) / len(sw) - 1.0, 2), "sweeps": sw,
-                     "src": "hmi_status"}
+                     "src": "hmi_status", "n": self.n_total}    # 12-16 n: 노드가 알려 준 전체 쓸기 수 (분모)
 
     def on_log(self, text):
         """평탄화 노드 로그 한 줄. 잰 점이면 지금 측정의 그 x 를 노드 값으로 (True)."""
@@ -101,6 +102,13 @@ class ProbeRecorder:
         m = self.SWEEP_RE.search(action or "") if ph == "sweep" else None
         if m:
             k = int(m.group(1))
+            # 12-16 사용자 "점찍고 난 뒤 쓸기 1/1 2/2 3/3 버그": 분모를 모은 쓸기 수로 써서 k/k 가 됐음.
+            #   사용자 "숫자 보내잖아 로봇상태로" → 노드 상태의 passes(이번 인도 계획 쓸기 수)를 씀. 없으면 상태 글 "쓸기 k/n" 의 n
+            n = int(f.get("passes") or 0) or int(m.group(2))
+            if n != self.n_total:
+                self.n_total = n
+                if self.plan:
+                    self.plan["n"] = self.n_total
             if k not in self.sweeps:
                 self.sweeps[k] = {"x0": float(m.group(3)), "x1": float(m.group(4)), "z": float(m.group(5)),
                                   "cut": float(m.group(5)), "label": f"쓸기 {k}"}
@@ -114,6 +122,7 @@ class ProbeRecorder:
                 if tag == "before":
                     self.runs = []                         # 새 평탄화
                     self.sweeps, self.plan = {}, None
+                    self.n_total = 0
                 self.n += 1
                 steps = f.get("steps") or 0
                 xs = [float(v) for v in FM.probe_xs(PARAMS)] if steps == len(FM.probe_xs(PARAMS)) else []
@@ -199,6 +208,11 @@ class SandLogic:
             self._ptr = getattr(self, "_ptr", 0.0) + abs(x - self._px)
         self._px = x
         self.push = (min(max(x, WALL_X[0]), WALL_X[1]), getattr(self, "_pdir", -1), getattr(self, "_ptr", 0.0))
+
+    def n_sweeps(self):
+        """제목에 쓰는 전체 쓸기 수. 계획이 상태 글에서 온 것(hmi_status)이면 아직 안 지난 쓸기는 모르므로
+        노드가 알려 준 n 을 씀 (12-16 "쓸기 1/1 2/2 3/3" 고침). 없으면 받은 쓸기 수."""
+        return max(len(self.sweeps), int((self.plan or {}).get("n") or 0))
 
     def _target(self):
         """지금 보여 줄 쓸기 번호 tk 와 날 x tx."""
@@ -330,7 +344,7 @@ class SandLogic:
         if pl.get("state") and not (last.get("state") == "measuring" and last.get("tag") != "after"):
             head += f" · {STATE.get(pl['state'], pl['state'])}"
         if self.sweeps and 0 <= self.k < len(self.sweeps) and pl.get("state") == "sweeping":
-            head += f" · 쓸기 {self.k + 1}/{len(self.sweeps)} ({'전체' if _full(self.sweeps[self.k]) else '부분'})"
+            head += f" · 쓸기 {self.k + 1}/{self.n_sweeps()} ({'전체' if _full(self.sweeps[self.k]) else '부분'})"
         return head
 
     # ------------------------------------------------------------------ 모델
@@ -471,7 +485,7 @@ class SandSection(QWidget, SandLogic):
         if pl.get("state") and not (last.get("state") == "measuring" and last.get("tag") != "after"):
             head += f" · {STATE.get(pl['state'], pl['state'])}"
         if cur is not None and self.k < len(self.sweeps):
-            head += f" · 쓸기 {self.k + 1}/{len(self.sweeps)} ({'전체' if _full(cur) else '부분'})"
+            head += f" · 쓸기 {self.k + 1}/{self.n_sweeps()} ({'전체' if _full(cur) else '부분'})"
         p.setPen(QColor("#17202a"))
         p.setFont(QFont(FONT, 11, QFont.Bold))
         p.drawText(QRectF(10, 4, self.width() - 20, 22), Qt.AlignLeft | Qt.AlignVCenter, head)
