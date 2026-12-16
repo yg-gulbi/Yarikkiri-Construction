@@ -1,6 +1,6 @@
 # block_place_hmi.launch.py
 # 제어 HMI(paving_hmi) + 적재대 잡기/놓기 작업 노드(block_place_stock) + 관제 웹 대시보드
-# + ② 평탄화 노드(paving_scraper scraper_node) + ④ 단차 검사 노드(paving_inspect inspect_node) + DB 기록을 한 번에 띄운다.
+# + ② 평탄화 노드(paving_scraper scraper_node) + ② 다짐판 노드(paving_inspect tamp_flat) + ④ 단차 검사 노드(paving_inspect inspect_node) + DB 기록을 한 번에 띄운다.
 # 공정: ① 적재대 확인 → ② 평탄화(평탄화 노드에 요청) → ③ 블록 설치 → ④ 단차 검사(검사 노드에 요청)
 # 작업 노드는 wait_hmi:=true 로 떠서, HMI 에서 [시작]을 눌러야 로봇이 움직인다.
 #
@@ -27,7 +27,7 @@
 #   web         : 관제 웹 대시보드(backend/app/main.py)도 띄울지 (기본 true)
 #   web_port    : 웹 포트 (기본 8000) -> 같은 Wi-Fi 에서 http://<노트북 IP>:8000
 #   repo        : 저장소(c-1) 경로. 비우면 이 패키지 설치 위치에서 찾음 (ws_dsr/install/rokey/share/rokey 에서 5단계 위)
-#   flat        : ② 평탄화를 할지 (기본 true, false 면 평탄화 노드를 안 띄우고 ② 를 건너뜀)
+#   flat        : ② 평탄화를 할지 (기본 true, false 면 평탄화·다짐판 노드를 안 띄우고 ② 를 건너뜀)
 #   inspect     : ④ 단차 검사를 할지 (기본 true, false 면 검사 노드를 안 띄우고 ④ 를 건너뜀)
 #   db          : DB 기록 노드(paving_db_logger)도 띄울지 (기본 true)
 
@@ -75,6 +75,9 @@ def setup(context):
     robot_nodes = []                                  # 로봇을 움직이는 노드 (bringup 뒤에 띄움)
     if arg("flat").lower() == "true":
         robot_nodes.append(Node(package="paving_scraper", executable="scraper_node", output="screen"))
+        # 2026-12-16: ② 쓸기 뒤 다지기. 요청 대기로 띄움 (없으면 ② 끝에서 TAMP_LINK 알람). 따로 또 켜면 요청을 둘이 받으니 금지
+        robot_nodes.append(Node(package="paving_inspect", executable="tamp_flat", output="screen",
+                                parameters=[{"wait_request": True}]))
     if arg("inspect").lower() == "true":
         robot_nodes.append(Node(package="paving_inspect", executable="inspect_node", output="screen"))
 
