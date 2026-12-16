@@ -180,7 +180,7 @@ ros2 launch rokey block_place_hmi.launch.py bringup:=true
 | `backend/app/main.py` | 관제 웹 백엔드 (ROS 노드 `/paving_web`): 상태 수신, `/api/snapshot`·`/events`(SSE)·`/api/results`·`/api/alarms`, 화면 파일 서빙. 표준 라이브러리 HTTP 서버 |
 | `frontend/src/` | 관제 웹 화면 (U-W1 ~ U-W4): `index.html`·`app.js`·`style.css`, 읽기 전용 |
 | `task_sim.py` | 가상 작업 노드: 공정 흉내, 실패를 섞어 알람 시험 |
-| `guard.py` | UI 사전 정지: 툴 힘·외력·관절 각도·관절 속도가 한계에 닿기 전에 `move_stop` |
+| `guard.py` | UI 사전 정지: 툴 힘·외력·관절 속도가 한계에 닿기 전에 `move_stop` (관절 각도는 12-16부터 표시만) |
 | `db_logger.py` | 실행·이벤트·알람·칸 결과, 로봇 데이터(관절·힘·토크·TCP·진행도), 걸린 시간, 모든 노드 로그를 SQLite에 기록 |
 | `auth.py` | HMI 로그인 계정과 역할 (비밀번호는 해시로만) |
 | `view3d.py` | (V2) 단계별 탭 2D/3D 전환 상자와 3D 장면 4개 (적재대·평탄화·설치·단차) |
@@ -494,6 +494,14 @@ sudo apt install python3-pyqtgraph python3-opengl python3-pyqt5.qtopengl
 - 다짐판 누르는 중(`/paving/tamp_status` running·press)에만 정지 기준 60 N (사용자 선택 "누르는 동안만 60 N").
   다지기 40 N, 12-15 실기 최대 42~46 N 이라 40 N 이면 다지는 중 멈춤. 60 N 은 다짐판 노드 자체 중단 70 N, 두산 일반 한계 96 N 보다 낮음.
 - 주의 (실물 확인 필요): 이제 40 N 정지가 실제로 동작함. ①③④ 접촉(적재대 반력 3~9 N, 블록 누르기 30 N)은 40 N 아래.
+
+## 관절 각도 한계 정지 뺌 · 외력 정지 60 Nm (2026-12-16, chan)
+
+- 사용자 "관절한계만": 관절 각도 한계(두산 한계 − 2.5°) 정지를 뺐습니다. 관절 각도 한계는 두산 제어기가 이미 막습니다.
+- 남은 UI 사전 정지: 툴 힘 40 N(다짐판 누르는 중 60 N), 관절 외력 60 Nm, 관절 각속도(한계 − 5 °/s).
+- 관절 외력 정지 20 → 60 Nm (사용자 "외력정지 그냥 60으로"). 12-16 실측에서 다짐판 두드림 중 J2 외력 20.9 Nm 로 멈췄음. 화면 설정 칸에서 바꿀 수 있는 기본값만 바꿈.
+- 화면의 "각도 여유"는 그대로 보여 줍니다 (`angle_stop`은 표시용). 관절 조작 창 범위도 그대로입니다.
+- 코드: `guard.py` `check_joint()`, 맨 위 설명, `MARGIN_DEG` 주석. `OUTWARD_VEL`은 안 쓰게 되어 지웠습니다.
 
 ## 반영 항목
 

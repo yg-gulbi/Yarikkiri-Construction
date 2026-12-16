@@ -8,7 +8,7 @@
     system/get_robot_state           로봇 상태 (1 STANDBY, 2 MOVING, 5 SAFE_STOP ...)
 
   /dsr01/joint_states 로 받는 관절 각도 [°] 와 그 변화로 계산한 각속도 [°/s]
-    각도: 한계 MARGIN_DEG 전에서, 바깥쪽으로 움직일 때만 정지 (안쪽으로 빼내는 동작은 허용)
+    각도: 정지 안 함 (12-16 사용자 "관절한계만" 뺌: 두산이 관절 각도 한계를 이미 막음). 화면에 여유만 표시
     각속도: 한계 MARGIN_VEL 전에서 정지
 
   임계를 넘으면 motion/move_stop(DR_QSTOP) 을 부르고 '정지함' 으로 잠근다 (재무장 전까지 다시 안 부름).
@@ -43,12 +43,11 @@ CONTROL_RESET_SAFE_OFF = 3
 #   조인트 각도: J1 ±360, J2 ±95, J3 ±135, J4 ±360, J5 ±135, J6 ±360 [°] (허용치 ±3°)
 #   조인트 각속도: J1 150, J2 150, J3 180, J4~J6 225 [°/s] (허용치 10 °/s)
 DEFAULT_FORCE_STOP = 40.0                 # [N]  감속 모드 48 N 보다 낮게, 블록 누르기 30 N 보다 높게
-DEFAULT_TORQUE_STOP = 20.0                # [Nm] 관절 외력 (몸통이 어딘가에 닿음)
+DEFAULT_TORQUE_STOP = 60.0                # [Nm] 관절 외력 (몸통이 어딘가에 닿음). 12-16 사용자 "외력정지 그냥 60으로": 20 -> 60 (다짐판 두드림 때 20.9 Nm 로 멈췄음)
 JOINT_ANGLE_LIMIT = [360.0, 95.0, 135.0, 360.0, 135.0, 360.0]   # [°]
 JOINT_VEL_LIMIT = [150.0, 150.0, 180.0, 225.0, 225.0, 225.0]    # [°/s]
-MARGIN_DEG = 2.5                          # 각도 한계 2.5° 전에서 정지 (12-14: 5 -> 2.5)
+MARGIN_DEG = 2.5                          # 각도 한계 2.5° 전 = 화면 '각도 여유' 기준 (12-16: 정지는 뺌, 관절 조작 창 범위에도 씀)
 MARGIN_VEL = 5.0                          # 각속도 한계 5 °/s 전에서 정지
-OUTWARD_VEL = 1.0                         # 이 속도 이상으로 한계 쪽으로 움직이면 '바깥쪽' [°/s]
 REARM_GRACE = 0.5                         # 재무장 직후 관절 판정을 쉬는 시간 (급정지 후 밀림) [s]
 VEL_WINDOW = 0.05                         # 각속도 계산 간격 [s]
 # 12-16 (준혁 힘로그_2026-12-16: ② 동안 DB 힘이 17.5 분 한 값): 답이 한 번 사라지면 _busy 가 안 풀려 그 뒤로 영영 안 읽었음.
@@ -232,14 +231,11 @@ class Guard:
             return
         if time.time() < self._grace_until:
             return
-        for i, (q, v) in enumerate(zip(self.joint, self.jvel)):
+        for i, v in enumerate(self.jvel):
             if abs(v) > self.vel_stop[i]:
                 self.trip(f"J{i + 1} 각속도", abs(v), self.vel_stop[i], "°/s")
                 return
-            outward = (q > 0 and v > OUTWARD_VEL) or (q < 0 and v < -OUTWARD_VEL)
-            if abs(q) > self.angle_stop[i] and outward:
-                self.trip(f"J{i + 1} 각도", abs(q), self.angle_stop[i], "°")
-                return
+            # 12-16: 관절 각도 한계 정지 뺌 (두산 제어기가 이미 막음). angle_stop 은 화면 '각도 여유' 표시용으로만 남김
 
     # ------------------------------------------------------------------ 판단
     def check(self):
