@@ -20,7 +20,7 @@ def test_summarize_surface_empty_and_failed_points(tmp_path):
 
 
 def test_make_plan_drag_args_match_sweeps(tmp_path):
-    p = dict(PARAMS, flat_planner='ot')
+    p = dict(PARAMS, flat_planner='ot', flat_end_extra_mm=0.0)
     pl = fs.make_plan(surf_dir(tmp_path), p)
     sw = pl['sweeps']
     assert sw and pl['T_plan'] == pl['T']
@@ -30,8 +30,18 @@ def test_make_plan_drag_args_match_sweeps(tmp_path):
     lines = fs.approval_lines(pl, 'd')
     n_fin = sum(s['label'].startswith('finish') for s in sw)
     assert n_fin == p['flat_finish_n'] and any('기본쓸기(마무리 왕복) 2번' in x for x in lines)
-    assert len(lines) == len(sw) + 6   # 머리 3 + 계획쓸기·기본쓸기 제목 2 + live_view 1
+    assert len(lines) == len(sw) + 7   # 머리 3 + 계획쓸기·기본쓸기 제목 2 + 양 끝 안내 1 + live_view 1
     before = fs.summarize_surface(surf_dir(tmp_path), 6.2)
     assert fs.plan_lines(pl, before, p)[0].startswith('[scr] 예상 결과')
     e = pl['predict']['ens']   # 12가지 가정 범위: 평균 ≤ 가장 나쁜, 승인 전 출력 둘째 줄
     assert 0 <= e['sd_mean'] <= e['sd_worst'] and fs.plan_lines(pl, before, p)[1].startswith('[scr] 예상 범위')
+
+
+def test_drag_args_go_1mm_closer_only_at_ends():
+    from paving_flatten.flatten_steps import to_drag_args
+    from paving_flatten.params import PARAMS
+    sw = [dict(x0=652.0, x1=362.0, z=15.0, label='a'), dict(x0=362.0, x1=500.0, z=15.0, label='b'), dict(x0=600.0, x1=652.0, z=15.0, label='c'),
+          dict(x0=600.0, x1=500.0, z=15.0, label='d')]
+    a = to_drag_args(sw, PARAMS)
+    assert '-p starts_x:="[653.0, 361.0, 600.0, 600.0]"' in a
+    assert '-p lengths:="[292.0, -139.0, -53.0, 100.0]"' in a

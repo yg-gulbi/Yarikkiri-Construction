@@ -102,6 +102,7 @@ ros2 run paving_flatten scraper_pick --ros-args -p action:=flatten -p interactiv
 | 벽 여유 `flat_wall_margin` | 3.0 | 1.0 | `params.py` |
 | 더미 비탈 `flat_repose_tan` | 0.7 | 0.2 | `params.py` |
 | 양 끝 x `flat_far_x` / `flat_end_x` | 654 / 361 | 652 / 362 | `params.py` |
+| 쓸 때만 양 끝을 벽 쪽으로 더 `flat_end_extra_mm` | 없음 | 1 mm (653 / 361) | `params.py` |
 | 계획 가정 `ROBUST_ENS` | (δ, η) 12가지, δ 1.0~2.5 | (δ, η, tan) 12가지, δ 0.5~1.5 | `plan_sweep.py` |
 | 깎는 높이 후보 `ROBUST_CUTS` | 평균 + 0, 1 | 평균 + 0, 1, 2, 3, 4.5 | `plan_sweep.py` |
 | 쓸기 최대 수 `flat_robust_max` | 10 | 20 | `params.py` |

@@ -38,10 +38,13 @@ def summarize_surface(d, floor_z):
 
 
 def to_drag_args(sweeps, p):
-    """쓸기 목록 → drag_probe 인자 (꽂는 깊이 = start_z − 날 z, 길이 + = −X 당김)."""
+    """쓸기 목록 → drag_probe 인자 (꽂는 깊이 = start_z − 날 z, 길이 + = −X 당김).
+    양 끝(flat_far_x·flat_end_x)에 있는 x 만 벽 쪽으로 flat_end_extra_mm 더 보낸다. 측정·계획의 x 는 그대로 (rl 정책이 배운 끝 x 유지)."""
+    far, end, ex = p["flat_far_x"], p["flat_end_x"], p["flat_end_extra_mm"]
+    go = lambda x: x + ex if x >= far else x - ex if x <= end else x  # noqa: E731
     depths = [round(p["start_z"] - s["z"], 3) for s in sweeps]
-    sx = [s["x0"] for s in sweeps]
-    ln = [round(s["x0"] - s["x1"], 1) for s in sweeps]
+    sx = [go(s["x0"]) for s in sweeps]
+    ln = [round(go(s["x0"]) - go(s["x1"]), 1) for s in sweeps]
     lb = [s["label"] for s in sweeps]
     return (f'-p floor_z:={p["floor_z"]} -p floor_margin:={p["floor_margin"]} -p length_mm:={max(abs(v) for v in ln):.1f} '
             f'-p max_depth_mm:={max(depths) + 0.01:.2f} -p depths:="{depths}" -p starts_x:="{sx}" -p lengths:="{ln}" '
@@ -129,6 +132,7 @@ def approval_lines(pl, d):
                  f"({abs(n):.0f} mm)")
     if not n_fin:
         L.append("[scr] 기본쓸기(마무리 왕복) 없음" + (" — robust 는 탐색이 마지막 쓸기까지 정함" if pl["info"]["planner"] == "robust" else ""))
+    L.append("[scr] 양 끝 x 는 벽 쪽으로 flat_end_extra_mm 만큼 더 감 (위 x 는 계획 값)")
     L.append("[scr] 예상 지도: live_view 화면 (ros2 run paving_flatten live_view)")
     return L
 
