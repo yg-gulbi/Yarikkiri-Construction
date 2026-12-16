@@ -132,8 +132,9 @@ def main(args=None):
                       'R', 'M', 'y_c', 'gap', *[f'{k}{i}' for k in ('q', 'qd', 'tq') for i in range(1, 7)],
                       *[f'jw_{a}' for a in FT]])   # jw_*: 관절 토크로 계산한 힘 (선택지 B, 시험 중)
     print(f'[drag] 로그 폴더: {log.dir}')
+    from paving_flatten import tool_frame as tf
     from paving_flatten.robot import RealRobot
-    r = RealRobot(cfg['srv_prefix'])
+    r = tf.TipRobot(RealRobot(cfg['srv_prefix']), 'scraper')   # 자세 = V5 날 끝 (GripperDA_v1 − 4.7). 툴·TCP 는 확인만
     t0 = time.monotonic()
     strokes, result, start = [], 'error', None
     min_fx = cfg['force']['resist_threshold_n']
@@ -203,9 +204,10 @@ def main(args=None):
         missing = r.wait()
         if missing:
             raise RuntimeError(f'서비스 없음: {missing}')
-        bad = r.check_tool_tcp(cfg['plate']['tool_name'], cfg['plate']['tcp_name'])
+        bad, info = r.check_fixed()
         if bad:
             raise RuntimeError(bad)
+        log.set_info(fixed_frame=info)
         log.event('INFO', f"tool/tcp ok: {cfg['plate']['tool_name']!r}, {cfg['plate']['tcp_name']!r}")
         start = r.get_pose()
         log.set_info(start_pose=start)

@@ -31,8 +31,8 @@ ros2 run paving_flatten scraper_pick --ros-args -p action:=flatten -p interactiv
 - 그리퍼가 비어 있을 것
 - 스크래퍼가 받침에 놓여 있을 것
 - 스크래퍼 V5가 받침 (572.2, −220)에 꽂혀 있을 것 (작업맵 X480 위치에서 x −9.8, y +2, 실기 확인 2026-12-14)
-- 펜던트에 미리 등록할 것은 없습니다. 시작할 때 코드가 TCP `F1_V5_TCP`(플랜지 Z 275.3)와 툴 무게 `F1_V5_W`(1.206 kg)를
-  컨트롤러에 등록하고, 끝나면 시작 때 선택(팀 공용 `Tool Weight`·`GripperDA_v1` 등)으로 되돌립니다. 팀 공용 이름의 값은 바꾸지 않습니다.
+- 펜던트에서 툴 무게 `Tool Weight`, TCP `GripperDA_v1`(Z 280)이 선택돼 있을 것 (팀 공용 그대로). 코드는 **툴·TCP를 등록하거나 바꾸지 않고** 시작할 때 확인만 하며, 다르면 움직이지 않고 `error`로 끝납니다.
+- 좌표 설정값은 모두 스크래퍼 V5 날끝 기준이고, 로봇에 보낼 때 `tool_frame.py`가 `GripperDA_v1` 자세로 환산합니다 (공구 축으로 −4.7 mm = 275.3 − 280).
 - 롤러 V6 집기 시험만 하려면 `-p mode:=test -p tool:=roller` (평탄화 흐름은 스크래퍼만 씁니다)
 
 ## 4. 중단
@@ -75,7 +75,8 @@ ros2 run paving_flatten scraper_pick --ros-args -p action:=flatten -p interactiv
 | `sweep_model.py` | 쓸기 결과 예측 모델 | 계획에서 불러 씀 |
 | `surface_report.py` | 높이 측정값 정리 | 계획·측정 노드가 불러 씀 |
 | `robot.py` | 두산 서비스 호출 | 하위 노드가 불러 씀 |
-| `core.py` | 힘 계산, 툴·TCP 등록 값 검사 | 하위 노드·`scraper_pick`이 불러 씀 |
+| `tool_frame.py` | 날끝 좌표 ↔ `GripperDA_v1` 자세 환산, 툴·TCP 확인 | `scraper_pick`·하위 노드가 불러 씀 |
+| `core.py` | 힘 계산 | 하위 노드가 불러 씀 |
 | `run_log.py` | 로그 기록(`run.json`, `events.log`) | 결과를 확인할 때 읽음 |
 | `../config/flatten.yaml` | 작업 영역, 툴·TCP 이름, 힘 한계 | 하위 노드가 읽음 |
 
@@ -87,7 +88,9 @@ ros2 run paving_flatten scraper_pick --ros-args -p action:=flatten -p interactiv
 
 코드를 다른 패키지로 옮겨 적어 쓰는 경우 아래 항목을 반영합니다. 전체 차이는 `git diff 5ebd67e -- ws_cobot1/src/paving_flatten` 으로 봅니다. 시험과 가상 로봇 시뮬레이션까지 확인했고, **실기 검증은 아직입니다.**
 
-높이는 V5 날끝 TCP(`F1_V5_TCP`) 기준입니다. 다른 TCP를 쓰면 z 숫자를 그대로 복사하지 말고 "스터드 윗면 + 값"으로 옮깁니다.
+높이는 V5 날끝(플랜지에서 275.3 mm) 기준입니다. `GripperDA_v1` 기준 좌표로 쓰는 코드에는 z 숫자를 그대로 복사하지 말고 "스터드 윗면 + 값"으로 옮깁니다.
+
+**툴·TCP:** 이전에는 `F1_V5_TCP`·`F1_V5_W`를 등록하고 전환했지만, 지금은 팀 공용 `GripperDA_v1`·`Tool Weight`를 그대로 씁니다 (`tool_frame.py`).
 
 **꼭 반영할 것 (모래가 벽을 넘음, 날이 벽에 너무 붙음)**
 

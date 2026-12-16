@@ -13,7 +13,7 @@
 끊김 정지 (2026-12-13, 사용자 a안): 내려가는 중 힘 값이 gap_s(0.1 s) 넘게 안 들어오면 즉시 정지하고, 값이 다시 들어오면
   멈춤 판정을 먼저 한 뒤 이어서 내려간다. 끊김이 gap_abort_s(5 s) 넘게 이어지면 그 점을 포기하고 오류로 끝낸다.
   (이전: 하강은 move_line 한 번이라 최대 약 3 s 끊김 동안 1 mm/s 로 약 3 mm 를 못 보고 내려감, 143720 x 650 10.4 N)
-안전: 힘 크기가 force_max_n(20 N)을 넘으면 즉시 정지·위로. 시작 전에 툴 'Sk Weight', TCP 'FLAT PLATE' 확인.
+안전: 힘 크기가 force_max_n(20 N)을 넘으면 즉시 정지·위로. 시작 전에 툴 'Tool Weight', TCP 'GripperDA_v1' 확인.
 
 ros2 run paving_flatten surface_probe --ros-args -p xs:="[610.0, 590.0, 545.0, 525.0]"
 로그: logs/flatten/<시각>_s04_surf/ (samples.csv, summary.json, events.log)
@@ -95,8 +95,9 @@ def main(args=None):
     log.open_samples(['t', 'point', 'x_cmd', 'phase', *[f'tcp_{a}' for a in POSE], *[f'ext_{a}' for a in FT],
                       'jw_fz', 'dfz'])
     print(f'[surf] 로그 폴더: {log.dir}')
+    from paving_flatten import tool_frame as tf
     from paving_flatten.robot import RealRobot
-    r = RealRobot(cfg['srv_prefix'])
+    r = tf.TipRobot(RealRobot(cfg['srv_prefix']), 'scraper')   # 자세 = V5 날 끝 (GripperDA_v1 − 4.7). 툴·TCP 는 확인만
     t0 = time.monotonic()
     points, result = [], 'error'
 
@@ -140,9 +141,10 @@ def main(args=None):
         missing = r.wait()
         if missing:
             raise RuntimeError(f'서비스 없음: {missing}')
-        bad = r.check_tool_tcp(cfg['plate']['tool_name'], cfg['plate']['tcp_name'])
+        bad, info = r.check_fixed()
         if bad:
             raise RuntimeError(bad)
+        log.set_info(fixed_frame=info)
         start = r.get_pose()
         log.set_info(start_pose=start)
         z_top, z_low = start[2], floor_z + floor_margin

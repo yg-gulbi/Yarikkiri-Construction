@@ -10,14 +10,10 @@ PARAMS = {
                              # 맵: 작업맵 X480 정정본 tool_docks.scraper (main f1aef7d).
                              # pick_z 7.5 = 받침 밑면 z 0 가정에서 꽂힌 날끝 높이. 실물 받침 위치·BASE z 미측정 → 티칭으로 확인
                              # 옛 테이프 스크래퍼(FLAT PLATE) 티칭값: 504.96, −226.99, 7.50 (2026-12-12)
-    "tool": "scraper",       # scraper | roller. roller 면 시작할 때 pick_xyz·tcp·툴 무게를 아래 roller_* 로 바꿈 (scraper_pick.apply_tool)
+    "tool": "scraper",       # scraper | roller. roller 면 시작할 때 pick_xyz 를 아래 roller_* 로 바꿈 (scraper_pick.apply_tool)
     "roller_pick_x": 508.2, "roller_pick_y": -201.0, "roller_pick_z": 8.0,   # 롤러 V6 받침 실기 확인 (사용자 2026-12-14): 맵 (517, −203, 8) + (−8.8, +2), z 는 TCP +8 정정 뒤 맵 값.
                              # 스크래퍼 보정 (−9.8, +2, +8) 과 x 만 1 차 → 맵 회전 없음, 전체 평행이동 (logs/flatten/20261214_v5_tool_values/roller_pick.log)
-    "roller_tcp_name": "F1_ROLL_TCP",
     "roller_tcp_pos": [0.0, 0.0, 315.3, 0.0, 0.0, 0.0],   # 바퀴 바닥 = 닫힌 손끝 233.5 − 1.21 + 75 + 실기 정정 8 (V5 와 같은 그리퍼 오차)
-    "roller_tool_name": "F1_ROLL_W",
-    "roller_tool_kg": 1.22,                               # 그리퍼 1.170 + 롤러 실측 0.050
-    "roller_tool_cog": [6.962, 10.377, 50.951],           # 롤러 무게중심 바퀴 바닥 위 48.12 (부품 STL 부피 가중)
     "roller_clear_z": 50.0,  # 롤러를 들고 옆으로 옮기기 전 바퀴 바닥이 넘어야 할 z (받침 높이 42 + 8)
     "pick_a": 171.80, "pick_b": 179.02, "pick_c": 82.32,    # V5: 옛 FLAT PLATE 티칭 자세(C 172.32)는 손가락이 X 로 닫힘 (실기 184421 사용자 확인) → 툴 z 로 −90° (C 82.32).
                              # V5 모델: 홈(패드 자리)이 손잡이 ±Y 면 = 날 폭 75 방향, 맵 grasp.closing_axis Y. 홈 맞춤은 실기 확인
@@ -30,21 +26,12 @@ PARAMS = {
     "empty_vel": 250.0,      # (150 → 250, 2026-12-16 실기 085247) 빈 그리퍼로 이동할 때 mm/s (집으러 갈 때·반납 후 올라갈 때)
     "dock_slow_dz": 30.0,    # 받침에서 이 높이까지만 down_vel (공구가 받침·손가락에 물리는 구간), 그 위는 빠르게. 이전: 70 mm 모두 10 mm/s
     "down_vel": 10.0,        # 집으러 내려가기·들어 올리기·내려놓기·시작점 마지막 접근 mm/s
-    "mode_settle": 1.0,      # 수동→자동 모드 전환 뒤 기다리는 시간 s (바로 movel 하면 무시됨)
     "grip_settle": 1.5,      # 그리퍼 열고 닫은 뒤 기다리는 시간 s
     "hold_time": 2.0,        # (test) 들어 올린 채 기다리는 시간 s
     "close_do": 1,           # 다무는 디지털 출력 번호 (DO1)
     "open_do": 3,            # 벌리는 디지털 출력 번호 (DO3: TP 에 설정한 벌림 폭)
     "repeat": 3,             # (test) 집기 → 들어 올림 → 내려놓기 반복 횟수
-    "tcp_name": "F1_V5_TCP",        # 스크래퍼 V5 날끝, 플랜지 Z 275.3 (실기 정정, tcp_pos). 코드로 등록 (config/flatten.yaml plate)
-    "tool_empty": "Tool Weight",    # 스크래퍼 안 쥠 (팀 공용 툴 무게)
-    "tool_held": "F1_V5_W",         # 스크래퍼 V5 쥠 = 그리퍼(Tool Weight 1.170 kg, (7.26, 10.82, 41.71)) + V5 0.036 kg → 코드로 등록
-    "register_tool_tcp": True,      # 시작할 때 tcp_name·tool_held 를 아래 값으로 컨트롤러에 등록 (F1_ 이름만, 팀 공용 값은 안 건드림)
-    "tcp_pos": [0.0, 0.0, 275.3, 0.0, 0.0, 0.0],      # F1_V5_TCP, 플랜지 기준 mm·deg. 267.3(닫힌 손끝 233.5 + 33.8) → +8: 받침 z +8·시작점 날 낮음 (실기 2026-12-14)
-    "tool_held_kg": 1.206,
-    "tool_held_cog": [7.043, 10.497, 47.565],          # 합친 무게중심 mm (logs/flatten/20261214_v5_tool_values/combined.log)
-    "tool_held_inertia": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
-    "restore_tool_tcp": True,       # 끝날 때(정상·오류·Ctrl+C) 시작 때의 툴 무게·TCP 선택으로 되돌림
+    "tcp_pos": [0.0, 0.0, 275.3, 0.0, 0.0, 0.0],      # 플랜지 → V5 날끝 mm (tool_frame 이 환산에만 씀, 컨트롤러에 등록하지 않음). 267.3(닫힌 손끝 233.5 + 33.8) → +8: 받침 z +8·시작점 날 낮음 (실기 2026-12-14)
     "start_x": 620.0, "start_y": -119.5,   # V5 실기 (사용자 2026-12-14): −121.5 에서 y +2 (받침 보정 y +2 와 같은 방향). 이전: 평탄화 시작점. 맵 가운데 −118.9 에서 날 +Y 면이 왼쪽 블록에 닿아 −2.6 (실기 2026-12-12). x 659 위로는 z 37 까지만 가능해 수직 접근 불가
     "start_z": 21.2,         # 계획 자갈 윗면(스터드 6.2 + 10) + 5 mm. 실측 윗면은 약 12 → 공중 약 9 mm
     "flat_probe_z": 26.2,    # (flatten) 점 측정(surface_probe) 시작 높이. start_z 21.2 → +5 (사용자 2026-12-14). 측정 뒤 start_z 로 내려 쓸기

@@ -9,9 +9,8 @@ import time
 
 import rclpy
 from rclpy.node import Node
-from dsr_msgs2.srv import (CheckMotion, ConfigCreateTcp, ConfigCreateTool, ConfigDeleteTcp, ConfigDeleteTool,
-                           GetCurrentTcp, GetCurrentTool, MoveLine, MoveStop, ReadDataRt,
-                           ReleaseComplianceCtrl, ReleaseForce, SetCurrentTcp, SetCurrentTool, SetDesiredForce,
+from dsr_msgs2.srv import (CheckMotion, GetCurrentTcp, GetCurrentTool, MoveLine, MoveStop, ReadDataRt,
+                           ReleaseComplianceCtrl, ReleaseForce, SetDesiredForce,
                            TaskComplianceCtrl)
 
 
@@ -30,9 +29,7 @@ class RealRobot:
             'move_stop': mk(MoveStop, f'{prefix}/motion/move_stop'),
             'rt': mk(ReadDataRt, f'{prefix}/realtime/read_data_rt'),
             'get_tool': mk(GetCurrentTool, f'{prefix}/tool/get_current_tool'),
-            'set_tool': mk(SetCurrentTool, f'{prefix}/tool/set_current_tool'),
             'get_tcp': mk(GetCurrentTcp, f'{prefix}/tcp/get_current_tcp'),
-            'set_tcp': mk(SetCurrentTcp, f'{prefix}/tcp/set_current_tcp'),
         }
         # 순응·힘제어 (2026-12-13 롤러 측정용, 실기 미검증). wait() 가 기다리지 않도록 따로 둔다 (다른 노드는 안 씀)
         self.fcli = {
@@ -40,13 +37,6 @@ class RealRobot:
             'release_compliance': mk(ReleaseComplianceCtrl, f'{prefix}/force/release_compliance_ctrl'),
             'force': mk(SetDesiredForce, f'{prefix}/force/set_desired_force'),
             'release_force': mk(ReleaseForce, f'{prefix}/force/release_force'),
-        }
-        # 툴 무게·TCP 코드 등록 (2026-12-14, 실기 미검증). 이름이 F1_ 로 시작하는 우리 항목만 만들고 지운다 (팀 항목 보호)
-        self.ccli = {
-            'create_tool': mk(ConfigCreateTool, f'{prefix}/tool/config_create_tool'),
-            'delete_tool': mk(ConfigDeleteTool, f'{prefix}/tool/config_delete_tool'),
-            'create_tcp': mk(ConfigCreateTcp, f'{prefix}/tcp/config_create_tcp'),
-            'delete_tcp': mk(ConfigDeleteTcp, f'{prefix}/tcp/config_delete_tcp'),
         }
         self.fails = 0
 
@@ -109,50 +99,6 @@ class RealRobot:
             return f'툴/TCP 읽기 실패 ({tries}회): 툴 {cur[0]!r}, TCP {cur[1]!r} — 서비스 응답 없음 또는 success=false'
         if cur != (tool, tcp):
             return f'툴/TCP 불일치: 현재 툴 {cur[0]!r}, TCP {cur[1]!r} — 필요 툴 {tool!r}, TCP {tcp!r}. 펜던트에서 선택'
-        return None
-
-    def set_tool(self, name):
-        r = self._call('set_tool', SetCurrentTool.Request(name=name), 2.0)
-        return bool(r and r.success)
-
-    def set_tcp(self, name):
-        r = self._call('set_tcp', SetCurrentTcp.Request(name=name), 2.0)
-        return bool(r and r.success)
-
-    def _ccall(self, name, req):
-        cli = self.ccli[name]
-        if not cli.wait_for_service(timeout_sec=2.0):
-            return False
-        fut = cli.call_async(req)
-        rclpy.spin_until_future_complete(self.node, fut, timeout_sec=2.0)
-        return bool(fut.done() and fut.result() is not None and fut.result().success)
-
-    def register_tool_tcp(self, tool=None, tcp=None):
-        """tool = {name, weight kg, cog mm 3, inertia 6} / tcp = {name, pos mm·deg 6} 를 등록하고 선택. 문제 없으면 None, 있으면 오류 문구.
-        같은 이름이 이미 있어 만들기가 실패하면 지우고 다시 만든다 (F1_ 이름만). 값 검사는 core.tool_tcp_problem."""
-        from paving_flatten.core import tool_tcp_problem
-        bad = tool_tcp_problem(tool, tcp)
-        if bad:
-            return bad
-        if tool:
-            req = ConfigCreateTool.Request(name=tool['name'], weight=float(tool['weight']),
-                                           cog=[float(v) for v in tool['cog']], inertia=[float(v) for v in tool['inertia']])
-            ok = self._ccall('create_tool', req)
-            if not ok and self._ccall('delete_tool', ConfigDeleteTool.Request(name=tool['name'])):
-                ok = self._ccall('create_tool', req)
-            if not ok:
-                return f'툴 등록 실패: {tool["name"]!r}'
-            if not self.set_tool(tool['name']):
-                return f'툴 선택 실패: {tool["name"]!r}'
-        if tcp:
-            req = ConfigCreateTcp.Request(name=tcp['name'], pos=[float(v) for v in tcp['pos']])
-            ok = self._ccall('create_tcp', req)
-            if not ok and self._ccall('delete_tcp', ConfigDeleteTcp.Request(name=tcp['name'])):
-                ok = self._ccall('create_tcp', req)
-            if not ok:
-                return f'TCP 등록 실패: {tcp["name"]!r}'
-            if not self.set_tcp(tcp['name']):
-                return f'TCP 선택 실패: {tcp["name"]!r}'
         return None
 
     def read(self, timeout=None):

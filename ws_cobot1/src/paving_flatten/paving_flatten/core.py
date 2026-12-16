@@ -11,28 +11,6 @@ import os
 import yaml
 
 
-# ---------- 툴 무게·TCP 코드 등록 값 검사 (2026-12-14) ----------
-def tool_tcp_problem(tool, tcp, prefix='F1_', max_kg=6.0):
-    """robot.register_tool_tcp 에 넘길 값 검사. 문제 없으면 None.
-    이름은 prefix 로 시작해야 한다 (팀 공용 'Tool Weight'·기존 'Sk Weight'·'FLAT PLATE' 를 덮어쓰지 않게).
-    무게 0 초과 max_kg 이하 (M0609 가반 6 kg), cog 3개, inertia 6개, TCP pos 6개 (mm, deg), TCP z 0~600 mm."""
-    for kind, d in (('툴', tool), ('TCP', tcp)):
-        if d and not str(d.get('name', '')).startswith(prefix):
-            return f'{kind} 이름은 {prefix} 로 시작해야 함: {d.get("name")!r}'
-    if tool:
-        if not 0.0 < float(tool.get('weight', 0)) <= max_kg:
-            return f'툴 무게 {tool.get("weight")} kg 은 0 초과 {max_kg} 이하여야 함'
-        if len(tool.get('cog', [])) != 3 or len(tool.get('inertia', [])) != 6:
-            return '툴 cog 는 3개, inertia 는 6개'
-    if tcp:
-        pos = tcp.get('pos', [])
-        if len(pos) != 6:
-            return 'TCP pos 는 6개 (x, y, z mm, rx, ry, rz deg)'
-        if not 0.0 <= float(pos[2]) <= 600.0:
-            return f'TCP z {pos[2]} mm 는 0~600 이어야 함'
-    return None
-
-
 # ---------- 설정 ----------
 def load_config(path=None):
     if path is None:

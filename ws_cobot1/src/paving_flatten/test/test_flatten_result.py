@@ -6,17 +6,29 @@ import types
 
 import pytest
 
+from paving_flatten import tool_frame as tf
 from paving_flatten import scraper_pick as sp
 from paving_flatten.params import PARAMS
 from paving_flatten.plan_sweep import build_sweeps
 
 
-def run_pick(monkeypatch, tmp_path, rcs, answers=None):
+def run_pick(monkeypatch, tmp_path, rcs, answers=None, tcp='GripperDA_v1'):
     """rcs: 하위 노드 종료 코드 (실행 순서). answers 가 있으면 Enter 확인을 켠다. 반환 (동작 기록, run.json)."""
-    rec, pos, sel = [], [572.0, -220.0, 77.5, 171.8, 179.02, 82.32], dict(tcp='GripperDA_v1', tool='Tool Weight', mode=1)
+    rec, pos = [], [572.0, -220.0, 77.5, 171.8, 179.02, 82.32]   # pos = GripperDA_v1 자세
     over = dict(action='flatten', interactive=answers is not None, log_root=str(tmp_path), flat_robust_iters=30)
 
+    class Client:   # read_data_rt: 같은 순간 TCP·플랜지 자세
+        def wait_for_service(self, timeout_sec):
+            return True
+
+        def call_async(self, req):
+            data = types.SimpleNamespace(actual_tcp_position=list(pos), actual_flange_position=tf.tcp_from_tip(pos, tf.FIXED_TCP_Z))
+            return types.SimpleNamespace(done=lambda: True, result=lambda: types.SimpleNamespace(data=data))
+
     class Node:
+        def create_client(self, *a):
+            return Client()
+
         def declare_parameter(self, k, v):
             return types.SimpleNamespace(value=over.get(k, v))
 
@@ -28,14 +40,11 @@ def run_pick(monkeypatch, tmp_path, rcs, answers=None):
 
     def movel(p, *a, **k):
         pos[:] = list(p)
+        rec.append(('move', *p))
         return 0
-
-    def put(k):
-        return lambda v, *a: (sel.__setitem__(k, v), 0)[1]
     fns = dict(movel=movel, wait=lambda t: None, get_current_posx=lambda *a: (list(pos), 0), check_motion=lambda: 0,
-               set_digital_output=lambda n, v: rec.append(('do', n, v)), set_tcp=put('tcp'), set_tool=put('tool'),
-               get_tcp=lambda: sel['tcp'], get_tool=lambda: sel['tool'], set_robot_mode=put('mode'), get_robot_mode=lambda: sel['mode'],
-               add_tcp=lambda *a: 0, del_tcp=lambda *a: 0, add_tool=lambda *a: 0, del_tool=lambda *a: 0, DR_BASE=0, DR_MV_MOD_ABS=0)
+               set_digital_output=lambda n, v: rec.append(('do', n, v)), get_tcp=lambda: tcp, get_tool=lambda: 'Tool Weight',
+               DR_BASE=0, DR_MV_MOD_ABS=0)   # 툴·TCP 를 바꾸는 함수는 없음 → 부르면 실패
 
     class Dsr(types.ModuleType):
         def __getattr__(self, n):
@@ -47,6 +56,11 @@ def run_pick(monkeypatch, tmp_path, rcs, answers=None):
     common.posx = lambda *a: list(a[0]) if len(a) == 1 else list(a)
     monkeypatch.setitem(sys.modules, 'DSR_ROBOT2', dsr)
     monkeypatch.setitem(sys.modules, 'DR_common2', common)
+    srv = types.ModuleType('dsr_msgs2.srv')
+    srv.ReadDataRt = types.SimpleNamespace(Request=lambda: None)
+    monkeypatch.setitem(sys.modules, 'dsr_msgs2', types.ModuleType('dsr_msgs2'))
+    monkeypatch.setitem(sys.modules, 'dsr_msgs2.srv', srv)
+    monkeypatch.setattr(sp.rclpy, 'spin_until_future_complete', lambda *a, **k: None)
     monkeypatch.setattr(sp.rclpy, 'init', lambda **k: None)
     monkeypatch.setattr(sp.rclpy, 'create_node', lambda *a, **k: Node())
     monkeypatch.setattr(sp.rclpy, 'ok', lambda: False)
@@ -94,6 +108,11 @@ def test_result_matches_outcome_and_always_returns(monkeypatch, tmp_path, rcs, a
     assert ('do', PARAMS['open_do'], 1) in rec[last_run:]   # 어느 경우든 마지막에 스크래퍼를 놓음
     if nodes > 1:
         assert run['flatten']['drag_rc'] == rcs[1]
+
+
+def test_wrong_tcp_refused_before_any_move(monkeypatch, tmp_path):
+    rec, run = run_pick(monkeypatch, tmp_path, [], tcp='F1_V5_TCP')
+    assert 'GripperDA_v1' in run['result'] and rec == []
 
 
 @pytest.mark.parametrize('seed', range(8))
