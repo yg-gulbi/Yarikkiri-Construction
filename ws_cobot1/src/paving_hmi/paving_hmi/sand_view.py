@@ -423,6 +423,12 @@ class SandSection(QWidget, SandLogic):
         band = 6.0 * n_sw + 8 if n_sw else 0                    # 위쪽 띠: 쓸기 화살표 (쓸기마다 한 줄)
         L, R, Tp, B = 58.0, self.width() - 14.0, 30.0 + band, self.height() - 40.0
         sx = lambda x: L + (x - P.FLAT_X_NEAR) / (P.FLAT_X_FAR - P.FLAT_X_NEAR) * (R - L)     # noqa: E731
+        # 12-16 사용자 "전부 3배로 통일하라고 하지 않았냐": 세로 = 가로 mm 당 픽셀 × 3 고정 (3D 높이 지도 EX 3 과 같음).
+        #   전엔 잰 높이 범위를 칸 높이에 꽉 채워 6~7배였음. 보이는 높이 범위는 잰 값 가운데를 기준으로 칸 높이만큼
+        kx = (R - L) / (P.FLAT_X_FAR - P.FLAT_X_NEAR)
+        span = (B - Tp) / (3.0 * kx)
+        zmid = (zlo + zhi) / 2
+        zlo, zhi = zmid - span / 2, zmid + span / 2
         sz = lambda z: B - (z - zlo) / max(zhi - zlo, 1e-6) * (B - Tp)                         # noqa: E731
 
         # 제목
@@ -442,7 +448,7 @@ class SandSection(QWidget, SandLogic):
         head_w = QFontMetrics(p.font()).horizontalAdvance(head)
         p.setFont(QFont(FONT, 8))
         p.setPen(QColor("#909497"))
-        hint = "세로 과장"     # 12-15 사용자 "자갈 단면에 평탄화 v2 예상 빼라"
+        hint = "세로 3배"     # 12-16: 3배 고정 (12-15 "세로 과장")
         if not self.tamp and head_w + QFontMetrics(p.font()).horizontalAdvance(hint) + 40 < self.width():    # 12-15: 좁으면 제목과 겹쳐서 안 씀 (12-16: 다지기 글 자리)
             p.drawText(QRectF(10, 4, self.width() - 20, 22), Qt.AlignRight | Qt.AlignVCenter, hint)
 
