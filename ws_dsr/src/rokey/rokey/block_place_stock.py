@@ -129,7 +129,7 @@ CONTACT_MIN_TRAVEL = 4.0   # 시작에서 이만큼도 안 내려가서 닿았�
 # 놓기 걸림 감지 (12-14): 블록을 중앙에서 벗어나게 잡아 옆 경계석(벽)에 걸치면 평소보다 높은 데서 닿음
 #   -> 내려놓지 않고 들어 올려 벽 반대쪽으로 옮겨서 다시 내림. 평소 닿는 높이는 기준 +3~+5.4 mm (12-14 실기)
 PLACE_HIGH_DZ = 9.0        # 닿은 Z 가 기준(PLACE_Z / ROW4_PLACE_Z)보다 이만큼 넘게 높으면 걸림으로 봄 [mm]
-PLACE_RETRY_SHIFT = 5.0    # 다시 놓을 때마다 벽 반대쪽으로 옮기는 거리 [mm] (+X, 1·2번 칸은 -Y 도. 12-16 부터 4줄도 같음)
+PLACE_RETRY_SHIFT = 5.0    # 다시 놓을 때마다 벽 반대쪽으로 옮기는 거리 [mm] (+X, 1·2번 칸은 -Y 도. 4줄은 X 는 그대로 두고 Y 만, 12-16)
 #   3번 칸은 반대로 +Y 로 한 번만 5 mm, 그래도 걸리면 절반(2.5 mm) 자리에서 한 번 더 (12-16 사용자: -Y 벽에 걸림. X 로만 옮기던 때는 2번 다 같은 높이에 걸렸음).
 #   두 번(10 mm)이면 먼저 놓은 2번 블록에 닿음: 빈자리 약 31 mm, 블록 약 24.5 mm
 PLACE_RETRIES = 2          # 다시 놓기 최대 횟수 (그래도 높으면 경고만 남기고 그 자리에 놓음)
@@ -792,10 +792,10 @@ def main(args=None):
         return hit
 
     # ===================================== 8. 블록 1개 놓기 (1~3줄) =====================================
-    def place_down_checked(place_x, place_y, z_nom, away_y):
+    def place_down_checked(place_x, place_y, z_nom, away_y, shift_x=PLACE_RETRY_SHIFT):
         """
         블록을 든 채 누름 하강. 닿은 Z 가 기준보다 PLACE_HIGH_DZ 넘게 높으면 옆 경계석(벽)에 걸친 것으로 보고
-        놓지 않은 채 들어 올려 벽 반대쪽(+X, 그리고 away_y 방향 Y)으로 PLACE_RETRY_SHIFT 옮겨 다시 내림.
+        놓지 않은 채 들어 올려 벽 반대쪽(+X shift_x, 그리고 away_y 방향 Y)으로 옮겨 다시 내림.
         away_y: -1 = 매번 -Y (1·2번 칸), +1 = 처음엔 +Y 5, 다음엔 그 절반 (3번 칸).
         반환: (닿은 Z, 실제로 놓은 X, Y). 블록은 아직 들고 있음 (벌리기 전).
         """
@@ -816,7 +816,7 @@ def main(args=None):
                      f"들어 올려 {PLACE_RETRY_SHIFT:.0f} mm 옮겨 다시 ({attempt + 1}/{PLACE_RETRIES})")
             link.action(f"놓기: 경계석에 걸침 의심 (+{high:.1f} mm) -> 옮겨서 다시 내림 ({attempt + 1}/{PLACE_RETRIES})")
             move(x, y, landed + APPROACH_DZ, DOWN_VEL, DOWN_ACC)        # 든 채로 수직 상승
-            x += PLACE_RETRY_SHIFT
+            x += shift_x
             if away_y < 0:
                 y -= PLACE_RETRY_SHIFT
             elif away_y > 0:
@@ -868,11 +868,11 @@ def main(args=None):
 
     # ===================================== 8-1. 4줄 블록 1개 놓기 (block_place_only.py 위치 + X 밀기) =====================================
     def place_one_row4(place_x, place_y, away_y):
-        """4줄 놓기 (걸림이면 +X 와 away_y 방향 Y 로 옮겨서 다시). 반환: (놓인 Z, 놓은 X, Y)."""
+        """4줄 놓기 (걸림이면 away_y 방향 Y 로만 옮겨서 다시). 반환: (놓인 Z, 놓은 X, Y)."""
         go_travel(place_x, place_y)
         move(place_x, place_y, ROW4_PLACE_Z + APPROACH_DZ)
         link.phase("내려놓기")
-        landed_z, x, y = place_down_checked(place_x, place_y, ROW4_PLACE_Z, away_y)
+        landed_z, x, y = place_down_checked(place_x, place_y, ROW4_PLACE_Z, away_y, shift_x=0.0)   # 4줄은 X 는 그대로 (12-16 사용자)
         release()
         prog["holding"] = False
         move(x, y, landed_z + APPROACH_DZ, DOWN_VEL, DOWN_ACC)
