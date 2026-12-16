@@ -323,7 +323,7 @@ def main(args=None):
         c = list(get_current_posx(DR_BASE)[0])
         if abs(p["flat_probe_z"] - c[2]) > 0.5:
             line([c[0], c[1], p["flat_probe_z"], *c[3:]], p["down_vel"], "점 측정 높이로")
-        rc, d = run_node("surface_probe", f'-p xs:="{[float(v) for v in p["flat_xs"]]}" -p floor_z:={p["floor_z"]}', "s04_surf")
+        rc, d = run_node("surface_probe", f'-p xs:="{[float(v) for v in p["flat_xs"]]}" -p floor_z:={p["floor_z"]} -p near_mm:={p["flat_near_mm"]}', "s04_surf")
         c = list(get_current_posx(DR_BASE)[0])
         if c[2] - p["start_z"] > 0.5:
             line([c[0], c[1], p["start_z"], *c[3:]], p["down_vel"], "쓸기 시작 높이(start_z)로 내림")
