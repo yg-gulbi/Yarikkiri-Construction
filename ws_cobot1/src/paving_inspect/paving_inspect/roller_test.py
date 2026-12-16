@@ -292,12 +292,10 @@ class RollerRun:
         return passes
 
 
-def use_real_stop(robot, node):
-    """정지 서비스를 실제 이름으로 바꾼다. RobotIO 는 motion/move_stop 을 부르는데 이 드라이버에는 없어서
-    (실제 이름 dsr_controller2/motion/move_stop, 12-16 bringup 서비스 목록으로 확인) 정지가 안 되고 2 s 기다리기만 한다.
-    굴리는 중에는 정지가 꼭 되어야 하므로, 서비스가 없으면 움직이기 전에 끝낸다."""
+def require_stop(robot, node):
+    """정지 서비스가 없으면 움직이기 전에 끝낸다 (굴리는 중에는 정지가 꼭 되어야 함)."""
     from dsr_msgs2.srv import MoveStop
-    robot._stop_cli = node.create_client(MoveStop, 'dsr_controller2/motion/move_stop')
+    robot._stop_cli = node.create_client(MoveStop, 'dsr_controller2/motion/move_stop')   # RobotIO._move_stop 이 그대로 씀
     if not robot._stop_cli.wait_for_service(timeout_sec=5.0):
         raise RuntimeError('정지 서비스(dsr_controller2/motion/move_stop)가 없음 → bringup 확인')
 
@@ -353,7 +351,7 @@ def main(args=None):
         ws = Workspace(**{k: (tuple(v) if isinstance(v, list) else v) for k, v in cfg['workspace'].items()})
         r = cfg['robot']
         robot = RobotIO(node, ws, r['id'], r['model'])
-        use_real_stop(robot, node)
+        require_stop(robot, node)
         robot.setup(r['tool_name'], r['tcp_name'], r['set_autonomous'])
         robot.ensure_tcp(r['tcp_name'])
         log.info(f'설정 {path}, 줄 {row}, dry_run {dry_run}')

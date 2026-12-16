@@ -282,12 +282,15 @@ class RobotIO:
         return res
 
     def _move_stop(self):
-        """amovel 정지 (jhk 설치 코드와 같게 motion/move_stop 서비스, DR_QSTOP)."""
+        """amovel 정지 (jhk 설치 코드와 같게 dsr_controller2/motion/move_stop 서비스, DR_QSTOP).
+        12-16: 앞의 dsr_controller2/ 가 빠져 없는 서비스를 불렀고, 정지가 안 된 채 2 s 기다리기만 했음 → 고침."""
         from dsr_msgs2.srv import MoveStop
         import rclpy
         if not hasattr(self, '_stop_cli'):
-            self._stop_cli = self.node.create_client(MoveStop, 'motion/move_stop')
+            self._stop_cli = self.node.create_client(MoveStop, 'dsr_controller2/motion/move_stop')
         req = MoveStop.Request()
         req.stop_mode = self.dr.DR_QSTOP
         fut = self._stop_cli.call_async(req)
         rclpy.spin_until_future_complete(self.node, fut, timeout_sec=2.0)
+        if not fut.done() or fut.result() is None or not fut.result().success:
+            self.log.warn('정지 명령(move_stop)이 응답 없음 또는 실패: 로봇이 계속 움직일 수 있음')
