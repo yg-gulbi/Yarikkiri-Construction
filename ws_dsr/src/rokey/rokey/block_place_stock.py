@@ -129,8 +129,8 @@ CONTACT_MIN_TRAVEL = 4.0   # 시작에서 이만큼도 안 내려가서 닿았�
 # 놓기 걸림 감지 (12-14): 블록을 중앙에서 벗어나게 잡아 옆 경계석(벽)에 걸치면 평소보다 높은 데서 닿음
 #   -> 내려놓지 않고 들어 올려 벽 반대쪽으로 옮겨서 다시 내림. 평소 닿는 높이는 기준 +3~+5.4 mm (12-14 실기)
 PLACE_HIGH_DZ = 9.0        # 닿은 Z 가 기준(PLACE_Z / ROW4_PLACE_Z)보다 이만큼 넘게 높으면 걸림으로 봄 [mm]
-PLACE_RETRY_SHIFT = 5.0    # 다시 놓을 때마다 벽 반대쪽으로 옮기는 거리 [mm] (+X, +Y 밀기 칸(1·2번)은 -Y 도)
-#   1~3줄 3번 칸은 반대로 +Y 로 한 번만 5 mm (12-16 사용자: -Y 벽에 걸림. X 로만 옮기던 때는 2번 다 같은 높이에 걸렸음).
+PLACE_RETRY_SHIFT = 5.0    # 다시 놓을 때마다 벽 반대쪽으로 옮기는 거리 [mm] (+X, 1·2번 칸은 -Y 도. 12-16 부터 4줄도 같음)
+#   3번 칸은 반대로 +Y 로 한 번만 5 mm, 그래도 걸리면 절반(2.5 mm) 자리에서 한 번 더 (12-16 사용자: -Y 벽에 걸림. X 로만 옮기던 때는 2번 다 같은 높이에 걸렸음).
 #   두 번(10 mm)이면 먼저 놓은 2번 블록에 닿음: 빈자리 약 31 mm, 블록 약 24.5 mm
 PLACE_RETRIES = 2          # 다시 놓기 최대 횟수 (그래도 높으면 경고만 남기고 그 자리에 놓음)
 
@@ -796,7 +796,7 @@ def main(args=None):
         """
         블록을 든 채 누름 하강. 닿은 Z 가 기준보다 PLACE_HIGH_DZ 넘게 높으면 옆 경계석(벽)에 걸친 것으로 보고
         놓지 않은 채 들어 올려 벽 반대쪽(+X, 그리고 away_y 방향 Y)으로 PLACE_RETRY_SHIFT 옮겨 다시 내림.
-        away_y: -1 = 매번 -Y (1·2번 칸), +1 = 처음 한 번만 +Y (3번 칸), 0 = Y 는 그대로 (4줄).
+        away_y: -1 = 매번 -Y (1·2번 칸), +1 = 처음엔 +Y 5, 다음엔 그 절반 (3번 칸).
         반환: (닿은 Z, 실제로 놓은 X, Y). 블록은 아직 들고 있음 (벌리기 전).
         """
         x, y = place_x, place_y
@@ -817,8 +817,10 @@ def main(args=None):
             link.action(f"놓기: 경계석에 걸침 의심 (+{high:.1f} mm) -> 옮겨서 다시 내림 ({attempt + 1}/{PLACE_RETRIES})")
             move(x, y, landed + APPROACH_DZ, DOWN_VEL, DOWN_ACC)        # 든 채로 수직 상승
             x += PLACE_RETRY_SHIFT
-            if away_y < 0 or (away_y > 0 and attempt == 0):
-                y += away_y * PLACE_RETRY_SHIFT
+            if away_y < 0:
+                y -= PLACE_RETRY_SHIFT
+            elif away_y > 0:
+                y = place_y + PLACE_RETRY_SHIFT / (attempt + 1)     # 5 -> 2.5 (5 에서도 걸리면 2번 블록에 닿은 것)
             move(x, y, z_nom + APPROACH_DZ, DOWN_VEL, DOWN_ACC)
 
     def place_one(place_x, place_y, away_y=0):
@@ -865,12 +867,12 @@ def main(args=None):
         return hit_x, hit_y
 
     # ===================================== 8-1. 4줄 블록 1개 놓기 (block_place_only.py 위치 + X 밀기) =====================================
-    def place_one_row4(place_x, place_y):
-        """4줄 놓기 (걸림이면 +X 로 옮겨서 다시). 반환: (놓인 Z, 놓은 X, Y)."""
+    def place_one_row4(place_x, place_y, away_y):
+        """4줄 놓기 (걸림이면 +X 와 away_y 방향 Y 로 옮겨서 다시). 반환: (놓인 Z, 놓은 X, Y)."""
         go_travel(place_x, place_y)
         move(place_x, place_y, ROW4_PLACE_Z + APPROACH_DZ)
         link.phase("내려놓기")
-        landed_z, x, y = place_down_checked(place_x, place_y, ROW4_PLACE_Z, 0)
+        landed_z, x, y = place_down_checked(place_x, place_y, ROW4_PLACE_Z, away_y)
         release()
         prog["holding"] = False
         move(x, y, landed_z + APPROACH_DZ, DOWN_VEL, DOWN_ACC)
@@ -979,10 +981,11 @@ def main(args=None):
             prog["step"] = "place"
             link.phase("이동", f"{n + 1}번 칸 ({tag}): 놓는 위치로 이동"
                        + (" (들고 있던 블록)" if resume else ""))
+            away_y = 1 if tag.endswith(" 3번") else -1           # 벽에 걸리면 옮길 Y 방향: 3번은 -Y 벽 쪽이라 +Y, 1·2번은 -Y
             if row4:
-                prog["landed"], qx, qy = place_one_row4(px, py)
+                prog["landed"], qx, qy = place_one_row4(px, py, away_y)
             else:
-                prog["landed"], qx, qy = place_one(px, py, away_y=1 if shift_dy is None else -1)
+                prog["landed"], qx, qy = place_one(px, py, away_y=away_y)
             prog["placed"] = (qx, qy)
             prog["step"] = "push"
             resume = False                                      # 놓기까지 이어서 했으면 밀기는 평소대로
