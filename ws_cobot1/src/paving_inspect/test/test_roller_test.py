@@ -1,4 +1,4 @@
-"""롤러 블록 한 줄 시험 (roller_test) 로봇 없이: 좌표 변환, 굴리기, 어디서 멈춰도 Z 먼저·힘 제어 해제·반납."""
+"""롤러 블록 3줄 시험 (roller_test) 로봇 없이: 좌표 변환, 굴리기, 어디서 멈춰도 Z 먼저·힘 제어 해제·반납."""
 import os
 
 import pytest
@@ -35,7 +35,7 @@ class Sim:
         self.goal = None
         self.moves = []
         ws = Workspace(**{k: (tuple(v) if isinstance(v, list) else v) for k, v in self.c['workspace'].items()})
-        self.robot = r = FakeRobotIO(ws, lambda x, y: self.contact_tcp(x, y))
+        self.robot = r = FakeRobotIO(ws, self.contact_tcp)
         r.pos = [367.0, 0.0, 145.0, 0.0, 180.0, 0.0]
         r.dr, r.posx = self, lambda *a: list(a)
         r._move_stop = self.stop
@@ -59,6 +59,7 @@ class Sim:
         monkeypatch.setattr(rt.time, 'monotonic', lambda: self.t)
 
     def contact_tcp(self, x, y):
+        self.probe_y = y
         return rt.wheel_to_tcp([x, y, self.top(x)], self.o, self.d)[2]
 
     def tick(self):
@@ -127,7 +128,8 @@ def check_safe(s):
             continue
         if max(abs(wa[0] - wb[0]), abs(wa[1] - wb[1])) > 0.05:
             assert min(wa[2], wb[2]) >= 44.5, (wa, wb)
-            if abs(wa[1] - wb[1]) > 0.05:
+            inside = min(wa[1], wb[1]) > 120 and max(wa[1], wb[1]) < 180      # 인도 안에서 줄 바꿈
+            if abs(wa[1] - wb[1]) > 0.05 and not inside:
                 assert min(wa[2], wb[2]) >= 129.0, (wa, wb)
         if max(wa[0], wb[0]) > 591:
             assert max(wa[2], wb[2]) < 46, (wa, wb)
@@ -145,24 +147,54 @@ def test_tcp_wheel_round_trip():
     assert rt.tcp_to_wheel(tcp, c['wheel_from_tcp']) == pytest.approx(c['pick'])
 
 
-def test_two_passes_measure_blocks(monkeypatch):
+def test_three_rows_measure_twelve_blocks(monkeypatch):
     c = cfg()['lane']
 
     def top(x):                                                   # 3번째 블록만 1.2 mm 높음
         return 29.2 if c['block_x0'] + 150 <= x < c['block_x0'] + 225 else 28.0
     s = Sim(monkeypatch, top)
-    passes = rt.RollerRun(s.robot, s.c, Log()).run(2)
-    r = rt.summarize(passes, s.c['lane'], 0.5)
-    assert r['heights'][0] == pytest.approx([28.0, 28.0, 29.2, 28.0], abs=0.02)
-    assert r['repeat_ok'] and r['max_diff'] < 0.02
-    assert passes[0][0][0] > 620 and passes[0][-1][0] < 393
+    rows = []
+    passes = rt.RollerRun(s.robot, s.c, Log(), rows).run(c['order'])
+    r = rt.summarize(passes, s.c['lane'])
+    assert r['count'] == 12 and r['mean'] == pytest.approx(28.3, abs=0.02) and r['diff'] == {}
+    for k in (1, 2, 3):
+        assert r['heights'][k] == pytest.approx([28.0, 28.0, 29.2, 28.0], abs=0.02)
+        assert passes[k][0][0][0] > 620 and passes[k][0][-1][0] < 393
+        assert abs(next(q['y'] for q in rows if q['row'] == k) - c['row_y'][k]) < 0.1
+    assert [e for e in s.robot.log if e[0] == 'probe'].__len__() == 3     # 줄마다 한 번
+    assert grips(s) == ['open', 'close', 'open', 'close']
+    assert len(rt.result_lines(r, s.c['judge'])) == 4
+    check_safe(s)
+
+
+def test_row_without_blocks_is_skipped(monkeypatch):
+    s = Sim(monkeypatch)
+    flat = s.top
+    real = s.contact_tcp
+    s.robot.surface = lambda x, y: None if y > 170 else real(x, y)        # 3번 줄에 블록 없음
+    r = rt.summarize(rt.RollerRun(s.robot, s.c, Log()).run([2, 3, 1]), s.c['lane'])
+    assert flat and r['count'] == 8 and r['heights'][3] == [None] * 4
+    check_safe(s)
+
+
+def test_side_force_stops(monkeypatch):
+    s = Sim(monkeypatch)
+    z = s.get_tool_force
+    s.get_tool_force = lambda ref: [0, 20.0 if s.goal else 0.0, z(ref)[2]]   # 굴리는 중 옆으로 20 N
+    with pytest.raises(rt.RollAbort, match='side'):
+        rt.RollerRun(s.robot, s.c, Log()).run([1])
     assert grips(s) == ['open', 'close', 'open', 'close']
     check_safe(s)
 
 
+def test_lane_fits_between_walls():
+    ys = cfg()['lane']['row_y'].values()
+    assert min(ys) - 12.0 > 113.2 and max(ys) + 12.0 < 193.0              # 바퀴 폭 24, 홈 안쪽 113.1~193.1
+
+
 def test_dry_run_never_touches(monkeypatch):
     s = Sim(monkeypatch)
-    rt.RollerRun(s.robot, s.c, Log()).run(2, dry_run=True)
+    rt.RollerRun(s.robot, s.c, Log()).run([2, 3, 1], dry_run=True)
     assert not any(e[0] == 'probe' for e in s.robot.log) and grips(s)[-1] == 'close'
     over = [b for _, b in s.moves if b[1] > 100]
     assert min(rt.tcp_to_wheel(b, s.d)[2] for b in over) > 44.9
@@ -172,23 +204,22 @@ def test_dry_run_never_touches(monkeypatch):
 def test_empty_cell_stops_and_returns(monkeypatch):
     s = Sim(monkeypatch, lambda x: 14.0 if x < 512 else 28.0)
     with pytest.raises(rt.RollAbort, match='sink'):
-        rt.RollerRun(s.robot, s.c, Log()).run(2)
+        rt.RollerRun(s.robot, s.c, Log()).run([2])
     assert grips(s) == ['open', 'close', 'open', 'close']
     check_safe(s)
 
 
-@pytest.mark.parametrize('top', [14.0, 40.0])
-def test_missing_or_too_high_at_start(monkeypatch, top):
-    s = Sim(monkeypatch, lambda x: top)
+def test_too_high_at_start_aborts(monkeypatch):
+    s = Sim(monkeypatch, lambda x: 40.0)
     with pytest.raises(rt.RollAbort):
-        rt.RollerRun(s.robot, s.c, Log()).run(2)
+        rt.RollerRun(s.robot, s.c, Log()).run([2])
     assert grips(s)[-2:] == ['open', 'close']
     check_safe(s)
 
 
 def test_ctrl_c_anywhere_releases_lifts_and_returns(monkeypatch):
     s = Sim(monkeypatch)
-    rt.RollerRun(s.robot, s.c, Log()).run(2)
+    rt.RollerRun(s.robot, s.c, Log()).run([2])
     total, tried = s.n, 0
     for k in list(range(1, 60)) + list(range(60, total - 40, 97)) + list(range(total - 40, total + 1)):
         def tick(sim, k=k):
@@ -197,7 +228,7 @@ def test_ctrl_c_anywhere_releases_lifts_and_returns(monkeypatch):
         s = Sim(monkeypatch, tick=tick)
         run = rt.RollerRun(s.robot, s.c, Log())
         try:
-            run.run(2)
+            run.run([2])
         except KeyboardInterrupt:
             tried += 1
             assert not run.held, k
@@ -218,7 +249,7 @@ def test_second_ctrl_c_while_returning_stops_in_place(monkeypatch):
     s.robot._move_stop = lambda: (stops.append(1), s.stop())
     run = rt.RollerRun(s.robot, s.c, Log())
     with pytest.raises(KeyboardInterrupt):
-        run.run(2)
+        run.run([2])
     assert run.held and s.n_after == 1 and len(stops) >= 2
 
 
@@ -228,7 +259,7 @@ def test_motion_stopped_by_someone_else(monkeypatch):
             sim.goal = None                  # 밖에서 정지 명령
     s = Sim(monkeypatch, tick=tick)
     with pytest.raises(rt.RollAbort, match='중간에 멈춤'):
-        rt.RollerRun(s.robot, s.c, Log()).run(2)
+        rt.RollerRun(s.robot, s.c, Log()).run([2])
     check_safe(s)
 
 
@@ -244,5 +275,5 @@ def test_lift_failure_stays_put(monkeypatch):
     s.robot.movel = movel
     run = rt.RollerRun(s.robot, s.c, Log())
     with pytest.raises(RuntimeError):
-        run.run(2)
+        run.run([2])
     assert run.held and len([e for e in s.robot.log if e[0] == 'tried']) == 1

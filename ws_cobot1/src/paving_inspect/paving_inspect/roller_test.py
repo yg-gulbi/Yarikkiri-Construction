@@ -1,12 +1,12 @@
-"""롤러로 블록 한 줄 윗면 재기 시험 (12-16). ④ 단차 검사를 롤러로 바꾸기 전에 실기로 확인하는 용도.
+"""롤러로 블록 3줄 윗면 재기 시험 (12-16). ④ 단차 검사를 롤러로 바꾸기 전에 실기로 확인하는 용도.
 
 흐름: home → 받침에서 롤러 집기 → 위쪽 인도 한 줄의 먼 쪽(x 625)에 살짝 닿기 → 5 N 으로 누르며 로봇 쪽(x 390)으로 굴리기
-      → 들어서 되돌아가 한 번 더 → 롤러 반납 → home. 두 번의 블록별 높이를 비교해 출력한다.
+      → 들어서 다음 줄 (2 → 3 → 1번 줄, 한 번씩) → 롤러 반납 → home. 블록 12개의 높이와 평균에서 벗어난 양을 출력한다.
 
 실행 (launch 는 끈 상태):
   ros2 run paving_inspect roller_test --ros-args -p dry_run:=true    # 롤러를 들고 줄 위 45 mm 높이로만 지나감 (안 닿음)
-  ros2 run paving_inspect roller_test                                # 실제로 굴림 (가운데 줄)
-  row: 1(도로 쪽) | 2(가운데, 기본) | 3(바깥 벽 쪽)
+  ros2 run paving_inspect roller_test                                # 실제로 3줄을 굴림
+  row: 0(3줄 모두, 기본) | 1(도로 쪽) | 2(가운데) | 3(바깥 벽 쪽) 한 줄만
 
 멈춤: Ctrl+C, 힘 초과, 빈 자리에 빠짐 → 정지 → 힘·순응 제어 해제 → Z 먼저 올림 → 롤러 반납. 올리지 못하면 옆으로 가지 않는다.
 설정: config/roller_test.yaml. 결과: log_dir 의 roller_YYYYmmdd_HHMMSS.csv(샘플), .json(요약)
@@ -19,12 +19,16 @@ import os
 import statistics as st
 import time
 
-CSV_FIELDS = ['pass', 't', 'x', 'y', 'z', 'dfz']
+CSV_FIELDS = ['row', 'pass', 't', 'x', 'y', 'z', 'dfz', 'side']
 ARRIVE_MM = 3.0
 
 
 class RollAbort(RuntimeError):
     """측정 중단 (롤러는 반납한다)."""
+
+
+class NoBlock(RollAbort):
+    """시작 자리에 블록이 없음 → 그 줄만 건너뜀."""
 
 
 # ------------------------------------------------------------------ 계산 (로봇 없음)
@@ -46,10 +50,12 @@ def tcp_to_wheel(pose, d):
     return [pose[i] + d * ax[i] for i in range(3)]
 
 
-def guard(z, dfz, z_c, c):
+def guard(z, dfz, side, z_c, c):
     """굴리는 중 멈출 이유 또는 None."""
     if abs(dfz) > c['force_max_n']:
         return f'force {dfz:+.1f} N'
+    if side > c['side_max_n']:
+        return f'side {side:.1f} N'
     if z < z_c - c['sink_mm']:
         return f'sink {z - z_c:+.2f} mm'
     if z > z_c + c['lift_mm']:
@@ -68,15 +74,19 @@ def block_heights(samples, lane):
     return out
 
 
-def summarize(passes, lane, repeat_mm):
-    """passes: [[(x, z)], ...] → 블록별 높이, 첫 번과 마지막의 차이, 통과 여부."""
-    hs = [block_heights(s, lane) for s in passes]
-    diff = []
-    if len(hs) >= 2:
-        diff = [None if a is None or b is None else round(b - a, 3) for a, b in zip(hs[0], hs[-1])]
-    known = [abs(d) for d in diff if d is not None]
-    ok = len(known) == int(lane['block_n']) and max(known) <= repeat_mm
-    return {'heights': hs, 'diff': diff, 'max_diff': max(known) if known else None, 'repeat_ok': ok}
+def summarize(passes, lane):
+    """passes {줄: [[(x, z)], ...]} → 줄·블록별 높이(마지막 번), 평균, 평균에서 벗어난 양, (두 번 이상이면) 첫 번과의 차이."""
+    heights, diff = {}, {}
+    none = [None] * int(lane['block_n'])
+    for r, ps in passes.items():
+        hs = [block_heights(p, lane) for p in ps] or [none]
+        heights[r] = hs[-1]
+        if len(hs) >= 2:
+            diff[r] = [None if a is None or b is None else round(b - a, 3) for a, b in zip(hs[0], hs[-1])]
+    known = [h for hs in heights.values() for h in hs if h is not None]
+    mean = round(st.mean(known), 3) if known else None
+    dev = {r: [None if h is None else round(h - mean, 3) for h in hs] for r, hs in heights.items()}
+    return {'heights': heights, 'mean': mean, 'dev': dev, 'count': len(known), 'diff': diff}
 
 
 # ------------------------------------------------------------------ 동작
@@ -150,7 +160,8 @@ class RollerRun:
         self.comp = True
         dr.task_compliance_ctrl(c['stiffness'])
         time.sleep(c['zero_s'])
-        f0 = st.mean(dr.get_tool_force(dr.DR_BASE)[2] for _ in range(5))
+        fs = [dr.get_tool_force(dr.DR_BASE)[:3] for _ in range(5)]
+        f0 = [st.mean(f[i] for f in fs) for i in range(3)]
         self.force = True
         ret = dr.set_desired_force([0, 0, -float(c['force_n']), 0, 0, 0], [0, 0, 1, 0, 0, 0], time=c['ramp_s'],
                                    mod=dr.DR_FC_MOD_REL)   # 공중에서 켜는 순간을 0 으로 (롤러 무게 상쇄, 다지기와 같은 방식)
@@ -183,14 +194,15 @@ class RollerRun:
             self.log.warn(f'정지 명령 실패: {e}')
         self.release()
 
-    def sample(self, k, t0, f0, keep=True):
+    def sample(self, row, k, t0, f0, keep=True):
         x, y, z = self.wheel()
         dr = self.r.dr
-        dfz = dr.get_tool_force(dr.DR_BASE)[2] - f0
+        f = dr.get_tool_force(dr.DR_BASE)
+        dfz, side = f[2] - f0[2], math.hypot(f[0] - f0[0], f[1] - f0[1])
         if keep:
-            self.rows.append({'pass': k, 't': round(time.monotonic() - t0, 3), 'x': round(x, 3), 'y': round(y, 3),
-                              'z': round(z, 3), 'dfz': round(dfz, 3)})
-        return x, z, dfz
+            self.rows.append({'row': row, 'pass': k, 't': round(time.monotonic() - t0, 3), 'x': round(x, 3), 'y': round(y, 3),
+                              'z': round(z, 3), 'dfz': round(dfz, 3), 'side': round(side, 3)})
+        return x, z, dfz, side
 
     # ---- 한 줄 한 번
     def touch(self, x, y):
@@ -200,18 +212,20 @@ class RollerRun:
         z_lo = wheel_to_tcp([x, y, top['expect_z'] - top['max_below']], self.o, self.d)
         r = self.r.probe_z(z_hi[0], z_hi[1], z_hi[2], z_lo[2], self.o, self.c['probe'])
         if not r.ok:
-            raise RollAbort(f'x {x:.0f} 에서 블록에 안 닿음 ({r.reason}) → 블록 없음 또는 예상 높이(top.expect_z) 확인')
+            if r.reason in ('below_limit', 'timeout'):
+                raise NoBlock(f'x {x:.0f}, y {y:.0f} 에서 블록에 안 닿음 ({r.reason})')
+            raise RollAbort(f'x {x:.0f}, y {y:.0f} 닿기 실패: {r.reason}')
         z_c = r.z + self.d * tool_axis(self.o)[2]
         if z_c > top['expect_z'] + top['max_above']:
             raise RollAbort(f'예상보다 높게 닿음: 바퀴 z {z_c:.1f} (예상 {top["expect_z"]:.1f}) → 벽·물체에 걸림')
         return z_c
 
-    def roll_once(self, k, y):
+    def roll_once(self, row, k, y):
         c, ln = self.c['roll'], self.c['lane']
         x0, x1 = ln['x_start'], ln['x_end']
         self.go(x0, y, self.p['hover_z'], self.p['hover_vel'])
         z_c = self.touch(x0, y)
-        self.log.info(f'{k}번째: x {x0:.0f} 닿은 높이 {z_c:.2f} → {c["force_n"]} N 으로 x {x1:.0f} 까지')
+        self.log.info(f'{row}번 줄 {k}번째: x {x0:.0f} 닿은 높이 {z_c:.2f} → {c["force_n"]} N 으로 x {x1:.0f} 까지')
         self.go(x0, y, z_c + c['start_gap'], self.c['roller']['slow_vel'])
         out, why = [], None
         dr = self.r.dr
@@ -221,10 +235,10 @@ class RollerRun:
             hist = []
             while True:                                  # 눌린 높이가 멈출 때까지
                 t = time.monotonic() - t0
-                _, z, dfz = self.sample(k, t0, f0, keep=False)
-                why = guard(z, dfz, z_c, c)
+                _, z, dfz, side = self.sample(row, k, t0, f0, keep=False)
+                why = guard(z, dfz, side, z_c, c)
                 if why:
-                    raise RollAbort(f'{k}번째 누르기 시작에서 중단: {why}')
+                    raise RollAbort(f'{row}번 줄 누르기 시작에서 중단: {why}')
                 hist = [h for h in hist if t - h[0] <= 0.6] + [(t, z)]
                 still = t - hist[0][0] >= 0.5 and max(h[1] for h in hist) - min(h[1] for h in hist) <= c['settle_mm']
                 if t >= c['ramp_s'] + 0.5 and (still or t >= c['settle_max_s']):
@@ -237,9 +251,9 @@ class RollerRun:
             t0, t_chk = time.monotonic(), time.monotonic()
             t_max = abs(x1 - x0) / c['vel'] * 1.5 + 10.0
             while True:
-                x, z, dfz = self.sample(k, t0, f0)
+                x, z, dfz, side = self.sample(row, k, t0, f0)
                 out.append((x, z))
-                why = guard(z, dfz, z_c, c)
+                why = guard(z, dfz, side, z_c, c)
                 now = time.monotonic()
                 if why is None and now - t0 > t_max:
                     why = f'시간 초과 {t_max:.0f} s'
@@ -253,31 +267,35 @@ class RollerRun:
                     elif m is None or m < 0:
                         why = f'동작 확인 실패 {m}'
                 if why:
-                    raise RollAbort(f'{k}번째 x {x:.1f} 에서 중단: {why}')
+                    raise RollAbort(f'{row}번 줄 x {x:.1f} 에서 중단: {why}')
                 time.sleep(c['sample_dt_s'])
         except BaseException:                            # Ctrl+C 포함: 먼저 세운 뒤 힘 제어를 푼다
             self.halt()
             raise
         self.release()
         self.raise_straight()
-        self.log.info(f'{k}번째 끝: {len(out)}점, x {out[0][0]:.1f} → {out[-1][0]:.1f}')
+        self.log.info(f'{row}번 줄 {k}번째 끝: {len(out)}점, x {out[0][0]:.1f} → {out[-1][0]:.1f}')
         return out
 
-    def run(self, row, dry_run=False):
-        """반환: 굴린 샘플 목록 [[(x, z)], ...]."""
+    def run(self, rows, dry_run=False):
+        """rows: 굴릴 줄 번호 순서. 반환 {줄: [[(x, z)], ...]} (굴린 횟수만큼. 블록이 없어 건너뛴 줄은 빈 목록)."""
         ln = self.c['lane']
-        y = float(ln['row_y'][row])
-        passes = []
+        ys = [float(ln['row_y'][r]) for r in rows]
+        passes = {r: [] for r in rows}
         try:
             self.pick()
-            self.go(self.p['over_x'], y, self.p['travel_z'])
-            self.go(self.p['over_x'], y, self.p['hover_z'], self.p['hover_vel'])
-            if dry_run:
-                self.go(ln['x_start'], y, self.p['hover_z'], self.p['hover_vel'])
-                self.go(ln['x_end'], y, self.p['hover_z'], self.p['hover_vel'])
-            else:
-                for k in range(1, int(self.c['roll']['repeat']) + 1):
-                    passes.append(self.roll_once(k, y))
+            self.go(self.p['over_x'], ys[0], self.p['travel_z'])
+            self.go(self.p['over_x'], ys[0], self.p['hover_z'], self.p['hover_vel'])
+            for r, y in zip(rows, ys):                   # 줄 사이는 벽·블록 위 hover_z 로 (인도 안에서만 움직임)
+                if dry_run:
+                    self.go(ln['x_start'], y, self.p['hover_z'], self.p['hover_vel'])
+                    self.go(ln['x_end'], y, self.p['hover_z'], self.p['hover_vel'])
+                    continue
+                try:
+                    for k in range(1, int(self.c['roll']['repeat']) + 1):
+                        passes[r].append(self.roll_once(r, k, y))
+                except NoBlock as e:                     # 닿기만 하고 이미 hover_z 로 올라온 상태
+                    self.log.warn(f'{r}번 줄 건너뜀: {e}')
             self.put_back()
         except BaseException as e:
             self.log.warn(f'중단 → Z 로 올린 뒤 롤러 반납: {e or type(e).__name__}')
@@ -313,13 +331,16 @@ def write_result(rows, info, log_dir, now=None):
     return base
 
 
-def result_lines(s, repeat_mm):
-    fmt = lambda v: '  없음' if v is None else f'{v:+6.2f}'  # noqa: E731
-    out = ['블록 윗면 (바퀴 기준 z, 왼쪽이 로봇 쪽 블록)']
-    out += [f'  {k}번째: ' + ' '.join(fmt(v) for v in h) for k, h in enumerate(s['heights'], 1)]
-    if s['diff']:
-        out.append('  차이  : ' + ' '.join(fmt(v) for v in s['diff']))
-        out.append(f'두 번 높이 차 최대 {s["max_diff"]} mm → {"통과" if s["repeat_ok"] else "불통과"} (기준 {repeat_mm} mm, 블록 4개 모두)')
+def result_lines(s, judge):
+    if s['mean'] is None:
+        return ['잰 블록 없음']
+    tol = judge['tolerance']
+    out = [f'블록 {s["count"]}개, 평균 높이 {s["mean"]:.2f} (바퀴 기준 z). 평균에서 벗어난 양 mm, 왼쪽이 로봇 쪽, * = ±{tol} 밖']
+    for r in sorted(s['dev']):
+        out.append(f'  {r}번 줄: ' + ' '.join('  없음 ' if v is None else f'{v:+6.2f}{"*" if abs(v) > tol else " "}' for v in s['dev'][r]))
+    for r, d in sorted(s['diff'].items()):
+        worst = max((abs(v) for v in d if v is not None), default=None)
+        out.append(f'  {r}번 줄 반복 차이 최대 {worst} mm (기준 {judge["repeat_mm"]})')
     return out
 
 
@@ -336,7 +357,7 @@ def main(args=None):
     tmp = rclpy.create_node('roller_test_param')
     path = tmp.declare_parameter('config', os.path.join(get_package_share_directory('paving_inspect'), 'config',
                                                          'roller_test.yaml')).value
-    row = int(tmp.declare_parameter('row', 2).value)
+    row = int(tmp.declare_parameter('row', 0).value)
     dry_run = bool(tmp.declare_parameter('dry_run', False).value)
     tmp.destroy_node()
     with open(path, encoding='utf-8') as f:
@@ -346,24 +367,25 @@ def main(args=None):
     rows, info = [], {'row': row, 'dry_run': dry_run, 'result': 'error'}
     run = None
     try:
-        if row not in cfg['lane']['row_y']:
-            raise ValueError(f'row 는 {sorted(cfg["lane"]["row_y"])} 중 하나: {row}')
+        if row not in (0, *cfg['lane']['row_y']):
+            raise ValueError(f'row 는 0(모두) 또는 {sorted(cfg["lane"]["row_y"])} 중 하나: {row}')
+        order = list(cfg['lane']['order']) if row == 0 else [row]
         ws = Workspace(**{k: (tuple(v) if isinstance(v, list) else v) for k, v in cfg['workspace'].items()})
         r = cfg['robot']
         robot = RobotIO(node, ws, r['id'], r['model'])
         require_stop(robot, node)
         robot.setup(r['tool_name'], r['tcp_name'], r['set_autonomous'])
         robot.ensure_tcp(r['tcp_name'])
-        log.info(f'설정 {path}, 줄 {row}, dry_run {dry_run}')
+        log.info(f'설정 {path}, 줄 {order}, dry_run {dry_run}')
         robot.movej(r['home_j'], r['home_vel'], r['home_acc'])
         run = RollerRun(robot, cfg, log, rows)
-        passes = run.run(row, dry_run)
+        passes = run.run(order, dry_run)
         robot.movej(r['home_j'], r['home_vel'], r['home_acc'])
         info['result'] = 'ok'
         if not dry_run:
-            s = summarize(passes, cfg['lane'], cfg['judge']['repeat_mm'])
+            s = summarize(passes, cfg['lane'])
             info.update(s)
-            for line in result_lines(s, cfg['judge']['repeat_mm']):
+            for line in result_lines(s, cfg['judge']):
                 log.info(line)
         log.info('롤러 시험 끝')
     except (KeyboardInterrupt, Exception) as e:  # noqa: B014
