@@ -63,7 +63,7 @@ PARAMS = {
     "flat_surf_dir": "",     # (flatten) 이미 잰 윗면 로그 폴더(예 logs/flatten/20261213_155043_s04_surf). 주면 처음 재기를 건너뛰고 그 값으로 계획 (사용자 2026-12-13)
     "flat_roll_dir": "",     # (flatten) 롤러 3줄 로그 폴더. 주면 롤러 지도 + 스크래퍼 끝점으로 90°·길이 쓸기를 계획 (plan_roller, flatten_all 이 넘김)
     "roll_point_xs": [652.0, 635.0, 615.0, 595.0, 560.0, 380.0, 361.0],   # (flat_roll_dir) 스크래퍼로 재는 x. 560 은 롤러와 겹쳐 두 공구 높이 비교용
-    "roller_sleeve_mm": 1.0, # 롤러 바퀴에 감은 고무 두께 (사용자 2026-12-15). 롤러 높이에서 뺌
+    "roller_sleeve_mm": 1.28, # 롤러 높이에서 빼는 값 = 고무 두께 1.0 (사용자 2026-12-15) + 스크래퍼보다 높게 잰 0.28 (사용자 2026-12-16, 겹침점 x 560 한 곳, 20261216_084836·085308)
     "flat_after": True,      # (flat_roll_dir) 쓸기 뒤 반납 전에 roll_point_xs 를 스크래퍼로 다시 잼 (롤러가 못 가는 양 끝 검증)
     "flat_pause": False,     # (flat_roll_dir) True: 쓸기마다 Enter 를 기다림
     "approve_plan": True,    # (flatten) 처음 잰 높이 지도와 쓸기 계획을 보여 주고 Enter 를 받은 뒤에만 쓴다 (Ctrl+C = 쓸지 않고 반납)
