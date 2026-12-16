@@ -95,7 +95,7 @@ def main(args=None):
     end_skip = float(p('end_skip_mm', 10.0).value)
     v_drag = float(p('vel_drag', 10.0).value)
     v_z = float(p('vel_z', 2.0).value)
-    v_move = float(p('vel_move', 50.0).value)   # 30 → 50 (사용자 2026-12-13: 필요할 때 빼고 빠르게)
+    v_move = float(p('vel_move', 120.0).value)   # 50 → 120 (2026-12-16), 30 → 50 (사용자 2026-12-13: 필요할 때 빼고 빠르게)
     v_air = float(p('vel_air_z', 15.0).value)   # 공중 위아래(들기·옮겨 내리기) mm/s. 예전 vel_z×2 = 4
     lift = float(p('lift_mm', 10.0).value)
     fmax = float(p('force_max_n', 20.0).value)
@@ -177,7 +177,7 @@ def main(args=None):
         return [a / n for a in acc]
 
     def move(target, vel, k, depth, phase, base, collect=None):
-        r.move_line(target, vel, 50.0, wait=False)
+        r.move_line(target, vel, 200.0 if vel > 20.0 else 50.0, wait=False)   # 공중 수평 이동만 빨리 가속 (쓸기·꽂기·들기는 그대로)
         t_prev, dts = None, []
         while r.is_moving():
             s = rec(k, depth, phase, base)

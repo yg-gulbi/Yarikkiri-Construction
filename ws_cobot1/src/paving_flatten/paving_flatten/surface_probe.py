@@ -80,7 +80,7 @@ def main(args=None):
     floor_margin = float(p('floor_margin', 1.0).value)
     gap_s = float(p('gap_s', 0.1).value)            # 하강 중 이 시간 넘게 값이 없으면 정지 (읽기 대기 시간도 이 값)
     gap_abort_s = float(p('gap_abort_s', 5.0).value)
-    v_move = float(p('vel_move', 40.0).value)   # 20 → 40 (점 사이 공중 이동, 사용자 2026-12-13)
+    v_move = float(p('vel_move', 100.0).value)   # 40 → 100 (2026-12-16), 20 → 40 (점 사이 공중 이동, 사용자 2026-12-13)
     log_root = os.path.expanduser(p('log_root', '~/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten').value)
     cfg = core.load_config(p('config', '').value or None)
     conf = dict(xs=xs, vel=vel, air_mm=air_mm, thr_n=thr, n_hit=n_hit, stop_n=stop_n, force_max_n=fmax,
@@ -150,7 +150,7 @@ def main(args=None):
             time.sleep(1.0)
         for k, xc in enumerate(xs, 1):
             top = [xc, start[1], z_top, *start[3:]]
-            r.move_line(top, v_move, 40.0, wait=True)
+            r.move_line(top, v_move, 150.0, wait=True)
             base = still(k, xc)
             fz0 = base[2]
             down = [xc, start[1], z_low, *start[3:]]
@@ -221,10 +221,10 @@ def main(args=None):
                    f"ΔFz 최대 {pt['dfz_max']:.2f} N, 공중 Fz σ {pt['air_fz_sd'] or 0:.3f}, 끊김 정지 {len(gaps)}회{gap_txt}")
             print(msg)
             log.event('INFO', msg)
-            r.move_line(top, 20.0, 40.0, wait=True)   # 점 끝나고 공중으로 올라감 5 → 20 mm/s
+            r.move_line(top, 60.0, 100.0, wait=True)   # 점 끝나고 공중으로 올라감 5 → 20 → 60 mm/s
             if why.startswith('force'):
                 raise RuntimeError(f'힘 한계 정지 ({why} N) — 남은 점 생략')
-        r.move_line([start[0], start[1], z_top, *start[3:]], v_move, 40.0, wait=True)
+        r.move_line([start[0], start[1], z_top, *start[3:]], v_move, 150.0, wait=True)
         result = 'ok'
     except KeyboardInterrupt:
         result = 'user_stop'

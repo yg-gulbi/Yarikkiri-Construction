@@ -200,6 +200,7 @@ def main(args=None):
     x, y, z = p["pick_x"], p["pick_y"], p["pick_z"]
     z_app = z + p["approach_dz"]
     z_lift = z + p["lift_dz"]
+    z_slow = min(z + p["dock_slow_dz"], z_app)   # 받침에서 이 높이까지만 천천히
 
     def line(pos, vel, what):
         """직선 이동. 거부되면(-1) 바로 멈춘다.
@@ -292,11 +293,12 @@ def main(args=None):
 
     def pick_up():
         """들기: 내려가 다묾 → 툴 무게 F1_V5_W → 들어 올림 → 시작점(620, start_y, start_z)."""
+        line([x, y, z_slow, *r], p["empty_vel"], "1. 받침 바로 위까지 내려감")
         line([x, y, z, *r], p["down_vel"], "1. 수직으로 천천히 내려감")
         gripper(True)
         held["v"] = True
         tool(p["tool_held"])
-        line([x, y, z_lift, *r], p["down_vel"], "2. 집고 들어 올림")
+        line([x, y, z_slow, *r], p["down_vel"], "2. 집고 받침에서 천천히 뺌")   # 그 위는 transit 이 travel_z 까지 빠르게
         transit(p["start_x"], p["start_y"], p["start_z"], p["down_vel"], p["start_slow_dz"])
         say("INFO", "3. 평탄화 시작점 도착")
 
@@ -319,8 +321,8 @@ def main(args=None):
         """측정: flat_probe_z 로 올린 뒤 surface_probe 로 flat_xs 윗면 → start_z 로 내림 → (rc, 로그 폴더, 요약).
         surface_probe 는 지금 높이에서 내려가기 시작한다 (사용자 2026-12-14: 점 찍을 때 더 높게, 쓸기 시작 높이는 그대로)."""
         c = list(get_current_posx(DR_BASE)[0])
-        if p["flat_probe_z"] - c[2] > 0.5:
-            line([c[0], c[1], p["flat_probe_z"], *c[3:]], p["down_vel"], "점 측정 높이로 올림")
+        if abs(p["flat_probe_z"] - c[2]) > 0.5:
+            line([c[0], c[1], p["flat_probe_z"], *c[3:]], p["down_vel"], "점 측정 높이로")
         rc, d = run_node("surface_probe", f'-p xs:="{[float(v) for v in p["flat_xs"]]}" -p floor_z:={p["floor_z"]}', "s04_surf")
         c = list(get_current_posx(DR_BASE)[0])
         if c[2] - p["start_z"] > 0.5:
@@ -332,14 +334,14 @@ def main(args=None):
         """자갈 위 start_z 높이 그대로 인도 먼 쪽 끝으로 (x 620 위로는 높은 곳에서 수직 접근 불가)."""
         line([p["sweep_far_x"], p["start_y"], p["start_z"], *r], p["down_vel"], "3-1. 인도 먼 쪽 끝으로 수평 이동")
 
-    def back_to_start(dz):
-        """먼 쪽에서 바로 z 80 으로 올리면 특이점 → start_z + dz 높이로 x 620 까지 돌아온 뒤 start_z 로."""
+    def back_to_start(dz, lower=True):
+        """먼 쪽에서 바로 z 80 으로 올리면 특이점 → start_z + dz 높이로 x 620 까지 돌아온 뒤 start_z 로. lower=False 면 x 620 에서 내리지 않음 (이어서 measure 가 측정 높이로 맞춤)."""
         c = list(get_current_posx(DR_BASE)[0])
         z_ret = p["start_z"] + dz
         if c[2] < z_ret - 0.5:
             line([c[0], c[1], z_ret, *r], p["down_vel"], "복귀 높이로 올림")
         line([p["start_x"], p["start_y"], z_ret, *r], p["move_vel"], "x 620 으로 수평 복귀")
-        if z_ret > p["start_z"] + 0.5:
+        if lower and z_ret > p["start_z"] + 0.5:
             line([p["start_x"], p["start_y"], p["start_z"], *r], p["down_vel"], "start_z 로 내림")
 
     def confirm_start(text=None, far=False):
@@ -388,11 +390,10 @@ def main(args=None):
                 say("WARN", "사용자가 쓸기 계획 거부 (Ctrl+C) → 쓸지 않고 반납")
                 return "user_stop_returned"
         far = p["sweep_far_x"] > p["start_x"] + 0.5   # sweep_far_x = flat_far_x (check_start)
-        if far:
-            to_far_end()
+        # 먼 쪽 끝으로 미리 가지 않는다: drag_probe 가 첫 출발 x 로 10 mm 더 높여 빠르게 간다. start_z(21.2) 로 수평 이동하면 높은 더미를 밀 수 있음 (2026-12-16)
         rc, flat["drag_dir"] = run_node("drag_probe", pl["drag_args"], "s04_drag")
         if far:
-            back_to_start(10.0)   # 가운데 더미 위로 지나가게 10 mm 더 높이
+            back_to_start(10.0, lower=rc != 0)   # 가운데 더미 위로 지나가게 10 mm 더 높이
         flat["drag_rc"] = rc
         if rc == 0:           # 다시 재서 전후 비교
             flat["after_rc"], _, flat["after"] = measure()
@@ -422,11 +423,12 @@ def main(args=None):
     # ===== 단계: 내려놓기 =====
     def put_back():
         """내려놓기: 집는 위치 위 → 내려놓음 → 벌림 → 올림 → 툴 무게 Tool Weight."""
-        transit(x, y, z_app, p["down_vel"])
+        transit(x, y, z_slow, p["down_vel"])
         line([x, y, z, *r], p["down_vel"], "5. 수직으로 내려놓음")
         gripper(False)
         held["v"] = False
-        line([x, y, z_app, *r], p["down_vel"], "6. 벌린 채 올림")   # 손잡이에서 빠지는 구간은 천천히
+        line([x, y, z_slow, *r], p["down_vel"], "6. 벌린 채 올림")   # 손잡이에서 빠지는 구간은 천천히
+        line([x, y, z_app, *r], p["empty_vel"], "7. 접근 높이로 올림")
         tool(p["tool_empty"])
 
     def recover():
