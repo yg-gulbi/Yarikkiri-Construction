@@ -1,0 +1,80 @@
+{
+  "run_id": "20261216_120537_s04_surf",
+  "test_id": "EXP-F06-SURF",
+  "start": "2026-12-16T12:05:37.793+09:00",
+  "end": "2026-12-16T12:08:49.013+09:00",
+  "command": "/home/ms-01/ws_cobot_pjt/c-1_flat/ws_cobot1/install/paving_flatten/lib/paving_flatten/surface_probe --ros-args -p xs:=[652.0, 640.0, 630.0, 620.0, 610.0, 600.0, 590.0, 580.0, 570.0, 560.0, 550.0, 540.0, 530.0, 520.0, 510.0, 500.0, 490.0, 480.0, 470.0, 460.0, 450.0, 440.0, 430.0, 420.0, 410.0, 400.0, 390.0, 380.0, 370.0, 361.0] -p floor_z:=6.2 -p log_root:=/home/ms-01/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten -p force_max_n:=30.0",
+  "git": {
+    "branch": "",
+    "commit": "",
+    "status_short": ""
+  },
+  "config": {
+    "xs": [
+      652.0,
+      640.0,
+      630.0,
+      620.0,
+      610.0,
+      600.0,
+      590.0,
+      580.0,
+      570.0,
+      560.0,
+      550.0,
+      540.0,
+      530.0,
+      520.0,
+      510.0,
+      500.0,
+      490.0,
+      480.0,
+      470.0,
+      460.0,
+      450.0,
+      440.0,
+      430.0,
+      420.0,
+      410.0,
+      400.0,
+      390.0,
+      380.0,
+      370.0,
+      361.0
+    ],
+    "vel": 1.0,
+    "air_mm": 2.0,
+    "thr_n": 0.5,
+    "n_hit": 5,
+    "stop_n": 1.0,
+    "force_max_n": 30.0,
+    "floor_z": 6.2,
+    "floor_margin": 1.0,
+    "vel_move": 100.0,
+    "gap_s": 0.1,
+    "gap_abort_s": 5.0
+  },
+  "result": "user_stop",
+  "fixed_frame": {
+    "pose_frame": "공구 끝 (scraper) = GripperDA_v1 + -4.7 mm (공구 축)",
+    "tool": "Tool Weight",
+    "tcp": "GripperDA_v1",
+    "tcp_z": 280.0,
+    "tip_tool": "scraper",
+    "tip_d": -4.699999999999989,
+    "tcp_offset_mm": [
+      -0.0,
+      -0.0,
+      280.0
+    ],
+    "tcp_rot_diff_deg": 0.0
+  },
+  "start_pose": [
+    620.0306521609486,
+    -119.50848541008861,
+    26.265946321001312,
+    171.82431030273438,
+    179.0286102294922,
+    82.34439849853516
+  ]
+}
