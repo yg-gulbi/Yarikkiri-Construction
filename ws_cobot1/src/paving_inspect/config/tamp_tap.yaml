@@ -1,0 +1,70 @@
+# 다짐판 두드리기 평탄화 시험 (tamp_tap 노드, 12-15). 시험용: 안 되면 tamp_tap.py 와 이 파일을 지운다.
+# 통합 시험용은 tamp_flat(힘 제어 누르기 40 N). 이 파일은 tamp_flat.yaml 을 복사해 tap 값만 바꿈.
+# 좌표는 로봇 베이스, TCP GripperDA_v1(닫은 RG2 손가락 끝) 기준. 길이 mm.
+
+robot:
+  id: dsr01
+  model: m0609
+  set_autonomous: true
+  home_j: [0, 0, 90, 0, 90, 0]
+  home_vel: 30
+  home_acc: 30
+  tool_name: "Tool Weight"        # 12-15 실기 RG2 tool weight
+  tcp_name: "GripperDA_v1"        # 시작할 때 ensure_tcp 로 확인 (12-15 펜던트 TCP 가 바뀌어 도로를 찍은 사고)
+
+workspace:
+  x_range: [-800, 800]
+  y_range: [-800, 800]
+  z_range: [-55, 600]
+  max_reach: 850
+
+tamper:                           # 다짐판 거치대 (12-15 실기 교시·실측, 단차 보정 시험 때와 같음)
+  rack_pose: [288.17, -214.71, -10.73, 6.92, -179.05, 8.25]   # 손끝 TCP 로 손잡이 홈을 잡는 자세
+  approach_dz_mm: 60.0            # 거치대 위 대기 높이 (rack_pose z + 이 값)
+  place_clear_mm: 0.5             # 반납할 때 rack_pose 보다 이만큼 위에서 놓음
+  grip_vel: 20
+  grip_wait_s: 1.0
+  approach_vel: 60
+  approach_acc: 60
+  plate_offset_mm: 31.2           # 다짐판을 쥔 TCP Z - 판 바닥 Z (12-15 실측 B 20.0 - A -11.18)
+  orient: [0, 180, 0]             # 두드릴 때 자세 (판 70 변이 X 와 나란)
+
+areas:                            # 인도 홈. y = 홈 가운데 (판 가운데가 갈 Y)
+  upper: {y: 153.11}              # 스크래퍼 12-15 실측 3번 (paving_scraper flat_precise upper_prec_start_y, 폭 가운데). dry_run 으로 양쪽 벽 여유 확인
+  lower: {y: -120.15}             # 스크래퍼 12-15 실측 2번 (flat_precise prec_start_y, 폭 가운데). dry_run 으로 확인
+wall_x: [354.6, 659.4]            # 인도 양 끝 벽 X (스크래퍼 코드 실측)
+wall_margin_mm: 3.0               # 판 끝과 벽 사이 최소 여유. 판 가운데 X 범위 = [벽 + 35 + 여유, 벽 - 35 - 여유]
+step_mm: 57.0                     # 판 가운데 X 간격 이하 (판 70 → 13 mm 이상 겹침). 이 값 이하로 고르게 나눔 → X 392.6~621.4 에 6 자리
+
+travel_z: 60.0                    # 자리 사이 이동할 때 판 바닥 Z (벽 위로 충분히. TODO 벽 윗면 실측 후 조정)
+bed_z: -25.5                      # 다 고른 바닥 예상 판 바닥 Z (= 젠가 윗면 -11.55 - 두께 14). 접촉 측정 범위의 기준
+probe_above_mm: 25.0              # 측정 시작 = bed_z + 이 값 (판 바닥 -0.5)
+probe_below_mm: 10.0              # 최저 = bed_z - 이 값 (판 바닥 -35.5). 여기까지 안 닿으면 그 자리 건너뜀
+max_contact_above_mm: 20.0        # 닿은 높이가 bed_z + 이 값보다 높으면 벽·물체에 걸린 것으로 보고 전체 중단 (판 반납)
+
+probe:                            # 판으로 바닥 닿는 높이 재기 (검사 노드와 같은 방식: 순응제어 + 힘 변화)
+  probe_vel: 10.0
+  contact_n: 3.0
+  timeout_s: 8.0
+  settle_s: 0.3
+  approach_vel: 30
+  approach_acc: 30
+  rest_margin_mm: 2.0
+  stiffness: [3000, 3000, 200, 200, 200, 200]
+
+tap:                              # 정지 명령 없는 두드리기. 12-15: 55 N 넘으면 정지 잦음, 40~45 N 은 없음 → 최대 힘 45 N 안쪽 목표
+  count: 5
+  lift_mm: 10.0                   # 시작·복귀 = 닿은 높이 + lift
+  depth_mm: 3.0                   # 치는 목표 = 닿은 높이 - depth (예전 4 → 3, 힘 ≈ 강성 × 깊이)
+  vel: 50.0
+  acc: 1000.0
+  stiffness: [3000, 3000, 10000, 200, 200, 200]   # Z 10000 × 3 mm ≈ 30 N + 충격분. 예전 4 mm 에서 2~5번째 타격 약 50 N
+  max_force_n: 45.0               # 넘으면 기록만(정지 명령 없음)
+  abort_force_n: 60.0             # 넘으면 정지 명령 후 전체 중단, 판 반납
+  settle_s: 0.3
+  poll_s: 0.02                    # 힘·동작 확인 간격
+  approach_vel: 30
+  approach_acc: 30
+re_measure: true                  # 두드린 뒤 같은 자리를 다시 재서 얼마나 내려갔는지 기록
+
+log_dir: "~/c1_logs/tamp_tap"    # 자리별 결과 CSV

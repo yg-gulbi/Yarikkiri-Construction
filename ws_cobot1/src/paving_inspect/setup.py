@@ -24,6 +24,7 @@ setup(
         'console_scripts': [
             'inspect_node = paving_inspect.inspect_node:main',
             'tamp_flat = paving_inspect.tamp_flat:main',
+            'tamp_tap = paving_inspect.tamp_tap:main',     # 두드리기 시험용 (안 되면 폐기)
         ],
     },
 )

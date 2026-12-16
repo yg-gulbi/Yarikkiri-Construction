@@ -44,7 +44,7 @@ ros2 run paving_inspect tamp_flat --ros-args -p area:=upper -p dry_run:=true   #
    1. 판 바닥 Z 60 높이로 자리 위 이동
    2. **접촉 측정**: 천천히 내려가 판이 바닥에 닿는 높이를 잼 (순응제어 + 힘 변화 3 N)
       - 안 닿으면 그 자리 건너뜀(`no_contact`), 예상보다 20 mm 넘게 높으면 벽·물체에 걸린 것으로 보고 전체 중단
-   3. **누르기**(`method: press`, 기본): 닿은 높이 + 1 mm까지 내려간 뒤 순응제어 + `set_desired_force`로 **아래로 40 N, 2초 유지**. 자리마다 2번
+   3. **누르기**(`method: press`, 기본): 닿은 높이 + 1 mm까지 내려간 뒤 순응제어 + `set_desired_force`로 **아래로 40 N, 2초 유지**. 자리마다 3번
    4. 다시 재서 얼마나 내려갔는지 기록 → 위로
 3. 다짐판 반납 → 그리퍼 닫기 → home → CSV 기록 (`~/c1_logs/tamp_flat/tamp_flat_YYYYMMDD_HHMMSS.csv`)
 
@@ -67,19 +67,23 @@ Ctrl+C로 끊으면 CSV가 저장되지 않을 수 있습니다.
 | `wall_x`, `wall_margin_mm`, `step_mm` | [354.6, 659.4], 3, 57 | 벽 위치, 판 끝 여유, 자리 간격 상한 → 6자리 |
 | `bed_z` | −25.5 | 다 고른 바닥 예상 높이 (젠가 윗면 −11.55 − 두께 14) |
 | `method` | `press` | `press`(누르기) / `tap`(두드리기, 아래 참고) |
-| `press.force_n`, `hold_s`, `count` | 40, 2.0, 2 | 누르는 힘, 유지 시간, 자리마다 횟수 |
+| `press.force_n`, `hold_s`, `count` | 40, 2.0, 3 | 누르는 힘, 유지 시간, 자리마다 횟수 |
 
 ## 실기 결과 (12-15, 위쪽 인도)
 | 방식 | 결과 |
 | --- | --- |
-| press 40 N | **6자리 모두 완료**, 평균 0.8 mm 다져짐 (0.34~1.55), 최대 힘 42~46 N |
-| press 55 N | 2자리 완료 후 3번 자리에서 로봇 정지 (누르기 하나가 14 s 걸린 뒤 이동 실패). 다져진 양은 40 N과 비슷 → 40 N 유지 |
-| tap (두드리기) | 네 번 모두 도중에 정지. 펜던트 알람 `1.3014 heartbeat packet was not received for 5 seconds` |
+| press 40 N × 2번 | **6자리 모두 완료**, 평균 0.8 mm 다져짐 (0.34~1.55), 최대 힘 42~46 N |
+| **press 40 N × 3번 (기본)** | **6자리 모두 완료**, 평균 0.92 mm 다져짐 (0.48~1.71), 최대 힘 44~45 N |
+| press 50 N / 55 N | 4번 / 3번 자리에서 로봇 정지 (누르기 하나가 12~14 s 걸린 뒤 이동 실패, 직전 힘 60~67 N). 다져진 양은 40 N과 비슷 → 40 N 유지 |
+| tap (예전, 깊이 4 mm·상한 넘으면 정지 명령) | 네 번 모두 도중에 정지 (첫 타격 60~70 N). 펜던트 알람 `1.3014 heartbeat packet was not received for 5 seconds` |
+| `tamp_tap` (깊이 3 mm·정지 명령 없음) | **6자리 모두 완료**, 평균 1.01 mm 다져짐, 첫 타격 40~51 N, 이후 21~34 N (아래 참고) |
 
 ### ⚠️ 알려진 문제: heartbeat 끊김 (브링업 담당 확인 요청)
 - 힘·순응 제어 중에 브링업 ↔ 컨트롤러 통신이 끊겨 로봇이 멈추는 일이 있었습니다 (알람 1.3014).
 - 측정·이동·집기 중에는 한 번도 없었고, 두드리기(빠른 왕복 + 정지 명령)에서 가장 잦았습니다.
   힘 읽기 간격을 5 ms → 20 ms로 줄여도 같았고, press 40 N에서는 없었습니다.
+- 지금까지는 **힘이 약 55 N을 넘을 때** 멈췄습니다 (press 50·55 N, 예전 tap 첫 타격 60~70 N). 45 N 안쪽에서는 한 번도 없었습니다.
+- 정지 시각 펜던트 로그에는 정지 알람 없이 `CODE 1110/1111`(TCP·Tool 설정)만 남았습니다 → 외부 제어 연결이 끊겼다 다시 붙은 것으로 추정.
 - 다른 파트도 순응제어 중 같은 알람이 나면 알려 주세요. 브링업 터미널 로그(정지 시각 전후)가 원인 확인에 필요합니다.
 
 ## 파일
@@ -89,5 +93,14 @@ Ctrl+C로 끊으면 CSV가 저장되지 않을 수 있습니다.
 | `config/tamp_flat.yaml` | 위 설정 |
 | `test/test_tamp_flat.py` | 로봇 없이 도는 시험 (가짜 로봇·가짜 DSR) |
 | `setup.py` | 실행 파일 `tamp_flat` 등록 |
+
+## 두드리기 시험 노드 `tamp_tap` (시험용)
+통합 시험에는 `tamp_flat`(누르기)을 씁니다. `tamp_tap`은 두드리기 방식을 따로 시험하는 노드로, 다짐판 집기·반납·자리 계산·CSV는 `tamp_flat` 것을 그대로 씁니다.
+```bash
+ros2 run paving_inspect tamp_tap --ros-args -p area:=upper     # 설정 config/tamp_tap.yaml, CSV ~/c1_logs/tamp_tap/
+```
+- 순응제어(Z 강성 10000) 상태에서 닿은 높이 − 3 mm 를 목표로 5번 오르내림. **힘을 직접 지정하지 않고** 깊이·강성·속도로 정해짐 (≈ 10000 N/m × 3 mm ≈ 30 N + 충격)
+- 상한 45 N을 넘어도 정지 명령(QSTOP)을 보내지 않음. 60 N을 넘으면 전체 중단
+- 폐기할 때: `paving_inspect/tamp_tap.py`, `config/tamp_tap.yaml`, `test/test_tamp_tap.py` 삭제 + `setup.py`의 `tamp_tap` 한 줄 삭제
 
 시험: `cd ~/c-1/ws_cobot1/src && PYTHONPATH=$PWD/paving_common:$PWD/paving_inspect python3 -m pytest -q paving_common/test paving_inspect/test`
