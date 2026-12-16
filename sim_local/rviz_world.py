@@ -73,7 +73,7 @@ class WorldNode(Node):
         """파트1 CAD STL (share/paving_hmi/cad, mm) 메시 마커. xyz 는 m, quat (x, y, z, w). (12-15)"""
         k = self.mk(ns, i, Marker.MESH_RESOURCE, xyz, (0.001, 0.001, 0.001), rgba, frame)
         k.mesh_resource = "file://" + os.path.join(CAD_DIR, name + ".stl")
-        k.pose.orientation.x, k.pose.orientation.y, k.pose.orientation.z, k.pose.orientation.w = quat
+        k.pose.orientation.x, k.pose.orientation.y, k.pose.orientation.z, k.pose.orientation.w = (float(v) for v in quat)   # 12-15: (0, 0, 0, 1) 정수면 rclpy 가 죽음
         return k
 
     def box(self, ns, i, cx, cy, z0, z1, sx, sy, rgba, frame=FRAME):

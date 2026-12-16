@@ -260,7 +260,37 @@ class SandLogic:
                 i = int(round(x + d * k)) - WALL_X[0]
                 if 0 <= i < len(g):
                     g[i] += h * (1.0 - k / 30.0) ** 0.7
+        if getattr(self, "tamp", None):
+            g = self._tamp_g(g)
         return g, bx, cur
+
+    def set_tamp(self, st, tcp):
+        """12-16 chan: 다짐판 노드 상태와 TCP (관절값 순기구학). 다지기를 한 번도 안 했으면 None."""
+        on = bool(st) and (st.get("state") != "idle" or bool(st.get("done")))
+        self.tamp = (st, tcp) if on else None
+
+    def _tamp_g(self, g):
+        """12-16 사용자 "눌렀으면 모래도 같이 평평해져야 하는 거 아냐? 2D 든 3D 든": 다짐판 자리 아래 모래를 모델에 반영.
+        - 잰 자리: 판 폭(70 mm) 아래를 누른 뒤 다시 잰 높이로 평평하게 (없으면 누르기 전 잰 높이 = 판이 닿은 자갈 면).
+          높이는 tamp_heights 처럼 판 바닥 + 31.2 = TCP 기준. 겹치는 곳은 뒤 자리 값
+        - 누르는 중(phase press, 쥠): 판 밑면(TCP z) 아래로 모래가 같이 눌림 (실물에서 판이 더 내려가면 그만큼)
+        잰 값만 쓰고 추정은 안 함. 판 밖 모래는 그대로."""
+        st, tcp = self.tamp
+        hw = P.TAMP_PLATE[0] / 2
+        g = list(g)
+        n = len(g)
+
+        def flat(x, z, only_down=False):
+            for i in range(max(0, int(math.ceil(x - hw)) - WALL_X[0]), min(n, int(math.floor(x + hw)) - WALL_X[0] + 1)):
+                g[i] = min(g[i], z) if only_down else z
+        for _, x, zb, za, _ in tamp_heights(st):
+            flat(x, za if za is not None else zb)
+        if st.get("phase") == "press" and st.get("holding") and tcp is not None \
+                and WALL_X[0] - hw <= tcp[0] <= WALL_X[1] + hw:
+            flat(tcp[0], tcp[2], only_down=True)
+        return g
+
+    tamp = None
 
     def flat_g(self):
         """측정이 없을 때(고속 모드, 정밀 재기 전) 벽~벽 평평한 모래 (12-15 사용자 "평탄화 v2 연결 전 없애")."""
@@ -338,12 +368,8 @@ class SandSection(QWidget, SandLogic):
         self.update()
 
     def set_tamp(self, st, tcp):
-        """12-16 chan: 다짐판 노드 상태와 TCP (관절값 순기구학). 다지기를 한 번도 안 했으면 안 그림."""
-        on = bool(st) and (st.get("state") != "idle" or bool(st.get("done")))
-        self.tamp = (st, tcp) if on else None
+        SandLogic.set_tamp(self, st, tcp)
         self.update()
-
-    tamp = None
 
     def _tick(self):
         if self.isVisible() and self._step():
@@ -457,7 +483,7 @@ class SandSection(QWidget, SandLogic):
             p.drawText(QRectF(10, 4, self.width() - 20, 22), Qt.AlignRight | Qt.AlignVCenter, hint)
 
         # 눈금
-        step = next(s for s in (1, 2, 5, 10, 20, 50, 100, 1000) if (zhi - zlo) / s <= 7)
+        step = next((s for s in (1, 2, 5, 10, 20, 50, 100) if (zhi - zlo) / s <= 7), 1000)   # 없으면 1000 (StopIteration 으로 2D 가 안 그려지지 않게)
         z = math.ceil(zlo / step) * step
         while z <= zhi:
             p.setPen(QPen(QColor("#f2f3f4"), 1))
@@ -703,8 +729,10 @@ class FlatPanel3D(QWidget):
         self.map.set_data(runs, plan, tcp, legacy)
 
     def set_tamp(self, st, tcp):
-        """12-16 chan (사용자 "3D 높이 지도에는 탬핑하는 게 안 뜸"): 높이 지도에 다짐판·잰 높이."""
+        """12-16 chan (사용자 "3D 높이 지도에는 탬핑하는 게 안 뜸"): 높이 지도에 다짐판·잰 높이.
+        위 칸(실제 좌표 작업장) 모래도 같은 모델로 눌림 (SandLogic._tamp_g)."""
         self.map.set_tamp(st, tcp)
+        self.top.set_tamp(st, tcp)
 
     def intro(self, from_top=True):
         self.top.intro(from_top)
@@ -790,12 +818,6 @@ if V3.HAVE_3D:
         def set_data(self, runs, plan, tcp=None, legacy=None):
             self.legacy = legacy
             SandLogic.set_data(self, runs, plan, tcp)
-
-        tamp = None
-
-        def set_tamp(self, st, tcp):       # 12-16 chan: 다짐판 노드 상태·TCP. 다지기를 한 번도 안 했으면 안 그림
-            on = bool(st) and (st.get("state") != "idle" or bool(st.get("done")))
-            self.tamp = (st, tcp) if on else None
 
         def _tick(self):
             if self.isVisible() and self._step():
