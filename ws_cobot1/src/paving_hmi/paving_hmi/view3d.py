@@ -1136,7 +1136,7 @@ if HAVE_3D:
         """④ 단차 검사: 칸마다 블록 윗면 높이 = 연석 높이 + 단차 x 배율. 허용 범위는 파란 반투명 판. 불합격 빨강.
         set_extra(dz=[mm|None], judges=[J_*], tol=mm, skip=[bool]) 를 set_data 전에."""
 
-        EXAG = 0.10            # 단차 1 mm → 그림 0.10 (블록 두께 0.3 = 실습 블록 15 mm 기준 5배). 작아서 안 보이므로 과장
+        EXAG = 0.04            # 단차 1 mm → 그림 0.04 (블록 두께 0.3 = 실습 블록 15 mm 기준 2배). 12-16 사용자 "단차 과장도 2배로" (그 전 0.10 = 5배)
 
         def __init__(self, empty_text="설치 후 검사합니다"):
             super().__init__(empty_text)

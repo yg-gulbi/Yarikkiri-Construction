@@ -275,11 +275,30 @@ def main(args=None):
             rr.return_on_interrupt = False
             sent = [0.0]
             # 12-16 HMI(찬형): 롤러를 쥐었는지를 상태에 실음 → HMI 3D 가 손/받침에 롤러를 그림. 검사 동작은 그대로
-            state.s['roller'] = {'held': False}
+            #   12-16 사용자 "얘도 평탄화처럼": 굴린 높이 선(줄마다 바퀴 바닥 z, x 2 mm 칸 평균)과 지금 바퀴 위치도 실음 → HMI 2D 단면·3D
+            state.s['roller'] = {'held': False, 'to_finger': float(c['measure']['to_finger_mm']), 'lines': []}
+            seen = [0, 0.0]                          # 마지막으로 본 샘플 수, 그때 시각
+
+            def roller_state():
+                r = state.s['roller']
+                r['held'] = rr.held
+                if len(samples) != seen[0]:
+                    seen[:] = [len(samples), time.monotonic()]
+                    lines = {}
+                    for s in samples:                # {'row', 'x', 'y', 'z', ...} (roller_test.RollerRun.sample)
+                        ln = lines.setdefault(s['row'], {'row': s['row'], 'y': s['y'], 'bins': {}})
+                        ln['bins'].setdefault(int(s['x'] // 2), []).append(s['z'])
+                    r['lines'] = [{'row': ln['row'], 'y': round(ln['y'], 1),
+                                   'pts': [[k * 2 + 1, round(sum(v) / len(v), 2)] for k, v in sorted(ln['bins'].items())]}
+                                  for ln in lines.values()]
+                    last = samples[-1]
+                    r.update(row=last['row'], x=last['x'], y=last['y'], z=last['z'])
+                r['rolling'] = bool(samples) and time.monotonic() - seen[1] < 1.0
+                return r
 
             def beat():                              # 굴리는 동안에도 관제에 소식을 보냄 (60 s 넘게 없으면 작업 노드가 끊김으로 봄)
                 changed = state.s['roller'].get('held') != rr.held
-                state.s['roller'] = {'held': rr.held}
+                roller_state()
                 if changed or time.monotonic() - sent[0] > 0.5:     # 쥠·놓음은 바로 보냄
                     sent[0] = time.monotonic()
                     publish_state()
