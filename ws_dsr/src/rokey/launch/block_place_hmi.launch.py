@@ -30,7 +30,6 @@
 #   repo        : 저장소(c-1) 경로. 비우면 이 패키지 설치 위치에서 찾음 (ws_dsr/install/rokey/share/rokey 에서 5단계 위)
 #   flat        : ② 평탄화를 할지 (기본 true, false 면 평탄화·다짐판 노드를 안 띄우고 ② 를 건너뜀)
 #   tamp_only   : true 면 [시작]을 눌렀을 때 다지기만 함 (긁기·검사 노드는 안 띄움. 기본 false)
-#   row4_only   : true 면 1~3줄은 이미 놓인 것으로 보고 적재대 측정 뒤 4줄만 놓음 (평탄화·다지기·검사 안 함. 기본 false)
 #   inspect     : ④ 단차 검사를 할지 (기본 true, false 면 검사 노드를 안 띄우고 ④ 를 건너뜀)
 #   db          : DB 기록 노드(paving_db_logger)도 띄울지 (기본 true)
 
@@ -77,24 +76,21 @@ def setup(context):
 
     robot_nodes = []                                  # 로봇을 움직이는 노드 (bringup 뒤에 띄움)
     tamp_only = arg("tamp_only").lower() == "true"
-    row4_only = arg("row4_only").lower() == "true" and not tamp_only
-    flat = arg("flat").lower() == "true" and not row4_only
-    inspect = arg("inspect").lower() == "true" and not row4_only
-    if flat or tamp_only:
+    if arg("flat").lower() == "true" or tamp_only:
         if not tamp_only:
             robot_nodes.append(Node(package="paving_scraper", executable="scraper_node", output="screen"))
         # 2026-12-16: ② 쓸기 뒤 다지기. 요청 대기로 띄움 (없으면 ② 끝에서 TAMP_LINK 알람). 따로 또 켜면 요청을 둘이 받으니 금지
         robot_nodes.append(Node(package="paving_inspect", executable="tamp_flat", output="screen",
                                 parameters=[{"wait_request": True}]))
-    if inspect and not tamp_only:
+    if arg("inspect").lower() == "true" and not tamp_only:
         # 2026-12-16: 재는 방법은 롤러 (paving_inspect config/inspect.yaml measure.method). 롤러가 받침에 꽂혀 있어야 함
         robot_nodes.append(Node(package="paving_inspect", executable="inspect_node", output="screen",
                                 parameters=[{"method": "roller"}]))
 
     # flat/inspect 를 작업 노드에도 넘김: false 면 그 단계를 건너뜀 (안 넘기면 노드가 없어서 거기서 멈춤)
-    params = {"wait_hmi": True, "tamp_only": tamp_only, "row4_only": row4_only,
-              "flat": flat,
-              "inspect": inspect}
+    params = {"wait_hmi": True, "tamp_only": tamp_only,
+              "flat": arg("flat").lower() == "true",
+              "inspect": arg("inspect").lower() == "true"}
     if arg("grip_depth"):
         params["grip_depth"] = float(arg("grip_depth"))
     params["area"] = arg("area")
@@ -132,7 +128,6 @@ def generate_launch_description():
         DeclareLaunchArgument("repo", default_value="", description="c-1 저장소 경로 (비우면 자동)"),
         DeclareLaunchArgument("flat", default_value="true", description="평탄화 노드도 띄울지"),
         DeclareLaunchArgument("tamp_only", default_value="false", description="[시작]을 누르면 다지기만"),
-        DeclareLaunchArgument("row4_only", default_value="false", description="4줄만 놓기"),
         DeclareLaunchArgument("inspect", default_value="true", description="단차 검사 노드도 띄울지"),
         DeclareLaunchArgument("db", default_value="true", description="DB 기록 노드도 띄울지"),
         DeclareLaunchArgument("debug_task", default_value="false", description="작업 노드를 gdb 로 띄울지 (죽는 위치 찾기)"),
