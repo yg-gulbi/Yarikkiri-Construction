@@ -460,6 +460,9 @@ sudo apt install python3-pyqtgraph python3-opengl python3-pyqt5.qtopengl
   기준 = ref_z(손끝) + to_finger, 없으면 선 중앙값. 세로 2배. 칸 위치는 3D 와 같은 `real3d.cell_xy`.
 - 3D: 블록 위에 줄마다 굴린 높이 선 (블록 윗면 + (z − 기준) × 2).
 - 확인: 가짜 상태로 화면 없이 그려 봄 (2D 단면·3D 선). 실제 검사 노드·가상 실행은 안 해 봄.
+- 웹 (사용자 "웹도 전부 바꿔!"): 가운데 칸 맵 아래에 "단차 단면 (롤러, x–z)" 캔버스 `cv_insp` (`app.js draw_insp`). HMI 롤러 단면과 같은 그림.
+  웹 스냅샷의 `insp_meas` 에 roller 가 그대로 들어 있어 백엔드는 안 바꿈. 칸 x = 354.6 + 37.5 + 75·r, 줄 c ↔ 롤러 c+1 번 줄.
+  확인: 가짜 상태로 크롬 헤드리스 화면 캡처. 웹 3D 는 없음.
 
 ## 평탄화 높이 1배 + RViz 다짐판·롤러 (2026-12-16)
 - 사용자 "1배로 줄여달라고 하네 줄여주고 전부 반영해": HMI 2D 자갈 단면·3D 높이 지도 `sand_view.Z_EX` 2 → 1, 웹 단면 `app.js` 3 → 1 (`ZEX`).
