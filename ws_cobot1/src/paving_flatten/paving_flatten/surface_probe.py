@@ -9,6 +9,8 @@
   5. z_top 높이로 다음 x 로 수평 이동.
 둘째 점부터는 앞 점에서 잰 높이 + near_mm 까지 빠르게(vel_near) 내려간 뒤 2 번을 시작한다 (2026-12-16, 사용자: 하강 시간 줄이기. near_mm 0 = 매번 z_top 부터).
   시작부터 모래에 닿은 것 같으면(공중 구간에서 힘이 near_n 이상 늘면) z_top 으로 올라가 그 점을 처음부터 천천히 다시 잰다.
+모든 점을 잰 뒤 옆 점보다 recheck_mm(5 mm) 넘게 높은 점만 한 번 더 천천히 재고 낮은 값을 쓴다 (2026-12-16, 0 = 안 함).
+  (205115 x 400: 순간 진동 1.5 N 을 닿음으로 보고 21.09 에서 멈춤, 옆 점 13.6·13.8)
 신호: 컨트롤러 Fz(ext_fz)로 판정하고, 관절 토크로 계산한 Fz(jw_fz)도 같이 기록한다.
 끊김 정지 (2026-12-13, 사용자 a안): 내려가는 중 힘 값이 gap_s(0.1 s) 넘게 안 들어오면 즉시 정지하고, 값이 다시 들어오면
   멈춤 판정을 먼저 한 뒤 이어서 내려간다. 끊김이 gap_abort_s(5 s) 넘게 이어지면 그 점을 포기하고 오류로 끝낸다.
@@ -54,6 +56,13 @@ def find_contact_back(zs, dfz, why, rise=0.3, win_mm=3.0, n_avg=5):
     return zs[0]
 
 
+def spikes(pts, jump, z_empty):
+    """옆 점(양쪽 중 높은 쪽)보다 jump 넘게 높은 점의 번호. 잘못 닿음은 항상 실제보다 높게 나온다. 빈 곳은 z_empty 로 본다."""
+    z = [p['z_contact'] if p['z_contact'] is not None else z_empty for p in pts]
+    return [p['point'] for i, p in enumerate(pts)
+            if p['z_contact'] is not None and len(z) > 1 and z[i] - max(z[max(0, i - 1):i] + z[i + 1:i + 2]) > jump]
+
+
 def rising(zs, fzs, ref, stop_n, rise):
     """마지막 샘플이 닿음인가: 공중 기준보다 stop_n 이상 크고, 바로 위 1~4 mm 중앙값보다도 rise 이상 커야 함 (2026-12-16).
     184257 x 570: 다시 재려고 올라온 직후 공중에서 힘이 천천히 2 N 변해, 기준만 보면 모래 위에서 멈췄다. 기준보다 2·stop_n 크면 천천히 늘었어도 닿음."""
@@ -97,11 +106,12 @@ def main(args=None):
     near_mm = float(p('near_mm', 10.0).value)
     near_n = float(p('near_n', 0.5).value)
     v_near = float(p('vel_near', 20.0).value)
+    recheck_mm = float(p('recheck_mm', 5.0).value)
     log_root = os.path.expanduser(p('log_root', '~/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten').value)
     cfg = core.load_config(p('config', '').value or None)
     conf = dict(xs=xs, vel=vel, air_mm=air_mm, thr_n=thr, n_hit=n_hit, stop_n=stop_n, rise_n=rise_n, force_max_n=fmax,
                 floor_z=floor_z, floor_margin=floor_margin, vel_move=v_move, gap_s=gap_s, gap_abort_s=gap_abort_s,
-                near_mm=near_mm, near_n=near_n, vel_near=v_near)
+                near_mm=near_mm, near_n=near_n, vel_near=v_near, recheck_mm=recheck_mm)
     log = RunLog(log_root, 's04', 'surf', 'EXP-F06-SURF', ' '.join(sys.argv), conf)
     log.open_samples(['t', 'point', 'x_cmd', 'phase', *[f'tcp_{a}' for a in POSE], *[f'ext_{a}' for a in FT],
                       'jw_fz', 'dfz'])
@@ -168,7 +178,15 @@ def main(args=None):
             print(f'[surf] {i}초 뒤 시작 (Ctrl+C 취소)')
             time.sleep(1.0)
         todo, prev = [(k, xc, False) for k, xc in enumerate(xs, 1)], None   # (번호, x, 다시 재기인가), prev = 앞 점 높이
-        while todo:
+        checked = recheck_mm <= 0
+        while todo or not checked:
+            if not todo:   # 다 잰 뒤 한 번만: 옆 점보다 크게 높은 점 다시 재기
+                checked = True
+                ks = spikes(points, recheck_mm, z_low)
+                if ks:
+                    log.event('INFO', f'[surf] 옆 점보다 {recheck_mm:g} mm 넘게 높은 점 다시 잼: x {[xs[k - 1] for k in ks]}')
+                todo = [(k, xs[k - 1], True) for k in ks]
+                continue
             k, xc, again = todo.pop(0)
             z0 = z_top if again or prev is None or near_mm <= 0 else min(z_top, prev + near_mm)   # 천천히 내려가기 시작하는 높이
             top = [xc, start[1], z_top, *start[3:]]
@@ -258,7 +276,14 @@ def main(args=None):
                   'jw_dfz_max': (max(bz) - st.mean(air_b)) if bz and air_b else None,
                   'gaps': len(gaps), 'gap_max_s': max((g['dur_s'] for g in gaps), default=None),
                   'gap_dz_max': max((g['z_before'] - g['z_after'] for g in gaps if g['z_before'] is not None), default=None)}
-            points.append(pt)
+            old = next((i for i, q in enumerate(points) if q['point'] == k), None)
+            if old is None:
+                points.append(pt)
+            else:   # 튀는 점을 다시 잰 값: 낮은 쪽을 쓰고 두 값을 모두 남김
+                z1, z2 = points[old]['z_contact'], zc
+                low = pt if why == 'floor' or (z2 is not None and z2 < z1) else points[old]
+                points[old] = dict(low, recheck=[z1, z2])
+                log.event('INFO', f"[surf] 점 {k} x {xc:.0f} 다시 잰 값: {z1:.2f} → {'없음(빈 곳)' if z2 is None else f'{z2:.2f}'}, 쓰는 값 {low['z_contact']}")
             prev = zc if zc is not None else (z_low if why == 'floor' else None)
             gap_txt = '' if not gaps else f" (최대 {pt['gap_max_s']} s, 끊김 중 내려감 최대 {pt['gap_dz_max'] or 0:.2f} mm)"
             msg = (f"[surf] {k}/{len(xs)} x {xc:.0f}: 닿은 z {'없음' if zc is None else f'{zc:.2f}'}"
