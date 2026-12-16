@@ -289,6 +289,7 @@ def main(args=None):
     wait_hmi = bool(node.declare_parameter("wait_hmi", False).value)
     use_flat = bool(node.declare_parameter("flat", True).value)        # false: ② 평탄화 건너뜀
     tamp_only = bool(node.declare_parameter("tamp_only", False).value)  # true: [시작]을 누르면 다지기만 (launch tamp_only:=true)
+    row4_only = bool(node.declare_parameter("row4_only", False).value)  # true: 1~3줄은 이미 놓인 것으로 보고 4줄만 (launch row4_only:=true)
     use_inspect = bool(node.declare_parameter("inspect", True).value)  # false: ④ 단차 검사 건너뜀
     n_jobs = NUM_ROWS * len(ROW1) + (len(ROW4) if DO_ROW4 else 0)
     if use_hmi:
@@ -1052,6 +1053,12 @@ def main(args=None):
             link.run_tamp()
             link.stage_done(1, "② 다지기 완료")
             return
+
+        if row4_only:                                           # 12-16: 4줄만 보기
+            for n, j in enumerate(jobs):
+                if j[5] != 4 and not prog["done"][n]:
+                    prog["done"][n] = True
+                    link.cell(n, CELL_DONE, "")
 
         # 1) 멈춘 칸이 블록을 들고 있었거나 밀기 중이었으면 그것부터 끝냄
         if prog["cur"] is not None and (prog["holding"] or prog["step"] == "push"):
