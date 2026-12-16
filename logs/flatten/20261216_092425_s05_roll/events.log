@@ -1,0 +1,11 @@
+2026-12-16T09:24:25.979+09:00 INFO run start 20261216_092425_s05_roll
+2026-12-16T09:24:29.073+09:00 INFO [roll] 고정 툴·TCP 확인: {'pose_frame': '공구 끝 (roller) = GripperDA_v1 + 35.3 mm (공구 축)', 'tool': 'Tool Weight', 'tcp': 'GripperDA_v1', 'tcp_z': 280.0, 'tip_tool': 'roller', 'tip_d': 35.30000000000001, 'tcp_offset_mm': [-0.0, -0.0, 280.0], 'tcp_rot_diff_deg': 0.0}
+2026-12-16T09:24:31.337+09:00 INFO [roll] 내려가는 중 0점 +0.69 N (정지 0점 대비, 1.1 s, z 38.9)
+2026-12-16T09:25:00.882+09:00 INFO [roll] 힘제어 켬 fd [0.0, 0.0, -3.62, 0.0, 0.0, 0.0], mod 0, stx [3000.0, 3000.0, 500.0, 200.0, 200.0, 200.0]
+2026-12-16T09:25:02.895+09:00 INFO [roll] 출발 대기 1.5 s, z 12.35
+2026-12-16T09:26:17.788+09:00 INFO [roll] 힘·순응제어 해제 ok
+2026-12-16T09:26:21.129+09:00 INFO [roll] 위치별 지시 힘 [[569.9, 3.62, True], [541.0, 3.58, True], [511.2, 3.34, True], [481.2, 3.36, True], [451.3, 3.36, True], [421.2, 3.21, True]]
+2026-12-16T09:26:21.129+09:00 INFO [roll] 줄 1 회 1 y -118.5: 닿은 z 12.73, 멈춘 이유 done, 샘플 94633, ΔFz 평균 2.64 σ 0.59 N, z 범위 6.666~12.463
+2026-12-16T09:26:25.306+09:00 INFO [roll] 내려가는 중 0점 +1.78 N (정지 0점 대비, 3.0 s, z 37.0)
+2026-12-16T09:26:45.978+09:00 INFO [roll] 오류: <built-in method take_response of PyCapsule object at 0x7c33342594a0> returned a result with an exception set
+2026-12-16T09:26:48.481+09:00 INFO run end result=error: <built-in method take_response of PyCapsule object at 0x7c33342594a0> returned a result with an exception set
