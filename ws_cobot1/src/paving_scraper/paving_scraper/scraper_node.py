@@ -71,7 +71,7 @@ PARAMS.update(PRECISE_PARAMS)
 PARAMS["fast_work_z"] = 12.19       # 아래쪽 인도 TCP(GripperDA_v1) z
 PARAMS["upper_fast_work_z"] = 12.19  # 위쪽 인도
 PARAMS["fast_stroke_vel"] = 10.0    # 긁기 mm/s (feat 쓸기 vel_drag 10. 예전 스크래퍼는 3)
-PARAMS["place_dz"] = 10.0          # 스크래퍼 반납: 집은 높이(pick_z 3.92)보다 이만큼 위에서 놓음. 12-15 실기: pick_z 그대로 내려가다
+PARAMS["place_dz"] = 5.0           # (12-16 사용자 "5mm로 줄여", 전 10) 스크래퍼 반납: 집은 높이(pick_z 3.92)보다 이만큼 위에서 놓음. 12-15 실기: pick_z 그대로 내려가다
                                     #   받침에 먼저 닿아 관절 2 외력 30.6 Nm > 20 Nm 로 안전 정지 (집을 땐 괜찮음 → 긁는 동안
                                     #   스크래퍼가 손가락 안에서 밀려 내려간 것으로 봄). 사용자: "어느 지정까지만 내리고 놔야 할 듯"
 PARAMS["pick_travel_vel"] = 200.0  # 스크래퍼 집으러 가는 이동 mm/s (빈손이라 블록 설치 이동 VEL 150 과 같게, 2026-12-15 사용자 요청.
