@@ -15,7 +15,7 @@ from paving_flatten.plan_sweep import build_sweeps
 def run_pick(monkeypatch, tmp_path, rcs, answers=None, tcp='GripperDA_v1'):
     """rcs: 하위 노드 종료 코드 (실행 순서). answers 가 있으면 Enter 확인을 켠다. 반환 (동작 기록, run.json)."""
     rec, pos = [], [572.0, -220.0, 77.5, 171.8, 179.02, 82.32]   # pos = GripperDA_v1 자세
-    over = dict(action='flatten', interactive=answers is not None, log_root=str(tmp_path), flat_robust_iters=30)
+    over = dict(action='flatten', interactive=answers is not None, log_root=str(tmp_path), flat_robust_search='local', flat_robust_iters=30)
 
     class Client:   # read_data_rt: 같은 순간 TCP·플랜지 자세
         def wait_for_service(self, timeout_sec):
@@ -119,7 +119,7 @@ def test_wrong_tcp_refused_before_any_move(monkeypatch, tmp_path):
 def test_plan_stays_off_both_end_walls(seed):
     xs = sp.probe_xs(PARAMS)
     zs = [17.0 if (x < 400) == (seed % 2 == 0) else 12.0 for x in xs]
-    sw, _ = build_sweeps(xs, zs, 14.0, dict(PARAMS, flat_robust_iters=300, flat_robust_seed=seed))
+    sw, _ = build_sweeps(xs, zs, 14.0, dict(PARAMS, flat_anneal_iters=20000, flat_robust_seed=seed))
     assert sw and all(362.0 <= s[k] <= 652.0 for s in sw for k in ('x0', 'x1'))
 
 
@@ -135,18 +135,19 @@ def test_robust_cuts_high_pile_in_layers():
     from paving_flatten.surface_report import trap_mean
     xs = sp.probe_xs(PARAMS)
     zs = [22.0 if 560 <= x <= 620 else 12.0 for x in xs]
-    sw, info = build_sweeps(xs, zs, trap_mean(xs, zs), PARAMS)
+    sw, info = build_sweeps(xs, zs, trap_mean(xs, zs), dict(PARAMS, flat_anneal_iters=100000))
     assert len(sw) <= PARAMS['flat_robust_max']
     assert max(s['cut'] for s in sw) >= info['T_plan'] + 1.9
 
 
-def test_robust_never_dumps_above_wall():
+@pytest.mark.parametrize('search', ['anneal', 'local'])
+def test_robust_never_dumps_above_wall(search):
     """2026-12-16: 쓸기 끝에 쏟은 더미가 벽(21.2)보다 높아지지 않고(처음부터 높던 곳 제외), 나쁜 계획에 갇히지 않는다 (실측 지도 205011)."""
     from paving_flatten.sweep_model import grid, simulate
     xs = [654.0, 640.0, *[630.0 - 10 * i for i in range(27)], 361.0]
     zs = [19.8, 19.5, 15.9, 14.6, 10.3, 8.8, 8.8, 7.6, 10.1, 13.4, 20.6, 19.9, 22.1, 19.6, 19.5,
           12.5, 10.3, 9.1, 8.8, 9.5, 11.8, 14.4, 20.1, 22.4, 22.4, 20.3, 18.1, 14.4, 10.5, 10.7]
-    sw, info = build_sweeps(xs, zs, 14.9, dict(PARAMS, flat_robust_iters=400))
+    sw, info = build_sweeps(xs, zs, 14.9, dict(PARAMS, flat_robust_search=search, flat_anneal_iters=100000, flat_robust_iters=400))
     g = grid(xs, zs)
     first = sum(max(0.0, v - PARAMS['flat_wall_top_z']) for v in g)
     for s in sw:

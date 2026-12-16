@@ -1,8 +1,9 @@
 """평탄화 3단계 "계획": 27점 높이 지도 → 쓸기 목록 (build_sweeps 가 입구, scraper_pick·live_view 가 부름).
 
 계획 방법 (flat_planner):
-  robust (기본, 2026-12-13): plan_robust. 출발 계획(greedy·ot) 중 가장 좋은 것을 무작위로 1500번 고치며,
-         δ·η 12가지 가정 평균 점수(robust_score)가 낮아질 때만 남긴다. 근거 E20.
+  robust (기본, 2026-12-13): plan_robust. 12가지 가정 평균 점수(robust_score)가 낮은 계획을 무작위로 고치며 찾는다. 근거 E20.
+         찾는 방법 flat_robust_search: anneal(기본, 2026-12-16, anneal.py) = 나빠진 변경도 가끔 받아들이는 담금질,
+         local = 낮아질 때만 남기는 이전 지역 탐색 (anneal 이 안 되면 자동으로 이것).
   ot    : plan_ot. 토량곡선(1차원 최적 수송) + 한 번에 옮기는 양 상한 + 마무리 왕복.
   greedy: plan. 가장 큰 남는 곳 → 가장 가까운 모자란 곳, 되풀이 + 마무리 왕복.
 시뮬레이션 모델(grid, simulate, load_cap)은 sweep_model.py.
@@ -263,8 +264,31 @@ def one_by_one(g0, Tw, c, pos, sweep, max_n):
     return out or [dict(cand[0])]
 
 
+def _anneal(g0, Tw, c, start, sweep, max_n):
+    """담금질 탐색 (anneal.py). 반환 (쓸기 목록, J, 횟수). J 는 robust_score 로 다시 계산해 C 와 다르면 예외."""
+    from paving_flatten import anneal
+    hs = [sweep(0, 0, Tw + k) for k in ROBUST_CUTS]
+    num = {round(h["z"], 6): i for i, h in enumerate(hs)}
+    cuts = [[h["z"] - d for d, _, _ in ROBUST_ENS] for h in hs]
+    caps = [[load_cap(h["z"] - d, dict(c, flat_repose_tan=tan)) for d, _, tan in ROBUST_ENS] for h in hs]
+    conf = dict(wall0=WALL_X[0], ev0=ROBUST_EVAL[0] - WALL_X[0], ev1=ROBUST_EVAL[1] - WALL_X[0], max_n=max_n,
+                xn=int(round(c["flat_end_x"])), xf=int(round(c["flat_far_x"])), T=Tw, wall_top=c.get("flat_wall_top_z", 1e9),
+                pile_h=PILE_H, pile_slope=PILE_SLOPE, lost_w=c.get("flat_robust_lost", 0.02), time_w=0.0005)
+    p, j, done = anneal.search(g0, conf, cuts, caps, [e for _, e, _ in ROBUST_ENS],
+                               [(int(round(s["x0"])), int(round(s["x1"])), num[round(s["z"], 6)]) for s in start],
+                               int(c.get("flat_anneal_iters", 1200000)), int(c.get("flat_robust_seed", 0)), float(c.get("flat_anneal_max_s", 60.0)))
+    sw = [dict(hs[h], x0=float(a), x1=float(b)) for a, b, h in p]
+    J = robust_score(g0, sw, Tw, c)
+    if abs(J - j) > 1e-3:
+        raise RuntimeError(f"C 와 Python 의 J 가 다름: {j:.4f} / {J:.4f}")
+    return sw, J, done
+
+
 def plan_robust(xs, zs, c):
-    """출발 계획(greedy, ot_점T, ot_벽T, 하나씩) 중 가장 좋은 것에서 탐색: 쓸기 하나를 무작위로 고쳐 robust_score 가 낮아지면 남긴다.
+    """출발 계획에서 쓸기 하나를 무작위로 고치며 robust_score 가 낮은 계획을 찾는다.
+
+    flat_robust_search anneal: "하나씩" 에서 출발해 담금질 (끝점 5 mm 간격). 안 되면 local 로 넘어가고 info 의 search_error 에 이유를 남김.
+    local: 출발 계획(greedy, ot_점T, ot_벽T, 하나씩) 중 가장 좋은 것에서, 낮아질 때만 남긴다.
 
     바꾸기: 끝점 ±5/10/20 mm (50%), 깎는 높이 Tw + ROBUST_CUTS (15%), 하나 빼기 (15%), 10 mm 격자의 새 쓸기 넣기 (20%, 최대 flat_robust_max 개).
     Tw = 잰 점을 이은 1 mm 지도의 벽~벽 평균. 날 높이 z = 깎는 높이 + flat_drag_mm. 마무리 왕복은 따로 붙이지 않는다 (탐색이 정함).
@@ -290,8 +314,13 @@ def plan_robust(xs, zs, c):
         seeds[name] = [dict(x0=s["x0"], x1=s["x1"], z=s["z"], cut=s["cut"], cap=s["cap"]) for s in sw_]
     seeds["하나씩"] = one_by_one(g0, Tw, c, [x for x in pos if x % 10 == 0 or x in (xn, xf)], sweep, max_n)
     sj = {k: robust_score(g0, v, Tw, c) for k, v in seeds.items()}
-    start = min(sj, key=sj.get)
-    iters = int(c.get("flat_robust_iters", 1500))
+    start, how, err, iters = min(sj, key=sj.get), "local", "", int(c.get("flat_robust_iters", 1500))
+    if c.get("flat_robust_search", "anneal") == "anneal":
+        try:
+            cur, cj, iters = _anneal(g0, Tw, c, seeds["하나씩"], sweep, max_n)
+            start, how, n_ok = "하나씩", "anneal", None
+        except Exception as e:   # gcc 없음·컴파일 실패 등: 평탄화를 멈추지 않고 이전 탐색으로
+            err = f"{type(e).__name__}: {e}"
 
     def search(cur, cj, rnd, n):
         n_ok = 0
@@ -323,14 +352,15 @@ def plan_robust(xs, zs, c):
         return cj, cur, rnd, n_ok
 
     # 탐색 하나는 나쁜 계획에 갇힐 때가 있다 (같은 지도에서 σ 0.4 ~ 2.1) → 4번 따로 출발해 가장 좋은 것만 이어서 탐색 (2026-12-16)
-    runs = [search(seeds[start], sj[start], random.Random(int(c.get("flat_robust_seed", 0)) * 100 + q), iters // 4) for q in range(4)]
-    cj, cur, rnd, n1 = min(runs, key=lambda v: v[0])
-    cj, cur, _, n_ok = search(cur, cj, rnd, iters * 2 // 3)
-    n_ok += n1
+    if how == "local":
+        runs = [search(seeds[start], sj[start], random.Random(int(c.get("flat_robust_seed", 0)) * 100 + q), iters // 4) for q in range(4)]
+        cj, cur, rnd, n1 = min(runs, key=lambda v: v[0])
+        cj, cur, _, n_ok = search(cur, cj, rnd, iters * 2 // 3)
+        n_ok += n1
     for k, s in enumerate(cur, 1):
         s["label"] = f"r{k}_{s['x0']:.0f}to{s['x1']:.0f}_z{s['z']:g}"
     info = dict(strokes=[], e_after_plan=[], z_plan=None, z_finish=[], balance_far_near=[0.0, 0.0], finish_first_dir="",
                 end_margin=float(c["flat_end_margin"]), planner="robust", load_cap=round(load_cap(Tw, c), 1),
-                T_plan=round(Tw, 3), robust=dict(start=start, seed_J={k: round(v, 3) for k, v in sj.items()},
+                T_plan=round(Tw, 3), robust=dict(search=how, search_error=err, start=start, seed_J={k: round(v, 3) for k, v in sj.items()},
                                                  J=round(cj, 3), accepted=n_ok, iters=iters))
     return cur, info

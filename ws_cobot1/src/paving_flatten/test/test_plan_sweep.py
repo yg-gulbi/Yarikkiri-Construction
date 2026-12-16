@@ -1,3 +1,4 @@
+import pytest
 from paving_flatten.plan_sweep import WALL_X, build_sweeps, grid, simulate
 
 C = dict(flat_plan_dz=2.0, flat_drag_mm=2.0, flat_finish_dz=2.0, flat_finish_n=2, flat_finish_up=1.0, flat_end_margin=20.0,
@@ -37,12 +38,14 @@ def test_plan_ot_respects_load_cap():
     assert all(s.get('overflow', 0) == 0 for s in sw)
 
 
-def test_plan_robust_improves_and_stays_inside():
+@pytest.mark.parametrize('search', ['anneal', 'local'])
+def test_plan_robust_improves_and_stays_inside(search):
     from paving_flatten.plan_sweep import plan_robust, robust_score
-    c = dict(C, flat_planner='robust', flat_robust_iters=200, flat_robust_seed=0)
+    c = dict(C, flat_planner='robust', flat_robust_search=search, flat_anneal_iters=20000, flat_robust_iters=200, flat_robust_seed=0)
     sw, info = build_sweeps(XS, ZS, 11.0, c)
     rb = info['robust']
     assert info['planner'] == 'robust' and rb['J'] <= min(rb['seed_J'].values()) + 1e-9
+    assert rb['search'] == search and not rb['search_error']
     assert 1 <= len(sw) <= 10
     for s in sw:
         assert 360.0 <= min(s['x0'], s['x1']) and max(s['x0'], s['x1']) <= 658.0 and abs(s['x1'] - s['x0']) >= 20
@@ -51,3 +54,21 @@ def test_plan_robust_improves_and_stays_inside():
     assert abs(robust_score(g, sw, info['T_plan'], c) - rb['J']) < 1e-3
     sw2, _ = plan_robust(XS, ZS, c)   # 같은 seed → 같은 계획
     assert [(s['x0'], s['x1'], s['z']) for s in sw2] == [(s['x0'], s['x1'], s['z']) for s in sw]
+
+
+def test_anneal_falls_back_to_local(monkeypatch):
+    """C 컴파일러가 없어도 계획은 나오고, 이유가 남는다."""
+    from paving_flatten import anneal
+
+    def no_gcc():
+        raise FileNotFoundError('gcc')
+    monkeypatch.setattr(anneal, '_load', no_gcc)
+    sw, info = build_sweeps(XS, ZS, 11.0, dict(C, flat_planner='robust', flat_robust_search='anneal', flat_robust_iters=60))
+    assert sw and info['robust']['search'] == 'local' and 'gcc' in info['robust']['search_error']
+
+
+def test_anneal_stops_at_time_limit():
+    import time
+    t = time.monotonic()
+    sw, info = build_sweeps(XS, ZS, 11.0, dict(C, flat_planner='robust', flat_anneal_iters=10**9, flat_anneal_max_s=1.0))
+    assert sw and info['robust']['search'] == 'anneal' and info['robust']['iters'] < 10**9 and time.monotonic() - t < 20

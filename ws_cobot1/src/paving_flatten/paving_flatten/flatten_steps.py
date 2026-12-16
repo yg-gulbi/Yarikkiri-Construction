@@ -91,8 +91,10 @@ def plan_lines(pl, before, p):
          f"가장 나쁜 {pr['ens']['sd_worst']:.2f} mm, 잃는 양 평균 {pr['ens']['lost_mean']:.0f} mm² — 실제 δ·η 를 몰라서 위 한 값보다 이 범위로 판단"]
     if info["planner"] == "robust":
         rb = info["robust"]
-        L.append(f"[scr] 계획 방식 robust (강건 지역 탐색): 출발 {rb['start']} (12가지 가정 평균 J {rb['seed_J']}), "
-                 f"{rb['iters']}번 중 {rb['accepted']}번 채택 → J {rb['J']}, 쓸기 {len(sw)}번, 목표 Tw {Tp:.2f} (벽~벽 평균)")
+        if rb["search_error"]:
+            L.append(f"[scr] 주의: 담금질 실패 → 이전 지역 탐색으로 계획함 ({rb['search_error']})")
+        L.append(f"[scr] 계획 방식 robust ({'담금질' if rb['search'] == 'anneal' else '강건 지역 탐색'}): 출발 {rb['start']} (12가지 가정 평균 J {rb['seed_J']}), "
+                 f"{rb['iters']}번 탐색 → J {rb['J']}, 쓸기 {len(sw)}번, 목표 Tw {Tp:.2f} (벽~벽 평균)")
         for k, s in enumerate(sw, 1):
             L.append(f"[scr] 쓸기 {k}: x {s['x0']:.0f} → {s['x1']:.0f}, 날 z {s['z']:.2f} (깎는 높이 Tw{s['cut'] - Tp:+.1f})"
                      + (f", 넘침 예상 {s['overflow']:.0f} mm²" if s.get("overflow") else ""))
