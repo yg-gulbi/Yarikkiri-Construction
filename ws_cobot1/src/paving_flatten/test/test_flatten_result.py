@@ -138,3 +138,20 @@ def test_robust_cuts_high_pile_in_layers():
     sw, info = build_sweeps(xs, zs, trap_mean(xs, zs), PARAMS)
     assert len(sw) <= PARAMS['flat_robust_max']
     assert max(s['cut'] for s in sw) >= info['T_plan'] + 1.9
+
+
+def test_robust_never_dumps_above_wall():
+    """2026-12-16: 쓸기 끝에 쏟은 더미가 벽(21.2)보다 높아지지 않고(처음부터 높던 곳 제외), 나쁜 계획에 갇히지 않는다 (실측 지도 205011)."""
+    from paving_flatten.sweep_model import grid, simulate
+    xs = [654.0, 640.0, *[630.0 - 10 * i for i in range(27)], 361.0]
+    zs = [19.8, 19.5, 15.9, 14.6, 10.3, 8.8, 8.8, 7.6, 10.1, 13.4, 20.6, 19.9, 22.1, 19.6, 19.5,
+          12.5, 10.3, 9.1, 8.8, 9.5, 11.8, 14.4, 20.1, 22.4, 22.4, 20.3, 18.1, 14.4, 10.5, 10.7]
+    sw, info = build_sweeps(xs, zs, 14.9, dict(PARAMS, flat_robust_iters=400))
+    g = grid(xs, zs)
+    first = sum(max(0.0, v - PARAMS['flat_wall_top_z']) for v in g)
+    for s in sw:
+        simulate(g, [dict(x0=s['x0'], x1=s['x1'], cut=s['z'] - 1.0, cap=None)], info['T_plan'])
+        assert sum(max(0.0, v - PARAMS['flat_wall_top_z']) for v in g) <= first + 5.0
+    v = g[10:296]
+    m = sum(v) / len(v)
+    assert (sum((q - m) ** 2 for q in v) / len(v)) ** 0.5 < 1.5

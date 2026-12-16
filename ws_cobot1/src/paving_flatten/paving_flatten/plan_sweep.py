@@ -227,15 +227,44 @@ def robust_score(g0, sw, T, c, ens=ROBUST_ENS):
         ct = dict(c, flat_repose_tan=tan)
         g = list(g0)
         real = [dict(s, cut=s["z"] - d, cap=load_cap(s["z"] - d, ct)) for s in sw]
-        lost = simulate(g, real, T, fill_eff=e)
+        lost = simulate(g, real, T, fill_eff=e, wall_top=c.get("flat_wall_top_z"))   # 벽보다 높게 쏟은 양도 벌점
         v = g[lo:hi + 1]
         m = sum(v) / len(v)
         tot += (sum((x - m) ** 2 for x in v) / len(v)) ** 0.5 + c.get("flat_robust_lost", 0.02) * lost + 0.0005 * t
     return tot / len(ens)
 
 
+def one_by_one(g0, Tw, c, pos, sweep, max_n):
+    """출발 계획: 가능한 쓸기(10 mm 격자 × ROBUST_CUTS)를 모두 해 보고 (σ + 벌점) 을 가장 많이 줄이는 것을 하나씩 붙인다.
+    가운데 가정 (δ 1, η 1, tan 0.2) 하나로만 본다. 높은 더미를 가장자리부터 조금씩 덜어 내는 순서가 나온다 (2026-12-16)."""
+    lo, hi = ROBUST_EVAL[0] - WALL_X[0], ROBUST_EVAL[1] - WALL_X[0]
+    ct = dict(c, flat_repose_tan=0.2)
+    pen, top = c.get("flat_robust_lost", 0.02), c.get("flat_wall_top_z")
+
+    def sd(g):
+        v = g[lo:hi + 1]
+        m = sum(v) / len(v)
+        return (sum((x - m) ** 2 for x in v) / len(v)) ** 0.5
+
+    cand = [sweep(a, b, Tw + k) for a in pos for b in pos if abs(a - b) >= 20 for k in ROBUST_CUTS]
+    out, g, now = [], list(g0), sd(g0)
+    while len(out) < max_n:
+        best = None
+        for s in cand:
+            h = list(g)
+            lost = simulate(h, [dict(s, cut=s["z"] - 1.0, cap=load_cap(s["z"] - 1.0, ct))], Tw, wall_top=top)
+            j = sd(h) + pen * lost + 0.0005 * (abs(s["x1"] - s["x0"]) / 10.0 + 20.0)
+            if best is None or j < best[0]:
+                best = (j, s, h)
+        if best[0] >= now - 1e-6:
+            break
+        out.append(dict(best[1]))
+        g, now = best[2], sd(best[2])
+    return out or [dict(cand[0])]
+
+
 def plan_robust(xs, zs, c):
-    """출발 계획(greedy, ot_점T, ot_벽T) 중 가장 좋은 것에서 1500번: 쓸기 하나를 무작위로 고쳐 robust_score 가 낮아지면 남긴다.
+    """출발 계획(greedy, ot_점T, ot_벽T, 하나씩) 중 가장 좋은 것에서 탐색: 쓸기 하나를 무작위로 고쳐 robust_score 가 낮아지면 남긴다.
 
     바꾸기: 끝점 ±5/10/20 mm (50%), 깎는 높이 Tw + ROBUST_CUTS (15%), 하나 빼기 (15%), 10 mm 격자의 새 쓸기 넣기 (20%, 최대 flat_robust_max 개).
     Tw = 잰 점을 이은 1 mm 지도의 벽~벽 평균. 날 높이 z = 깎는 높이 + flat_drag_mm. 마무리 왕복은 따로 붙이지 않는다 (탐색이 정함).
@@ -259,40 +288,49 @@ def plan_robust(xs, zs, c):
         T_ = trap_mean(xs, zs) if T is None else T
         sw_, _ = build_sweeps(xs, zs, T_, dict(c, flat_planner=planner))
         seeds[name] = [dict(x0=s["x0"], x1=s["x1"], z=s["z"], cut=s["cut"], cap=s["cap"]) for s in sw_]
+    seeds["하나씩"] = one_by_one(g0, Tw, c, [x for x in pos if x % 10 == 0 or x in (xn, xf)], sweep, max_n)
     sj = {k: robust_score(g0, v, Tw, c) for k, v in seeds.items()}
     start = min(sj, key=sj.get)
-    cur, cj = [dict(s) for s in seeds[start]], sj[start]
-    rnd = random.Random(int(c.get("flat_robust_seed", 0)))
-    n_ok = 0
-    for _ in range(int(c.get("flat_robust_iters", 1500))):
-        sw = [dict(s) for s in cur]
-        op = rnd.random()
-        if op < 0.5 and sw:
-            s = rnd.choice(sw)
-            key = rnd.choice(("x0", "x1"))
-            s[key] = float(min(max(s[key] + rnd.choice((-20, -10, -5, 5, 10, 20)), xn), xf))
-            if abs(s["x1"] - s["x0"]) < 20:
+    iters = int(c.get("flat_robust_iters", 1500))
+
+    def search(cur, cj, rnd, n):
+        n_ok = 0
+        for _ in range(n):
+            sw = [dict(s) for s in cur]
+            op = rnd.random()
+            if op < 0.5 and sw:
+                s = rnd.choice(sw)
+                key = rnd.choice(("x0", "x1"))
+                s[key] = float(min(max(s[key] + rnd.choice((-20, -10, -5, 5, 10, 20)), xn), xf))
+                if abs(s["x1"] - s["x0"]) < 20:
+                    continue
+            elif op < 0.65 and sw:
+                s = rnd.choice(sw)
+                s.update(sweep(s["x0"], s["x1"], Tw + rnd.choice(ROBUST_CUTS)))
+            elif op < 0.8 and len(sw) > 1:   # 마지막 하나는 남김 (빈 계획이면 drag_probe 인자를 못 만듦)
+                sw.pop(rnd.randrange(len(sw)))
+            elif len(sw) < max_n:
+                a, b = rnd.sample(pos, 2)
+                if abs(a - b) < 20:
+                    continue
+                sw.insert(rnd.randrange(len(sw) + 1), sweep(a, b, Tw + rnd.choice(ROBUST_CUTS)))
+            else:
                 continue
-        elif op < 0.65 and sw:
-            s = rnd.choice(sw)
-            s.update(sweep(s["x0"], s["x1"], Tw + rnd.choice(ROBUST_CUTS)))
-        elif op < 0.8 and len(sw) > 1:   # 마지막 하나는 남김 (빈 계획이면 drag_probe 인자를 못 만듦)
-            sw.pop(rnd.randrange(len(sw)))
-        elif len(sw) < max_n:
-            a, b = rnd.sample(pos, 2)
-            if abs(a - b) < 20:
-                continue
-            sw.insert(rnd.randrange(len(sw) + 1), sweep(a, b, Tw + rnd.choice(ROBUST_CUTS)))
-        else:
-            continue
-        j = robust_score(g0, sw, Tw, c)
-        if j < cj:
-            cur, cj = sw, j
-            n_ok += 1
+            j = robust_score(g0, sw, Tw, c)
+            if j < cj:
+                cur, cj = sw, j
+                n_ok += 1
+        return cj, cur, rnd, n_ok
+
+    # 탐색 하나는 나쁜 계획에 갇힐 때가 있다 (같은 지도에서 σ 0.4 ~ 2.1) → 4번 따로 출발해 가장 좋은 것만 이어서 탐색 (2026-12-16)
+    runs = [search(seeds[start], sj[start], random.Random(int(c.get("flat_robust_seed", 0)) * 100 + q), iters // 4) for q in range(4)]
+    cj, cur, rnd, n1 = min(runs, key=lambda v: v[0])
+    cj, cur, _, n_ok = search(cur, cj, rnd, iters * 2 // 3)
+    n_ok += n1
     for k, s in enumerate(cur, 1):
         s["label"] = f"r{k}_{s['x0']:.0f}to{s['x1']:.0f}_z{s['z']:g}"
     info = dict(strokes=[], e_after_plan=[], z_plan=None, z_finish=[], balance_far_near=[0.0, 0.0], finish_first_dir="",
                 end_margin=float(c["flat_end_margin"]), planner="robust", load_cap=round(load_cap(Tw, c), 1),
                 T_plan=round(Tw, 3), robust=dict(start=start, seed_J={k: round(v, 3) for k, v in sj.items()},
-                                                 J=round(cj, 3), accepted=n_ok, iters=int(c.get("flat_robust_iters", 1500))))
+                                                 J=round(cj, 3), accepted=n_ok, iters=iters))
     return cur, info

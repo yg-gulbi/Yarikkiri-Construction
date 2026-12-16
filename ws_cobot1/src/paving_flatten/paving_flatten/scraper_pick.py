@@ -327,6 +327,7 @@ def main(args=None):
         if rc != 0 or before is None or before["n"] < 3:   # 쓸지 않고 바로 반납 단계로
             say("ERROR", f"윗면 재기 실패 (rc={rc}, 유효 점 {before and before['n']}) → 쓸기 안 함")
             return f"error: 윗면 재기 실패 (rc={rc}), 쓸기 안 함"
+        say("INFO", "쓸기 계획 계산 중 (약 20~30초, 로봇은 멈춰 있음)")
         pl = fs.make_plan(d, p)   # 지도·T → 계획쓸기 + 기본쓸기
         flat["plan"] = dict(pl["info"], sweeps=pl["sweeps"], T=round(pl["T_plan"], 3), predict=pl["predict"])
         flat.update(target=pl["T"], passes_z=[s_["z"] for s_ in pl["sweeps"]])

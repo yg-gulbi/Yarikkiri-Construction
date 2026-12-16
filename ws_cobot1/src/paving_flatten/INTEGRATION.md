@@ -103,8 +103,10 @@ ros2 run paving_flatten scraper_pick --ros-args -p action:=flatten -p interactiv
 | 계획 가정 `ROBUST_ENS` | (δ, η) 12가지, δ 1.0~2.5 | (δ, η, tan) 12가지, δ 0.5~1.5 | `plan_sweep.py` |
 | 깎는 높이 후보 `ROBUST_CUTS` | 평균 + 0, 1 | 평균 + 0, 1, 2, 3, 4.5 | `plan_sweep.py` |
 | 쓸기 최대 수 `flat_robust_max` | 10 | 20 | `params.py` |
-| 탐색 횟수 `flat_robust_iters` | 1500 | 3000 | `params.py` |
-| 벽 밖으로 잃는 양 벌점 `flat_robust_lost` | 0.005 | 0.02 | `params.py` |
+| 탐색 횟수 `flat_robust_iters` | 1500 | 3000 (계산 약 20~30초) | `params.py` |
+| 벽 밖으로 잃는 양 벌점 `flat_robust_lost` | 0.005 | 0.02 (쓸기 끝에 벽보다 높게 쏟는 양도 포함, `simulate(..., wall_top=...)`) | `params.py`, `plan_sweep.py`, `sweep_model.py` |
+| 출발 계획 `one_by_one` | 없음 | 더미를 조금씩 덜어 내는 순서로 만든 출발 계획 추가 | `plan_sweep.py` |
+| 탐색 방법 | 한 번 출발 | 4번 따로 출발 → 가장 좋은 것만 이어서 (나쁜 계획에 갇히는 것 방지) | `plan_sweep.py` |
 | 한 번에 옮기는 양 `load_cap` | 0이 될 수 있음 (상한 없음으로 처리됨) | 최소 1 | `sweep_model.py` |
 
 이 항목들은 서로 맞물려 있으니 한꺼번에 옮깁니다. `ROBUST_ENS` 값이 3개로 늘어 `robust_score`와 `flatten_steps.predict_ens`도 함께 바뀝니다.
