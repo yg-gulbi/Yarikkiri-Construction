@@ -216,6 +216,10 @@ PUSH_MAX_DIST = 80.0       # 시작점이 놓은 X + SHIFT_DX(60)라 60이면 �
 #   (25 N 에 25 mm 더 감, 4 N·200 의 20 mm 와 비슷해 걸리는 시간도 비슷). HMI 힘 정지 40 N 보다 낮게
 ROW4_PUSH_FORCE = 25.0
 ROW4_PUSH_STIFFNESS = 1000
+# 4줄 3번 +Y 밀기 (12-16 사용자 "4번째줄 3번째꺼에서 y+방향으로도 밀어야할듯"): 벌리기 전에 블록을 쥔 채로 2번·1번 쪽으로 밀어 붙임.
+#   옆에서 못 미는 이유: 3번과 -Y 벽 사이에 손가락이 들어갈 틈이 없음 (1~3줄 3번이 Y 밀기가 없는 이유와 같음)
+ROW4_PUSH_Y_FORCE = 15.0    # [N] 블록 3개를 같이 끄는 마찰(개당 약 3 N)보다 크게
+ROW4_PUSH_Y_DIST = 25.0     # 목표 거리 [mm] = 남는 틈 약 8.5 + 15 N 이 나오는 거리 15 (강성 1000)
 BACKOFF = 3.0
 PUSH_TIMEOUT = 20.0
 
@@ -880,6 +884,12 @@ def main(args=None):
         move(place_x, place_y, ROW4_PLACE_Z + APPROACH_DZ)
         link.phase("내려놓기")
         landed_z, x, y = place_down_checked(place_x, place_y, ROW4_PLACE_Z, away_y, shift_x=0.0)   # 4줄은 X 는 그대로 (12-16 사용자)
+        if away_y > 0:                                          # 3번: 쥔 채로 +Y 로 밀어 붙인 뒤 벌림
+            push_until_wall(axis=1, sign=+1, label="4줄 3번 +Y (쥔 채)", max_dist=ROW4_PUSH_Y_DIST,
+                            contact_force=ROW4_PUSH_Y_FORCE, stiffness=ROW4_PUSH_STIFFNESS)
+            y2 = get_current_posx(ref=DR_BASE)[0][1]
+            log.info(f"  4줄 3번: 쥔 채 +Y 로 {y2 - y:+.1f} mm 밂 (Y {y:.2f} -> {y2:.2f})")
+            y = y2
         release()
         prog["holding"] = False
         move(x, y, landed_z + APPROACH_DZ, DOWN_VEL, DOWN_ACC)
