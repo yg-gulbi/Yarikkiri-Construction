@@ -64,11 +64,13 @@ PARAMS = {
     "flat_finish_n": 2,      # (flatten) 마무리 쓸기 횟수. 왕복: 첫 번째는 많은 쪽 → 적은 쪽, 그다음은 번갈아 반대 방향 (사용자 2026-12-13, 이전 한 방향)
     "flat_planner": "robust",  # (flatten) 계획 쓸기 방식. robust = 강건 지역 탐색 (사용자 2026-12-13 "가장 좋았던 알고리즘으로", E20, 이전 ot),
                              # ot = 토량곡선(1차원 최적 수송) + 한 번 상한, greedy = 이전 욕심쟁이
-    "flat_robust_iters": 1500, # (flatten) robust 탐색 횟수 (시뮬레이션 연구와 같은 값)
+    "flat_robust_iters": 3000, # (flatten) robust 탐색 횟수 (1500 → 3000, 쓸기 수가 늘어서 2026-12-16)
+    "flat_robust_max": 20,   # (flatten) robust 쓸기 최대 수 (10 → 20: 한 번에 조금씩 나눠 옮김, 2026-12-16)
+    "flat_robust_lost": 0.02,  # (flatten) robust 점수에서 벽 밖으로 잃는 양 1 mm² 의 벌점 (0.005 → 0.02, 2026-12-16 실제로 벽을 넘음)
     "flat_robust_seed": 0,   # (flatten) robust 무작위 seed (같으면 같은 계획)
-    "flat_wall_top_z": 31.2, # (flatten) 인도 레고 벽 윗면 z = 스터드 6.2 + 벽 높이 25 (config/flatten.yaml wall_height, 2026-12-12 사용자. 바닥 기준 실측 필요)
-    "flat_wall_margin": 3.0, # (flatten) 날 앞 더미 꼭대기를 벽 윗면보다 이만큼 낮게
-    "flat_repose_tan": 0.7,  # (flatten) 자갈 안식각 tan (약 35°, 가정·실측 아님). 클수록 더미가 가팔라 한 번 상한이 작아짐
+    "flat_wall_top_z": 21.2, # (flatten) 인도 레고 벽 윗면 z = 스터드 윗면 6.2 + 15 (사용자 2026-12-16). 이전 31.2 (6.2 + 25) 는 실제보다 10 높아 넘침을 막지 못함
+    "flat_wall_margin": 1.0, # (flatten) 날 앞 더미 꼭대기를 벽 윗면보다 이만큼 낮게 (3 → 1: 벽이 낮아 3 이면 거의 못 옮김, 2026-12-16)
+    "flat_repose_tan": 0.2,  # (flatten) 날 앞 더미 비탈 tan. 실제 각도가 아니라 2026-12-14 쓸기 전후 실측에 맞춘 값 (이전 0.7 은 가정). robust 는 0.2·0.35 둘 다 가정
     "flat_max_load": 0.0,    # (flatten) 한 번에 옮기는 양 상한 mm² 를 직접 줄 때 (0 = 벽 높이로 계산)
     "flat_finish_up": 0.0,   # 제거 (사용자 2026-12-14). 이전 1.0 — (flatten) 마무리 쓸기마다 날을 이만큼 더 높임: 1번째 T + flat_finish_dz, 2번째(돌아오는 쓸기) + 1.0 = T + 3 (사용자 2026-12-13)
     "flat_end_margin": 10.0, # (flatten) 벽 쪽으로 밀고 나가는 쓸기는 끝 x 를 벽 쪽 끝에서 이만큼 덜 가서 든다. 20 → 10 (사용자 2026-12-14 "양쪽 끝을 더 잘 가게")

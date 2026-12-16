@@ -19,7 +19,7 @@ def load_cap(cut, c):
     if c.get("flat_max_load", 0.0) > 0:
         return float(c["flat_max_load"])
     H = max(0.0, c.get("flat_wall_top_z", 31.2) - c.get("flat_wall_margin", 3.0) - cut)
-    return H * H / (2.0 * c.get("flat_repose_tan", 0.7))
+    return max(1.0, H * H / (2.0 * c.get("flat_repose_tan", 0.7)))   # 0 이면 simulate 가 상한 없음으로 봄 → 날이 벽 윗면 근처일 때도 1 이상
 
 
 def grid(xs, zs, walls=WALL_X):

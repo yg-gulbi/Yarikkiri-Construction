@@ -102,3 +102,20 @@ def test_plan_stays_off_both_end_walls(seed):
     zs = [17.0 if (x < 400) == (seed % 2 == 0) else 12.0 for x in xs]
     sw, _ = build_sweeps(xs, zs, 14.0, dict(PARAMS, flat_robust_iters=300, flat_robust_seed=seed))
     assert sw and all(362.0 <= s[k] <= 652.0 for s in sw for k in ('x0', 'x1'))
+
+
+def test_wall_height_limits_load():
+    """벽 윗면 = 스터드 6.2 + 15. 날이 벽 윗면에 가까워도 상한이 0(= 제한 없음)이 되지 않는다."""
+    from paving_flatten.sweep_model import load_cap
+    assert PARAMS['flat_wall_top_z'] == PARAMS['floor_z'] + 15.0
+    assert load_cap(19.0, PARAMS) < load_cap(15.0, PARAMS)
+    assert load_cap(PARAMS['start_z'] - 1.0, PARAMS) >= 1.0
+
+
+def test_robust_cuts_high_pile_in_layers():
+    from paving_flatten.surface_report import trap_mean
+    xs = sp.probe_xs(PARAMS)
+    zs = [22.0 if 560 <= x <= 620 else 12.0 for x in xs]
+    sw, info = build_sweeps(xs, zs, trap_mean(xs, zs), PARAMS)
+    assert len(sw) <= PARAMS['flat_robust_max']
+    assert max(s['cut'] for s in sw) >= info['T_plan'] + 1.9

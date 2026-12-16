@@ -212,29 +212,32 @@ def plan_ot(xs, zs, T, c, zt, cap, eps=2.0, min_load=15.0):
 
 # 강건 지역 탐색 (docs/parts/flatten/evidence/E20_계획_방법_비교.md, logs/flatten/20261213_method_cmp/robust.py local_r 와 같은 탐색)
 # 실제 δ(날이 더 들어가는 깊이)·η(구멍 채움 비율)를 모르므로 계획 하나를 12가지 가정에서 시뮬레이션한 평균 점수로 고른다.
-ROBUST_ENS = [(d, e) for d in (-0.5, 0.0, 0.5, 1.0) for e in (1.0, 0.5, 0.2)]   # δ: 오프셋 0(flat_drag_mm 0) 중심 (사용자 2026-12-15). 이전 1~2.5 는 옛 스크래퍼 휨 기준
+# (δ 날이 더 파고드는 깊이 mm, η 구멍 채움, 더미 각도 tan → 한 번 상한). 2026-12-14 쓸기 전후 실측 4쌍에 맞춘 값(δ 1, η 1, tan 0.2)과 그 둘레 (2026-12-16)
+ROBUST_ENS = [(d, e, t) for d in (0.5, 1.0, 1.5) for e in (1.0, 0.5) for t in (0.2, 0.35)]
+ROBUST_CUTS = (0.0, 1.0, 2.0, 3.0, 4.5)   # 깎는 높이 후보 = 평균 Tw + 이 값. 높은 더미는 높은 날로 먼저 나눠 깎는다 (2026-12-16, 이전 0·1)
 ROBUST_EVAL = (365, 650)   # σ 를 보는 x 범위 (1 mm 칸)
 
 
 def robust_score(g0, sw, T, c, ens=ROBUST_ENS):
-    """J = 가정마다 (σ칸 + 0.005·잃음 + 0.0005·시간) 의 평균. 시간 = 날 이동 /10 mm/s + 쓸기마다 20 s (추정)."""
+    """J = 가정마다 (σ칸 + flat_robust_lost·잃음 + 0.0005·시간) 의 평균. 시간 = 날 이동 /10 mm/s + 쓸기마다 20 s (추정)."""
     lo, hi = ROBUST_EVAL[0] - WALL_X[0], ROBUST_EVAL[1] - WALL_X[0]
     t = sum(abs(s["x1"] - s["x0"]) for s in sw) / 10.0 + 20.0 * len(sw)
     tot = 0.0
-    for d, e in ens:
+    for d, e, tan in ens:
+        ct = dict(c, flat_repose_tan=tan)
         g = list(g0)
-        real = [dict(s, cut=s["z"] - d, cap=load_cap(s["z"] - d, c)) for s in sw]
+        real = [dict(s, cut=s["z"] - d, cap=load_cap(s["z"] - d, ct)) for s in sw]
         lost = simulate(g, real, T, fill_eff=e)
         v = g[lo:hi + 1]
         m = sum(v) / len(v)
-        tot += (sum((x - m) ** 2 for x in v) / len(v)) ** 0.5 + 0.005 * lost + 0.0005 * t
+        tot += (sum((x - m) ** 2 for x in v) / len(v)) ** 0.5 + c.get("flat_robust_lost", 0.02) * lost + 0.0005 * t
     return tot / len(ens)
 
 
 def plan_robust(xs, zs, c):
     """출발 계획(greedy, ot_점T, ot_벽T) 중 가장 좋은 것에서 1500번: 쓸기 하나를 무작위로 고쳐 robust_score 가 낮아지면 남긴다.
 
-    바꾸기: 끝점 ±5/10/20 mm (50%), 깎는 높이 Tw ↔ Tw+1 (15%), 하나 빼기 (15%), 10 mm 격자의 새 쓸기 넣기 (20%, 최대 10개).
+    바꾸기: 끝점 ±5/10/20 mm (50%), 깎는 높이 Tw + ROBUST_CUTS (15%), 하나 빼기 (15%), 10 mm 격자의 새 쓸기 넣기 (20%, 최대 flat_robust_max 개).
     Tw = 잰 점을 이은 1 mm 지도의 벽~벽 평균. 날 높이 z = 깎는 높이 + flat_drag_mm. 마무리 왕복은 따로 붙이지 않는다 (탐색이 정함).
     """
     import random
@@ -272,14 +275,14 @@ def plan_robust(xs, zs, c):
                 continue
         elif op < 0.65 and sw:
             s = rnd.choice(sw)
-            s.update(sweep(s["x0"], s["x1"], Tw if s["cut"] > Tw + 0.5 else Tw + 1.0))
-        elif op < 0.8 and sw:
+            s.update(sweep(s["x0"], s["x1"], Tw + rnd.choice(ROBUST_CUTS)))
+        elif op < 0.8 and len(sw) > 1:   # 마지막 하나는 남김 (빈 계획이면 drag_probe 인자를 못 만듦)
             sw.pop(rnd.randrange(len(sw)))
         elif len(sw) < max_n:
             a, b = rnd.sample(pos, 2)
             if abs(a - b) < 20:
                 continue
-            sw.insert(rnd.randrange(len(sw) + 1), sweep(a, b, Tw + rnd.choice((0.0, 1.0))))
+            sw.insert(rnd.randrange(len(sw) + 1), sweep(a, b, Tw + rnd.choice(ROBUST_CUTS)))
         else:
             continue
         j = robust_score(g0, sw, Tw, c)
