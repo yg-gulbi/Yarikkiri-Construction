@@ -1,0 +1,5 @@
+2026-12-12 15:34:01,191 INFO Starting build
+2026-12-12 15:34:01,191 INFO Dimensions (mm): {'blade_width': 75.0, 'blade_thickness_at_7': 4.5, 'seated_tip_to_edge': 35.0, 'pad_width': 20.2, 'pad_length': 29.8, 'pad_back_radius': 2.0, 'outline_clearance': 0.6, 'pocket_depth': 2.0, 'entry_chamfer': 0.3, 'grip_radius': 1.5, 'stem_base_x': 28.0, 'stem_x': 30.0, 'stem_base_y': 22.0, 'seat_gap': 19.6, 'margin_below_tip': 4.0, 'margin_above_pocket': 3.6, 'lateral_extra': 0.4, 'top_lead_slope': 0.25}
+2026-12-12 15:34:01,309 INFO rg2_grip_coupon_v5 STEP readback valid; volume 24110.758 mm3; STL written
+2026-12-12 15:34:01,498 INFO rg2_scraper_v5 STEP readback valid; volume 40038.282 mm3; STL written
+2026-12-12 15:34:01,500 INFO Build complete

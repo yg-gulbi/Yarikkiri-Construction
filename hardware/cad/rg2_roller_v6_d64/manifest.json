@@ -1,0 +1,24 @@
+{
+  "RG2V6_D64_P1_Fork_Pin_Keys": {
+    "file": "plates/RG2V6_D64_P1_Fork_Pin_Keys.stl",
+    "count": 5,
+    "dimensions": [
+      110.625,
+      66.62232971191406,
+      83.5
+    ],
+    "cm3": 41.340030945143056,
+    "sha256": "d119d73226fa0cb19134882da8104e5ad1fb068f349aad48ad1924fa0d98ede7"
+  },
+  "RG2V6_D64_P2_Rollers_Dock": {
+    "file": "plates/RG2V6_D64_P2_Rollers_Dock.stl",
+    "count": 4,
+    "dimensions": [
+      150.0,
+      140.0,
+      42.0
+    ],
+    "cm3": 250.18311747803278,
+    "sha256": "c637128d8898a9ef52c7a52312d653f031d76276a4a068bbef506bfa6b458e56"
+  }
+}

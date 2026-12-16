@@ -1,0 +1,26 @@
+START 2026-12-13T22:36:44.913167+09:00 ['blender/check_pick.py']
+D64 upright, mm; dock offset 8.0 stem/tip/top 71.0 75.0 109.0 closing axis Y, pad gap 32 to 19.6; project meshes /home/yg-gulbi/ws_cobot_pjt/ws_dsr/src/onrobot-ros2/onrobot_rg_description/meshes/rg2/visual
+Handle geometry: /home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_roller_v6_d64/cad/fork.stl
+Fork and roller Y spans, mm: 37.599998474121094 24.0
+Wide fork Z upper bound 70.81401824951172 mm, nominal gap below fingertip 4.185981750488281
+Fixed base referenced to final closure; open tip rise 1.71928, rise at gap 23.6 0.46968
+Z clearance to stand top, closed 41.00000, open 42.71928, minimum 41.00000; open side margin 4.20000
+fixed_base side -1 pocket outline clearance lower bound 0.1314937162020442
+ideal_tip_compensation side -1 pocket outline clearance lower bound 0.5964815249076103
+Side -1 seated contact area 556.3320660872 mm2, pocket 636.0950966340001 mm2; if tip aligned at open then fixed base, pad area outside pocket on closing 14.871543375944011 mm2
+fixed_base side 1 pocket outline clearance lower bound 0.1314937162020442
+ideal_tip_compensation side 1 pocket outline clearance lower bound 0.5964815249076103
+Side 1 seated contact area 556.3320660872 mm2, pocket 636.0950966340001 mm2; if tip aligned at open then fixed base, pad area outside pocket on closing 14.871543375944004 mm2
+Angles in rad 0.4745603675117525 0.5916082074192991 step 0.02 mm
+Base vertical clearance minimum 48.59795357279103
+outer_knuckle both modes, sampled YZ clearance to upper stem and vertical cradle clearance 20.19427593982365 88.75308238864835
+inner_knuckle both modes, sampled YZ clearance to upper stem and vertical cradle clearance 2.852390710404936 72.45299872533887
+Seven RG2 pieces: minimum height above roller bottom 75.0000 mm
+Y offsets -17, 0, 17 mm. Upright RG2 only; excludes fork/shaft, robot arm and tilt.
+E19 modeling cases, wall tops not surveyed. ASSUME roller bottom at or above BASE Z6.2.
+Wall top BASE Z21.9, minimum RG2 vertical clearance 59.300 mm
+Wall top BASE Z25.4, minimum RG2 vertical clearance 55.800 mm
+Wall top BASE Z31.2, minimum RG2 vertical clearance 50.000 mm
+A stationary 0.4 mm Y offset gives first touch at 20.4 mm opening, opposite gap 0.8 mm.
+PASS D64 fork. No self-centering, actuation, compliance, retention or calibration verified.
+END 2026-12-13T22:36:45.266728+09:00

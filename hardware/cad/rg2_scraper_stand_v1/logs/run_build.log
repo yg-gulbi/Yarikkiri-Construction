@@ -1,0 +1,23 @@
+START 2026-12-12T14:15:41+09:00 run_build
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+[32;1m******        Transferring Shape, ShapeType = 0                      ******
+[0m
+[32;1m** WorkSession : Sending all data
+[0m
+[32;1m Step File Name : /home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_scraper_stand_v1/cad/rg2_scraper_stand_v1.step(10000 ents)  Write  Done
+[0m
+2026-12-12 14:15:42,402 INFO START source=/home/yg-gulbi/workspace/rg2_scraper_v1 out=/home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_scraper_stand_v1/cad mm base=56.0/94.0 deck=5.0 tip=7.5 end play=0.6 height=35.0
+2026-12-12 14:15:43,057 INFO rg2_scraper_stand_v1 STEP readback valid; volume 61400.374 mm3; STL written
+2026-12-12 14:15:43,062 INFO END
+total 912K
+-rw-rw-r-- 1 yg-gulbi yg-gulbi 4.0K Dec 12 14:15 build_stand.py
+-rw-rw-r-- 1 yg-gulbi yg-gulbi 591K Dec 12 14:15 rg2_scraper_stand_v1.step
+-rw-rw-r-- 1 yg-gulbi yg-gulbi 310K Dec 12 14:15 rg2_scraper_stand_v1.stl
+-rw-rw-r-- 1 yg-gulbi yg-gulbi 3.3K Dec 12 14:15 verify_fit.py
+END 2026-12-12T14:15:43+09:00 status=0

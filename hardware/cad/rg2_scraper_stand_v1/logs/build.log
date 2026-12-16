@@ -1,0 +1,9 @@
+2026-12-12 14:15:42,402 INFO START source=/home/yg-gulbi/workspace/rg2_scraper_v1 out=/home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_scraper_stand_v1/cad mm base=56.0/94.0 deck=5.0 tip=7.5 end play=0.6 height=35.0
+2026-12-12 14:15:43,057 INFO rg2_scraper_stand_v1 STEP readback valid; volume 61400.374 mm3; STL written
+2026-12-12 14:15:43,062 INFO END
+2026-12-12 14:17:30,698 INFO START source=/home/yg-gulbi/workspace/rg2_scraper_v1 out=/home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_scraper_stand_v1/cad mm base=56.0/94.0 deck=5.0 tip=7.5 end play=0.6 height=35.0
+2026-12-12 14:17:31,856 INFO rg2_scraper_stand_v1 STEP readback valid; volume 61400.374 mm3; STL written
+2026-12-12 14:17:31,863 INFO END
+2026-12-12 14:18:57,772 INFO START source=/home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_scraper_stand_v1/reference/rg2_scraper_v1 out=/home/yg-gulbi/ws_cobot_pjt/부품_CAD/rg2_scraper_stand_v1/cad mm base=56.0/94.0 deck=5.0 tip=7.5 end play=0.6 height=35.0
+2026-12-12 14:18:58,404 INFO rg2_scraper_stand_v1 STEP readback valid; volume 61400.374 mm3; STL written
+2026-12-12 14:18:58,409 INFO END
