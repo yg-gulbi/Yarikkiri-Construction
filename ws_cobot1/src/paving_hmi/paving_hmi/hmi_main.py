@@ -691,6 +691,9 @@ class MainWindow(QMainWindow):
         view3d.SCRAPER_SOURCE = _scraper_held
         # 12-16 chan: 다짐판 = 다짐판 노드가 실제로 쥐었다고 알린 동안(holding)만 손에, 아니면 거치대에
         view3d.TAMPER_SOURCE = lambda: bool(node.tamp_st.get("holding"))
+        # 12-16 ④ 롤러: 검사 노드가 보내는 roller.held (준혁 inspect_node, 찬형이 상태만 더함). 검사 소식이 끊기면 받침에
+        view3d.ROLLER_SOURCE = lambda: bool(((node.insp_meas or {}).get("roller") or {}).get("held")) \
+            and time.time() - node.insp_time < P.INSPECT_LINK_TIMEOUT
         def _grip_closed():
             ts = node.tamp_st                     # 12-16: 다짐판 노드가 판을 다루는 동안은 그 노드의 gripper_closed
             if ts.get("state") == "running" and "gripper_closed" in ts:

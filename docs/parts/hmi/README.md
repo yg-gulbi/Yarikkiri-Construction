@@ -450,6 +450,23 @@ sudo apt install python3-pyqtgraph python3-opengl python3-pyqt5.qtopengl
 - 이 문서 위쪽의 "3배"(3D 높이 지도) 설명은 이전 값. ④ 단차 검사 5배와 웹 단면은 그대로.
 - 확인: 시공 #63 의 쓸기 전 30점을 화면 없이 네 가지 창 크기로 그려 배율 확인. 실제 HMI 화면(3D 포함)은 미확인.
 
+## 평탄화 높이 1배 + RViz 다짐판·롤러 (2026-12-16)
+- 사용자 "1배로 줄여달라고 하네 줄여주고 전부 반영해": HMI 2D 자갈 단면·3D 높이 지도 `sand_view.Z_EX` 2 → 1, 웹 단면 `app.js` 3 → 1 (`ZEX`).
+  글자는 "세로 실제 비율" / "높이 실제 비율". 웹 눈금 간격은 범위에 따라 2·5·10·20 mm. ④ 단차 3D 5배 과장은 그대로.
+- 사용자 "rviz 에는 템퍼도 없어": `sim_local/rviz_world.py` 에 다짐판 거치대·판(`/paving/tamp_status` holding 이면 손 `link_6`)과
+  롤러 받침·롤러(`/paving/inspect_result` roller.held 이면 손) 추가. 자리·치수는 HMI 와 같은 값(protocol). 마커 생성만 확인, RViz 화면은 미확인.
+
+## ④ 롤러 3D 그림 (2026-12-16)
+준혁 `jhkzzinzzinmak` 에서 ④ 단차 검사가 롤러로 바뀜 (집기 → 줄마다 굴리기 → 반납). HMI 에는 롤러가 없었음. 사용자 "반영해볼까?", "롤러도 cad 있음 거기에".
+- CAD: origin/main `hardware/cad/rg2_roller_v6_d64/cad` 의 fork+pin+clip, roller63, stand → `resource/cad/rg2_roller_fork_v6.stl`, `rg2_roller_wheel_v6.stl`, `rg2_roller_stand_v6.stl`.
+  셋 다 같은 좌표 (원점 = 바퀴 바닥 가운데, Y = 바퀴 축, Z 위). 1 mm 격자로 줄임 (삼각형 87k → 8k, 화면용).
+- 손: `view3d.RobotArm.roller`. 바퀴 바닥 = TCP 에서 공구 축으로 35.3 mm 더 (`roller_test.yaml wheel_from_tcp`, `protocol.ROLLER_WHEEL_FROM_TCP`).
+  자세는 스크래퍼와 같은 (171.80, 179.02, 82.32) → 바퀴 축 = 로봇 Y. 쥐면 손가락 닫힘. 화면 없이 그려서 바퀴 위치가 계산값과 같음을 확인.
+- 받침: `real3d` 에 받침 CAD + 꽂힌 롤러 (`protocol.ROLLER_PICK` 508.2, −201.0, 바퀴 바닥 8.0, 받침 밑면 = 바퀴 바닥 − 8). 쥐면 받침에서 사라짐.
+- 쥐었나: 검사 노드 상태 `/paving/inspect_result` 에 `"roller": {"held": bool}` 를 더함 (사용자 허락, 준혁 `inspect_node.py` make_measure 의 beat 만. 쥠·놓음 바뀌면 바로 보냄).
+  검사 동작은 그대로. 검사 소식이 30 s 끊기면 받침에 그림.
+- 남은 것: 웹·RViz 에는 롤러 없음. 손끝 방식(`method: finger`)이면 상태에 roller 가 없어 받침에만 보임.
+
 ## 힘 감시 멈춤 고침 (2026-12-16, chan)
 준혁 `docs/parts/flatten/힘로그_2026-12-16.md`: ② 동안 DB 힘이 17.5 분 한 값 (#55·#57·#61·#63 모두). 사용자 "고치자", "실시간으로 띄우고 늦게 들어온 값은 버리자".
 - 원인: `guard.poll()` 은 앞 요청이 끝나야(`_busy`) 다음 요청. 답이 한 번 사라지면 `_busy` 가 안 풀려 HMI 를 끌 때까지 힘을 안 읽음.

@@ -274,9 +274,13 @@ def main(args=None):
             rr = RollerRun(robot, roller_cfg, log, samples)
             rr.return_on_interrupt = False
             sent = [0.0]
+            # 12-16 HMI(찬형): 롤러를 쥐었는지를 상태에 실음 → HMI 3D 가 손/받침에 롤러를 그림. 검사 동작은 그대로
+            state.s['roller'] = {'held': False}
 
             def beat():                              # 굴리는 동안에도 관제에 소식을 보냄 (60 s 넘게 없으면 작업 노드가 끊김으로 봄)
-                if time.monotonic() - sent[0] > 0.5:
+                changed = state.s['roller'].get('held') != rr.held
+                state.s['roller'] = {'held': rr.held}
+                if changed or time.monotonic() - sent[0] > 0.5:     # 쥠·놓음은 바로 보냄
                     sent[0] = time.monotonic()
                     publish_state()
             rr.beat = beat

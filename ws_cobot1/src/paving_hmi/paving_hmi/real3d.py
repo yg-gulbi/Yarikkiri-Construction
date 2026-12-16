@@ -227,6 +227,21 @@ if V3.HAVE_3D:
                 self.rack_tmp = [self.boxr(V3.rgba("#7d6608"), tr[0] - 35, tr[0] + 35, tr[1] - 38, tr[1] + 38, zt, zt + 8)]
             self.label("다짐판", tr[0], tr[1] - 50, Z_TABLE + 50)
 
+            # 12-16 ④ 롤러 받침 (origin/main rg2_roller_v6_d64 stand, 74 x 56 x 42). 받침 밑면 = 꽂힌 바퀴 바닥 − 8 (CAD "공구 바닥 Z8").
+            #   그 아래 지지대(높이 미측정)는 상자. 바퀴 축 = 로봇 Y (roller_test.yaml orient: 손가락이 Y 로 닫힘)
+            rp = V3.P.ROLLER_PICK
+            zs = rp[2] - 8.0
+            rst = robot_model.cad_stl("rg2_roller_stand_v6")
+            self.boxr(V3.rgba("#85929e"), rp[0] - 37, rp[0] + 37, rp[1] - 28, rp[1] + 28, Z_TABLE, zs)
+            if rst is not None:
+                self.cad_item(rst, V3.rgba("#aab7b8"), rp[0], rp[1], zs)
+            self.dock_rol = []
+            for name, col in (("rg2_roller_fork_v6", "#34495e"), ("rg2_roller_wheel_v6", "#d35400")):
+                rc = robot_model.cad_stl(name)
+                if rc is not None:
+                    self.dock_rol.append(self.cad_item(rc, V3.rgba(col), rp[0], rp[1], rp[2]))
+            self.label("롤러", rp[0] - 45, rp[1] - 40, Z_TABLE + 20)    # 아래쪽 인도 글자와 안 겹치게 낮게
+
         def sand_top(self, side):
             return SAND_TOP
 
@@ -240,6 +255,9 @@ if V3.HAVE_3D:
             th = bool(self.arm and getattr(self.arm, "tamper", False))
             for it in getattr(self, "rack_tmp", []):     # 12-16: 다짐판도 손에 쥐면 거치대에서 사라짐
                 it.setVisible(not th)
+            rh = bool(self.arm and getattr(self.arm, "roller", False))
+            for it in getattr(self, "dock_rol", []):     # 12-16: 롤러도 손에 쥐면 받침에서 사라짐
+                it.setVisible(not rh)
             super()._tick()
 
     # ------------------------------------------------------------------ ① 적재대

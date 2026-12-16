@@ -43,6 +43,7 @@ JOINT_SOURCE = None
 # 12-15: 그리퍼 열고 닫기 그림. hmi_main 이 상태의 gripper_closed 를 넣음 (True 다묾 / False 벌림 / None 모름 → 벌림)
 GRIP_SOURCE = None
 TAMPER_SOURCE = None     # 12-16: () → 다짐판을 쥐었나 (hmi_main 이 /paving/tamp_status holding 으로 정함)
+ROLLER_SOURCE = None     # 12-16: () → ④ 롤러를 쥐었나 (hmi_main 이 /paving/inspect_result roller.held 로 정함)
 SCRAPER_SOURCE = None    # 12-15: () → 스크래퍼를 쥐었나 (hmi_main 이 작업 노드 평탄화 tool 로 정함). 모든 3D 탭 팔에 그림
 
 if HAVE_3D:
@@ -428,6 +429,18 @@ if HAVE_3D:
                 self.tmp = [scene.mesh(rgba("#7d6608")), scene.mesh(rgba("#9a7d0a"))]
             for it in self.tmp:
                 it.hide()
+            # 12-16 ④ 롤러 (사용자 "롤러도 cad 있음"): origin/main rg2_roller_v6_d64. CAD 원점 = 바퀴 바닥 가운데, Y = 바퀴 축(손가락 닫힘),
+            #   Z 위. 바퀴 바닥 = TCP 에서 공구 축으로 P.ROLLER_WHEEL_FROM_TCP 더 (roller_test.py tcp_to_wheel)
+            self.roller = False
+            self.rol = []
+            for name, col in (("rg2_roller_fork_v6", "#34495e"), ("rg2_roller_wheel_v6", "#d35400")):
+                rc = robot_model.cad_stl(name)
+                if rc is not None:
+                    it = gl.GLMeshItem(meshdata=gl.MeshData(vertexes=rc[0] / 1000.0, faces=rc[1]), shader=BRIGHT,
+                                       smooth=False, color=rgba(col), glOptions="opaque")
+                    scene.addItem(it)
+                    it.hide()
+                    self.rol.append(it)
             self.gq = robot_model.RG2.Q_OPEN if self.rg2 else 0.0
             self._sig = None
 
@@ -462,7 +475,9 @@ if HAVE_3D:
                 self.scraper = bool(SCRAPER_SOURCE())
             if TAMPER_SOURCE:
                 self.tamper = bool(TAMPER_SOURCE()) and not self.scraper
-            if self.scraper or self.tamper:
+            if ROLLER_SOURCE:
+                self.roller = bool(ROLLER_SOURCE()) and not (self.scraper or self.tamper)
+            if self.scraper or self.tamper or self.roller:
                 closed = True        # 12-15: 스크래퍼를 쥐면 손가락 닫힘 (평탄화 노드 집기는 작업 노드 gripper_closed 에 안 잡힘)
             if self.rg2:                                                          # 손가락 천천히 (약 0.5 s)
                 # 12-15 사용자 "블록 쥔 동안은 집은 자세로": 쥔 판단 = 작업 노드 gripper_closed + 단계 이동·내려놓기 (hold).
@@ -471,7 +486,7 @@ if HAVE_3D:
                 #   12-15 다시 (사용자 "블럭도 90도 돌려서 잡네"): 손가락은 블록 길이(75 mm)를 잡음 → 손끝 간격 75 mm = 관절 0.01 (0.0 → 75.6)
                 tgt = 0.01 if self.hold else (robot_model.RG2.Q_CLOSED if closed else robot_model.RG2.Q_OPEN)
                 self.gq = approach(self.gq, tgt, dt, 8.0)
-            sig = (tuple(round(v, 2) for v in self.q), self.base_y, self.hold, round(self.gq, 3), self.scraper, self.tamper)
+            sig = (tuple(round(v, 2) for v in self.q), self.base_y, self.hold, round(self.gq, 3), self.scraper, self.tamper, self.roller)
             if sig == self._sig:
                 return
             self._sig = sig
@@ -517,6 +532,13 @@ if HAVE_3D:
                 else:
                     self.tmp[0].setTransform(_np_mat(box(0, 0, Lp - 0.008, 0.070, 0.076, 0.008)))
                     self.tmp[1].setTransform(_np_mat(box(0, 0, tip, 0.020, 0.020, Lp - 0.008 - tip)))
+            for it in self.rol:
+                it.setVisible(self.roller)
+            if self.roller:      # 12-16: 집는·굴리는 자세 = 스크래퍼와 같은 (171.80, 179.02, 82.32) → 바퀴 축(CAD Y) = 플랜지 X = 로봇 Y
+                T = np.array([[0, 1, 0, 0], [1, 0, 0, 0], [0, 0, -1, L + P.ROLLER_WHEEL_FROM_TCP / 1000.0], [0, 0, 0, 1]],
+                             dtype=float)
+                for it in self.rol:
+                    it.setTransform(_np_mat(F @ T))
             if self.hold:
                 bl, bw, bt = BL * UNIT_MM / 1000, BW * UNIT_MM / 1000, BT * UNIT_MM / 1000
                 tip = self.rg2.tip if self.rg2 else 0.2
