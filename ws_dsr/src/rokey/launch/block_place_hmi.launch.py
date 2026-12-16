@@ -2,6 +2,7 @@
 # 제어 HMI(paving_hmi) + 적재대 잡기/놓기 작업 노드(block_place_stock) + 관제 웹 대시보드
 # + ② 평탄화 노드(paving_scraper scraper_node) + ② 다짐판 노드(paving_inspect tamp_flat) + ④ 단차 검사 노드(paving_inspect inspect_node) + DB 기록을 한 번에 띄운다.
 # 공정: ① 적재대 확인 → ② 평탄화(평탄화 노드에 요청) → ③ 블록 설치 → ④ 단차 검사(검사 노드에 요청)
+#   ② 끝 다지기는 다짐판 두드리기, ④ 는 롤러를 집어 3줄을 한 번씩 굴려 잼 (12-16). 스크래퍼·다짐판·롤러가 모두 받침에 꽂혀 있어야 함
 # 작업 노드는 wait_hmi:=true 로 떠서, HMI 에서 [시작]을 눌러야 로봇이 움직인다.
 #
 # 준비 (한 번만): paving_hmi 는 ws_cobot1 워크스페이스에 있으므로 빌드해서 같이 source 해야 한다
@@ -79,7 +80,9 @@ def setup(context):
         robot_nodes.append(Node(package="paving_inspect", executable="tamp_flat", output="screen",
                                 parameters=[{"wait_request": True}]))
     if arg("inspect").lower() == "true":
-        robot_nodes.append(Node(package="paving_inspect", executable="inspect_node", output="screen"))
+        # 2026-12-16: 재는 방법은 롤러 (paving_inspect config/inspect.yaml measure.method). 롤러가 받침에 꽂혀 있어야 함
+        robot_nodes.append(Node(package="paving_inspect", executable="inspect_node", output="screen",
+                                parameters=[{"method": "roller"}]))
 
     # flat/inspect 를 작업 노드에도 넘김: false 면 그 단계를 건너뜀 (안 넘기면 노드가 없어서 거기서 멈춤)
     params = {"wait_hmi": True,

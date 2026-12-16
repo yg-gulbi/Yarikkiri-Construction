@@ -4,4 +4,5 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fake_contact
 fake_contact.install(placed=12)
 from paving_inspect.inspect_node import main
-main()
+# 12-16: 실물은 롤러로 재지만 가짜 접촉은 손끝 측정용이라 가상에서는 예전 방식으로
+main(["--ros-args", "-p", "method:=finger"])

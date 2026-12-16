@@ -235,6 +235,11 @@ def _above(pose, dz):
     return pose[:2] + [pose[2] + dz] + pose[3:]
 
 
+def carry_speed(tm):
+    """travel 높이에서 수평으로 나르는 (속도, 가속도)."""
+    return tm.get('carry_vel', 150), tm.get('carry_acc', 100)
+
+
 def pick_plate(robot, tm, travel_tcp):
     """거치대에서 집기. 오갈 때는 travel 높이로 올라가서 이동 (중간 벽·물체 위로)."""
     rack = list(tm['rack_pose'])
@@ -242,7 +247,7 @@ def pick_plate(robot, tm, travel_tcp):
     v, a, sv = tm.get('approach_vel', 60), tm.get('approach_acc', 60), tm.get('grip_vel', 20)
     high = rack[:2] + [max(travel_tcp, above[2])] + rack[3:]
     robot.gripper_open(tm.get('grip_wait_s', 1.0))
-    robot.movel(high, v, a)
+    robot.movel(high, *carry_speed(tm))
     robot.movel(above, v, a)
     robot.movel(rack, sv, sv)
     robot.gripper_close(tm.get('grip_wait_s', 1.0))
@@ -256,7 +261,7 @@ def place_plate(robot, tm, travel_tcp):
     above = _above(rack, tm.get('approach_dz_mm', 60.0))
     v, a, sv = tm.get('approach_vel', 60), tm.get('approach_acc', 60), tm.get('grip_vel', 20)
     high = rack[:2] + [max(travel_tcp, above[2])] + rack[3:]
-    robot.movel(high, v, a)
+    robot.movel(high, *carry_speed(tm))
     robot.movel(above, v, a)
     robot.movel(_above(rack, tm.get('place_clear_mm', 0.5)), sv, sv)
     robot.gripper_open(tm.get('grip_wait_s', 1.0))
@@ -318,7 +323,7 @@ def run_tamp_flat(robot, cfg, areas, dry_run=False, log=None, rows=None):
             for i, x in enumerate(xs, 1):
                 row = {'area': area, 'spot': i, 'x': x, 'y': y}
                 rows.append(row)
-                robot.movel([x, y, travel, *orient], mv, ma)
+                robot.movel([x, y, travel, *orient], *carry_speed(tm))   # 앞 자리에서 이미 travel 로 올라와 있음
                 if dry_run:
                     row['reason'] = 'dry_run'
                     time.sleep(cfg.get('dry_run_wait_s', 0.0))

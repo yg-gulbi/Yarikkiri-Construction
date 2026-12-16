@@ -75,7 +75,9 @@ PARAMS["place_dz"] = 10.0          # 스크래퍼 반납: 집은 높이(pick_z 3
                                     #   받침에 먼저 닿아 관절 2 외력 30.6 Nm > 20 Nm 로 안전 정지 (집을 땐 괜찮음 → 긁는 동안
                                     #   스크래퍼가 손가락 안에서 밀려 내려간 것으로 봄). 사용자: "어느 지정까지만 내리고 놔야 할 듯"
 PARAMS["pick_travel_vel"] = 150.0  # 스크래퍼 집으러 가는 이동 mm/s (빈손이라 블록 설치 이동 VEL 150 과 같게, 2026-12-15 사용자 요청.
-                                    # 집는 위치 70 mm 위까지. 집으러 내려가기·들고 이동·반납은 그대로 move_vel 60 / down_vel)
+                                    # 집는 위치 70 mm 위까지. 집으러 내려가기·반납 내려놓기는 그대로 move_vel 60 / down_vel)
+PARAMS["carry_vel"] = 150.0        # 스크래퍼를 들고 높은 곳에서 수평 이동 mm/s (12-16 사용자 "나르는 속도 전부 150"). 수직 이동은 move_vel 그대로
+PARAMS["carry_acc"] = 120.0        # 들고 갈 때 가속도는 예전(60 × 2) 그대로: 손가락 안에서 미끄러지지 않게
 PARAMS["log_dir"] = "~/c1_logs/flatten"   # 정밀 모드 결과 JSON
 AREA_KO = {"upper": "위쪽 인도", "lower": "아래쪽 인도"}
 MODES = ("fast", "precise")
@@ -171,23 +173,24 @@ def main(args=None):
         if allow_cancel and ctl["cancel"]:
             raise Cancelled()
 
-    def line(pos, vel, what, allow_cancel=True):
+    def line(pos, vel, what, allow_cancel=True, acc=None):
         gate(allow_cancel)
         log.info(f"{what} → X {pos[0]:.1f} Y {pos[1]:.1f} Z {pos[2]:.1f} ({vel:.0f} mm/s)")
-        if movel(posx(list(pos)), vel=vel, acc=vel * 2, ref=DR_BASE, mod=DR_MV_MOD_ABS) != 0:
+        if movel(posx(list(pos)), vel=vel, acc=acc or vel * 2, ref=DR_BASE, mod=DR_MV_MOD_ABS) != 0:
             raise RuntimeError(f"직선 이동 거부·중단: {[round(v, 1) for v in pos]}")
 
     def go_u(target, what, allow_cancel=True, vel=None):
-        vel = vel or p["move_vel"]
+        hv, ha = (vel, None) if vel else (p["carry_vel"], p["carry_acc"])     # 수평 (vel 을 안 주면 = 들고 이동)
+        vel = vel or p["move_vel"]                                            # 수직
         c = list(get_current_posx(DR_BASE)[0])
         t = list(target)
         zt = max(c[2], t[2], g["travel_z"])
         if zt - c[2] > 1.0:
             line([c[0], c[1], zt, c[3], c[4], c[5]], vel, f"{what}: 수직으로 올림", allow_cancel)
         if abs(t[1] - c[1]) > 1.0:
-            line([c[0], t[1], zt, *t[3:]], vel, f"{what}: 수평 Y 이동", allow_cancel)
+            line([c[0], t[1], zt, *t[3:]], hv, f"{what}: 수평 Y 이동", allow_cancel, ha)
         if abs(t[0] - c[0]) > 1.0 or any(abs(a - b) > 0.5 for a, b in zip(c[3:], t[3:])):
-            line([t[0], t[1], zt, *t[3:]], vel, f"{what}: 수평 X 이동", allow_cancel)
+            line([t[0], t[1], zt, *t[3:]], hv, f"{what}: 수평 X 이동", allow_cancel, ha)
         if zt - t[2] > 1.0:
             line(t, vel, f"{what}: 수직으로 내림", allow_cancel)
 

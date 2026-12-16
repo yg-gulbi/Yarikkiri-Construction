@@ -678,6 +678,9 @@ class HmiLink:
                 if m.get("state") == "done":
                     if stop:
                         raise StopJob(stop)
+                    if m.get("error"):           # 12-16: 중간에 실패 → 완료로 넘기지 않음 (롤러를 쥔 채일 수 있어 로봇을 움직이면 안 됨)
+                        self.alarm("INSPECT_FAIL", (m.get("msg") or "단차 검사 실패") + " (롤러를 쥐고 있는지 확인)")
+                        raise StopJob("단차 검사 실패")
                     return m.get("summary")
             elif time.monotonic() - t0 > LINK_WAIT:
                 if stop:

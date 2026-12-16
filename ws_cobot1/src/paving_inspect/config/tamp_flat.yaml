@@ -25,7 +25,9 @@ tamper:                           # 다짐판 거치대 (12-15 실기 교시·�
   place_clear_mm: 0.5             # 반납할 때 rack_pose 보다 이만큼 위에서 놓음
   grip_vel: 20
   grip_wait_s: 1.0
-  approach_vel: 60
+  carry_vel: 150                  # travel 높이에서 수평으로 나르는 속도: 거치대 ↔ 인도, 자리 → 자리 (12-16 사용자 "나르는 속도 전부 150", 블록과 같게)
+  carry_acc: 100
+  approach_vel: 60                # 거치대 위 수직 이동
   approach_acc: 60
   plate_offset_mm: 31.2           # 다짐판을 쥔 TCP Z - 판 바닥 Z (12-15 실측 B 20.0 - A -11.18)
   orient: [0, 180, 0]             # 두드릴 때 자세 (판 70 변이 X 와 나란)

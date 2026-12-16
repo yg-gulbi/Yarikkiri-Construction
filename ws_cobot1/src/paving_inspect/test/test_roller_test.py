@@ -33,7 +33,7 @@ class Sim:
         self.t, self.n = 0.0, 0
         self.force = self.comp = False
         self.goal = None
-        self.moves = []
+        self.moves, self.speeds = [], []
         ws = Workspace(**{k: (tuple(v) if isinstance(v, list) else v) for k, v in self.c['workspace'].items()})
         self.robot = r = FakeRobotIO(ws, self.contact_tcp)
         r.pos = [367.0, 0.0, 145.0, 0.0, 180.0, 0.0]
@@ -47,6 +47,7 @@ class Sim:
             before = list(r.pos)
             movel(pos, v, a)
             self.moves.append((before, list(pos)))
+            self.speeds.append(v)
 
         def pr(x, y, z0, zl, o, p):
             self.tick()

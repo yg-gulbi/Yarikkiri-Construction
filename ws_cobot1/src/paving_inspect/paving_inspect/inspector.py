@@ -173,13 +173,14 @@ def _repress(robot, cell, zs, ref, frame, orient, cfg, res, nb=None):
 
 
 def run_inspection(robot, cfg, cell_ids=None, on_result=None, should_stop=lambda: False, on_measured=None,
-                   decider=None, install_status=None, on_cell_start=None):
+                   decider=None, install_status=None, on_cell_start=None, measure=None):
     """cell_ids가 None이면 전체 칸. 결과 목록(InspectionResults)을 돌려준다.
     판정 기준은 측정한 칸들의 측정점 평균이라, 판정(on_result)은 모든 칸을 잰 뒤에 나온다.
     on_measured(cell_id, zs)는 칸을 잴 때마다 불린다(진행 표시용).
     decider: 작업자 선택 (decision.Decider). None이면 묻지 않는다(기존 동작).
     install_status: {cell_id: 'PLACED'|'FAILED'|'SKIPPED'}. FAILED/SKIPPED 칸은 재지 않고 MISSING(install).
-    on_cell_start(cell_id): 칸을 재기 시작할 때 (HMI current 표시용)."""
+    on_cell_start(cell_id): 칸을 재기 시작할 때 (HMI current 표시용).
+    measure: 재는 부분을 바꿈 (roller_inspect.RollerMeasure). 칸마다 높이 하나 + 기울기. 없으면 손끝으로 두 점씩."""
     frame = AreaFrame(tuple(cfg['area']['origin_xy']), tuple(cfg['area']['x_axis_point_xy']))
     orient = list(cfg['area']['tool_orient'])
     j, p = cfg['judge'], cfg['probe']
@@ -195,6 +196,20 @@ def run_inspection(robot, cfg, cell_ids=None, on_result=None, should_stop=lambda
 
     # 1) 모든 칸 측정 (판정은 전체 평균이 나온 뒤에 한다)
     measured = []
+    tilts = {}                                # 칸 → 롤러가 낸 기울기
+    if measure:
+        todo = [c for c in cells if install_status.get(c.cell_id) not in INSTALL_NOT_PLACED]
+        got, cut = measure(todo, on_cell_start, on_measured, should_stop)
+        if cut:
+            out.stopped, out.stop_reason = True, 'shutdown'
+        for c in cells:
+            t = datetime.now().isoformat(timespec='milliseconds')
+            if c not in todo:
+                measured.append((c, None, [f'install_{install_status[c.cell_id]}'], t))
+            elif c.cell_id in got:
+                z, tilts[c.cell_id], why = got[c.cell_id]
+                measured.append((c, [z], [why], t))
+        cells = []                            # 아래 손끝 측정은 안 함
     z_contact, settled = {}, {}               # 칸 → 감지 순간 Z / 멈춘 뒤 Z 목록 (판정 Z 는 judge.height_source 로 고름)
     for cell in cells:
         if should_stop():
@@ -249,6 +264,10 @@ def run_inspection(robot, cfg, cell_ids=None, on_result=None, should_stop=lambda
                                                       j.get('boundary_inclusive', True), tilt_tol)
             src = 'probe' if status == MISSING else None
         tilt = block_tilt(zs, states)
+        if measure:
+            tilt = tilts.get(cell.cell_id) if status in (PASS, STEP_FAIL) else None
+            if status == PASS and is_tilted(tilt, tilt_tol):
+                status = STEP_FAIL
         res = {
             'time': t,
             'cell_id': cell.cell_id, 'row': cell.row, 'col': cell.col, 'status': status,
@@ -264,7 +283,7 @@ def run_inspection(robot, cfg, cell_ids=None, on_result=None, should_stop=lambda
                                                settled.get(cell.cell_id, [None] * len(zs)))],
             'z_settled_points_mm': [None if z is None else round(z, 3)
                                     for z in settled.get(cell.cell_id, [None] * len(zs))],
-            'height_source': j.get('height_source', 'contact'),
+            'height_source': 'roller' if measure else j.get('height_source', 'contact'),
             'ref_z_mm': None if ref is None else round(ref, 3),
             'target_z_mm': tz, 'tolerance_mm': j['tolerance'],
             'missing_source': src, 'install_status': ist,
@@ -294,7 +313,8 @@ def run_inspection(robot, cfg, cell_ids=None, on_result=None, should_stop=lambda
         status = res['status']
         if status == STEP_FAIL and asking:
             choice = decider.decide(STEP_FAIL, cell.cell_id, info={
-                'value': res['worst_dev_mm'], 'limit': j['tolerance'], 'reason': res.get('fail_reason')})
+                'value': res['worst_dev_mm'], 'limit': j['tolerance'], 'reason': res.get('fail_reason')},
+                drop=('repress',) if measure else ())
             if choice == 'stop':
                 asking = False
                 out.stopped = True

@@ -107,7 +107,8 @@ class InspectState:
         self.s = {'state': 'idle', 'current': -1, 'rows': rows, 'cols': cols, 'numbering': 'ui',
                   'dz': [None] * n, 'judge': [J_NONE] * n, 'status': [None] * n, 'reasons': [None] * n,
                   'tilt': [None] * n, 'ref_z': None, 'tol': None, 'ask': None, 'summary': None, 'csv': None,
-                  'cells': [], 'seq': 0, 'msg': '요청 대기', 'notes': [None] * n, 'actions': [None] * n}
+                  'cells': [], 'seq': 0, 'msg': '요청 대기', 'notes': [None] * n, 'actions': [None] * n,
+                  'error': False}          # 12-16: true = 중간에 실패해 끝남 (작업 노드가 완료로 보지 않게)
         self._ask_id = 0
 
     def idx(self, cell_no):
@@ -118,7 +119,7 @@ class InspectState:
         self.s.update(state='measuring', current=-1, dz=[None] * n, judge=[J_NONE] * n, status=[None] * n,
                       reasons=[None] * n, tilt=[None] * n, ref_z=None, tol=tol, ask=None, summary=None,
                       csv=None, cells=list(cells), seq=self.s['seq'] + 1, msg='측정 중',
-                      notes=[None] * n, actions=[None] * n)
+                      notes=[None] * n, actions=[None] * n, error=False)
 
     def measuring(self, cell_no):
         self.s['current'] = self.idx(cell_no)

@@ -30,6 +30,11 @@ area:                             # 작업 영역 = 인도 안쪽. 값은 저장
   # 주의: 작업맵은 설계값이고 실물 정렬은 미확인(physical_base_alignment_verified: false).
   #       첫 실행 전 origin 모서리에 손가락을 대서 실제 x, y를 확인하고 고칠 것.
 
+measure:                          # 재는 방법 (12-16 사용자: "손끝으로 누르는건 그냥 아예 빼고싶은데")
+  method: roller                  # roller: 줄마다 한 번 굴려 블록마다 높이 하나 | finger: 예전 손끝 두 점 (실행 파라미터 method 로도 바꿈)
+  roller_config: roller_test.yaml # 롤러 위치·힘·속도 (이 파일과 같은 폴더)
+  to_finger_mm: 38.5              # 바퀴 z - 이 값 = 손끝 기준 높이 (계산값). 판정은 평균 기준이라 이 값이 틀려도 합격 여부는 같음
+
 layout:
   cols: 4                         # u 방향 젠가 수 (젠가 긴 변 75 mm가 u 방향)
   rows: 3                         # v 방향 젠가 수

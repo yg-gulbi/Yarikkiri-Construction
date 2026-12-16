@@ -82,14 +82,18 @@ class Decider:
     def ask(self, alarm, cell_id, options, point=None):
         raise NotImplementedError
 
-    def decide(self, alarm, cell_id, point=None, info=None):
-        """info: 질문에 덧붙일 값 (STEP_FAIL: value 편차, limit 허용, reason 사유). HMI ask 로 나간다."""
+    def decide(self, alarm, cell_id, point=None, info=None, drop=()):
+        """info: 질문에 덧붙일 값 (STEP_FAIL: value 편차, limit 허용, reason 사유). HMI ask 로 나간다.
+        drop: 이번에 안 보일 선택지 (롤러 검사는 손끝 두드려 넣기 repress 를 안 씀)."""
         q = make_question(alarm, cell_id, point)
+        q['options'] = [o for o in q['options'] if o not in drop]
         if info:
             q.update({k: v for k, v in info.items() if k not in q})
         if self.on_question:
             self.on_question(q)
         choice = safe_choice(self.ask(alarm, cell_id, q['options'], point), alarm)
+        if choice in drop:
+            choice = 'stop'
         if self.on_answer:
             self.on_answer(q, choice)
         return choice

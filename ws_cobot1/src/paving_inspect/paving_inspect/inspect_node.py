@@ -21,6 +21,9 @@ HMI 연동 (재고 노드 paving_stock 과 같은 방식, 토픽 이름은 topic
   - /paving/inspect_request {"cancel": true}: 진행 중인 검사를 칸 사이에서 멈춤 (작업 노드 [정지])
   - 칸 번호 numbering: install (jhk 가 놓는 순서), HMI 격자는 layout.hmi_grid() 의 4줄 x 3칸
 
+변경 (2026-12-16): 재는 방법을 롤러로 (inspect.yaml measure.method: roller). 집기 → 줄마다 한 번 굴리기 → 반납 → 홈 → 판정.
+  손끝 측정·두드려 넣기(repress)는 안 씀 (method: finger 로 예전 방식). 중간에 실패하면 결과에 "error": true
+
 변경 (2026-12-14, 설치 구역)
   - 요청 {"area": "upper" | "lower"}: 그 인도를 검사 (생략시 upper). 아래쪽은 area.offset_y.lower 만큼 Y 이동
   - 설치 결과 {"cell_id", "area", "status"}: 인도마다 따로 모음 (area 없으면 upper). 결과 상태에 "area"
@@ -38,6 +41,7 @@ from std_msgs.msg import String
 from paving_common.geometry import AreaFrame, Workspace
 from paving_common.robot_io import RobotIO
 from rclpy.qos import DurabilityPolicy, QoSProfile
+from rclpy.signals import SignalHandlerOptions
 
 from .decision import Decider, make_decider, parse_answer, parse_install_result, safe_choice
 from .hmi_state import InspectState, parse_hmi_answer, parse_request
@@ -46,6 +50,8 @@ from .topics import (INSPECT_DECISION_TOPIC, INSPECT_REQ_TOPIC, INSPECT_TOPIC, I
 from .calibration import apply_calibration, make_record, measure_points, save_calibration, thickness_warning
 from .inspector import run_inspection, summarize, write_csv
 from .layout import hmi_grid
+from .roller_inspect import RollerMeasure
+from .roller_test import RollerRun, require_stop, write_result
 
 
 def load_config(path):
@@ -140,7 +146,8 @@ class HmiDecider(Decider):
 
 
 def main(args=None):
-    rclpy.init(args=args)
+    # Ctrl+C 때 롤러를 세우는 명령을 보내야 하므로 rclpy 가 먼저 닫지 않게 한다
+    rclpy.init(args=args, signal_handler_options=SignalHandlerOptions.NO)
     tmp = rclpy.create_node('paving_inspect_param')
     default_cfg = os.path.join(get_package_share_directory('paving_inspect'), 'config', 'inspect.yaml')
     cfg_path = tmp.declare_parameter('config', default_cfg).value
@@ -148,13 +155,19 @@ def main(args=None):
     cells = list(tmp.declare_parameter('cells', [0]).value)
     decision_source = tmp.declare_parameter('decision_source', '').value
     once = bool(tmp.declare_parameter('once', False).value)
+    method = str(tmp.declare_parameter('method', '').value)          # roller | finger, 빈 값이면 yaml
     once_area = str(tmp.declare_parameter('area', 'upper').value)   # once:=true 일 때 검사할 인도 (upper | lower)
     tmp.destroy_node()
 
     cfg = load_config(cfg_path)
+    method = method or cfg.get('measure', {}).get('method', 'finger')
+    if method not in ('roller', 'finger'):
+        raise ValueError(f'measure.method 는 roller | finger: {method}')
+    roller_cfg = load_config(os.path.join(os.path.dirname(cfg_path), cfg['measure']['roller_config'])) \
+        if method == 'roller' else None
     node = rclpy.create_node('paving_inspect', namespace=cfg['robot']['id'])
     log = node.get_logger()
-    log.info(f'설정 파일: {cfg_path}, 모드: {mode}, once: {once}, 칸: {cells}')
+    log.info(f'설정 파일: {cfg_path}, 모드: {mode}, 재는 방법: {method}, once: {once}, 칸: {cells}')
     rows, cols = hmi_grid(cfg['layout'])          # HMI 격자 (install 번호면 jhk 설치 격자 4줄 x 3칸)
     state = InspectState(rows, cols)
     qos = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
@@ -255,6 +268,38 @@ def main(args=None):
 
         offsets = cfg['area'].get('offset_y') or {'upper': 0.0}
 
+        def make_measure(c, samples):
+            """롤러로 재는 함수. 끝나면 홈으로 (정지·실패면 안 감)."""
+            require_stop(robot, node)
+            rr = RollerRun(robot, roller_cfg, log, samples)
+            rr.return_on_interrupt = False
+            sent = [0.0]
+
+            def beat():                              # 굴리는 동안에도 관제에 소식을 보냄 (60 s 넘게 없으면 작업 노드가 끊김으로 봄)
+                if time.monotonic() - sent[0] > 0.5:
+                    sent[0] = time.monotonic()
+                    publish_state()
+            rr.beat = beat
+            frame = AreaFrame(tuple(c['area']['origin_xy']), tuple(c['area']['x_axis_point_xy']))
+            m = RollerMeasure(rr, frame, c['layout']['block']['length'], c['measure']['to_finger_mm'],
+                              c['judge']['target_z'] - c['probe']['search_depth'], log)
+
+            def measure(*a):
+                try:
+                    got = m(*a)
+                except BaseException:
+                    if rr.held:
+                        log.error('롤러를 아직 쥐고 있음 → 펜던트로 Z 먼저 올린 뒤 받침에 반납')
+                    raise
+                finally:
+                    if samples:
+                        base = write_result(samples, {'source': 'inspect_node', 'origin_xy': c['area']['origin_xy']}, roller_cfg['log_dir'])
+                        log.info(f'롤러 샘플 기록 {base}.csv')
+                if not got[1]:
+                    go_home()
+                return got
+            return measure
+
         def run(ids, tol, area='upper'):
             c = copy.deepcopy(cfg)
             if tol is not None:
@@ -275,7 +320,8 @@ def main(args=None):
             results = run_inspection(robot, c, ids, on_result=on_result,
                                      should_stop=lambda: not rclpy.ok() or bool(cancel),
                                      on_measured=measured, decider=decider, install_status=ist,
-                                     on_cell_start=on_cell_start)
+                                     on_cell_start=on_cell_start,
+                                     measure=make_measure(c, []) if method == 'roller' else None)
             summary = summarize(results)
             path = write_csv(results, c['output']['csv_dir'])
             state.done(summary, path)
@@ -329,7 +375,7 @@ def main(args=None):
                     run(ids, tol, area)
                 except Exception as e:  # 한 번 실패해도 다음 요청은 받는다
                     log.error(f'검사 중단: {e}')
-                    state.s.update(state='done', current=-1, ask=None, msg=f'검사 중단: {e}')
+                    state.s.update(state='done', current=-1, ask=None, msg=f'검사 중단: {e}', error=True)
                     publish_state()
                 log.info(f'단차 검사 요청 대기: {INSPECT_REQ_TOPIC}')
             if time.monotonic() - last > 1.0:  # 관제가 살아 있음을 알 수 있게

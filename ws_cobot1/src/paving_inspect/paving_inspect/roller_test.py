@@ -31,6 +31,18 @@ class NoBlock(RollAbort):
     """시작 자리에 블록이 없음 → 그 줄만 건너뜀."""
 
 
+class Sunk(RollAbort):
+    """굴리다 빈 자리에 빠짐. x: 빠진 자리, samples: 그때까지 잰 [(x, z)]."""
+
+    def __init__(self, msg, x, samples):
+        super().__init__(msg)
+        self.x, self.samples = x, samples
+
+
+class RollCancel(RollAbort):
+    """관제 [정지] (④ 단차 검사에서만)."""
+
+
 # ------------------------------------------------------------------ 계산 (로봇 없음)
 def tool_axis(orient):
     """두산 ZYZ (deg) 자세의 공구 축 (플랜지 → 공구 끝 방향)."""
@@ -101,13 +113,27 @@ class RollerRun:
         self.p = cfg['path']
         self.held = False
         self.force = self.comp = False
+        # 아래는 ④ 단차 검사(roller_inspect.py)가 채운다
+        self.should_stop = lambda: False                 # True 면 멈추고 반납 (집는 중·반납 중에는 안 봄)
+        self.beat = lambda: None                         # 움직이기 전·샘플마다 불림 (관제에 살아 있음을 알림)
+        self.on_x = lambda x: None                       # 굴리는 중 바퀴 x
+        self.return_on_interrupt = True                  # False: Ctrl+C 면 세우고 힘 제어만 풀고 끝냄 (launch 는 곧 프로세스를 죽임)
+        self.locked = False
+
+    def check_cancel(self):
+        if not self.locked and self.should_stop():
+            raise RollCancel('정지 요청')
 
     def wheel(self):
         return tcp_to_wheel(self.r.current_pos(), self.d)
 
     def go(self, x, y, z, vel=None):
-        v = vel or self.p['move_vel']
-        self.r.movel(wheel_to_tcp([x, y, z], self.o, self.d), v, min(v, self.p['move_acc']))
+        self.check_cancel()
+        self.beat()
+        v, a = vel or self.p['move_vel'], self.p['move_acc']
+        if vel is None and z >= self.p['travel_z'] - 1.0 and self.wheel()[2] >= self.p['travel_z'] - 1.0:
+            v, a = self.p['carry_vel'], self.p['carry_acc']       # 높은 곳에서 수평으로 나르기
+        self.r.movel(wheel_to_tcp([x, y, z], self.o, self.d), v, min(v, a))
 
     # ---- 집기·반납
     def pick(self):
@@ -119,6 +145,7 @@ class RollerRun:
         w = self.wheel()
         self.go(w[0], w[1], tz)
         self.go(x, y, tz)
+        self.locked = True                               # 받침 안에서 멈추지 않게: 쥐고 올라온 뒤에 [정지] 를 봄
         self.r.gripper_open(c['grip_wait_s'])
         self.go(x, y, z + c['slow_dz'])
         self.go(x, y, z, c['slow_vel'])
@@ -126,11 +153,13 @@ class RollerRun:
         self.r.gripper_close(c['grip_wait_s'])
         self.go(x, y, z + c['slow_dz'], c['slow_vel'])
         self.go(x, y, tz)
+        self.locked = False
 
     def put_back(self):
         """어디서든: Z 먼저 → (먼 쪽이면 낮은 채로 x 590 까지) → 이동 높이 → 받침. 이동이 실패하면 예외라 다음으로 안 간다."""
         c = self.c['roller']
         x, y, z = c['pick']
+        self.locked = True
         self.raise_straight()
         w = self.wheel()
         if w[0] > self.p['high_x_max'] + 0.5 and w[2] < self.p['travel_z'] - 1.0:
@@ -220,9 +249,9 @@ class RollerRun:
             raise RollAbort(f'예상보다 높게 닿음: 바퀴 z {z_c:.1f} (예상 {top["expect_z"]:.1f}) → 벽·물체에 걸림')
         return z_c
 
-    def roll_once(self, row, k, y):
+    def roll_once(self, row, k, y, x0=None, x1=None):
         c, ln = self.c['roll'], self.c['lane']
-        x0, x1 = ln['x_start'], ln['x_end']
+        x0, x1 = ln['x_start'] if x0 is None else x0, ln['x_end'] if x1 is None else x1
         self.go(x0, y, self.p['hover_z'], self.p['hover_vel'])
         z_c = self.touch(x0, y)
         self.log.info(f'{row}번 줄 {k}번째: x {x0:.0f} 닿은 높이 {z_c:.2f} → {c["force_n"]} N 으로 x {x1:.0f} 까지')
@@ -253,6 +282,9 @@ class RollerRun:
             while True:
                 x, z, dfz, side = self.sample(row, k, t0, f0)
                 out.append((x, z))
+                self.beat()
+                self.on_x(x)
+                self.check_cancel()
                 why = guard(z, dfz, side, z_c, c)
                 now = time.monotonic()
                 if why is None and now - t0 > t_max:
@@ -266,6 +298,8 @@ class RollerRun:
                         why = '로봇이 중간에 멈춤'
                     elif m is None or m < 0:
                         why = f'동작 확인 실패 {m}'
+                if why and why.startswith('sink'):
+                    raise Sunk(f'{row}번 줄 x {x:.1f} 에서 빈 자리에 빠짐: {why}', x, out)
                 if why:
                     raise RollAbort(f'{row}번 줄 x {x:.1f} 에서 중단: {why}')
                 time.sleep(c['sample_dt_s'])
@@ -282,10 +316,8 @@ class RollerRun:
         ln = self.c['lane']
         ys = [float(ln['row_y'][r]) for r in rows]
         passes = {r: [] for r in rows}
-        try:
-            self.pick()
-            self.go(self.p['over_x'], ys[0], self.p['travel_z'])
-            self.go(self.p['over_x'], ys[0], self.p['hover_z'], self.p['hover_vel'])
+
+        def body():
             for r, y in zip(rows, ys):                   # 줄 사이는 벽·블록 위 hover_z 로 (인도 안에서만 움직임)
                 if dry_run:
                     self.go(ln['x_start'], y, self.p['hover_z'], self.p['hover_vel'])
@@ -296,10 +328,22 @@ class RollerRun:
                         passes[r].append(self.roll_once(r, k, y))
                 except NoBlock as e:                     # 닿기만 하고 이미 hover_z 로 올라온 상태
                     self.log.warn(f'{r}번 줄 건너뜀: {e}')
+        self.session(ys[0], body)
+        return passes
+
+    def session(self, y0, body):
+        """집기 → 인도 위(y0) 로 → body() → 반납. 어디서 멈춰도 정지 → 힘 제어 해제 → Z 먼저 → 반납한 뒤 예외를 올린다."""
+        try:
+            self.pick()
+            self.go(self.p['over_x'], y0, self.p['travel_z'])
+            self.go(self.p['over_x'], y0, self.p['hover_z'], self.p['hover_vel'])
+            body()
             self.put_back()
         except BaseException as e:
             self.log.warn(f'중단 → Z 로 올린 뒤 롤러 반납: {e or type(e).__name__}')
             self.halt()                                  # 이동 중 Ctrl+C 면 로봇은 아직 가고 있음
+            if isinstance(e, KeyboardInterrupt) and not self.return_on_interrupt:
+                raise
             if self.held:
                 try:
                     self.put_back()
@@ -307,7 +351,6 @@ class RollerRun:
                     self.halt()
                     raise
             raise
-        return passes
 
 
 def require_stop(robot, node):
