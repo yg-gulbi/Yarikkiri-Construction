@@ -15,7 +15,7 @@ source ws_cobot1/install/setup.bash
 ros2 run paving_flatten scraper_pick --ros-args -p action:=flatten -p interactive:=false
 ```
 
-- `interactive:=false`를 주면 Enter를 한 번도 기다리지 않습니다. 생략되는 확인은 세 가지이고, 로그에는 "자동"으로 남습니다.
+- 기본값이 `interactive:=false`라서 Enter를 한 번도 기다리지 않습니다(2026-12-16 변경). 직접 확인하며 실행하려면 `interactive:=true`를 줍니다. 생략되는 확인은 세 가지이고, 로그에는 "자동"으로 남습니다.
   - 시작점 확인
   - 쓸기 계획 승인
   - 반납 전 쥠 확인

@@ -6,8 +6,8 @@ from paving_flatten.params import PARAMS
 SRC = Path(__file__).resolve().parents[1] / 'paving_flatten' / 'scraper_pick.py'
 
 
-def test_default_interactive_true():
-    assert PARAMS['interactive'] is True
+def test_default_no_enter():   # 사용자 2026-12-16: 엔터 없이
+    assert PARAMS['interactive'] is False
 
 
 def test_every_input_is_guarded():
