@@ -92,8 +92,8 @@ def plan_lines(pl, before, p):
     if info["planner"] == "robust":
         rb = info["robust"]
         if rb["search_error"]:
-            L.append(f"[scr] 주의: 담금질 실패 → 이전 지역 탐색으로 계획함 ({rb['search_error']})")
-        L.append(f"[scr] 계획 방식 robust ({'담금질' if rb['search'] == 'anneal' else '강건 지역 탐색'}): 출발 {rb['start']} (12가지 가정 평균 J {rb['seed_J']}), "
+            L.append(f"[scr] 주의: 고른 탐색 방법을 못 써서 {rb['search']} 로 계획함 ({rb['search_error']})")
+        L.append(f"[scr] 계획 방식 robust ({dict(rl='강화학습', anneal='담금질', local='강건 지역 탐색')[rb['search']]}): 출발 {rb['start']} (12가지 가정 평균 J {rb['seed_J']}), "
                  f"{rb['iters']}번 탐색 → J {rb['J']}, 쓸기 {len(sw)}번, 목표 Tw {Tp:.2f} (벽~벽 평균)")
         for k, s in enumerate(sw, 1):
             L.append(f"[scr] 쓸기 {k}: x {s['x0']:.0f} → {s['x1']:.0f}, 날 z {s['z']:.2f} (깎는 높이 Tw{s['cut'] - Tp:+.1f})"

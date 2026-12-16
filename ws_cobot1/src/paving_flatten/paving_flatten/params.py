@@ -53,9 +53,11 @@ PARAMS = {
     "flat_finish_n": 2,      # (flatten) 마무리 쓸기 횟수. 왕복: 첫 번째는 많은 쪽 → 적은 쪽, 그다음은 번갈아 반대 방향 (사용자 2026-12-13, 이전 한 방향)
     "flat_planner": "robust",  # (flatten) 계획 쓸기 방식. robust = 강건 지역 탐색 (사용자 2026-12-13 "가장 좋았던 알고리즘으로", E20, 이전 ot),
                              # ot = 토량곡선(1차원 최적 수송) + 한 번 상한, greedy = 이전 욕심쟁이
-    "flat_robust_search": "anneal",  # (flatten) robust 탐색 방법. anneal = 담금질 (2026-12-16, 시뮬레이션 J 1.36 → 0.5대, gcc 필요, 안 되면 자동으로 local), local = 이전 지역 탐색
-    "flat_anneal_iters": 1200000,  # (flatten) 담금질 횟수
-    "flat_anneal_max_s": 60.0,  # (flatten) 담금질 최대 시간 s. 넘으면 그때까지 가장 좋은 계획
+    "flat_robust_search": "anneal",  # (flatten) robust 탐색 방법 (2026-12-16). anneal = 담금질, rl = 강화학습 정책, local = 이전 지역 탐색. 안 되면 자동으로 rl → anneal → local.
+                             # anneal·rl 은 gcc 필요. 시뮬레이션 100개, 계획이 모르는 모래에서 J: local 2.07, anneal 1.28, rl 1.17. 실기 비교 전
+    "flat_rl_plans": 2560,   # (flatten) rl 이 뽑아 보는 계획 수 (256개씩). 정책은 벽·끝 x·점수 계수·모래 가정이 배울 때와 같아야 씀 (rl_policy.npz)
+    "flat_anneal_iters": 1200000,  # (flatten) 담금질 횟수 (노트북에서 약 30~40초)
+    "flat_anneal_max_s": 60.0,  # (flatten) 담금질·rl 최대 시간 s. 넘으면 그때까지 가장 좋은 계획
     "flat_robust_iters": 3000, # (flatten) local 탐색 횟수: 4번 따로 출발해 750번씩 → 가장 좋은 것으로 2000번 더 (2026-12-16)
     "flat_robust_max": 20,   # (flatten) robust 쓸기 최대 수 (10 → 20: 한 번에 조금씩 나눠 옮김, 2026-12-16)
     "flat_robust_lost": 0.02,  # (flatten) robust 점수에서 벽 밖으로 잃는 양 + 쓸기 끝에 벽 윗면보다 높게 쏟는 양 1 mm² 의 벌점 (0.005 → 0.02, 2026-12-16 실제로 벽을 넘음)

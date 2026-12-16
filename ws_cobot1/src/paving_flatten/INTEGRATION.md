@@ -1,6 +1,6 @@
 # 평탄화(파트1) 통합 안내
 
-HMI·관제 통합 담당자가 읽는 문서입니다. 브랜치는 `feat/part1-flatten-v2-scraper-integration-anneal`(`feat/part1-flatten-v2-scraper-integration`의 계획 탐색을 담금질로 바꾼 것, 스크래퍼 V5판, 2026-12-16 수정)입니다. 2026-12-14판(`5ebd67e`)을 이미 옮겨 쓰고 있다면 7장의 변경점을 반영합니다. 이전 1차안(옛 테이프 스크래퍼)은 `feat/part1-flatten-integration`에 그대로 있습니다.
+HMI·관제 통합 담당자가 읽는 문서입니다. 브랜치는 `feat/part1-flatten-v2-scraper-integration-anneal`(`feat/part1-flatten-v2-scraper-integration`에 계획 방법 담금질·강화학습을 더한 것, 스크래퍼 V5판, 2026-12-16 수정)입니다. 2026-12-14판(`5ebd67e`)을 이미 옮겨 쓰고 있다면 7장의 변경점을 반영합니다. 이전 1차안(옛 테이프 스크래퍼)은 `feat/part1-flatten-integration`에 그대로 있습니다.
 
 - 이 브랜치는 main에서 갈라졌고, 평탄화를 실행하는 데 필요한 코드만 담았습니다.
 - 원본은 `feat/part1-flatten-v2-scraper`이고, 시험·분석 도구와 실기 기록은 그쪽에 있습니다. 기준은 main `f1aef7d`(작업맵 X480)입니다.
@@ -73,6 +73,7 @@ ros2 run paving_flatten scraper_pick --ros-args -p action:=flatten -p interactiv
 | `flatten_steps.py` | 측정값 요약과 쓸기 계획 | `scraper_pick`이 불러 씀 |
 | `plan_sweep.py` | 쓸기 계획 계산 | `scraper_pick`이 불러 씀 |
 | `anneal.py`, `anneal.c` | 담금질 계획 탐색 (C 계산 부분) | `plan_sweep`이 불러 씀. 두 파일을 같은 폴더에 둠 |
+| `rl_plan.py`, `rl_policy.npz` | 강화학습 정책으로 계획 (numpy만 사용) | `plan_sweep`이 불러 씀. 두 파일을 같은 폴더에 둠 |
 | `sweep_model.py` | 쓸기 결과 예측 모델 | 계획에서 불러 씀 |
 | `surface_report.py` | 높이 측정값 정리 | 계획·측정 노드가 불러 씀 |
 | `robot.py` | 두산 서비스 호출 | 하위 노드가 불러 씀 |
@@ -112,16 +113,22 @@ ros2 run paving_flatten scraper_pick --ros-args -p action:=flatten -p interactiv
 
 이 항목들은 서로 맞물려 있으니 한꺼번에 옮깁니다. `ROBUST_ENS` 값이 3개로 늘어 `robust_score`와 `flatten_steps.predict_ens`도 함께 바뀝니다.
 
-**계획 탐색을 담금질로 (이 브랜치만, 시뮬레이션만 확인)**
+**쓸기 계획 방법을 세 가지 중에서 고름 (이 브랜치만, 실기 검증 전)**
 
-| 항목 | 이전 | 지금 | 위치 |
-|---|---|---|---|
-| 탐색 방법 `flat_robust_search` | 점수가 낮아질 때만 남김 (`local`) | 나빠진 변경도 가끔 받아들임 (`anneal`) | `plan_sweep.py`, `anneal.py`, `anneal.c` |
-| 탐색 횟수 | `flat_robust_iters` 3000 | `flat_anneal_iters` 1200000 (약 30초, 최대 `flat_anneal_max_s` 60초) | `params.py` |
+`-p flat_robust_search:=<이름>`으로 고릅니다. 측정, 승인, 쓸기, 반납은 모두 같고 쓸기 목록을 정하는 방법만 다릅니다.
 
-- 점수 식, 12가지 가정, 쓸기 범위는 그대로입니다.
-- 실행하는 PC에 `gcc`가 필요합니다. 처음 한 번 컴파일해 `~/.cache/paving_flatten`에 둡니다. 실패하면 이전 방식으로 계획하고 `[scr] 주의: 담금질 실패`가 나옵니다.
-- 이전 방식으로 되돌리기: `-p flat_robust_search:=local`
+| 이름 | 방법 | 새 지도 100개, 계획이 모르는 모래에서의 점수 J (낮을수록 좋음) |
+|---|---|---|
+| `anneal` (기본) | 담금질: 나빠진 변경도 가끔 받아들이며 고침 | 1.28 |
+| `rl` | 강화학습으로 배운 정책이 쓸기를 하나씩 고름 | 1.17 |
+| `local` | 이전 방식: 점수가 낮아질 때만 남김 | 2.07 |
+
+- 점수 식, 12가지 모래 가정, 쓸기 범위는 이전과 같습니다. J는 시뮬레이션 값입니다.
+- `anneal`과 `rl`은 실행하는 PC에 `gcc`가 필요합니다. 처음 한 번 컴파일해 `~/.cache/paving_flatten`에 둡니다.
+- `rl`은 끝 x, 벽 높이, 점수 계수, 모래 가정이 배울 때와 같아야 합니다. 이 값을 바꾸면 정책을 다시 배워야 합니다.
+- 고른 방법을 못 쓰면 `rl` → `anneal` → `local` 순서로 넘어갑니다. 시작할 때 `쓸기 계획 방법: ...`으로 알리고, 실제로 쓴 방법은 `run.json`의 `flatten.plan.robust.search`에 남습니다.
+- 계산 시간은 노트북에서 약 20~45초입니다. `anneal`과 `rl`은 60초가 지나면 그때까지 가장 좋은 계획을 씁니다 (`flat_anneal_max_s`).
+- 옮겨 적을 때는 `anneal.py`, `anneal.c`, `rl_plan.py`, `rl_policy.npz`, `plan_sweep.py`를 함께 옮기고, `setup.py`의 `package_data`도 반영합니다.
 
 **시간을 줄이는 것**
 

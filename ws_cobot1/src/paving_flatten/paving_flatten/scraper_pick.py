@@ -55,6 +55,7 @@ DR_init.__dsr__id = ROBOT_ID
 DR_init.__dsr__model = ROBOT_MODEL
 
 from paving_flatten.params import PARAMS  # noqa: E402,F401  (설정값, 다른 도구가 scraper_pick.PARAMS 로도 읽음)
+from paving_flatten.plan_sweep import SEARCH_NEXT, check_search
 
 
 def probe_xs(p):
@@ -69,6 +70,8 @@ def check_start(p):
     if p["action"] == "flatten":   # 인도 전체 길이
         if not (360.0 <= p["flat_end_x"] < p["flat_mid_x"] < p["flat_far_x"] <= 660.0):
             return f"360 ≤ flat_end_x {p['flat_end_x']} < flat_mid_x {p['flat_mid_x']} < flat_far_x {p['flat_far_x']} ≤ 660"
+        if p["flat_robust_search"] not in SEARCH_NEXT:
+            return f"flat_robust_search 는 {' | '.join(SEARCH_NEXT)}: {p['flat_robust_search']!r}"
         p["sweep_far_x"], p["sweep_end_x"] = p["flat_far_x"], p["flat_end_x"]
         p["flat_xs"] = probe_xs(p)   # 측정·전후 비교 모두 양 끝 포함
     if p["action"] == "sweep":     # 단계 실험: 절대 높이 sweep_z 마다 먼 쪽 끝에서 한 번 당김
@@ -124,6 +127,9 @@ def main(args=None):
         say("ERROR", f"mode 는 flatten | test: {mode}")
         log.finish("error: mode")
         return
+    if mode == "flatten" and p["run_drag"] and p["action"] == "flatten" and p["flat_planner"] == "robust":   # 처음이면 여기서 컴파일 (약 1초)
+        how, why = check_search(p)
+        say("WARN" if why else "INFO", f"쓸기 계획 방법: {how}" + (f" (고른 {p['flat_robust_search']} 을 못 씀: {why})" if why else ""))
 
     try:
         import DSR_ROBOT2
@@ -327,7 +333,7 @@ def main(args=None):
         if rc != 0 or before is None or before["n"] < 3:   # 쓸지 않고 바로 반납 단계로
             say("ERROR", f"윗면 재기 실패 (rc={rc}, 유효 점 {before and before['n']}) → 쓸기 안 함")
             return f"error: 윗면 재기 실패 (rc={rc}), 쓸기 안 함"
-        say("INFO", "쓸기 계획 계산 중 (약 30초, 길면 1분, 로봇은 멈춰 있음)")
+        say("INFO", "쓸기 계획 계산 중 (약 20~45초, 길면 1분 조금 넘게, 로봇은 멈춰 있음)")
         pl = fs.make_plan(d, p)   # 지도·T → 계획쓸기 + 기본쓸기
         flat["plan"] = dict(pl["info"], sweeps=pl["sweeps"], T=round(pl["T_plan"], 3), predict=pl["predict"])
         flat.update(target=pl["T"], passes_z=[s_["z"] for s_ in pl["sweeps"]])

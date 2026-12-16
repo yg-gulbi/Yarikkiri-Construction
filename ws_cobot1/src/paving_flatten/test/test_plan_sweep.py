@@ -62,7 +62,7 @@ def test_anneal_falls_back_to_local(monkeypatch):
 
     def no_gcc():
         raise FileNotFoundError('gcc')
-    monkeypatch.setattr(anneal, '_load', no_gcc)
+    monkeypatch.setattr(anneal, 'load_lib', no_gcc)
     sw, info = build_sweeps(XS, ZS, 11.0, dict(C, flat_planner='robust', flat_robust_search='anneal', flat_robust_iters=60))
     assert sw and info['robust']['search'] == 'local' and 'gcc' in info['robust']['search_error']
 

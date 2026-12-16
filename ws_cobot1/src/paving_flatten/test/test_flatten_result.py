@@ -140,14 +140,17 @@ def test_robust_cuts_high_pile_in_layers():
     assert max(s['cut'] for s in sw) >= info['T_plan'] + 1.9
 
 
-@pytest.mark.parametrize('search', ['anneal', 'local'])
+@pytest.mark.parametrize('search', ['anneal', 'rl', 'local'])
 def test_robust_never_dumps_above_wall(search):
     """2026-12-16: 쓸기 끝에 쏟은 더미가 벽(21.2)보다 높아지지 않고(처음부터 높던 곳 제외), 나쁜 계획에 갇히지 않는다 (실측 지도 205011)."""
     from paving_flatten.sweep_model import grid, simulate
     xs = [654.0, 640.0, *[630.0 - 10 * i for i in range(27)], 361.0]
     zs = [19.8, 19.5, 15.9, 14.6, 10.3, 8.8, 8.8, 7.6, 10.1, 13.4, 20.6, 19.9, 22.1, 19.6, 19.5,
           12.5, 10.3, 9.1, 8.8, 9.5, 11.8, 14.4, 20.1, 22.4, 22.4, 20.3, 18.1, 14.4, 10.5, 10.7]
-    sw, info = build_sweeps(xs, zs, 14.9, dict(PARAMS, flat_robust_search=search, flat_anneal_iters=100000, flat_robust_iters=400))
+    sw, info = build_sweeps(xs, zs, 14.9, dict(PARAMS, flat_robust_search=search, flat_anneal_iters=100000, flat_rl_plans=256, flat_robust_iters=400))
+    assert info['robust']['search'] == search and not info['robust']['search_error']
+    assert all(362.0 <= s[k] <= 652.0 for s in sw for k in ('x0', 'x1'))
+    assert all(8.2 <= s['z'] <= 20.2 and abs(s['x1'] - s['x0']) >= 20 for s in sw)
     g = grid(xs, zs)
     first = sum(max(0.0, v - PARAMS['flat_wall_top_z']) for v in g)
     for s in sw:
@@ -156,3 +159,18 @@ def test_robust_never_dumps_above_wall(search):
     v = g[10:296]
     m = sum(v) / len(v)
     assert (sum((q - m) ** 2 for q in v) / len(v)) ** 0.5 < 1.5
+
+
+def test_rl_refused_when_condition_differs():
+    """벽 높이 같은 조건이 정책이 배운 때와 다르면 담금질로 넘어가고 이유가 남는다."""
+    from paving_flatten.plan_sweep import check_search
+    assert check_search(dict(PARAMS, flat_robust_search='rl')) == ('rl', '')
+    c = dict(PARAMS, flat_robust_search='rl', flat_wall_top_z=25.0, flat_anneal_iters=1000)
+    how, why = check_search(c)
+    assert how == 'anneal' and '다시 배워야' in why
+    sw, info = build_sweeps(sp.probe_xs(c), [14.0 + (i % 5) for i in range(len(sp.probe_xs(c)))], 16.0, c)
+    assert sw and info['robust']['search'] == 'anneal' and '다시 배워야' in info['robust']['search_error']
+
+
+def test_unknown_search_refused_before_start():
+    assert 'flat_robust_search' in sp.check_start(dict(PARAMS, action='flatten', flat_robust_search='xx'))

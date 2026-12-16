@@ -26,7 +26,7 @@ class Conf(ct.Structure):
                 + [(k, PD) for k in ("cut", "cap", "eff")])
 
 
-def _load():
+def load_lib():
     """컴파일한 라이브러리 (소스 내용이 같으면 ~/.cache 것을 다시 씀)."""
     src = os.path.join(os.path.dirname(os.path.abspath(__file__)), "anneal.c")
     with open(src, "rb") as f:
@@ -38,7 +38,7 @@ def _load():
         fd, tmp = tempfile.mkstemp(suffix=".so", dir=d)
         os.close(fd)
         try:
-            subprocess.run(["gcc", "-O3", "-march=native", "-ffast-math", "-shared", "-fPIC", src, "-o", tmp, "-lm"],
+            subprocess.run(["gcc", "-O3", "-march=native", "-ffp-contract=off", "-shared", "-fPIC", src, "-o", tmp, "-lm"],
                            check=True, capture_output=True, timeout=60)
             os.replace(tmp, so)
         finally:
@@ -47,19 +47,24 @@ def _load():
     lib = ct.CDLL(so)
     lib.anneal.restype = D
     lib.anneal.argtypes = [PD, ct.POINTER(Conf), ct.c_long, ct.c_ulonglong, ct.POINTER(I), ct.POINTER(Sweep), ct.POINTER(I), ct.POINTER(ct.c_long)]
+    lib.apply_batch.restype = None
     return lib
 
 
+def make_conf(n, conf, cuts, caps, effs):
+    """C 에 넘길 설정. conf: Conf 의 숫자 항목 dict. cuts·caps: [높이 후보][가정]."""
+    flat = lambda v: (D * (len(v) * len(v[0])))(*[q for r in v for q in r])  # noqa: E731
+    return Conf(n=n, m=len(effs), nh=len(cuts), temp0=TEMP[0], temp1=TEMP[1], cut=ct.cast(flat(cuts), PD), cap=ct.cast(flat(caps), PD),
+                eff=ct.cast((D * len(effs))(*effs), PD), **conf)   # cast 가 원래 배열을 붙들고 있어 사라지지 않음
+
+
 def search(g0, conf, cuts, caps, effs, start, iters, seed, max_s):
-    """conf: Conf 의 숫자 항목 dict. cuts·caps: [높이 후보][가정]. start: [(x0, x1, 높이 번호)].
+    """conf·cuts·caps·effs: make_conf 참고. start: [(x0, x1, 높이 번호)].
 
     반환 (계획 [(x0, x1, 높이 번호)], J, 한 횟수). max_s 초가 지나면 그때까지 가장 좋은 계획. Ctrl+C 는 바로 멈추고 그대로 올린다.
     """
-    lib = _load()
-    flat = lambda v: (D * (len(v) * len(v[0])))(*[q for r in v for q in r])  # noqa: E731
-    cut, cap, eff = flat(cuts), flat(caps), (D * len(effs))(*effs)
-    c = Conf(n=len(g0), m=len(effs), nh=len(cuts), temp0=TEMP[0], temp1=TEMP[1],
-             cut=ct.cast(cut, PD), cap=ct.cast(cap, PD), eff=ct.cast(eff, PD), **conf)
+    lib = load_lib()
+    c = make_conf(len(g0), conf, cuts, caps, effs)
     p = (Sweep * c.max_n)(*[Sweep(*s) for s in start])
     g, n, stop, done, out = (D * len(g0))(*g0), I(len(start)), I(0), ct.c_long(0), []
     th = threading.Thread(daemon=True, target=lambda: out.append(

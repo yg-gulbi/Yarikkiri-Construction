@@ -55,6 +55,8 @@ static double sim1(double *g, const Conf *c, int x0, int x1, double cut, double 
     return lost;
 }
 
+/* 합 순서만 바꿔 빠르게 (차이 1e-14). sim1 에는 쓰지 않는다: 반올림 차이로 모래가 멈추는 칸이 달라져 J 가 0.09 까지 달라졌다 (2026-12-16) */
+__attribute__((optimize("fast-math")))
 static double sigma(const double *g, const Conf *c)
 {
     double m = 0, q = 0;
@@ -166,4 +168,20 @@ end:
     free(b);
     free(q);
     return bJ;
+}
+
+/* 강화학습용 (rl_plan.py): 계획 b 마다 쓸기 하나를 가정 m 장 지도에 적용. g [B][m][칸]. lost += 평균 잃은 양, sig = 평균 σ. act[b] = 0 이면 건너뜀 */
+void apply_batch(double *g, const Conf *c, int B, const Sweep *p, const int *act, double *lost, double *sig)
+{
+    for (int b = 0; b < B; b++) {
+        if (!act[b]) continue;
+        double l = 0, s = 0;
+        for (int a = 0; a < c->m; a++) {
+            double *h = g + ((size_t)b * c->m + a) * c->n;
+            l += sim1(h, c, p[b].x0, p[b].x1, c->cut[p[b].h * c->m + a], c->cap[p[b].h * c->m + a], c->eff[a]);
+            s += sigma(h, c);
+        }
+        lost[b] += l / c->m;
+        sig[b] = s / c->m;
+    }
 }
