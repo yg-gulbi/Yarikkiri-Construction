@@ -1,0 +1,54 @@
+{
+  "points": [
+    {
+      "point": 1,
+      "x": 652.0,
+      "z_contact": 13.982123136713,
+      "z_contact_old": 16.014893223000122,
+      "above_floor_mm": 7.7821231367129995,
+      "stop_reason": "stop_n",
+      "z_min": 13.967561740282965,
+      "dfz_max": 1.0541947741676572,
+      "air_fz_sd": 0.12338745089646298,
+      "jw_dfz_max": 1.203609367575634,
+      "gaps": 0,
+      "gap_max_s": null,
+      "gap_dz_max": null
+    },
+    {
+      "point": 2,
+      "x": 635.0,
+      "z_contact": 12.039694853495728,
+      "z_contact_old": 15.133038653842183,
+      "above_floor_mm": 5.839694853495728,
+      "stop_reason": "stop_n",
+      "z_min": 12.016883657073972,
+      "dfz_max": 1.0669434999755254,
+      "air_fz_sd": 0.10918139666326133,
+      "jw_dfz_max": 0.8276215312181894,
+      "gaps": 0,
+      "gap_max_s": null,
+      "gap_dz_max": null
+    },
+    {
+      "point": 3,
+      "x": 615.0,
+      "z_contact": 10.73305663227951,
+      "z_contact_old": 15.208938049914492,
+      "above_floor_mm": 4.53305663227951,
+      "stop_reason": "stop_n",
+      "z_min": 10.617073793305376,
+      "dfz_max": -1.4201698984198003,
+      "air_fz_sd": 0.06826272345793388,
+      "jw_dfz_max": 1.0888883323626901,
+      "gaps": 0,
+      "gap_max_s": null,
+      "gap_dz_max": null
+    }
+  ],
+  "z_contact_mean": 12.251624874162745,
+  "z_contact_range": [
+    10.73305663227951,
+    13.982123136713
+  ]
+}

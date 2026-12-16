@@ -1,0 +1,340 @@
+{
+  "run_id": "20261216_093838_scr_flatten",
+  "test_id": "EXP-F06-SCR",
+  "start": "2026-12-16T09:38:38.602+09:00",
+  "end": "2026-12-16T09:46:08.157+09:00",
+  "command": "/home/ms-01/ws_cobot_pjt/c-1_flat/ws_cobot1/install/paving_flatten/lib/paving_flatten/scraper_pick --ros-args -p log_root:=/home/ms-01/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten -p tool:=scraper -p action:=flatten -p start_y:=-118.5 -p flat_roll_dir:=/home/ms-01/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten/20261216_093242_s05_roll -p flat_pause:=false -p flat_after:=true",
+  "git": {
+    "branch": "",
+    "commit": "",
+    "status_short": ""
+  },
+  "config": {
+    "mode": "flatten",
+    "pick_x": 572.2,
+    "pick_y": -220.0,
+    "pick_z": 7.5,
+    "tool": "scraper",
+    "roller_pick_x": 508.2,
+    "roller_pick_y": -201.0,
+    "roller_pick_z": 8.0,
+    "roller_tcp_name": "F1_ROLL_TCP",
+    "roller_tcp_pos": [
+      0.0,
+      0.0,
+      315.3,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "roller_tool_name": "F1_ROLL_W",
+    "roller_tool_kg": 1.22,
+    "roller_tool_cog": [
+      6.962,
+      10.377,
+      50.951
+    ],
+    "roller_start_x": 590.0,
+    "roller_clear_z": 50.0,
+    "pick_a": 171.8,
+    "pick_b": 179.02,
+    "pick_c": 82.32,
+    "approach_dz": 70.0,
+    "lift_dz": 70.0,
+    "travel_z": 130.0,
+    "move_vel": 200.0,
+    "empty_vel": 250.0,
+    "down_vel": 10.0,
+    "dock_slow_dz": 30.0,
+    "mode_settle": 1.0,
+    "grip_settle": 1.5,
+    "hold_time": 2.0,
+    "close_do": 1,
+    "open_do": 3,
+    "repeat": 3,
+    "tcp_name": "F1_V5_TCP",
+    "tool_empty": "Tool Weight",
+    "tool_held": "F1_V5_W",
+    "register_tool_tcp": false,
+    "tcp_pos": [
+      0.0,
+      0.0,
+      275.3,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "tool_held_kg": 1.206,
+    "tool_held_cog": [
+      7.043,
+      10.497,
+      47.565
+    ],
+    "tool_held_inertia": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "restore_tool_tcp": true,
+    "start_x": 620.0,
+    "start_y": -118.5,
+    "start_z": 21.2,
+    "flat_probe_z": 26.2,
+    "start_slow_dz": 15.0,
+    "action": "flatten",
+    "roll_args": "-p mode:=air",
+    "roll_force_max_n": 20.0,
+    "surface_args": "-p xs:=\"[610.0, 590.0, 545.0, 525.0]\"",
+    "flat_xs": [
+      652.0,
+      635.0,
+      615.0,
+      595.0,
+      560.0,
+      380.0,
+      361.0
+    ],
+    "flat_far_x": 652.0,
+    "flat_mid_x": 507.0,
+    "flat_end_x": 361.0,
+    "flat_surf_dir": "",
+    "flat_roll_dir": "/home/ms-01/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten/20261216_093242_s05_roll",
+    "roll_point_xs": [
+      652.0,
+      635.0,
+      615.0,
+      595.0,
+      560.0,
+      380.0,
+      361.0
+    ],
+    "roller_sleeve_mm": 1.28,
+    "flat_after": true,
+    "flat_pause": false,
+    "approve_plan": true,
+    "flat_plan_max": 6,
+    "flat_plan_dz": 0.0,
+    "flat_finish_dz": 0.0,
+    "flat_drag_mm": 0.0,
+    "flat_finish_n": 2,
+    "flat_planner": "robust",
+    "flat_robust_iters": 1500,
+    "flat_robust_seed": 0,
+    "flat_wall_top_z": 31.2,
+    "flat_wall_margin": 3.0,
+    "flat_repose_tan": 0.7,
+    "flat_max_load": 0.0,
+    "flat_finish_up": 0.0,
+    "flat_end_margin": 10.0,
+    "sweep_z": [
+      18.2
+    ],
+    "sweep_far_x": 652.0,
+    "sweep_end_x": 361.0,
+    "floor_z": 6.2,
+    "floor_margin": 2.0,
+    "drag_args": "-p floor_z:=6.2 -p max_depth_mm:=11.3 -p length_mm:=100.0 -p depths:=\"[0.0, 10.2, 11.2, 10.2, 11.2, 10.2, 11.2]\"",
+    "pause_at_start": true,
+    "interactive": false,
+    "force_max_n": 30.0,
+    "run_drag": true,
+    "return_scraper": true,
+    "log_root": "/home/ms-01/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten",
+    "robot_id": "dsr01"
+  },
+  "result": "user_stop_returned",
+  "fixed_frame": {
+    "pose_frame": "공구 끝 (scraper) = GripperDA_v1 + -4.7 mm (공구 축)",
+    "tool": "Tool Weight",
+    "tcp": "GripperDA_v1",
+    "tcp_z": 280.0,
+    "tip_tool": "scraper",
+    "tip_d": -4.699999999999989,
+    "tcp_offset_mm": [
+      -0.0,
+      0.0,
+      280.0
+    ],
+    "tcp_rot_diff_deg": 0.0
+  },
+  "flatten": {
+    "before": {
+      "n": 7,
+      "z": [
+        10.063046289252433,
+        7.599549856441075,
+        17.40486424596793,
+        21.29197366509966,
+        11.524865955716642,
+        17.148760626717262,
+        18.98472997046384
+      ],
+      "mean": 14.859684372808406,
+      "min": 7.599549856441075,
+      "max": 21.29197366509966,
+      "sd": 4.735073711611334
+    },
+    "plan": {
+      "planner": "roller2d",
+      "ends": [
+        [
+          361.0,
+          18.98472997046384
+        ],
+        [
+          380.0,
+          17.148760626717262
+        ],
+        [
+          595.0,
+          21.29197366509966
+        ],
+        [
+          615.0,
+          17.40486424596793
+        ],
+        [
+          635.0,
+          7.599549856441075
+        ],
+        [
+          652.0,
+          10.063046289252433
+        ]
+      ],
+      "y": {
+        "J0": 0.471,
+        "J": 0.388,
+        "n": 1,
+        "accepted": 1
+      },
+      "seed": {
+        "start": "ot_벽T",
+        "seed_J": {
+          "greedy": 1.906,
+          "ot_점T": 1.38,
+          "ot_벽T": 1.235
+        },
+        "J": 0.63,
+        "accepted": 59,
+        "iters": 1500
+      },
+      "x": {
+        "J": 1.761,
+        "accepted": 32,
+        "iters": 300
+      },
+      "sweeps": [
+        {
+          "axis": "x",
+          "x0": 611.0,
+          "x1": 588.0,
+          "z": 16.104,
+          "cut": 16.104,
+          "label": "r1_611to588_z16.104",
+          "cap": 104.50944000000001
+        },
+        {
+          "axis": "x",
+          "x0": 365.0,
+          "x1": 530.0,
+          "z": 12.104,
+          "cut": 12.104,
+          "label": "r2_365to530_z12.104",
+          "cap": 185.05801142857143
+        },
+        {
+          "axis": "x",
+          "x0": 587.0,
+          "x1": 485.0,
+          "z": 13.104,
+          "cut": 13.104,
+          "label": "r3_587to485_z13.104",
+          "cap": 162.77801142857143
+        },
+        {
+          "axis": "x",
+          "x0": 475.0,
+          "x1": 510.0,
+          "z": 13.104,
+          "cut": 13.104,
+          "label": "r4_475to510_z13.104",
+          "cap": 162.77801142857143
+        },
+        {
+          "axis": "x",
+          "x0": 441.0,
+          "x1": 548.0,
+          "z": 13.6,
+          "cut": 13.6,
+          "label": "r5_441to548_z13.6",
+          "cap": 152.25714285714287
+        },
+        {
+          "axis": "x",
+          "x0": 605.0,
+          "x1": 390.0,
+          "z": 13.604,
+          "cut": 13.604,
+          "label": "r6_605to390_z13.604",
+          "cap": 152.17372571428572
+        },
+        {
+          "axis": "x",
+          "x0": 610.0,
+          "x1": 652.0,
+          "z": 13.104,
+          "cut": 13.104,
+          "label": "r7_610to652_z13.104",
+          "cap": 162.77801142857143
+        },
+        {
+          "axis": "x",
+          "x0": 595.0,
+          "x1": 630.0,
+          "z": 12.104,
+          "cut": 12.104,
+          "label": "r8_595to630_z12.104",
+          "cap": 185.05801142857143
+        }
+      ],
+      "y_sweeps": [
+        {
+          "axis": "y",
+          "xc": 544,
+          "y0": 33.7,
+          "y1": -10,
+          "z": 11.105,
+          "cut": 11.105,
+          "label": "y1_x544_+34to-10_z11.105"
+        }
+      ],
+      "T": 12.105,
+      "predict": {
+        "sd0": 3.62,
+        "sd": 1.59,
+        "sd_worst": 1.88,
+        "lost": 0.5,
+        "lost_worst": 2.7
+      },
+      "warnings": []
+    },
+    "target": 12.10543517764083,
+    "passes_z": [
+      16.104,
+      12.104,
+      13.104,
+      13.104,
+      13.6,
+      13.604,
+      13.104,
+      12.104
+    ],
+    "drag_dir": "/home/ms-01/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten/20261216_094117_s04_drag",
+    "drag_rc": 0,
+    "surf_dir": "/home/ms-01/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten/20261216_093900_s04_surf"
+  }
+}
