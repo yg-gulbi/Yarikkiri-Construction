@@ -51,6 +51,15 @@ MARGIN_VEL = 5.0                          # 각속도 한계 5 °/s 전에서 �
 OUTWARD_VEL = 1.0                         # 이 속도 이상으로 한계 쪽으로 움직이면 '바깥쪽' [°/s]
 REARM_GRACE = 0.5                         # 재무장 직후 관절 판정을 쉬는 시간 (급정지 후 밀림) [s]
 VEL_WINDOW = 0.05                         # 각속도 계산 간격 [s]
+# 12-16 (준혁 힘로그_2026-12-16: ② 동안 DB 힘이 17.5 분 한 값): 답이 한 번 사라지면 _busy 가 안 풀려 그 뒤로 영영 안 읽었음.
+#   이 시간 안에 답이 없으면 그 요청은 버리고 다시 보냄. 힘 값도 이보다 오래되면 안전 판단·기록에 안 씀
+REQ_TIMEOUT = 1.0                         # [s]
+FORCE_FRESH = 1.0                         # [s]
+# 12-16 사용자 "힘 계측할 때 그냥 실시간으로 띄우고 늦게 들어온 값은 버리자": 보낸 뒤 이보다 늦게 온 힘·외력 답은 버림
+#   (동기 이동 중 두산이 늦게 답한 값 = 지난 힘). 화면은 force_stale 로 "값 지연" 0 N
+LATE_S = 0.3                              # [s]
+# 12-16 사용자 선택 "누르는 동안만 60 N": 다짐판 누르기(40 N, 12-15 실기 최대 42~46 N) 동안만 정지 기준. 그 밖은 force_stop
+TAMP_PRESS_FORCE_STOP = 60.0              # [N] 다짐판 노드 자체 중단 70 N, 두산 일반 한계 96 N 보다 낮음
 
 
 class Guard:
@@ -80,7 +89,10 @@ class Guard:
         self.vel_stop = [l - MARGIN_VEL for l in JOINT_VEL_LIMIT]
         self.test_force = 0.0              # 가상 검증용 가짜 힘 [N]
         self.test_torque = 0.0
-        self._busy = {}
+        self._busy = {}                    # 서비스 이름 → (보낸 시각, future)  (12-16: 시간 제한)
+        self.late = {}                     # 서비스 이름 → LATE_S 넘게 늦어 버린 답 수 (12-16)
+        self.pressing = False              # 12-16: 다짐판 누르는 중 (hmi_main 이 /paving/tamp_status 로 정함) → 정지 기준 60 N
+        self.lost = {}                     # 서비스 이름 → 답 없이 버린 요청 수 (12-16, 진단용)
         if not HAVE_DSR:
             return
         c = node.create_client
@@ -100,9 +112,10 @@ class Guard:
         return time.time() - self.t_data < 1.0
 
     def force_stale(self, limit=0.3):
-        """관절 값은 들어오는데 힘/외력 값만 limit 초 넘게 안 들어옴 (동기 이동 중이면 두산이 답을 안 함)."""
+        """관절 값은 들어오는데 힘/외력 값만 limit 초 넘게 안 들어옴 (동기 이동 중이면 두산이 답을 안 함).
+        12-16: 힘 시각(t_force)으로 판단. 전엔 아무 값(t_data, 로봇 상태 포함) 시각이라 상태만 오면 힘이 멈춰도 '정상'이었음"""
         joint_alive = self._jprev is not None and time.time() - self._jprev[0] < 0.5
-        return joint_alive and self.t_data > 0 and time.time() - self.t_data > limit
+        return joint_alive and self.force_on and self.t_force > 0 and time.time() - self.t_force > limit
 
     def state_text(self):
         return ROBOT_STATE.get(self.state, "-") if self.state is not None else "-"
@@ -120,14 +133,39 @@ class Guard:
             items += list(self.cli_extra.items())
         if not self.force_on:                                  # 작업 중이 아니면 힘·외력은 안 읽음
             items = [kv for kv in items if kv[0] not in ("force", "torque")]
+        now = time.time()
         for key, (cli, req) in items:
-            if self._busy.get(key) or not cli.service_is_ready():
+            b = self._busy.get(key)
+            if b is not None:
+                if now - b[0] < REQ_TIMEOUT:
+                    continue
+                # 12-16: 답이 REQ_TIMEOUT 넘게 없음 → 버리고 다시 보냄 (전엔 여기서 영영 멈춤)
+                try:
+                    cli.remove_pending_request(b[1])
+                except Exception:      # noqa: BLE001  rclpy 버전에 없거나 이미 끝남
+                    pass
+                self._busy.pop(key, None)
+                self.lost[key] = self.lost.get(key, 0) + 1
+                if self.lost[key] in (1, 10, 100) or self.lost[key] % 1000 == 0:
+                    self.events.append(("lost", f"{key} 답 없음 {self.lost[key]}번째 → 다시 요청"))
+            if not cli.service_is_ready():
                 continue
-            self._busy[key] = True
-            cli.call_async(req()).add_done_callback(lambda f, k=key: self._on_result(k, f))
+            fut = cli.call_async(req())
+            self._busy[key] = (now, fut)
+            fut.add_done_callback(lambda f, k=key: self._on_result(k, f))
+
+    def force_fresh(self):
+        """12-16: 툴 힘이 FORCE_FRESH 초 안에 들어온 값인가 (멈춘 값을 힘으로 쓰지 않게)."""
+        return self.force_vec is not None and time.time() - self.t_force < FORCE_FRESH
 
     def _on_result(self, key, fut):
-        self._busy[key] = False
+        b = self._busy.get(key)
+        if b is None or b[1] is not fut:           # 12-16: 버린 요청의 늦은 답 → 무시 (새 요청 표시도 안 지움)
+            return
+        self._busy.pop(key, None)
+        if key in ("force", "torque") and time.time() - b[0] > LATE_S:   # 12-16: 늦게 온 힘은 지난 값 → 버림
+            self.late[key] = self.late.get(key, 0) + 1
+            return
         try:
             r = fut.result()
         except Exception:      # noqa: BLE001  서비스가 죽어도 UI 는 계속
@@ -207,8 +245,9 @@ class Guard:
     def check(self):
         if not self.enabled or self.tripped or self.is_fault():
             return
-        if self.force is not None and self.force > self.force_stop:
-            self.trip("툴 힘", self.force, self.force_stop, "N")
+        stop = max(self.force_stop, TAMP_PRESS_FORCE_STOP) if self.pressing else self.force_stop
+        if self.force is not None and self.force_fresh() and self.force > stop:   # 12-16: 멈춘 값으로는 판단 안 함
+            self.trip("툴 힘" + (" (다짐판 누르는 중)" if self.pressing else ""), self.force, stop, "N")
         elif self.torque is not None and self.torque > self.torque_stop:
             self.trip(f"관절 {self.torque_joint + 1} 외력", self.torque, self.torque_stop, "Nm")
 
