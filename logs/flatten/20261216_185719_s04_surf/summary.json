@@ -1,0 +1,43 @@
+{
+  "points": [
+    {
+      "point": 1,
+      "x": 652.0,
+      "z_start": 26.15,
+      "again": false,
+      "z_contact": 16.00822606152523,
+      "z_contact_old": 16.00822606152523,
+      "above_floor_mm": 9.808226061525232,
+      "stop_reason": "stop_n",
+      "z_min": 15.888288876099828,
+      "dfz_max": 1.0475568746711805,
+      "air_fz_sd": 0.08496177175855005,
+      "jw_dfz_max": 1.5261156234608775,
+      "gaps": 0,
+      "gap_max_s": null,
+      "gap_dz_max": null
+    },
+    {
+      "point": 2,
+      "x": 640.0,
+      "z_start": 22.01,
+      "again": false,
+      "z_contact": 14.638906745121549,
+      "z_contact_old": 14.710912534792353,
+      "above_floor_mm": 8.43890674512155,
+      "stop_reason": "stop_n",
+      "z_min": 14.115859850342122,
+      "dfz_max": 1.040404564086326,
+      "air_fz_sd": 0.06428519246719006,
+      "jw_dfz_max": 0.8864237045916312,
+      "gaps": 0,
+      "gap_max_s": null,
+      "gap_dz_max": null
+    }
+  ],
+  "z_contact_mean": 15.32356640332339,
+  "z_contact_range": [
+    14.638906745121549,
+    16.00822606152523
+  ]
+}
