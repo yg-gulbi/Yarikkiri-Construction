@@ -159,23 +159,129 @@ def _patch(dr):
     print("[fake] 가상 접촉 켬 (get_tool_force, set_digital_output, compliance)", flush=True)
 
 
+# ---------------- 가짜 모래 면 (12-15 사용자 "가짜 모래 면 넣어줘": 가상 정밀 평탄화로 높이 지도·단면 정량지표) ----------------
+# 두 인도마다 x 방향 모래 윗면 높이 (TCP z = 날 끝이 닿는 z, 실측 바닥 기준 floor_z 5.79 와 같은 좌표).
+#   처음 면 = 바닥 + SAND_BASE ± 굴곡 (고정 씨앗이라 매번 같음 → 전후 비교 가능). 인도 폭(y ± SAND_HALF_W) 안에서만 닿음.
+#   재기: 날이 면 아래로 들어가면 Fz = K x 깊이 (노드는 +1 N 3번이면 닿음으로 봄)
+#   쓸기: 날이 x 로 움직이며 면보다 낮으면 그 위 모래를 깎아 날 앞에 모으고, 낮은 곳을 만나면 채움 → 면이 날 높이로 평평해짐
+#   진짜 면은 logs/sand.json 에 남김 (노드가 잰 값과 비교하는 정량지표용). touch logs/sand_reset → 처음 면으로
+SAND_BASE = float(os.environ.get("SIM_SAND_BASE", "8.0"))     # 바닥 위 평균 두께 [mm]
+SAND_AMP = float(os.environ.get("SIM_SAND_AMP", "3.0"))       # 굴곡 크기 [mm]
+SAND_SEED = int(os.environ.get("SIM_SAND_SEED", "1215"))
+SAND_HALF_W = 40.0
+SAND_DX = 1.0
+SAND_X0, SAND_X1 = 354.6, 659.4                                 # 실측 벽 사이
+SAND_RESET_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logs", "sand_reset")
+SAND_LOG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logs", "sand.json")
+
+
+def _sand_init():
+    import math
+    import random
+    rnd = random.Random(SAND_SEED)
+    out = {}
+    for side, fz_key in (("upper", "upper_prec_floor_z"), ("lower", "prec_floor_z")):
+        floor = float(W._PP.get(fz_key, 5.79))
+        n = int((SAND_X1 - SAND_X0) / SAND_DX) + 1
+        waves = [(rnd.uniform(0.3, 1.0) * SAND_AMP, rnd.uniform(60, 220), rnd.uniform(0, 6.28)) for _ in range(3)]
+        hs = []
+        for i in range(n):
+            x = SAND_X0 + i * SAND_DX
+            h = floor + SAND_BASE + sum(a * math.sin(2 * math.pi * x / L + ph) for a, L, ph in waves) / 1.6
+            hs.append(round(h, 3))
+        out[side] = {"floor": floor, "y": float(W.FLAT["upper_start_y" if side == "upper" else "start_y"]), "h": hs}
+    return out
+
+
+sand = {"s": None, "last": None, "carry": 0.0}
+
+
+def _sand_dump():
+    import json
+    try:
+        os.makedirs(os.path.dirname(SAND_LOG), exist_ok=True)
+        with open(SAND_LOG, "w") as f:
+            json.dump({k: {"floor": v["floor"], "y": v["y"], "x0": SAND_X0, "dx": SAND_DX, "h": v["h"]}
+                       for k, v in sand["s"].items()}, f)
+    except OSError:
+        pass
+
+
+def _sand_side(x, y):
+    if not (SAND_X0 <= x <= SAND_X1):
+        return None
+    for side, v in sand["s"].items():
+        if abs(y - v["y"]) <= SAND_HALF_W:
+            return side
+    return None
+
+
+def sand_force(pos, closed):
+    """날 끝 pos 에서 모래 반력 [Fx..Mz]. 쓸기(x 이동)면 면을 깎고 채움."""
+    if sand["s"] is None or os.path.exists(SAND_RESET_FILE):
+        if os.path.exists(SAND_RESET_FILE):
+            os.remove(SAND_RESET_FILE)
+            print("[fake] 가짜 모래 면 처음으로", flush=True)
+        sand["s"], sand["carry"] = _sand_init(), 0.0
+        _sand_dump()
+    x, y, z = pos[:3]
+    side = _sand_side(x, y) if closed else None
+    last, sand["last"] = sand["last"], (x, y, z, side)
+    if side is None:
+        sand["carry"] = 0.0
+        return [0.0] * 6
+    h = sand["s"][side]["h"]
+    i = int(round((x - SAND_X0) / SAND_DX))
+    changed = False
+    if last is not None and last[3] == side and abs(x - last[0]) > 0.2:      # x 로 움직임 = 쓸기
+        i0 = int(round((last[0] - SAND_X0) / SAND_DX))
+        step = 1 if i >= i0 else -1
+        for k in range(i0, i + step, step):
+            if 0 <= k < len(h):
+                if h[k] > z:
+                    sand["carry"] += h[k] - z
+                    h[k] = round(z, 3)
+                    changed = True
+                elif sand["carry"] > 0 and h[k] < z:
+                    fill = min(z - h[k], sand["carry"])
+                    h[k] = round(h[k] + fill, 3)
+                    sand["carry"] -= fill
+                    changed = True
+    if changed:
+        _sand_dump()
+    depth = max(0.0, h[max(0, min(i, len(h) - 1))] - z)
+    drag = min(5.0, 0.02 * sand["carry"])                            # 모은 모래 미는 힘 (작게)
+    return [drag, 0.0, K * depth, 0.0, 0.0, 0.0]
+
+
 def install_gripper_only():
-    """평탄화 노드용: 힘은 건드리지 않고 DO → RViz 그리퍼만 연결."""
+    """평탄화 노드용: DO → RViz 그리퍼 연결 + 가짜 모래 면 힘 (스크래퍼 쥔 동안)."""
     real_import = builtins.__import__
     done = []
+    grip = {"closed": False}
 
     def hook(name, *a, **k):
         m = real_import(name, *a, **k)
         dr = sys.modules.get("DSR_ROBOT2")
-        if not done and dr is not None and hasattr(dr, "set_digital_output"):
+        if not done and dr is not None and hasattr(dr, "set_digital_output") and hasattr(dr, "get_tool_force"):
             done.append(1)
             orig = dr.set_digital_output
+            orig_posx = dr.get_current_posx
 
             def set_digital_output(index, val=None):
                 r = orig(index, val)
                 rviz_gripper(index, val)
+                if int(val or 0) == 1 and int(index) in (1, 3):
+                    grip["closed"] = int(index) == 1
                 return r
+
+            def get_tool_force(ref=None):
+                pos = orig_posx(ref=dr.DR_BASE)[0]
+                with _lock:
+                    return sand_force(pos, grip["closed"])
             dr.set_digital_output = set_digital_output
+            dr.get_tool_force = get_tool_force
+            print("[fake] 평탄화: 가짜 모래 면 켬 (get_tool_force)", flush=True)
         return m
     builtins.__import__ = hook
 
