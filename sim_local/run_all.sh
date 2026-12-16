@@ -41,4 +41,5 @@ bg task python3 $D/run_task.py --ros-args -p wait_hmi:=true
 sleep 4                                   # 작업 노드가 시작 자세를 읽은 뒤
 bg flat python3 $D/run_flat.py --ros-args -p stroke_vel:=${STROKE:-30.0}
 bg inspect python3 $D/run_inspect.py
+bg tamp python3 $D/run_tamp.py           # 12-16 다짐판 노드 (요청 대기, 가상 접촉)
 echo "다 띄움. HMI 에서 [시작]. 로그: $L/*.log, 웹: http://127.0.0.1:8000, 끄기: $D/stop_all.sh"

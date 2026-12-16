@@ -334,11 +334,72 @@ class SandSection(QWidget, SandLogic):
         SandLogic.set_data(self, runs, plan, tcp)
         self.update()
 
+    def set_tamp(self, st, tcp):
+        """12-16 chan: 다짐판 노드 상태와 TCP (관절값 순기구학). 다지기를 한 번도 안 했으면 안 그림."""
+        on = bool(st) and (st.get("state") != "idle" or bool(st.get("done")))
+        self.tamp = (st, tcp) if on else None
+        self.update()
+
+    tamp = None
+
     def _tick(self):
         if self.isVisible() and self._step():
             self.update()
 
     # ------------------------------------------------------------------ 그림
+    def _paint_tamp(self, p, sx, sz, Tp, tz):
+        """12-16 chan (사용자 "탬핑하면서 높이 재잖아, HMI 에 띄울 수 있나", "자갈 단면이랑 합쳐서"):
+        다짐판 자리(판 70 mm 폭)마다 누르기 전 높이(보라)·누른 뒤(초록) 가로선 + 내려앉은 mm, 지금 자리 파란 띠, 손의 다짐판."""
+        st, tcp = self.tamp
+        hw = P.TAMP_PLATE[0] / 2
+        xs = st.get("xs") or []
+        cur = st.get("spot") if st.get("state") == "running" else None
+        if cur and 1 <= cur <= len(xs):
+            x = xs[cur - 1]
+            p.setPen(Qt.NoPen)
+            p.setBrush(QColor(46, 134, 193, 28))
+            p.drawRect(QRectF(sx(x - hw), Tp, sx(x + hw) - sx(x - hw), self.height() - 40.0 - Tp))
+        p.setFont(QFont(FONT, 8, QFont.Bold))
+        for spot, x, zb, za, settle in tz:
+            x0, x1 = sx(x - hw) + 2, sx(x + hw) - 2
+            p.setPen(QPen(QColor("#8e44ad"), 2))
+            p.drawLine(QPointF(x0, sz(zb)), QPointF(x1, sz(zb)))
+            if za is not None:
+                p.setPen(QPen(QColor("#1e8449"), 2.5))
+                p.drawLine(QPointF(x0, sz(za)), QPointF(x1, sz(za)))
+            if settle is not None:
+                p.setPen(QColor("#1e8449"))
+                p.drawText(QRectF(x0, sz(za if za is not None else zb) + 2, x1 - x0, 13), Qt.AlignCenter, f"↓{settle:.2f}")
+        # 손의 다짐판 (판 밑면 = TCP, 3D 와 같은 약속)
+        if st.get("holding") and tcp is not None and P.FLAT_X_NEAR - 60 < tcp[0] < P.FLAT_X_FAR + 60:
+            x0, x1 = sx(tcp[0] - hw), sx(tcp[0] + hw)
+            yb = sz(tcp[2])
+            air = yb < Tp + 8
+            col = QColor(125, 102, 8, 110 if air else 235)
+            yb = max(yb, Tp + 8)
+            p.setPen(Qt.NoPen)
+            p.setBrush(col)
+            p.drawRect(QRectF(x0, yb - 5, x1 - x0, 5))
+            p.drawRect(QRectF((x0 + x1) / 2 - 3, Tp - 4, 6, max(yb - 5 - Tp + 4, 0)))
+            if st.get("phase") == "press":
+                p.setPen(QColor("#a04000"))
+                p.setFont(QFont(FONT, 12, QFont.Bold))
+                k, n = st.get("press_k") or 0, st.get("press_n") or 0
+                p.drawText(QRectF(x1 + 2, yb - 22, 70, 20), Qt.AlignLeft | Qt.AlignVCenter, f"↓ {k}/{n}" if n else "↓")
+        # 제목 오른쪽: 다지기 진행·높이 차
+        t = "다지기 "
+        if st.get("state") == "running":
+            t += f"{st.get('spot') or '-'}/{st.get('spots') or len(xs)} 자리"
+        else:
+            t += {"done": "끝", "stopped": "정지", "failed": "실패"}.get(st.get("state"), "")
+        if tz:
+            b = [v[2] for v in tz]
+            a = [v[3] for v in tz if v[3] is not None]
+            t += f" · 높이 차 {max(b) - min(b):.2f}" + (f"→{max(a) - min(a):.2f}" if a else "") + " mm"
+        p.setPen(QColor("#7d6608"))
+        p.setFont(QFont(FONT, 9, QFont.Bold))
+        p.drawText(QRectF(10, 4, self.width() - 20, 22), Qt.AlignRight | Qt.AlignVCenter, t)
+
     def paintEvent(self, _):
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
@@ -354,7 +415,8 @@ class SandSection(QWidget, SandLogic):
         after = next((d for d in self.runs if d.get("tag") == "after"), None)
         meas = [(q["x"], q["z"]) for d in self.runs for q in d.get("pts", []) if q.get("z") is not None]
         floor = PARAMS["floor_z"]
-        allz = [z for _, z in meas] + (g or []) + ([T] if T is not None else [])
+        tz = tamp_heights(self.tamp[0]) if self.tamp else []     # 12-16: 다짐판으로 잰 높이 (TCP 기준으로 바꾼 값)
+        allz = [z for _, z in meas] + (g or []) + ([T] if T is not None else []) + [z for _, _, z0, z1, _ in tz for z in (z0, z1) if z is not None]
         zlo = min(min(allz) - 4.0, floor + 2.0) if allz else floor
         zhi = (max(allz) + 5.0) if allz else floor + 15
         n_sw = len(self.sweeps)
@@ -381,7 +443,7 @@ class SandSection(QWidget, SandLogic):
         p.setFont(QFont(FONT, 8))
         p.setPen(QColor("#909497"))
         hint = "세로 과장"     # 12-15 사용자 "자갈 단면에 평탄화 v2 예상 빼라"
-        if head_w + QFontMetrics(p.font()).horizontalAdvance(hint) + 40 < self.width():    # 12-15: 좁으면 제목과 겹쳐서 안 씀
+        if not self.tamp and head_w + QFontMetrics(p.font()).horizontalAdvance(hint) + 40 < self.width():    # 12-15: 좁으면 제목과 겹쳐서 안 씀 (12-16: 다지기 글 자리)
             p.drawText(QRectF(10, 4, self.width() - 20, 22), Qt.AlignRight | Qt.AlignVCenter, hint)
 
         # 눈금
@@ -531,6 +593,9 @@ class SandSection(QWidget, SandLogic):
             p.setPen(QPen(QColor("#a04000"), 1, Qt.DashLine))        # 깎는 높이
             p.drawLine(QPointF(sx(cur["x0"]), sz(cur["cut"])), QPointF(sx(bx), sz(cur["cut"])))
 
+        if self.tamp:
+            self._paint_tamp(p, sx, sz, Tp, tz)
+
         # 아래 글
         p.setClipping(False)
         p.setFont(QFont(FONT, 8))
@@ -543,8 +608,24 @@ class SandSection(QWidget, SandLogic):
         side = max(fm.horizontalAdvance(lt), fm.horizontalAdvance(rt)) + 12
         room = int(R - L - 2 * side)
         leg = "● 쓸기 전 · ● 다시 잰 값 · 주황 = 남는 곳/부분 쓸기 · 파랑 빗금 = 모자란 곳 · 회색 = 전체 쓸기"
+        if self.tamp:      # 12-16
+            leg = "다짐판: 보라 = 누르기 전 · 초록 = 누른 뒤 (↓ 내려앉은 mm) · " + leg
         if room > 60:
             p.drawText(QRectF(L + side, B + 16, room, 14), Qt.AlignHCenter, fm.elidedText(leg, Qt.ElideRight, room))
+
+
+def tamp_heights(st):
+    """12-16 chan: 다짐판 상태의 자리별 잰 높이 → [(자리, x, 누르기 전 z, 누른 뒤 z, 내려앉음 mm)].
+    다짐판 노드 z 는 판 바닥(= TCP − plate_offset 31.2). 자갈 단면은 TCP(스크래퍼 날끝) 기준이라 + 31.2 해서 같은 기준으로
+    (판이 닿을 때 TCP ≈ bed_z −25.5 + 31.2 = 5.7 ≈ 바닥 5.79). 지금 인도 것만."""
+    off = float(st.get("plate_offset_mm") or P.TAMP_PLATE_OFFSET)
+    out = []
+    for d in st.get("done") or []:
+        if d.get("area") != st.get("area") or d.get("z_before") is None:
+            continue
+        za = d.get("z_after")
+        out.append((d["spot"], d["x"], d["z_before"] + off, None if za is None else za + off, d.get("settle_mm")))
+    return out
 
 
 def json_key(plan):
@@ -566,7 +647,8 @@ from paving_hmi import view3d as V3   # noqa: E402
 
 
 class FlatPanel2D(QWidget):
-    """12-15 사용자: "반절만 보여줘야지 기존 것도 보여주고" → 위 절반 = 예전 회차 그림(FlatView), 아래 절반 = 자갈 단면."""
+    """12-15 사용자: "반절만 보여줘야지 기존 것도 보여주고" → 위 절반 = 예전 회차 그림(FlatView), 아래 절반 = 자갈 단면.
+    12-16: 다지기(다짐판)는 자갈 단면에 겹쳐 그림 (SandSection.set_tamp)."""
 
     def __init__(self, legacy_view):
         super().__init__()
@@ -578,6 +660,10 @@ class FlatPanel2D(QWidget):
         v.setSpacing(4)
         v.addWidget(self.legacy, 1)
         v.addWidget(self.section, 1)
+
+    def set_tamp(self, st, tcp):
+        """12-16: 다짐판 노드 상태 → 자갈 단면에 겹쳐 그림 (사용자 "2D 에 자갈 단면이랑 합쳐서")."""
+        self.section.set_tamp(st, tcp)
 
     def set_data(self, runs, plan, tcp=None, legacy=None):
         if legacy:
@@ -605,6 +691,10 @@ class FlatPanel3D(QWidget):
     def set_data(self, runs, plan, tcp=None, legacy=None):
         self.top.set_data(runs, plan, tcp, legacy)
         self.map.set_data(runs, plan, tcp, legacy)
+
+    def set_tamp(self, st, tcp):
+        """12-16 chan (사용자 "3D 높이 지도에는 탬핑하는 게 안 뜸"): 높이 지도에 다짐판·잰 높이."""
+        self.map.set_tamp(st, tcp)
 
     def intro(self, from_top=True):
         self.top.intro(from_top)
@@ -691,6 +781,12 @@ if V3.HAVE_3D:
             self.legacy = legacy
             SandLogic.set_data(self, runs, plan, tcp)
 
+        tamp = None
+
+        def set_tamp(self, st, tcp):       # 12-16 chan: 다짐판 노드 상태·TCP. 다지기를 한 번도 안 했으면 안 그림
+            on = bool(st) and (st.get("state") != "idle" or bool(st.get("done")))
+            self.tamp = (st, tcp) if on else None
+
         def _tick(self):
             if self.isVisible() and self._step():
                 self._draw()
@@ -725,6 +821,48 @@ if V3.HAVE_3D:
                 t = gl.GLTextItem(pos=(x, -3.0, 0.0), text=txt, color=V3.T_DIM, font=QFont(FONT, 10, QFont.Bold))
                 self.addItem(t)
 
+        # ---- 다짐판 (12-16 chan)
+        def _tamp_sig(self):
+            if not self.tamp:
+                return None
+            st, tcp = self.tamp
+            return (st.get("state"), st.get("spot"), st.get("phase"), st.get("press_k"), bool(st.get("holding")),
+                    len(st.get("done") or []), tcp and (round(tcp[0]), round(tcp[2])))
+
+        def _draw_tamp(self):
+            """사용자 "3D 높이 지도에는 탬핑하는 게 안 뜸": 자리마다 누르기 전 높이(보라 테)·누른 뒤(초록 판) + ↓mm, 손의 다짐판.
+            높이는 자갈 단면과 같이 판 바닥 + 31.2 = TCP 기준 (sand_view.tamp_heights)."""
+            st, tcp = self.tamp
+            hw = P.TAMP_PLATE[0] / 2
+            y0, y1 = self.WY * 0.05, self.WY * 0.95
+            cur = st.get("spot") if st.get("state") == "running" else None
+            xs = st.get("xs") or []
+            if cur and 1 <= cur <= len(xs):                     # 지금 자리: 파란 테 (연석 높이)
+                a, b, z = self.sx(xs[cur - 1] - hw), self.sx(xs[cur - 1] + hw), self.HW + 0.05
+                self._add(gl.GLLinePlotItem(pos=np.array([(a, y0, z), (b, y0, z), (b, y1, z), (a, y1, z), (a, y0, z)]),
+                                            color=(0.18, 0.53, 0.76, 1.0), width=2))
+            for spot, x, zb, za, settle in tamp_heights(st):
+                a, b = self.sx(x - hw), self.sx(x + hw)
+                z = self.sz(zb) + 0.06
+                self._add(gl.GLLinePlotItem(pos=np.array([(a, y0, z), (b, y0, z), (b, y1, z), (a, y1, z), (a, y0, z)]),
+                                            color=(0.56, 0.27, 0.68, 1.0), width=2))
+                if za is not None:
+                    pl = V3.FaceMesh(V3.rgba("#1e8449", 0.55), "translucent")
+                    self._add(pl)
+                    V3.put(pl, (a + b) / 2, self.WY / 2, self.sz(za), b - a, y1 - y0, 0.08)
+                if settle is not None:
+                    self._add(gl.GLTextItem(pos=((a + b) / 2 - 1.2, -1.2, self.sz(za if za is not None else zb)),
+                                            text=f"↓{settle:.2f}", color=(30, 132, 73, 255), font=QFont(FONT, 9, QFont.Bold)))
+            if st.get("holding") and tcp is not None and P.FLAT_X_NEAR - 60 < tcp[0] < P.FLAT_X_FAR + 60:
+                zp = min(self.sz(tcp[2]), self.HW * 3.0)         # 판 밑면 = TCP (높이 들면 연석 3배에서 자름)
+                a, b = self.sx(tcp[0] - hw), self.sx(tcp[0] + hw)
+                pl = V3.FaceMesh(V3.rgba("#7d6608"))
+                self._add(pl)
+                V3.put(pl, (a + b) / 2, self.WY / 2, zp, b - a, self.WY * 0.95, 0.5)
+                hd = V3.FaceMesh(V3.rgba("#9a7d0a"))
+                self._add(hd)
+                V3.put(hd, (a + b) / 2, self.WY / 2, zp + 0.5, 0.8, 0.8, 3.0)
+
         # ---- 매 변화
         def _clear(self):
             for it in self._dyn:
@@ -750,7 +888,8 @@ if V3.HAVE_3D:
             self.ref = float(np.mean(g))                      # 12-15: 모래 평균 = 연석 높이 절반 (sz)
             fb = self.free_blade() if bx is None else None
             sig = (tuple(round(v, 2) for v in g[::self.STEP]), bx and round(bx, 1), fb and (round(fb[0]), round(fb[1])),
-                   json_key(self.plan), len(self.runs) and repr([len(r.get("pts", [])) for r in self.runs]))
+                   json_key(self.plan), len(self.runs) and repr([len(r.get("pts", [])) for r in self.runs]),
+                   self._tamp_sig())
             if sig == self.sig:
                 return
             self.sig = sig
@@ -836,6 +975,8 @@ if V3.HAVE_3D:
                 arm = V3.FaceMesh(V3.rgba("#5d6d7e"))
                 self._add(arm)
                 V3.put(arm, self.sx(fb[0]), self.WY / 2, zb + max(self.HW + 0.4 - zb, 2.0), 0.5, 0.5, 2.0)
+            if self.tamp:
+                self._draw_tamp()
             # 스크래퍼 날
             if bx is not None and cur is not None:
                 zb = self.sz(cur["cut"] + PARAMS["flat_drag_mm"])

@@ -1071,6 +1071,7 @@ def main(args=None):
             link.stage(1, "② 바닥 평탄화")
             try:
                 link.run_flat()
+                link.run_tamp()     # 12-16 chan (사용자 "슥삭하고 그다음에 탕탕"): 긁은 뒤 다짐판 다지기 (고속·정밀 모두 무조건)
             finally:
                 ensure_tcp("평탄화 뒤")      # 평탄화가 TCP 를 바꿨다 못 되돌렸어도 설치 전에 GripperDA_v1
             prog["flat_done"] = True

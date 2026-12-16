@@ -121,9 +121,27 @@ function draw_sec(c,s){
  if(pr.plan&&pr.plan.sweeps){g.strokeStyle="rgba(39,174,96,.8)";g.lineWidth=1.5;pr.plan.sweeps.forEach(w=>{const y=PZ(w.z);g.beginPath();g.moveTo(PX(w.x0),y);g.lineTo(PX(w.x1),y);g.stroke();
   const d=w.x1>w.x0?1:-1;g.beginPath();g.moveTo(PX(w.x1),y);g.lineTo(PX(w.x1)+6*d,y-3);g.lineTo(PX(w.x1)+6*d,y+3);g.fill();});}
  const t=c.tcp, fy=c.flat&&c.flat.y;
+ // 12-16 chan: 다지기 (다짐판). 자리마다 잰 높이: 보라 = 누르기 전, 초록 = 누른 뒤 (↓ 내려앉은 mm), 지금 자리 파란 띠.
+ //   다짐판 노드 z 는 판 바닥 → + plate_offset(31.2) 해서 이 단면(TCP·날끝 기준)과 같은 높이로. 손의 판 밑면 = TCP
+ const tp=c.tamp; let tinfo="";
+ if(tp&&(tp.state!="idle"||(tp.done||[]).length)){
+  const off=tp.plate_offset_mm||31.2, dn={}; (tp.done||[]).forEach(d=>dn[d.area+":"+d.spot]=d);
+  (tp.xs||[]).forEach((x,i)=>{const d=dn[tp.area+":"+(i+1)], cur=tp.state=="running"&&tp.spot==i+1, a=PX(x+35),b=PX(x-35);
+   if(cur){g.fillStyle="rgba(46,134,193,.12)";g.fillRect(a,8,b-a,PZ(z0)-8);}
+   g.textAlign="center";
+   if(d&&d.z_before!=null){const zb=d.z_before+off, za=d.z_after!=null?d.z_after+off:null;
+    g.strokeStyle="#8e44ad";g.lineWidth=2;g.beginPath();g.moveTo(a+2,PZ(zb));g.lineTo(b-2,PZ(zb));g.stroke();
+    if(za!=null){g.strokeStyle="#1e8449";g.lineWidth=2.5;g.beginPath();g.moveTo(a+2,PZ(za));g.lineTo(b-2,PZ(za));g.stroke();}
+    if(d.settle_mm!=null){g.fillStyle="#1e8449";g.fillText("↓"+d.settle_mm.toFixed(2),(a+b)/2,PZ(za??zb)+12);}}
+   else if(d){g.fillStyle="#c0392b";g.fillText("건너뜀",(a+b)/2,PZ(fz)-6);}});
+  if(tp.holding&&t&&t[0]>x0-40&&t[0]<x1+40&&t[2]<z1+40){const zz=Math.min(t[2],z1);g.fillStyle="#7d6608";
+   g.fillRect(PX(t[0]+35),PZ(zz)-6,PX(t[0]-35)-PX(t[0]+35),6);g.fillRect(PX(t[0])-3,PZ(zz)-30,6,24);
+   if(tp.phase=="press"){g.fillStyle="#a04000";g.font="bold 14px sans-serif";g.fillText("↓",PX(t[0])+14,PZ(zz)-10);g.font="10px sans-serif";}}
+  tinfo=" · 다지기 "+(tp.state=="running"?`${tp.area=="lower"?"아래쪽":"위쪽"} ${tp.spot||"-"}/${tp.spots||"-"} 자리`+(tp.phase=="press"&&tp.press_n?` 누르기 ${tp.press_k||0}/${tp.press_n}`:""):tp.state=="done"?"끝":(tp.msg||tp.state));
+ }
  if(t&&c.scraper&&t[0]>x0-40&&t[0]<x1+40&&t[2]<z1+40){const zz=Math.min(t[2],z1);g.fillStyle="#2c3e50";g.fillRect(PX(t[0])-2,PZ(zz)-26,4,26);g.beginPath();g.arc(PX(t[0]),PZ(zz),4,0,7);g.fill();}
- $("secinfo").textContent=`${fy!=null?(fy>0?"위쪽":"아래쪽")+" 인도 y "+fy.toFixed(1)+" · ":""}${c.flat&&c.flat.mode=="precise"?"정밀":"빠른"} 모드${c.flat&&c.flat.phase?" · "+({measure:"재기",sweep:"쓸기",remeasure:"다시 재기"}[c.flat.phase]||c.flat.phase):""}`;
- $("seclg").innerHTML=[["#e67e22","쓸기 전 잰 높이"],["#2e86c1","쓸기 후"],["rgba(39,174,96,.8)","쓸기 (날 z)"],["#2c3e50","지금 날"],["#a6acaf","바닥 "+fz.toFixed(2)]]
+ $("secinfo").textContent=`${fy!=null?(fy>0?"위쪽":"아래쪽")+" 인도 y "+fy.toFixed(1)+" · ":""}${c.flat&&c.flat.mode=="precise"?"정밀":"빠른"} 모드${c.flat&&c.flat.phase?" · "+({measure:"재기",sweep:"쓸기",remeasure:"다시 재기"}[c.flat.phase]||c.flat.phase):""}${tinfo}`;
+ $("seclg").innerHTML=[["#e67e22","쓸기 전 잰 높이"],["#2e86c1","쓸기 후"],["rgba(39,174,96,.8)","쓸기 (날 z)"],["#2c3e50","지금 날"],["#7d6608","다짐판"],["#8e44ad","누르기 전"],["#1e8449","누른 뒤"],["#a6acaf","바닥 "+fz.toFixed(2)]]
   .map(([b,t2])=>`<span style="background:${b};color:#fff">${t2}</span>`).join("");
  $("secstat").textContent=st.length?st.join("  ·  "):(c.flat&&c.flat.mode=="precise"?"잰 점 없음 (재는 중이면 점이 생김)":"빠른 모드는 높이를 재지 않음");
 }

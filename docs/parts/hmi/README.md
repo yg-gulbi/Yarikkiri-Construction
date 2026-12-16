@@ -409,6 +409,31 @@ sudo apt install python3-pyqtgraph python3-opengl python3-pyqt5.qtopengl
   → 내려감 = 그 쓸기 날 높이 + 2.5 mm 아래, 끝 = 그 쓸기 시작 x 근처에서 내려간 것을 본 뒤 드는 x 에 닿을 때.
 - 높이 지도 과장 없음(실제 비율, 12-15 사용자 "과장 없애봐"), 재는 중에도 벽~벽 채움 (안 잰 곳 = 가장 가까운 잰 값, 사용자 "왼쪽 빈 부분 없애").
 
+## ② 평탄화에 다짐판 다지기 넣기 (2026-12-16, chan, 커밋 안 함)
+사용자 "평탄화 공정에서 유찬이 탬핑 집어넣자 / 슥삭하고 그다음에 탕탕 / 스크래퍼처럼", "다지기 그냥 평탄화에 무조건 포함, 고속이든 정밀이든 전부".
+- 순서: ② = 스크래퍼 쓸기(scraper_node) → 다짐판 다지기(신유찬 `paving_inspect tamp_flat`). 계획 켬/끔 없음, 고속·정밀 모두.
+- 다짐판 노드: origin/ycs `78cf1c9` 의 `tamp_flat.py`·`config/tamp_flat.yaml`·시험·`TAMP_FLAT.md`·setup 항목·inspect_node `ensure_tcp` 한 줄을 가져옴.
+  다지는 동작(probe → press 40 N × 2 s × 2번 → 다시 재기, yaml `method: press`)은 그대로. tap 은 실기에서 heartbeat 끊김(1.3014)이라 yaml 기본 press 유지.
+- 요청 대기: `ros2 run paving_inspect tamp_flat --ros-args -p wait_request:=true` (`tamp_serve.py`, 새 파일). 스크래퍼와 같은 방식.
+  - `/paving/tamp_request {"id","areas"}` → `/paving/tamp_status` (transient_local, 바뀔 때 + 0.5 s): state, tool(보관/집는 중/사용 중/반납 중), holding, gripper_closed,
+    phase(pick/move/probe/press/remeasure/return), area, spot/spots, xs, press_k/n, done(자리별 z 전·후·내려앉음), progress
+  - `/paving/tamp_cmd` cancel(다음 이동 전에 멈추고 판 반납)·pause·resume. 상태는 로봇 래퍼(그리퍼·이동)와 로그 줄로 읽음 → 다지기 코드 안 바꿈.
+- 작업 노드(jhk `hmi_link.py`): `run_tamp()` 를 `run_flat()` 바로 뒤에 (`block_place_stock.py`). 알람 `TAMP_LINK`(노드 없음·30 s 무소식), `TAMP_FAIL`.
+  [정지] → cancel, [일시정지]/[재개] → tamp_cmd 로도 보냄. 상태는 `st["flat"]["tamp"]` 에 옮겨 담음.
+- 진행도(`protocol._stage_ratio`): ② = 긁기 0~80 %, 다지기 80~100 % (자리 수 기준).
+- 3D: 파트1 CAD `06_tamper.stl`(origin/main) → `resource/cad/rg2_tamper_06.stl`. 쥐면(holding) 손에, 아니면 거치대(rack_pose 288.17, −214.71)에. 받침 CAD 는 아직 없어 상자.
+  판 밑면 = TCP 로 그림 (스크래퍼 날끝 = TCP 와 같은 약속. 노드가 바닥에 닿을 때 TCP z ≈ bed_z + 31.2 ≈ 5.7 = HMI 바닥 5.79).
+- 잰 높이 표시 (사용자 "탬핑하면서 높이 재잖아, HMI 에 띄울 수 있나", "2D 에 자갈 단면이랑 합쳐서", "3D 높이 지도에는 탬핑이 안 뜸"):
+  - 다짐판 노드는 자리마다 누르기 전·후 판 바닥 높이를 잼 (`done[].z_before/z_after/settle_mm`). 판 바닥 + 31.2 = TCP 기준으로 바꿔
+    자갈 단면·높이 지도와 같은 높이 기준으로 그림 (`sand_view.tamp_heights`).
+  - 2D 자갈 단면: 자리(판 70 mm 폭)마다 보라 선 = 누르기 전, 초록 선 = 누른 뒤, ↓ 내려앉은 mm, 지금 자리 파란 띠, 손의 다짐판·누르기 k/n,
+    제목 오른쪽에 "다지기 k/6 자리 · 높이 차 전→후 mm". 따로 만들었던 다지기 띠는 없앰.
+  - 3D 높이 지도: 같은 값 (보라 테 = 전, 초록 반투명 판 = 후, ↓mm 글), 지금 자리 파란 테, 손의 다짐판.
+- 웹: 평탄화 단면에 같은 전·후 높이선·다짐판·"다지기 k/6 자리" (backend `cell2d.tamp`).
+- 가상: `sim_local/run_tamp.py` (요청 대기 + 가상 접촉, 힘 제어는 에뮬레이터에서 힘이 안 잡혀 거는 동안 그 힘을 더해 줌), `run_all.sh` 에 추가.
+  가상 바닥은 다짐판 노드 좌표(판 바닥 −25.5 ± 1.2, 누를 때마다 0.4 mm 내려앉음)로 따로 줌 (fake_contact 바닥은 검사 좌표라 안 닿았음).
+- 실물 실행 순서: 작업 노드·스크래퍼 노드·검사 노드와 함께 다짐판 노드도 `wait_request:=true` 로 켜 둬야 함 (안 켜면 ② 끝에서 TAMP_LINK 알람).
+
 ## 반영 항목
 
 | 항목 | 반영 내용 |

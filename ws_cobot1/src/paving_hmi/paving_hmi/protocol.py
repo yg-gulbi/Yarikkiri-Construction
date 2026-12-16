@@ -72,6 +72,12 @@ FLAT_TCP_MM = 281.0     # 플랜지 → 평탄화 좌표 기준점 [mm] = TCP Gr
                         #   스크래퍼 막대가 플랜지 쪽으로 뒤집혀 그려졌음 (사용자 "그리퍼가 뒤집힌 상태로 잡음").
                         #   (그 전 265 = 예전 스크래퍼 날끝, 453.5 = 파트1 FLAT PLATE)
                         # HMI 는 /dsr01/joint_states 관절값 → 순기구학(플랜지) → 툴 z 방향으로 이만큼 = 그리는 점 (12-15)
+# 다짐판 다지기 (12-16 chan, 사용자 "슥삭하고 그다음에 탕탕"): ② 평탄화 안, 긁기 뒤. paving_inspect tamp_flat wait_request:=true (신유찬)
+#   상태 = paving_inspect/tamp_serve.py 머리말 (state, tool, holding, gripper_closed, phase, area, spot, spots, xs, y, x, press_k/n, done …)
+TAMP_STATUS_TOPIC = "/paving/tamp_status"
+TAMP_PLATE_OFFSET = 31.2       # 판을 쥔 TCP z − 판 바닥 z (tamp_flat.yaml tamper.plate_offset_mm, 12-15 실측)
+TAMP_RACK = (288.17, -214.71, -10.73)   # 거치대에서 쥐는 TCP (tamp_flat.yaml tamper.rack_pose). 상태에 rack_pose 가 오면 그것
+TAMP_PLATE = (70.0, 76.0)      # 판 X x Y [mm] (06_tamper.stl)
 INSTALL_TOPIC = "/paving/install_result"             # 설치 → 검사: {"cell_id": 설치번호, "status": PLACED|FAILED|SKIPPED}
 INSPECT_LINK_TIMEOUT = 30.0                 # 이 시간 동안 소식이 없으면 검사 노드 없음
 #   12-13: 3 s → 30 s. 접촉 측정 이동 중에는 검사 노드가 10 s 가까이 상태를 못 보내 '연결 끊김'이 잘못 떴다
@@ -266,8 +272,12 @@ def _stage_ratio(i, s, insp):
     if i == 1:
         f = s["flat"]
         if f.get("mode") == "precise":
-            return precise_ratio(f)
-        return (f["pass_done"] + (f.get("progress") or 0.0)) / max(f["passes"], 1)
+            r = precise_ratio(f)
+        else:
+            r = (f["pass_done"] + (f.get("progress") or 0.0)) / max(f["passes"], 1)
+        t = f.get("tamp") or {}
+        # 12-16 chan: 다지기 무조건 (고속·정밀 모두) → 긁기 0~80 %, 다지기 80~100 % (자리 수 기준)
+        return 0.8 + 0.2 * float(t.get("progress") or 0.0) if t.get("state") in ("running", "done") else 0.8 * min(r, 1.0)
     n = plan_cells(s.get("plan"))
     if i == 2:
         cur = 0.0

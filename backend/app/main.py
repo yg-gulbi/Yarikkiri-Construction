@@ -163,6 +163,10 @@ class DashNode(Node):
         self.create_subscription(String, "/paving/flat_status", self.on_flat_status,      # 평탄화 노드 상태 (2D 작업장, 12-15)
                                  QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
         self.q_deg, self.flat_st, self.layout2d, self.probe = None, {}, None, None
+        # 12-16 chan: 다짐판 노드 상태 (② 다지기) → 단면에 다짐판·자리
+        self.create_subscription(String, "/paving/tamp_status", self.on_tamp_status,
+                                 QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
+        self.tamp_st = {}
         try:                                    # 평탄화 노드 로그의 잰 점 값 (HMI 와 같게, ProbeRecorder.on_log)
             from rcl_interfaces.msg import Log
             self.create_subscription(Log, "/rosout", self.on_rosout, 100)
@@ -254,6 +258,12 @@ class DashNode(Node):
             with self.lock:
                 if self.probe:
                     self.probe.on_log(msg.msg)
+
+    def on_tamp_status(self, msg):
+        try:
+            self.tamp_st = json.loads(msg.data)
+        except json.JSONDecodeError:
+            pass
 
     def on_flat_status(self, msg):
         try:
@@ -390,6 +400,12 @@ class DashNode(Node):
         if out["scraper"] and out["tcp"] and (s.get("flat") or {}).get("phase"):       # 재는·쓰는 인도 y (날 끝이 있는 쪽)
             side = lay["upper"] if out["tcp"][1] > 0 else lay["lower"]
             out["flat"]["y"] = round((side[2] + side[3]) / 2, 2)
+        # 12-16 chan: 다지기 (다짐판 노드가 보낸 값, 없으면 작업 노드가 옮겨 담은 flat.tamp)
+        t = self.tamp_st or (s.get("flat") or {}).get("tamp") or {}
+        out["tamp"] = {k: t.get(k) for k in ("state", "msg", "holding", "phase", "area", "spot", "spots", "xs",
+                                             "press_k", "press_n", "done", "progress", "plate_offset_mm")} if t else None
+        if out["tamp"] and out["tamp"]["holding"]:
+            out["grip"] = True
         return out
 
     # ------------------------------------------------------------------ 데이터

@@ -129,6 +129,10 @@ class HmiNode(Node):
         self.create_subscription(String, "/paving/flat_status", self.on_flat_status,
                                  QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
         self.flat_st, self.flat_st_time = {}, 0.0
+        # 12-16 chan: 다짐판 노드 상태 (다짐판 쥠·자리·누르기) → 3D 손의 다짐판, 2D 다지기 띠
+        self.create_subscription(String, P.TAMP_STATUS_TOPIC, self.on_tamp_status,
+                                 QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
+        self.tamp_st = {}
         # 12-15: 평탄화 노드 로그에서 잰 점 값 ("재기 x …: 닿은 z …") → ProbeRecorder.on_log (노드 값 그대로, 근사 대신)
         self.flat_logs = deque(maxlen=200)
         if HAVE_ROSLOG:
@@ -188,6 +192,12 @@ class HmiNode(Node):
             runs = []
             self.flat_plan = None     # 12-15: 새 평탄화면 앞 회의 계획도 지움 (재는 중에 "평탄화 끝" 이 뜨던 것)
         self.flat_surf = (runs + [d])[-2:]
+
+    def on_tamp_status(self, msg):
+        try:
+            self.tamp_st = json.loads(msg.data)
+        except json.JSONDecodeError:
+            pass
 
     def on_flat_status(self, msg):
         try:
@@ -679,7 +689,12 @@ class MainWindow(QMainWindow):
                 return bool(fs["gripper_closed"])
             return tool in ("집음", "사용 중", "반납 중")
         view3d.SCRAPER_SOURCE = _scraper_held
+        # 12-16 chan: 다짐판 = 다짐판 노드가 실제로 쥐었다고 알린 동안(holding)만 손에, 아니면 거치대에
+        view3d.TAMPER_SOURCE = lambda: bool(node.tamp_st.get("holding"))
         def _grip_closed():
+            ts = node.tamp_st                     # 12-16: 다짐판 노드가 판을 다루는 동안은 그 노드의 gripper_closed
+            if ts.get("state") == "running" and "gripper_closed" in ts:
+                return bool(ts["gripper_closed"])
             # 12-15: 평탄화 노드가 스크래퍼를 다루는 동안(tool 보관 아님)은 평탄화 노드 gripper_closed, 그 밖엔 작업 노드 값
             fs = node.flat_st
             if "gripper_closed" in fs and fs.get("tool") not in (None, "보관"):
@@ -1161,6 +1176,7 @@ class MainWindow(QMainWindow):
         self.cmd("plan", "INFO", f"계획 적용: {P.AREAS[kw['area']]} {kw['rows']}x{kw['cols']} "
                  f"({P.plan_cells(kw)}칸) {P.PATTERNS[kw['pattern']]}, "
                  + (f"평탄화 고속 {kw['passes']}회" if kw["flat_mode"] == "fast" else "평탄화 정밀")
+                 + " + 다지기"                 # 12-16 사용자 "다지기 그냥 평탄화에 무조건 포함", 고속·정밀 모두
                  + f", 단차 ±{kw['tol']:.1f}mm", **kw)
 
     def start_clicked(self):
@@ -1385,6 +1401,12 @@ class MainWindow(QMainWindow):
         # 날 위치 (12-15): 관절값이 살아 있으면 관절값 → 순기구학으로 날 끝 (가상 로봇·실기 같음). 없으면 None
         nd = self.node
         blade = blade_from_joints(nd.joint_deg) if nd.joint_deg and time.time() - nd.joint_time < LINK_TIMEOUT else None
+        # 12-16 chan: 다지기 띠 (2D). 상태 = 다짐판 노드가 직접 보낸 값, 없으면 작업 노드가 옮겨 담은 flat.tamp. 판 위치 = 같은 TCP 순기구학
+        tst = nd.tamp_st or f.get("tamp") or {}
+        self.flat_view.view2d.set_tamp(tst, blade)
+        v3 = getattr(self.flat_view, "view3d", None)            # 3D 는 처음 열 때 만들어짐
+        if v3 is not None and hasattr(v3, "set_tamp"):
+            v3.set_tamp(tst, blade)
         if f.get("tool") not in ("집는 중", "집음", "사용 중", "반납 중"):   # 12-15: 스크래퍼를 안 쥐었으면 날 안 그림 (적재대 재기 때 날이 나오던 것)
             blade = None
         precise = f.get("mode") == "precise"                                   # 12-15: 정밀 모드면 위 칸 그림 = 단계·σ

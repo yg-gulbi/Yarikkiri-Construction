@@ -215,6 +215,18 @@ if V3.HAVE_3D:
                 self.dock_scr = [self.boxr(V3.rgba("#2c3e50"), dk[0] - 1.5, dk[0] + 1.5, dk[1] - 37.5, dk[1] + 37.5, zb, zb + 30),
                                  self.boxr(V3.rgba("#566573"), dk[0] - 6, dk[0] + 6, dk[1] - 6, dk[1] + 6, zb + 30, 75.5 + 40)]
 
+            # 12-16 다짐판 거치대 (tamp_flat.yaml rack_pose, 신유찬 실측). 거치대 CAD 는 아직 없음 → 받침 상자 + 판
+            #   판 밑면 = 쥐는 TCP z (손에 든 그림 view3d RobotArm.tamper 와 같은 약속: 판 밑면 = TCP)
+            tr = V3.P.TAMP_RACK
+            zt = tr[2]
+            self.boxr(V3.rgba("#85929e"), tr[0] - 40, tr[0] + 40, tr[1] - 42, tr[1] + 42, Z_TABLE, zt)
+            tcad = robot_model.cad_stl("rg2_tamper_06")
+            if tcad is not None:
+                self.rack_tmp = [self.cad_item(tcad, V3.rgba("#7d6608"), tr[0], tr[1], zt)]
+            else:
+                self.rack_tmp = [self.boxr(V3.rgba("#7d6608"), tr[0] - 35, tr[0] + 35, tr[1] - 38, tr[1] + 38, zt, zt + 8)]
+            self.label("다짐판", tr[0], tr[1] - 50, Z_TABLE + 50)
+
         def sand_top(self, side):
             return SAND_TOP
 
@@ -225,6 +237,9 @@ if V3.HAVE_3D:
             held = bool(self.arm and getattr(self.arm, "scraper", False))
             for it in getattr(self, "dock_scr", []):     # 손에 쥐면 받침에서 사라짐 (집기·반납이 보이게, 12-15)
                 it.setVisible(not held)
+            th = bool(self.arm and getattr(self.arm, "tamper", False))
+            for it in getattr(self, "rack_tmp", []):     # 12-16: 다짐판도 손에 쥐면 거치대에서 사라짐
+                it.setVisible(not th)
             super()._tick()
 
     # ------------------------------------------------------------------ ① 적재대

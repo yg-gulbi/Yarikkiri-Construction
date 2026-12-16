@@ -192,6 +192,7 @@ def main(args=None):
         # 요청 대기(통합 실행)에서는 켜질 때 움직이지 않는다: 설치 노드가 시작 자세를 읽는 중일 수 있음.
         # 홈 이동은 요청을 받은 뒤 검사 직전에 한다.
         if mode == 'calibrate' or once:
+            robot.ensure_tcp(r.get('tcp_name', ''))   # 12-15: 단독 실행도 TCP 확인 (펜던트 TCP 가 바뀌어 도로를 찍은 사고)
             go_home()
         if mode == 'calibrate':
             run_calibrate(robot, cfg, log)

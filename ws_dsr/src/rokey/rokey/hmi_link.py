@@ -24,6 +24,9 @@ DSR_ROBOT2 노드와 섞이지 않게 **별도 노드를 별도 스레드**에�
   - ② 평탄화: run_flat() 이 평탄화 노드(paving_scraper scraper_node)에 요청하고 끝날 때까지 기다림
       /paving/flat_request {"id", "mode", "passes", "areas"} → /paving/flat_status, 정지·일시정지는 /paving/flat_cmd 로 전달
       mode (12-15): 계획의 flat_mode "fast"(빠른, 기본) | "precise"(정밀: 높이 재기 → 계획 → 쓸기 → 다시 재기)
+      다지기 (12-16 chan, 사용자 "슥삭하고 그다음에 탕탕"): 긁기가 끝나면 run_tamp() 가 다짐판 노드
+      (paving_inspect tamp_flat wait_request:=true, 신유찬)에 맡김. /paving/tamp_request {"id", "areas"} → /paving/tamp_status,
+      정지·일시정지는 /paving/tamp_cmd. 고속·정밀 모두 무조건 (사용자 "다지기 그냥 평탄화에 무조건 포함"). 상태는 HMI st["flat"]["tamp"] 에 옮겨 담음
   - ④ 단차 검사: run_inspect() 가 검사 노드(paving_inspect)에 요청하고 끝날 때까지 기다림
       /paving/inspect_request {"tol"} → /paving/inspect_result 를 HMI 상태 inspect 에 옮겨 담음.
       작업자 선택(ask)은 HMI 가 검사 노드와 직접 주고받음. 정지면 {"cancel": true} 와 ask 에 "stop" 을 보냄
@@ -47,6 +50,10 @@ INSTALL_TOPIC = "/paving/install_result"     # 작업 -> 검사 노드
 FLAT_REQ_TOPIC = "/paving/flat_request"      # 작업 -> 평탄화 노드
 FLAT_CMD_TOPIC = "/paving/flat_cmd"
 FLAT_STATUS_TOPIC = "/paving/flat_status"    # 평탄화 노드 -> 작업 (transient_local)
+TAMP_REQ_TOPIC = "/paving/tamp_request"      # 작업 -> 다짐판 노드 (12-16 chan)
+TAMP_CMD_TOPIC = "/paving/tamp_cmd"
+TAMP_STATUS_TOPIC = "/paving/tamp_status"    # 다짐판 노드 -> 작업 (transient_local)
+TAMP_SILENT = 30.0                            # 다지기 중 무소식 허용 [s] (누르기 2 s × 2번 + 재기 이동 중에도 0.5 s 마다 보냄)
 INSPECT_REQ_TOPIC = "/paving/inspect_request"
 INSPECT_TOPIC = "/paving/inspect_result"     # 검사 노드 -> 작업·HMI (transient_local)
 INSPECT_DECISION_TOPIC = "/paving/inspect_decision"
@@ -103,6 +110,11 @@ class HmiLink:
         self.insp_dec_pub = self.node.create_publisher(String, INSPECT_DECISION_TOPIC, 10)
         self.flat_msg, self.insp_msg, self.insp_time = None, None, 0.0
         self.node.create_subscription(String, FLAT_STATUS_TOPIC, self._on_flat, latched)
+        # 12-16 chan: 다짐판 다지기 (② 평탄화 안, 긁기 뒤)
+        self.tamp_req_pub = self.node.create_publisher(String, TAMP_REQ_TOPIC, 10)
+        self.tamp_cmd_pub = self.node.create_publisher(String, TAMP_CMD_TOPIC, 10)
+        self.tamp_msg, self.tamp_time = None, 0.0
+        self.node.create_subscription(String, TAMP_STATUS_TOPIC, self._on_tamp, latched)
         self.node.create_subscription(String, INSPECT_TOPIC, self._on_inspect, latched)
         self.controls = []              # 수동 조작 대기열 (작업 스크립트가 serve_controls 에서 실행)
         self.ask_answer = None          # ask() 로 물은 알람의 답 (12-13: 적재대 부족 팝업)
@@ -141,7 +153,7 @@ class HmiLink:
                       "max_stack": max_stack, "next": None},
             "flat": {"pass_done": 0, "passes": self.plan["passes"], "progress": 0.0, "tool": "보관",
                      "mode": "fast", "phase": None, "step": None, "steps": None,
-                     "before_sd": None, "predict_sd": None, "after_sd": None},
+                     "before_sd": None, "predict_sd": None, "after_sd": None, "tamp": None},
             "place": {"cells": [CELL_WAIT] * (rows * cols), "current": -1, "phase": ""},
             "inspect": {"dz": [None] * (rows * cols), "judge": [J_NONE] * (rows * cols), "current": -1},
             "force": 0.0, "force_limit": 0.0, "force_warn": 0.0, "height": 0.0,
@@ -171,6 +183,13 @@ class HmiLink:
 
     def _pub(self, pub, d):
         pub.publish(String(data=json.dumps(d, ensure_ascii=False)))
+
+    def _on_tamp(self, msg):
+        try:
+            self.tamp_msg = json.loads(msg.data)
+            self.tamp_time = time.monotonic()
+        except json.JSONDecodeError:
+            pass
 
     def _on_flat(self, msg):
         try:
@@ -209,9 +228,11 @@ class HmiLink:
                 s["state"] = PAUSED
                 s["action"] = "일시정지: 지금 동작이 끝나면 멈춥니다"
                 self._pub(self.flat_cmd_pub, {"cmd": "pause"})
+                self._pub(self.tamp_cmd_pub, {"cmd": "pause"})
             elif cmd == "resume" and s["state"] == PAUSED:
                 s["state"] = RUNNING
                 self._pub(self.flat_cmd_pub, {"cmd": "resume"})
+                self._pub(self.tamp_cmd_pub, {"cmd": "resume"})
             elif cmd == "stop" and s["state"] in (READY, RUNNING, PAUSED, ALARM):
                 self._request_stop("HMI [정지]")
             elif cmd == "estop":
@@ -289,6 +310,7 @@ class HmiLink:
                 s["plan_result"] = {"accepted": True, "need": len(self.order),
                                     "msg": f"계획 적용: {AREA_KO[self.plan['area']]} {len(self.order)}개, "
                                            + (f"평탄화 {passes}회" if fm == "fast" else "평탄화 정밀 모드")
+                                           + " + 다지기"
                                            + f", 단차 ±{tol:.1f} mm"
                                            + (f" (배치는 티칭한 고정 {self.plan['rows']}줄 x {self.plan['cols']}칸"
                                               f" {len(self.order)}개)" if fixed else "") + reset_note}
@@ -333,7 +355,7 @@ class HmiLink:
                  measuring=False, next=None, need=n)
         s["flat"] = {"pass_done": 0, "passes": self.plan["passes"], "progress": 0.0, "tool": "보관",
                      "mode": self.plan.get("flat_mode", "fast"), "phase": None, "step": None, "steps": None,
-                     "before_sd": None, "predict_sd": None, "after_sd": None}
+                     "before_sd": None, "predict_sd": None, "after_sd": None, "tamp": None}
         s["place"] = {"cells": [CELL_WAIT] * n, "current": -1, "phase": ""}
         s["inspect"] = {"dz": [None] * n, "judge": [J_NONE] * n, "current": -1}
 
@@ -562,6 +584,53 @@ class HmiLink:
                     raise StopJob(stop)
                 self.alarm("FLAT_LINK", "평탄화 노드 응답 없음 (ros2 run paving_scraper scraper_node 확인)")
                 raise StopJob("평탄화 노드 없음")
+            if cancel_t is not None and time.monotonic() - cancel_t > 300.0:
+                raise StopJob(stop)
+            time.sleep(0.1)
+
+    def run_tamp(self):
+        """② 평탄화 뒤 다짐판 다지기 (12-16 chan, 사용자 "슥삭하고 그다음에 탕탕 치는거"). 다짐판 노드에 맡기고 기다림.
+        run_flat 과 같은 방식: 정지면 cancel 을 보내고 판 반납을 기다린 뒤 StopJob."""
+        self.req_id += 1
+        rid = self.req_id
+        areas = area_list(self.plan["area"])
+        old = (self.tamp_msg or {}).get("seq", 0)
+        if time.monotonic() - self.tamp_time > LINK_WAIT:
+            self.alarm("TAMP_LINK", "다짐판 노드 응답 없음 "
+                       "(ros2 run paving_inspect tamp_flat --ros-args -p wait_request:=true 확인)")
+            raise StopJob("다짐판 노드 없음")
+        self._pub(self.tamp_req_pub, {"id": rid, "areas": areas})
+        self.log.info(f"[HMI] 다지기 요청 {', '.join(AREA_KO[a] for a in areas)} (id {rid})")
+        t0, cancel_t = time.monotonic(), None
+        while True:
+            stop = self._stop_now()
+            if stop and cancel_t is None:
+                self._pub(self.tamp_cmd_pub, {"id": rid, "cmd": "cancel"})
+                cancel_t = time.monotonic()
+            m = self.tamp_msg
+            mine = m and m.get("id") == rid and m.get("seq", 0) > old
+            if mine:
+                with self.lock:
+                    self.st["flat"]["tamp"] = {k: m.get(k) for k in (
+                        "state", "msg", "method", "tool", "holding", "gripper_closed", "phase", "area", "spot", "spots",
+                        "xs", "y", "x", "press_k", "press_n", "done", "progress", "plate_offset_mm", "bed_z", "rack_pose")}
+                    if m.get("msg") and not stop:
+                        self.st["action"] = "② 다지기: " + m["msg"]
+                if m["state"] == "done":
+                    return
+                if m["state"] in ("stopped", "failed"):
+                    if stop:
+                        raise StopJob(stop)
+                    self.alarm("TAMP_FAIL", f"다지기 실패: {m.get('msg')}. 다짐판 상태를 확인한 뒤 [정지] → [시작]")
+                    raise StopJob("다지기 실패")
+            elif time.monotonic() - t0 > LINK_WAIT:
+                if stop:
+                    raise StopJob(stop)
+                self.alarm("TAMP_LINK", "다짐판 노드가 요청에 답하지 않음")
+                raise StopJob("다짐판 노드 없음")
+            if mine and time.monotonic() - self.tamp_time > TAMP_SILENT:
+                self.alarm("TAMP_LINK", f"다짐판 노드 {TAMP_SILENT:.0f} s 무소식")
+                raise StopJob("다짐판 노드 끊김")
             if cancel_t is not None and time.monotonic() - cancel_t > 300.0:
                 raise StopJob(stop)
             time.sleep(0.1)
