@@ -26,7 +26,7 @@ def load_cap(cut, c):
     if c.get("flat_max_load", 0.0) > 0:
         return float(c["flat_max_load"])
     H = max(0.0, c.get("flat_wall_top_z", 31.2) - c.get("flat_wall_margin", 3.0) - cut)
-    return H * H / (2.0 * c.get("flat_repose_tan", 0.7))
+    return max(1.0, H * H / (2.0 * c.get("flat_repose_tan", 0.7)))   # 0 이면 simulate 가 상한 없음으로 봄 → 1 이상 (12-16 최종안)
 
 
 def grid(xs, zs, walls=WALL_X):
@@ -336,29 +336,32 @@ def plan_ot(xs, zs, T, c, zt, cap, eps=2.0, min_load=15.0):
 
 # 강건 지역 탐색 (docs/parts/flatten/evidence/E20_계획_방법_비교.md, logs/flatten/20261213_method_cmp/robust.py local_r 와 같은 탐색)
 # 실제 δ(날이 더 들어가는 깊이)·η(구멍 채움 비율)를 모르므로 계획 하나를 12가지 가정에서 시뮬레이션한 평균 점수로 고른다.
-ROBUST_ENS = [(d, e) for d in (1.0, 1.5, 2.0, 2.5) for e in (1.0, 0.5, 0.2)]
+# (δ 날이 더 파고드는 깊이, η 구멍 채움, 더미 비탈 tan). 12-14 쓸기 전후 실측 4쌍에 맞춘 값(1, 1, 0.2)과 그 둘레 (12-16 파트1 최종안 03489dc)
+ROBUST_ENS = [(d, e, t) for d in (0.5, 1.0, 1.5) for e in (1.0, 0.5) for t in (0.2, 0.35)]
+ROBUST_CUTS = (0.0, 1.0, 2.0, 3.0, 4.5)   # 깎는 높이 후보 = 평균 Tw + 이 값. 높은 더미는 높은 날로 먼저 나눠 깎음 (이전 0·1)
 ROBUST_EVAL = (365, 650)   # σ 를 보는 x 범위 (1 mm 칸)
 
 
 def robust_score(g0, sw, T, c, ens=ROBUST_ENS):
-    """J = 가정마다 (σ칸 + 0.005·잃음 + 0.0005·시간) 의 평균. 시간 = 날 이동 /10 mm/s + 쓸기마다 20 s (추정)."""
+    """J = 가정마다 (σ칸 + flat_robust_lost·잃음 + 0.0005·시간) 의 평균. 시간 = 날 이동 /10 mm/s + 쓸기마다 20 s (추정)."""
     lo, hi = ROBUST_EVAL[0] - WALL_X[0], ROBUST_EVAL[1] - WALL_X[0]
     t = sum(abs(s["x1"] - s["x0"]) for s in sw) / 10.0 + 20.0 * len(sw)
     tot = 0.0
-    for d, e in ens:
+    for d, e, tan in ens:
+        ct = dict(c, flat_repose_tan=tan)
         g = list(g0)
-        real = [dict(s, cut=s["z"] - d, cap=load_cap(s["z"] - d, c)) for s in sw]
+        real = [dict(s, cut=s["z"] - d, cap=load_cap(s["z"] - d, ct)) for s in sw]
         lost = simulate(g, real, T, fill_eff=e)
         v = g[lo:hi + 1]
         m = sum(v) / len(v)
-        tot += (sum((x - m) ** 2 for x in v) / len(v)) ** 0.5 + 0.005 * lost + 0.0005 * t
+        tot += (sum((x - m) ** 2 for x in v) / len(v)) ** 0.5 + c.get("flat_robust_lost", 0.02) * lost + 0.0005 * t
     return tot / len(ens)
 
 
 def plan_robust(xs, zs, c):
     """출발 계획(greedy, ot_점T, ot_벽T) 중 가장 좋은 것에서 1500번: 쓸기 하나를 무작위로 고쳐 robust_score 가 낮아지면 남긴다.
 
-    바꾸기: 끝점 ±5/10/20 mm (50%), 깎는 높이 Tw ↔ Tw+1 (15%), 하나 빼기 (15%), 10 mm 격자의 새 쓸기 넣기 (20%, 최대 10개).
+    바꾸기: 끝점 ±5/10/20 mm (50%), 깎는 높이 Tw + ROBUST_CUTS (15%), 하나 빼기 (15%), 10 mm 격자의 새 쓸기 넣기 (20%, 최대 flat_robust_max 개).
     Tw = 잰 점을 이은 1 mm 지도의 벽~벽 평균. 날 높이 z = 깎는 높이 + flat_drag_mm. 마무리 왕복은 따로 붙이지 않는다 (탐색이 정함).
     """
     import random
@@ -367,7 +370,7 @@ def plan_robust(xs, zs, c):
     drag = c["flat_drag_mm"]
     g0 = grid(xs, zs)
     Tw = sum(g0) / len(g0)
-    pos = [float(x) for x in range(360, 659, 10)] + [float(xf)]
+    pos = [float(xn)] + [float(x) for x in range(360, 659, 10) if xn < x < xf] + [float(xf)]   # 양 끝 밖으로 안 나가게
     max_n = int(c.get("flat_robust_max", 10))
 
     def sweep(x0, x1, cut):
@@ -395,14 +398,14 @@ def plan_robust(xs, zs, c):
                 continue
         elif op < 0.65 and sw:
             s = rnd.choice(sw)
-            s.update(sweep(s["x0"], s["x1"], Tw if s["cut"] > Tw + 0.5 else Tw + 1.0))
-        elif op < 0.8 and sw:
+            s.update(sweep(s["x0"], s["x1"], Tw + rnd.choice(ROBUST_CUTS)))
+        elif op < 0.8 and len(sw) > 1:
             sw.pop(rnd.randrange(len(sw)))
         elif len(sw) < max_n:
             a, b = rnd.sample(pos, 2)
             if abs(a - b) < 20:
                 continue
-            sw.insert(rnd.randrange(len(sw) + 1), sweep(a, b, Tw + rnd.choice((0.0, 1.0))))
+            sw.insert(rnd.randrange(len(sw) + 1), sweep(a, b, Tw + rnd.choice(ROBUST_CUTS)))
         else:
             continue
         j = robust_score(g0, sw, Tw, c)
@@ -452,9 +455,10 @@ def _sd(v):
 def predict_ens(xs, zs, sweeps, T, c):
     """12가지 가정(δ × η)마다 잰 점 위치의 예상 σ → 평균·가장 나쁜 값·잃음 평균 (flatten_steps.predict_ens 와 같음)."""
     sds, lost = [], []
-    for dl, e in ROBUST_ENS:
+    for dl, e, tan in ROBUST_ENS:
+        ct = dict(c, flat_repose_tan=tan)
         g = grid(xs, zs)
-        lost.append(simulate(g, [dict(s, cut=s["z"] - dl, cap=load_cap(s["z"] - dl, c)) for s in sweeps], T, fill_eff=e))
+        lost.append(simulate(g, [dict(s, cut=s["z"] - dl, cap=load_cap(s["z"] - dl, ct)) for s in sweeps], T, fill_eff=e))
         sds.append(_sd([max(c["floor_z"] + 1.0, g[int(round(x)) - WALL_X[0]]) for x in xs]))
     return dict(sd_mean=round(sum(sds) / len(sds), 2), sd_worst=round(max(sds), 2), lost_mean=round(sum(lost) / len(lost), 1))
 
@@ -483,18 +487,19 @@ def make_plan(points, c):
 # z 값(floor_z·start_z·flat_wall_top_z)은 넣지 않는다: scraper_node 가 인도마다 로봇 z 로 채운다 (flat_config).
 PLAN_DEFAULTS = {
     "flat_xs": [640.0 - 10.0 * i for i in range(28)],   # 640 → 370, 10 mm 간격 28점 (+ 양 끝 = 30점)
-    "flat_far_x": 654.0, "flat_end_x": 361.0, "flat_mid_x": 507.0,
-    "flat_planner": "robust", "flat_robust_iters": 1500, "flat_robust_seed": 0,
+    "flat_far_x": 652.0, "flat_end_x": 362.0,   # 12-16 최종안: 654/361 은 벽에 너무 붙음 (틈 약 2.6~2.9)
+    "flat_mid_x": 507.0,
+    "flat_planner": "robust", "flat_robust_iters": 3000, "flat_robust_seed": 0, "flat_robust_max": 20, "flat_robust_lost": 0.02,
     "flat_plan_max": 6, "flat_plan_dz": 0.0, "flat_finish_dz": 0.0, "flat_finish_up": 0.0, "flat_finish_n": 2,
     "flat_drag_mm": 0.0, "flat_end_margin": 10.0,
-    "flat_wall_margin": 3.0, "flat_repose_tan": 0.7, "flat_max_load": 0.0,
+    "flat_wall_margin": 1.0, "flat_repose_tan": 0.2, "flat_max_load": 0.0,
     "floor_margin": 2.0,
 }
 
 
-def flat_config(floor_z, start_dz=15.0, wall_dz=25.0, **over):
+def flat_config(floor_z, start_dz=15.0, wall_dz=15.0, **over):
     """인도 바닥(스터드 윗면) 로봇 z 하나로 계획 설정을 만든다.
-    start_z = floor_z + 15 (쓸기 날 높이 상한 + 1, 원본 21.2 = 6.2 + 15), 벽 윗면 = floor_z + 25 (원본 31.2)."""
+    start_z = floor_z + 15 (쓸기 날 높이 상한 + 1, 원본 21.2 = 6.2 + 15), 벽 윗면 = floor_z + 15 (원본 21.2. 12-16 최종안: 실측 벽이 15 라 25 로는 넘침을 못 막음)."""
     c = dict(PLAN_DEFAULTS, floor_z=float(floor_z), start_z=float(floor_z) + start_dz, flat_wall_top_z=float(floor_z) + wall_dz)
     c.update(over)
     return c

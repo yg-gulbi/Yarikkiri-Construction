@@ -237,7 +237,7 @@ def _above(pose, dz):
 
 def carry_speed(tm):
     """travel 높이에서 수평으로 나르는 (속도, 가속도)."""
-    return tm.get('carry_vel', 150), tm.get('carry_acc', 100)
+    return tm.get('carry_vel', 200), tm.get('carry_acc', 200)
 
 
 def pick_plate(robot, tm, travel_tcp):
@@ -287,7 +287,11 @@ def return_plate(robot, tm, travel_tcp, log=None):
     if begin:
         begin()
     lift_straight(robot, tm, travel_tcp, log)
-    place_plate(robot, tm, travel_tcp)
+    high = travel_tcp + float(tm.get('return_extra_mm', 70.0))   # 거치대로 가는 길에 롤러가 서 있음 (12-16 사용자: 롤러를 침)
+    cur = list(robot.current_pos())
+    if cur[2] < high - 1.0:
+        robot.movel(cur[:2] + [high] + cur[3:], tm.get('approach_vel', 60), tm.get('approach_acc', 60))
+    place_plate(robot, tm, high)
 
 
 def run_tamp_flat(robot, cfg, areas, dry_run=False, log=None, rows=None):

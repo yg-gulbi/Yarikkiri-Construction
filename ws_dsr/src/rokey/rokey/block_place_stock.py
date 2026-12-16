@@ -129,7 +129,9 @@ CONTACT_MIN_TRAVEL = 4.0   # 시작에서 이만큼도 안 내려가서 닿았�
 # 놓기 걸림 감지 (12-14): 블록을 중앙에서 벗어나게 잡아 옆 경계석(벽)에 걸치면 평소보다 높은 데서 닿음
 #   -> 내려놓지 않고 들어 올려 벽 반대쪽으로 옮겨서 다시 내림. 평소 닿는 높이는 기준 +3~+5.4 mm (12-14 실기)
 PLACE_HIGH_DZ = 9.0        # 닿은 Z 가 기준(PLACE_Z / ROW4_PLACE_Z)보다 이만큼 넘게 높으면 걸림으로 봄 [mm]
-PLACE_RETRY_SHIFT = 5.0    # 다시 놓을 때마다 벽 반대쪽으로 옮기는 거리 [mm] (+X, +Y 밀기 칸은 -Y 도)
+PLACE_RETRY_SHIFT = 5.0    # 다시 놓을 때마다 벽 반대쪽으로 옮기는 거리 [mm] (+X, +Y 밀기 칸(1·2번)은 -Y 도)
+#   1~3줄 3번 칸은 반대로 +Y 로 한 번만 5 mm (12-16 사용자: -Y 벽에 걸림. X 로만 옮기던 때는 2번 다 같은 높이에 걸렸음).
+#   두 번(10 mm)이면 먼저 놓은 2번 블록에 닿음: 빈자리 약 31 mm, 블록 약 24.5 mm
 PLACE_RETRIES = 2          # 다시 놓기 최대 횟수 (그래도 높으면 경고만 남기고 그 자리에 놓음)
 
 # ===================================== 2. 놓기 (block_place_rows.py와 같음) =====================================
@@ -176,7 +178,8 @@ SHIFT_DX = 60.0
 PUSH_DOWN_DZ = 30.0
 APPROACH_DZ = 50.0
 
-VEL, ACC = 150, 100
+VEL, ACC = 200, 200          # 이동 높이에서 나르기 (12-16 사용자 "나르는 속도 200으로 해보자", 전 150/100. 짧은 거리라 가속도도 같이 올림)
+FAR_X, FAR_VEL, FAR_ACC = 600.0, 150, 100   # 출발·도착 중 하나라도 이보다 멀면 예전 속도 (4줄 x 628: 팔이 거의 펴져 손끝이 조금만 빨라도 관절이 크게 돎)
 DOWN_VEL, DOWN_ACC = 50, 30
 
 # ---------- 하강 순응제어 ----------
@@ -280,6 +283,7 @@ def main(args=None):
     use_hmi = bool(node.declare_parameter("hmi", True).value)
     wait_hmi = bool(node.declare_parameter("wait_hmi", False).value)
     use_flat = bool(node.declare_parameter("flat", True).value)        # false: ② 평탄화 건너뜀
+    tamp_only = bool(node.declare_parameter("tamp_only", False).value)  # true: [시작]을 누르면 다지기만 (launch tamp_only:=true)
     use_inspect = bool(node.declare_parameter("inspect", True).value)  # false: ④ 단차 검사 건너뜀
     n_jobs = NUM_ROWS * len(ROW1) + (len(ROW4) if DO_ROW4 else 0)
     if use_hmi:
@@ -378,9 +382,12 @@ def main(args=None):
         wait(wait_s)
 
     # ===================================== 4. 이동 =====================================
-    def move(x, y, z, vel=VEL, acc=ACC, rz=None):
+    def move(x, y, z, vel=None, acc=None, rz=None):
         rz = RZ if rz is None else rz
         link.checkpoint()                                       # HMI 일시정지면 여기서 기다림, 정지면 StopJob
+        if vel is None:                                         # 나르기: 먼 쪽(FAR_X)이면 예전 속도
+            far = max(x, get_current_posx(ref=DR_BASE)[0][0]) > FAR_X
+            vel, acc = (FAR_VEL, FAR_ACC) if far else (VEL, ACC)
         log.info(f"이동 -> ({x:.2f}, {y:.2f}, {z:.2f}, RZ {rz:.1f})")
         movel(posx(x, y, z, RX, RY, rz), vel=vel, acc=acc,
               ref=DR_BASE, mod=DR_MV_MOD_ABS)
@@ -788,7 +795,8 @@ def main(args=None):
     def place_down_checked(place_x, place_y, z_nom, away_y):
         """
         블록을 든 채 누름 하강. 닿은 Z 가 기준보다 PLACE_HIGH_DZ 넘게 높으면 옆 경계석(벽)에 걸친 것으로 보고
-        놓지 않은 채 들어 올려 벽 반대쪽(+X, away_y 면 -Y 도)으로 PLACE_RETRY_SHIFT 옮겨 다시 내림.
+        놓지 않은 채 들어 올려 벽 반대쪽(+X, 그리고 away_y 방향 Y)으로 PLACE_RETRY_SHIFT 옮겨 다시 내림.
+        away_y: -1 = 매번 -Y (1·2번 칸), +1 = 처음 한 번만 +Y (3번 칸), 0 = Y 는 그대로 (4줄).
         반환: (닿은 Z, 실제로 놓은 X, Y). 블록은 아직 들고 있음 (벌리기 전).
         """
         x, y = place_x, place_y
@@ -809,11 +817,11 @@ def main(args=None):
             link.action(f"놓기: 경계석에 걸침 의심 (+{high:.1f} mm) -> 옮겨서 다시 내림 ({attempt + 1}/{PLACE_RETRIES})")
             move(x, y, landed + APPROACH_DZ, DOWN_VEL, DOWN_ACC)        # 든 채로 수직 상승
             x += PLACE_RETRY_SHIFT
-            if away_y:
-                y -= PLACE_RETRY_SHIFT
+            if away_y < 0 or (away_y > 0 and attempt == 0):
+                y += away_y * PLACE_RETRY_SHIFT
             move(x, y, z_nom + APPROACH_DZ, DOWN_VEL, DOWN_ACC)
 
-    def place_one(place_x, place_y, away_y=False):
+    def place_one(place_x, place_y, away_y=0):
         """1~3줄 놓기: 놓는 위치 위 -> 누름 하강(걸림이면 옮겨서 다시) -> 벌리기. 반환: (놓인 Z, 놓은 X, Y)."""
         go_travel(place_x, place_y)                             # 원래 자세로 돌려서 놓는 위치 위로
         move(place_x, place_y, PLACE_Z + APPROACH_DZ)
@@ -862,7 +870,7 @@ def main(args=None):
         go_travel(place_x, place_y)
         move(place_x, place_y, ROW4_PLACE_Z + APPROACH_DZ)
         link.phase("내려놓기")
-        landed_z, x, y = place_down_checked(place_x, place_y, ROW4_PLACE_Z, False)
+        landed_z, x, y = place_down_checked(place_x, place_y, ROW4_PLACE_Z, 0)
         release()
         prog["holding"] = False
         move(x, y, landed_z + APPROACH_DZ, DOWN_VEL, DOWN_ACC)
@@ -974,7 +982,7 @@ def main(args=None):
             if row4:
                 prog["landed"], qx, qy = place_one_row4(px, py)
             else:
-                prog["landed"], qx, qy = place_one(px, py, away_y=shift_dy is not None)
+                prog["landed"], qx, qy = place_one(px, py, away_y=1 if shift_dy is None else -1)
             prog["placed"] = (qx, qy)
             prog["step"] = "push"
             resume = False                                      # 놓기까지 이어서 했으면 밀기는 평소대로
@@ -1028,6 +1036,12 @@ def main(args=None):
         ensure_tcp("작업 시작")
         if not first:
             go_travel(*get_current_posx(ref=DR_BASE)[0][:2])    # 멈춘 자리에서 수직으로 먼저 올라감
+        if tamp_only:                                           # 12-16: 다지기만 보기 (적재대·긁기·설치·검사 안 함)
+            go_travel(*get_current_posx(ref=DR_BASE)[0][:2])
+            link.stage(1, "② 다지기만")
+            link.run_tamp()
+            link.stage_done(1, "② 다지기 완료")
+            return
 
         # 1) 멈춘 칸이 블록을 들고 있었거나 밀기 중이었으면 그것부터 끝냄
         if prog["cur"] is not None and (prog["holding"] or prog["step"] == "push"):
@@ -1123,7 +1137,7 @@ def main(args=None):
             movej([max(-l, min(l, float(x))) for x, l in zip(what[1], lim)], vel=20, acc=20)
         elif what == "home":
             go_travel(*get_current_posx(ref=DR_BASE)[0][:2])    # 수직으로 먼저 올라감
-            movej(HOME_J, vel=30, acc=30)
+            movej(HOME_J, vel=60, acc=60)
         elif what == "gripper_open":
             release()
         elif what == "gripper_close":
@@ -1153,6 +1167,10 @@ def main(args=None):
             try:
                 run_job(first)
                 first = False
+                if tamp_only:
+                    log.info("===== 다지기 끝 =====")
+                    link.finish(STOPPED, "다지기 끝. [시작]을 누르면 다시 다집니다")
+                    continue
                 log.info(f"===== 완료: {sum(prog['done'])} / {len(jobs)}개 =====")
                 for n in sorted(results):
                     tag, slot, hx, hy, py_ = results[n]

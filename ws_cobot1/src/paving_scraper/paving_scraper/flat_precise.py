@@ -32,15 +32,18 @@ PRECISE_PARAMS = {
     "prec_pick_a": 171.80, "prec_pick_b": 179.02, "prec_pick_c": 82.32,  # 집는 자세 = 긁는 자세. feat 값 그대로 (12-15 A·B·C 미확인 → 실측값으로 바꿀 것)
     "prec_approach_dz": 70.0,    # 집기 접근 높이 = pick_z + 이 값 (feat approach_dz 70)
     "prec_travel_z": 130.0,      # 수평 이동 높이 (feat 130. 손가락 끝 기준이 되며 플랜지가 예전보다 낮아짐 → 먼 쪽 특이점 쪽으로는 여유가 늘어남)
-    "prec_slow_dz": 30.0,        # 재기 시작 높이 위 이만큼부터 down_vel 로 내려감 (feat start_slow_dz 30)
+    "prec_slow_dz": 15.0,        # 재기 시작 높이 위 이만큼부터 down_vel 로 내려감 (feat start_slow_dz 30 → 12-16 최종안 15)
     "prec_tcp": "GripperDA_v1",  # 평탄화도 팀 공용 TCP. 바꾸지 않고, 시작할 때 이것인지 확인만 (다르면 움직이지 않고 실패)
-    "prec_start_y": -120.15,     # 아래쪽 인도 긁는 y = 폭 가운데 (12-15 실측 2번)
+    "prec_start_y": -118.15,     # 아래쪽 인도 긁는 y. 12-15 실측 2번 -120.15 → 12-16 사용자 "+2mm만큼 이동"
     "upper_prec_start_y": 153.11,  # 위쪽 인도 y (12-15 실측 3번)
     "prec_floor_z": 5.79,        # 아래쪽 인도 바닥 기준 z. 실측(날이 바닥에 막 닿을 때 손가락 z, 12-15 2번) 11.79 에서 6 mm 내림.
                                  #   12-15 사용자: "5 mm 더 내려가서 측정·쓸기" → "10 mm" → 실기 뒤 "다시 5 mm" → "6 mm".
                                  #   재기 하한(바닥 + 1) 6.79, 쓸기 하한(바닥 + 2) 7.79. 시작/진입 높이도 바닥 기준이라 같이 움직임
     "upper_prec_floor_z": 5.79,  # 위쪽 인도 (실측 3번 11.79, 같은 이유로 −6)
     "prec_probe_dz": 20.0,       # 재기 시작 높이 = 바닥 + 이 값 (원본 flat_probe_z 26.2 = 6.2 + 20)
+    "prec_near_mm": 6.0,         # 둘째 점부터 앞 점 높이 + 이만큼에서 천천히 재기 시작 (0 = 매번 prec_probe_dz 부터). 12-16 파트1 최종안 (그 전: 바닥 + 15)
+    "prec_near_vel": 20.0,       #   거기까지 내려가는 mm/s (힘 감시하며). 이미 닿아 있으면 원래 높이로 올라가 처음부터 다시 잼
+    "prec_near_n": 0.5,          #   공중이어야 할 구간에서 힘이 이만큼 늘면 이미 닿은 것으로 봄
     "prec_entry_dz": 15.0,       # 쓸기 진입 높이 = 바닥 + 이 값 (원본 start_z 21.2 = 6.2 + 15). 계획 날 높이 상한은 이보다 1 mm 아래
     "prec_floor_margin": 1.0,    # 재기 하한 = 바닥 + 이 값 (원본 surface_probe floor_margin 1.0). 쓸기 하한은 flat_plan floor_margin 2.0
     "prec_probe_vel": 1.0,       # 재기 하강 mm/s (원본 1.0. 올리면 빨라지지만 모래를 더 누름)
@@ -49,17 +52,17 @@ PRECISE_PARAMS = {
     "prec_stop_n": 1.0,          # 기준 대비 이만큼 힘이 늘면 닿음 (원본 1.0)
     "prec_n_stop": 3,            # 연속 샘플 수
     "prec_force_max_n": 30.0,    # 재기·쓸기 중 힘 한계 (원본 30)
-    "prec_point_vel": 40.0,      # 점 사이 공중 이동 mm/s (원본 vel_move 40)
-    "prec_up_vel": 20.0,         # 점 끝나고 재기 시작 높이로 올라가는 mm/s (원본 20)
+    "prec_point_vel": 100.0,     # 점 사이 공중 이동 mm/s (원본 40 → 12-16 사용자 "100으로")
+    "prec_up_vel": 60.0,         # 점 끝나고 재기 시작 높이로 올라가는 mm/s (원본 20 → 12-16 사용자 "60으로")
     "prec_drag_vel": 10.0,       # 쓸기 mm/s (원본 vel_drag 10)
     "prec_z_vel": 2.0,           # 쓸기 전 날 높이까지 내려가는 mm/s (원본 vel_z 2)
     "prec_air_vel": 15.0,        # 쓸기 사이 들기·내리기 mm/s (원본 vel_air_z 15)
-    "prec_shift_vel": 50.0,      # 쓸기 사이 공중 수평 이동 mm/s (원본 vel_move 50)
+    "prec_shift_vel": 120.0,     # 쓸기 사이 공중 수평 이동 mm/s (50 → 12-16 최종안 120)
     "prec_lift_mm": 10.0,        # 쓸기 끝에서 진입 높이 위로 드는 높이 (원본 lift_mm 10)
     "prec_tare_s": 0.5,          # 정지 기준 힘을 모으는 시간
     "prec_remeasure": True,      # 쓸고 나서 다시 재서 전후 σ 를 남김 (False 면 시간 절반 가까이 줄음)
     "prec_planner": "robust",    # robust (원본 기본) | ot | greedy
-    "prec_robust_iters": 1500,
+    "prec_robust_iters": 3000,   # 1500 → 3000 (12-16 최종안, 쓸기 수가 늘어서)
 }
 
 
@@ -123,16 +126,21 @@ class Precise:
         return list(self.dr["get_current_posx"](self.dr["DR_BASE"])[0])
 
     # ----- 재기 -----
-    def probe_point(self, x, y, z_top, z_low, ori):
-        """한 점 재기 → {x, z_contact, stop_reason, z_min}. 힘 한계면 ForceLimit."""
+    def probe_point(self, x, y, z_top, z_low, ori, z0=None):
+        """한 점 재기 → {x, z_contact, stop_reason, z_min}. 힘 한계면 ForceLimit.
+        z0: 천천히 재기 시작하는 높이 (None = z_top). 거기서 이미 닿아 있으면 None 을 돌려줌 → measure 가 z_top 부터 다시."""
         p = self.p
         self.line([x, y, z_top, *ori], p["prec_point_vel"], f"재기 x {x:.0f}: 시작 높이로")
         base = self.tare()
         fz0 = base[2]
+        z0 = z_top if z0 is None else min(z_top, z0)
+        near = z0 < z_top - 0.01
+        if near and not self._near(x, y, z0, ori, base):
+            return self._again(x, y, z_top, ori, "빠른 하강 중 힘 증가")
         self._amovel([x, y, z_low, *ori], p["prec_probe_vel"])
-        air_hi, air_lo = z_top - p["prec_air_skip_mm"], z_top - p["prec_air_mm"] - p["prec_air_skip_mm"]
+        air_hi, air_lo = z0 - p["prec_air_skip_mm"], z0 - p["prec_air_mm"] - p["prec_air_skip_mm"]
         zs, fzs, why, over = [], [], "floor", 0
-        t_end = time.monotonic() + (z_top - z_low) / max(p["prec_probe_vel"], 0.1) + 15.0
+        t_end = time.monotonic() + (z0 - z_low) / max(p["prec_probe_vel"], 0.1) + 15.0
         t_chk = time.monotonic()
         try:
             while True:
@@ -143,6 +151,14 @@ class Precise:
                     zs.append(z)
                     fzs.append(f[2])
                     mag = sum((a - b) ** 2 for a, b in zip(f[:3], base[:3])) ** 0.5
+                    if near and z > air_lo:     # 공중이어야 할 구간: 처음 0.5 mm 평균보다 최근 0.3 mm 평균이 크면 이미 닿은 것
+                        head = [v for zz, v in zip(zs, fzs) if air_hi - 0.5 < zz <= air_hi]
+                        tail = [v for zz, v in zip(zs, fzs) if zz <= air_hi - 0.5 and zz < z + 0.3]
+                        if mag > p["prec_force_max_n"] / 2 or (len(head) >= 3 and len(tail) >= 3
+                                                               and sum(tail) / len(tail) - sum(head) / len(head) >= p["prec_near_n"]):
+                            self.stop()
+                            why = "near"
+                            break
                     if mag > p["prec_force_max_n"]:
                         self.stop()
                         why = f"force {mag:.1f}"
@@ -165,6 +181,8 @@ class Precise:
                     break
         finally:
             time.sleep(0.3)
+        if why == "near":
+            return self._again(x, y, z_top, ori, "시작부터 닿아 있음")
         air = [v for zz, v in zip(zs, fzs) if air_lo < zz <= air_hi] or [fz0]
         ref = sum(air) / len(air)
         below = [i for i, zz in enumerate(zs) if zz <= air_lo]
@@ -178,15 +196,41 @@ class Precise:
             raise ForceLimit(f"재기 x {x:.0f}: 힘 한계 ({why} N) — 정지")
         return pt
 
+    def _near(self, x, y, z0, ori, base):
+        """재기 시작 높이(앞 점 + 6 mm)까지 빠르게. 힘이 한계의 절반을 넘으면 정지하고 False."""
+        self._amovel([x, y, z0, *ori], self.p["prec_near_vel"])
+        time.sleep(0.05)
+        t_end = time.monotonic() + 15.0
+        while self._moving():
+            f = self.force()
+            if f is not None and sum((a - b) ** 2 for a, b in zip(f[:3], base[:3])) ** 0.5 > self.p["prec_force_max_n"] / 2:
+                self.stop()
+                return False
+            if time.monotonic() > t_end:
+                self.stop()
+                raise RuntimeError(f"재기 x {x:.0f}: 시작 높이로 내려가다 시간 초과")
+        return True
+
+    def _again(self, x, y, z_top, ori, why):
+        self.log.info(f"재기 x {x:.0f}: {why} → 원래 높이에서 다시 잼")
+        self.line([x, y, z_top, *ori], self.p["prec_up_vel"], f"재기 x {x:.0f}: 위로")
+        return None
+
     def measure(self, xs, y, floor_z, ori, phase, area_ko):
         """xs 를 차례로 재기. 반환 점 목록."""
         p = self.p
         z_top, z_low = floor_z + p["prec_probe_dz"], floor_z + p["prec_floor_margin"]
-        pts = []
+        prev, pts = None, []            # prev = 앞 점 높이 (빈 곳이면 하한, 못 쟀으면 None → 원래 높이부터)
         for k, x in enumerate(xs):
             self.gate()
             self.status(phase=phase, step=k, steps=len(xs), msg=f"{area_ko} 높이 재기 {k + 1}/{len(xs)} (x {x:.0f})")
-            pts.append(self.probe_point(x, y, z_top, z_low, ori))
+            z0 = None if prev is None or p["prec_near_mm"] <= 0 else prev + p["prec_near_mm"]
+            pt = self.probe_point(x, y, z_top, z_low, ori, z0)
+            if pt is None:
+                self.gate()
+                pt = self.probe_point(x, y, z_top, z_low, ori)
+            pts.append(pt)
+            prev = pt["z_contact"] if pt["z_contact"] is not None else z_low if pt["stop_reason"] == "floor" else None
         self.status(step=len(xs))
         return pts
 

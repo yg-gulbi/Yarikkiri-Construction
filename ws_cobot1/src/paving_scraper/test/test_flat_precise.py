@@ -104,3 +104,28 @@ def test_run_area_measures_plans_sweeps(monkeypatch):
     r = FakeRobot(lambda x: 79.0 + (x - 361.0) / 100.0, step=0.05)
     res = make(r, prec_robust_iters=50).run_area(-117.7, 74.2, [8.5, -179.0, 8.8], "아래쪽 인도", lambda k, d: None)
     assert res["before"]["n"] == 5 and res["plan"]["sweeps"] and res["after"]["n"] == 5
+
+
+def test_probe_start_follows_last_height():
+    """둘째 점부터 앞 점 + 6 mm 에서 시작, 갑자기 높은 곳은 다시 재고, 옆 이동은 늘 원래 높이."""
+    top = lambda x: 19.5 if 530 <= x <= 550 else 10.0    # noqa: E731
+    r = FakeRobot(top)
+    moves, line, near = [], r.line, []
+    r.line = lambda pos, vel, what, allow_cancel=True: (moves.append((list(r.pos), list(pos))), line(pos, vel, what))
+    pr = make(r)
+    amovel = pr._amovel
+    pr._amovel = lambda pos, vel: (near.append(pos[2]) if vel == 20.0 else None, amovel(pos, vel))
+    pts = pr.measure([570, 560, 550, 540, 530, 520, 510], 153.0, 5.79, [8.5, -179.0, 8.8], "measure", "위쪽")
+    assert all(abs(q["z_contact"] - top(q["x"])) < 0.3 for q in pts) and len(pts) == 7
+    assert near[0] == pytest.approx(16.0, abs=0.3) and len(near) == 6
+    assert len(moves) == 7 * 2 + 2                                 # x 550 만 한 번 더 잼
+    for a, b in moves[1:]:
+        if abs(a[0] - b[0]) > 1:
+            assert min(a[2], b[2]) == pytest.approx(25.79)
+
+
+def test_probe_starts_inside_sand_remeasures():
+    """앞 점 + 6 mm 가 이미 자갈 속(얕게)이어도 천천히 재는 구간에서 알아채고 다시 잼."""
+    r = FakeRobot(lambda x: 17.0 if x < 565 else 10.0)
+    pts = make(r).measure([570, 560], 153.0, 5.79, [8.5, -179.0, 8.8], "measure", "위쪽")
+    assert abs(pts[1]["z_contact"] - 17.0) < 0.3

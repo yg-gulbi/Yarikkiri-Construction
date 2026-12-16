@@ -71,13 +71,14 @@ PARAMS.update(PRECISE_PARAMS)
 PARAMS["fast_work_z"] = 12.19       # 아래쪽 인도 TCP(GripperDA_v1) z
 PARAMS["upper_fast_work_z"] = 12.19  # 위쪽 인도
 PARAMS["fast_stroke_vel"] = 10.0    # 긁기 mm/s (feat 쓸기 vel_drag 10. 예전 스크래퍼는 3)
-PARAMS["place_dz"] = 10.0          # 스크래퍼 반납: 집은 높이(pick_z 3.92)보다 이만큼 위에서 놓음. 12-15 실기: pick_z 그대로 내려가다
+PARAMS["place_dz"] = 5.0           # (12-16 사용자 "5mm로 줄여", 전 10) 스크래퍼 반납: 집은 높이(pick_z 3.92)보다 이만큼 위에서 놓음. 12-15 실기: pick_z 그대로 내려가다
                                     #   받침에 먼저 닿아 관절 2 외력 30.6 Nm > 20 Nm 로 안전 정지 (집을 땐 괜찮음 → 긁는 동안
                                     #   스크래퍼가 손가락 안에서 밀려 내려간 것으로 봄). 사용자: "어느 지정까지만 내리고 놔야 할 듯"
-PARAMS["pick_travel_vel"] = 150.0  # 스크래퍼 집으러 가는 이동 mm/s (빈손이라 블록 설치 이동 VEL 150 과 같게, 2026-12-15 사용자 요청.
+PARAMS["pick_travel_vel"] = 200.0  # 스크래퍼 집으러 가는 이동 mm/s (빈손이라 블록 설치 이동 VEL 150 과 같게, 2026-12-15 사용자 요청.
                                     # 집는 위치 70 mm 위까지. 집으러 내려가기·반납 내려놓기는 그대로 move_vel 60 / down_vel)
-PARAMS["carry_vel"] = 150.0        # 스크래퍼를 들고 높은 곳에서 수평 이동 mm/s (12-16 사용자 "나르는 속도 전부 150"). 수직 이동은 move_vel 그대로
-PARAMS["carry_acc"] = 120.0        # 들고 갈 때 가속도는 예전(60 × 2) 그대로: 손가락 안에서 미끄러지지 않게
+PARAMS["carry_vel"] = 200.0        # 스크래퍼를 들고 높은 곳에서 수평 이동 mm/s (12-16 사용자 "나르는 속도 전부 150" → "200으로 해보자"). 수직 이동은 move_vel 그대로
+PARAMS["carry_acc"] = 200.0        # 들고 갈 때 가속도 (12-16: 120 → 200, 짧은 거리에서도 실제로 빨라지게)
+PARAMS["dock_slow_dz"] = 30.0       # 받침에서 이 높이까지만 down_vel 10, 그 위는 move_vel 60 (12-16 파트1 최종안. 그 전: 70 mm 모두 10)
 PARAMS["log_dir"] = "~/c1_logs/flatten"   # 정밀 모드 결과 JSON
 AREA_KO = {"upper": "위쪽 인도", "lower": "아래쪽 인도"}
 MODES = ("fast", "precise")
@@ -241,6 +242,14 @@ def main(args=None):
         set_state(gripper_closed=bool(close))     # 12-15 chan: HMI 가 쥠을 보게 (준혁 hmi_link gripper() 와 같은 뜻). 동작 그대로
         wait(p["grip_settle"])
 
+    def dock_near(what, allow_cancel=True):
+        """받침 위 접근 높이 → dock_slow_dz 까지는 move_vel (그 아래, 손가락에 물리는 구간만 down_vel). 12-16 파트1 최종안"""
+        line([g["px"], g["py"], g["pz"] + p["dock_slow_dz"], *g["pr"]], p["move_vel"], what, allow_cancel)
+
+    def dock_up(what, allow_cancel=True):
+        line([g["px"], g["py"], g["pz"] + p["dock_slow_dz"], *g["pr"]], p["down_vel"], what, allow_cancel)
+        line([g["px"], g["py"], g["pz"] + g["dz"], *g["pr"]], p["move_vel"], what, allow_cancel)
+
     def put_back():
         """스크래퍼를 제자리에 내려놓음 (취소돼도 끝까지)."""
         set_state(tool="반납 중", msg="스크래퍼 반납")
@@ -248,9 +257,10 @@ def main(args=None):
         if cur[2] < g["lift_z"] - 1.0:
             line([cur[0], cur[1], g["lift_z"], *cur[3:]], p["lift_vel"], "들어 올림", False)
         go_u([g["px"], g["py"], g["pz"] + g["dz"], *g["pr"]], "집는 위치 위로", False)
+        dock_near("집는 위치 가까이", False)
         line([g["px"], g["py"], g["pz"] + p["place_dz"], *g["pr"]], p["down_vel"], "내려놓음", False)
         gripper(False)
-        line([g["px"], g["py"], g["pz"] + g["dz"], *g["pr"]], p["down_vel"], "벌린 채 올림", False)
+        dock_up("벌린 채 올림", False)
         set_state(tool="보관")
 
     def run(req):
@@ -278,7 +288,7 @@ def main(args=None):
         try:
             select_tool_tcp()
             pick(); held = True
-            line([g["px"], g["py"], g["pz"] + g["dz"], *g["pr"]], p["down_vel"], "1. 집고 들어 올림")
+            dock_up("1. 집고 들어 올림")
             done = 0
             ori = g["pr"]   # V5 는 집은 자세 그대로 긁는다
             for ai, area in enumerate(areas):
@@ -338,6 +348,7 @@ def main(args=None):
     def pick():
         go_u([g["px"], g["py"], g["pz"] + g["dz"], *g["pr"]], "1. 집는 위치 위로", vel=p["pick_travel_vel"])
         gripper(False)
+        dock_near("1. 집는 위치 가까이")
         line([g["px"], g["py"], g["pz"], *g["pr"]], p["down_vel"], "1. 집으러 내려감")
         gripper(True)
 
@@ -361,7 +372,7 @@ def main(args=None):
         try:
             select_tool_tcp()
             pick(); held = True
-            line([g["px"], g["py"], g["pz"] + g["dz"], *g["pr"]], p["down_vel"], "1. 집고 들어 올림")
+            dock_up("1. 집고 들어 올림")
             for ai, area in enumerate(areas):
                 ak = AREA_KO[area]
                 ay, fz = area_pose(area)

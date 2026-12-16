@@ -155,7 +155,7 @@ def test_carry_speed_only_high_and_level(monkeypatch):
         wa, wb = rt.tcp_to_wheel(a, s.d), rt.tcp_to_wheel(b, s.d)
         if v > 60:
             fast += 1
-            assert v == 150 and min(wa[2], wb[2]) >= 128.9
+            assert v == 200 and min(wa[2], wb[2]) >= 128.9
     assert fast >= 3
 
 
