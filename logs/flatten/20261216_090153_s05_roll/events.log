@@ -1,0 +1,4 @@
+2026-12-16T09:01:53.853+09:00 INFO run start 20261216_090153_s05_roll
+2026-12-16T09:01:56.950+09:00 INFO [roll] 고정 툴·TCP 확인: {'pose_frame': '공구 끝 (roller) = GripperDA_v1 + 35.3 mm (공구 축)', 'tool': 'Tool Weight', 'tcp': 'GripperDA_v1', 'tcp_z': 280.0, 'tip_tool': 'roller', 'tip_d': 35.30000000000001, 'tcp_offset_mm': [0.0, -0.0, 280.0], 'tcp_rot_diff_deg': 0.0}
+2026-12-16T09:01:59.228+09:00 INFO [roll] 내려가는 중 0점 +0.79 N (정지 0점 대비, 1.1 s, z 38.9)
+2026-12-16T09:02:38.698+09:00 INFO run end result=user_stop
