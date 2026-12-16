@@ -221,6 +221,14 @@ ROW4_PUSH_STIFFNESS = 1000
 HELD_PUSH_Y_FORCE = 15.0    # [N] 블록 3개를 같이 끄는 마찰(개당 약 3 N)보다 크게
 HELD_PUSH_Y_DIST = 25.0     # 목표 거리 [mm] = 남는 틈 약 8.5 + 15 N 이 나오는 거리 15 (강성 1000)
 HELD_PUSH_Y_STIFFNESS = 1000
+# 4줄 윗면 누르기 (12-16 사용자 "4번째 줄은 누르는것도 해야할듯 z아래방향으로"): -X 밀기 뒤 다문 손끝으로 누름.
+#   4줄은 먼 쪽 벽 위에 걸쳐 놓고 -X 로 밀어 떨어뜨리므로 뒤쪽이 떠 있을 수 있음 -> 뒤쪽 먼저, 그다음 가운데
+#   놓인 블록 윗면은 약 Z -9.5, 벽에 걸쳐 있으면 약 +5.5
+ROW4_PRESS_XS = [640.0, 618.0]   # 블록 X 약 581~656
+ROW4_PRESS_START_Z = 22.0
+ROW4_PRESS_MIN_Z = -35.0         # 목표 Z. 윗면보다 20 mm 넘게 아래여야 30 N 이 나옴 (강성 1500)
+ROW4_PRESS_FORCE = 30.0          # [N] HMI 힘 정지 40 N 보다 낮게
+ROW4_PRESS_VEL, ROW4_PRESS_STIFF_Z, ROW4_PRESS_TIMEOUT = 10.0, 1500.0, 15.0
 BACKOFF = 3.0
 PUSH_TIMEOUT = 20.0
 
@@ -917,7 +925,24 @@ def main(args=None):
         pos, _ = get_current_posx(ref=DR_BASE)
         move(pos[0] + BACKOFF, pos[1], pos[2], DOWN_VEL, DOWN_ACC)
         move(pos[0] + BACKOFF, pos[1], ROW4_PULL_Z + APPROACH_DZ, DOWN_VEL, DOWN_ACC)
+        press_row4(place_y)
         return hit_x
+
+    def press_row4(y):
+        """4줄: 다문 손끝으로 블록 윗면을 아래로 누름 (뒤쪽 -> 가운데). 부르기 전에 이동 높이에 있어야 함."""
+        up = ROW4_PULL_Z + APPROACH_DZ
+        for x, where in zip(ROW4_PRESS_XS, ("뒤쪽", "가운데")):
+            link.checkpoint()
+            move(x, y, up)
+            move(x, y, ROW4_PRESS_START_Z, DOWN_VEL, DOWN_ACC)
+            wait(0.3)
+            try:
+                z, why = descend_contact(x, y, ROW4_PRESS_START_Z, ROW4_PRESS_MIN_Z, RZ, ROW4_PRESS_VEL, ROW4_PRESS_STIFF_Z,
+                                         ROW4_PRESS_FORCE, ROW4_PRESS_TIMEOUT, f"4줄 {where} 누르기")
+                if z is None:
+                    log.warn(f"  4줄 {where} 누르기: {why}")
+            finally:
+                move(x, y, up, DOWN_VEL, DOWN_ACC)
 
     # ===================================== 9. 작업 =====================================
     # 놓을 순서: 인도마다 (양쪽이면 위쪽 먼저) 1~3줄 (줄 x 칸), 그다음 4줄
