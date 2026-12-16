@@ -229,7 +229,7 @@ class DashNode(Node):
                 key = (m.get("seq"), i, note)
                 if note and key not in self.insp_notes:
                     self.insp_notes.add(key)
-                    no = {idx: k + 1 for k, idx in enumerate(P.install_order(m["rows"], m["cols"]))}
+                    no = {idx: k + 1 + m.get("no_offset", 0) for k, idx in enumerate(P.install_order(m["rows"], m["cols"]))}
                     self.add_event("INFO" if st == "PASS" else "WARN", f"단차 검사 {no.get(i, '?')}번 칸: {note}")
             a = m.get("ask")
             if a and a.get("id") != self.insp_ask:

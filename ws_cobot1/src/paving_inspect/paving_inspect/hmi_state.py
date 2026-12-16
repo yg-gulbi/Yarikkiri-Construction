@@ -93,6 +93,14 @@ def parse_hmi_answer(data, ask):
     return c if c in ask['actions'] else None
 
 
+def request_offset(data):
+    """/paving/inspect_request 의 no_offset (0 이상 정수). 없거나 이상하면 0."""
+    try:
+        return max(0, int((json.loads(data or '{}') or {}).get('no_offset') or 0))
+    except (ValueError, TypeError, AttributeError):
+        return 0
+
+
 ASK_MSG = {
     'STEP_FAIL': '{cell}번 칸 단차 {value:+.2f} mm (허용 ±{limit:.1f} mm{why})',
     'PROBE_TIMEOUT': '{cell}번 칸 측정점 {point}: 측정 실패',
@@ -108,22 +116,24 @@ class InspectState:
                   'dz': [None] * n, 'judge': [J_NONE] * n, 'status': [None] * n, 'reasons': [None] * n,
                   'tilt': [None] * n, 'ref_z': None, 'tol': None, 'ask': None, 'summary': None, 'csv': None,
                   'cells': [], 'seq': 0, 'msg': '요청 대기', 'notes': [None] * n, 'actions': [None] * n,
+                  'no_offset': 0,          # 12-16: 글자에 쓰는 칸 번호 = 설치번호 + 이 값 (양쪽 인도면 아래쪽 12 → 13~24번). 배열은 그대로 인도 하나
                   'error': False}          # 12-16: true = 중간에 실패해 끝남 (작업 노드가 완료로 보지 않게)
         self._ask_id = 0
 
     def idx(self, cell_no):
         return pos_index(cell_no, self.rows, self.cols)
 
-    def start(self, cells, tol):
+    def start(self, cells, tol, no_offset=0):
+        """no_offset: 사람에게 보이는 칸 번호에 더할 값 (msg, ask 의 cell·msg)."""
         n = self.rows * self.cols
         self.s.update(state='measuring', current=-1, dz=[None] * n, judge=[J_NONE] * n, status=[None] * n,
                       reasons=[None] * n, tilt=[None] * n, ref_z=None, tol=tol, ask=None, summary=None,
-                      csv=None, cells=list(cells), seq=self.s['seq'] + 1, msg='측정 중',
+                      csv=None, cells=list(cells), seq=self.s['seq'] + 1, msg='측정 중', no_offset=int(no_offset),
                       notes=[None] * n, actions=[None] * n, error=False)
 
     def measuring(self, cell_no):
         self.s['current'] = self.idx(cell_no)
-        self.s['msg'] = f'{cell_no}번 칸 측정 중'
+        self.s['msg'] = f"{cell_no + self.s['no_offset']}번 칸 측정 중"
 
     def result(self, res):
         i = self.idx(res['cell_id'])
@@ -144,7 +154,7 @@ class InspectState:
     def ask(self, q):
         """decision.make_question 결과 → ask dict 를 만들어 상태에 넣고 돌려준다."""
         self._ask_id += 1
-        alarm, cell = q['alarm'], q['cell_id']
+        alarm, idx, cell = q['alarm'], self.idx(q['cell_id']), q['cell_id'] + self.s['no_offset']
         actions = list(q['options'])
         value, limit = q.get('value'), q.get('limit')
         why = ''
@@ -158,7 +168,7 @@ class InspectState:
             msg = f'{cell}번 칸 {alarm}'
         a = {'id': self._ask_id, 'cell': cell, 'code': alarm, 'msg': msg, 'actions': actions,
              'value': value, 'limit': limit, 'unit': 'mm' if alarm == 'STEP_FAIL' else None}
-        self.s.update(ask=a, state='deciding', current=self.idx(cell), msg=msg)
+        self.s.update(ask=a, state='deciding', current=idx, msg=msg)
         return a
 
     def answered(self):

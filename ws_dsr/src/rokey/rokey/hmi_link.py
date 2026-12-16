@@ -652,7 +652,7 @@ class HmiLink:
         if time.monotonic() - self.insp_time > LINK_WAIT:
             self.alarm("INSPECT_LINK", "단차 검사 노드 응답 없음 (ros2 run paving_inspect inspect_node 확인)")
             raise StopJob("단차 검사 노드 없음")
-        self._pub(self.insp_req_pub, {"tol": tol, "area": area})
+        self._pub(self.insp_req_pub, {"tol": tol, "area": area, "no_offset": offset})    # 12-16: 양쪽이면 칸 번호 1~24 로 이어서
         self.log.info(f"[HMI] 단차 검사 요청 {AREA_KO[area]} (±{tol:.1f} mm)")
         n = self.cells_per_area
         t0, cancel_t = time.monotonic(), None

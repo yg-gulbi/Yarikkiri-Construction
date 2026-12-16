@@ -50,7 +50,7 @@ function draw_insp(im,p){
  const rows=im.rows, cols=im.cols, rol=im.roller||{}, lines=rol.lines||[], tf=rol.to_finger||38.5, ZEX=2, WR=32, BL=75, X0=354.6, X1=659.4;
  const allz=[].concat(...lines.map(l=>(l.pts||[]).map(q=>q[1]))).sort((a,b)=>a-b);
  const ref=im.ref_z!=null?im.ref_z+tf:(allz.length?allz[allz.length>>1]:null), tol=im.tol||(p&&p.tol);
- const no={}; order(rows,cols,1).forEach((idx,k)=>no[idx]=k+1);
+ const no={}; order(rows,cols,1).forEach((idx,k)=>no[idx]=k+1+(im.no_offset||0));
  const rolling=rol.held&&rol.rolling&&(im.state=="measuring"||im.state=="deciding");
  $("inspsecinfo").textContent=(rolling?`${rol.row}번 줄 굴리는 중 x ${Math.round(rol.x)} · `:rol.held?"롤러 쥠 · ":"")+`세로 ${ZEX}배`+(tol?` · 허용 ±${tol} mm`:"");
  const L=62, R=W-8, T0=6, B0=H-18, kx=(R-L)/(X1-X0), kz=kx*ZEX, PX=x=>L+(x-X0)*kx, h=(B0-T0)/Math.max(cols,1);
@@ -79,7 +79,9 @@ function draw_insp(im,p){
 function render_map(p,s,im){
   const areas=p.area=="both"?["upper","lower"]:[p.area||"upper"], rc=p.rows*p.cols, no={};
   order(p.rows,p.cols,areas.length).forEach((idx,k)=>no[idx]=k+1);
-  const J=i=>im&&i<rc?im.judge[i]:s?s.inspect.judge[i]:0, DZ=i=>im&&i<rc?im.dz[i]:s?s.inspect.dz[i]:null;
+  // 2026-12-16: 검사 중인 인도 자리에 덮음 (전엔 아래쪽을 검사해도 첫 인도에 덮었음). 번호는 1~24
+  const i0=im?Math.max(0,areas.indexOf(im.area||"upper"))*rc:0, has=i=>im&&i>=i0&&i<i0+rc;
+  const J=i=>has(i)?im.judge[i-i0]:s?s.inspect.judge[i]:0, DZ=i=>has(i)?im.dz[i-i0]:s?s.inspect.dz[i]:null;
   const insp=!s||im&&im.seq>0||s.stage>=3||s.state=="DONE"||s.inspect.judge.some(j=>j>0);
   // 2026-12-15 사용자 "칸맵 넘버가 이상함": HMI GridView 와 같게 — 가까운 줄(r=0)이 맨 아래, 줄 안에서 c 큰 칸(먼저 놓는 칸, 로봇 +Y)이 왼쪽,
   //   양쪽 인도면 위쪽 인도(로봇 +Y) 왼쪽 · 아래쪽 인도 오른쪽 나란히. 예전엔 1 2 3 줄이 맨 위·3 2 1 순서로 반대였음
@@ -89,7 +91,7 @@ function render_map(p,s,im){
     for(let c=p.cols-1;c>=0;c--){const i=ai*rc+r*p.cols+c, st=s?s.place.cells[i]:0, j=J(i), dz=DZ(i);
      let col=CELLC[st], txt=`${no[i]}<br><small>${CELLT[st]}</small>`;
      if(insp&&j>0){col=JC[j]; txt=`${no[i]}<br><small>${j==5?"미설치":j==4?"측정 실패":(dz==null?"-":(dz>0?"+":"")+dz.toFixed(2))+(j==3?" 통과":"")}</small>`;}
-     const cur=s&&i==s.place.current||(im&&i<rc?i==im.current:s&&i==s.inspect.current);
+     const cur=s&&i==s.place.current||(has(i)?i-i0==im.current:s&&i==s.inspect.current);
      h+=`<div class="cell ${cur?"cur":""}" style="background:${col};${j==5&&insp?"color:#fff":""}">${txt}</div>`;}
     h+="</div>";}
    h+="</div>";});

@@ -1461,6 +1461,19 @@ class MainWindow(QMainWindow):
             areas = [P.AREAS[m["area"]]] if m.get("area") in P.AREAS else None   # 12-14: 검사 중인 인도
             shift = bool(plan and plan["pattern"] == "running")
             self.log_inspect(m)
+            # 12-16 사용자 "번호를 1~24로 ... 앞에 블록 놓는것처럼": 양쪽 인도면 작업 노드가 모은 24칸에 지금 인도 값을 얹어 같이 보여 줌
+            i0, side = 0, m.get("area") or "upper"
+            if plan and (plan["rows"], plan["cols"]) == (rows, cols) and side in P.plan_areas(plan):
+                n_areas, rc, ins = len(P.plan_areas(plan)), rows * cols, s["inspect"]
+                i0 = P.plan_areas(plan).index(side) * rc
+                if len(ins["dz"]) == n_areas * rc:
+                    dzs = ins["dz"][:i0] + list(dzs) + ins["dz"][i0 + rc:]
+                    judges = ins["judge"][:i0] + list(judges) + ins["judge"][i0 + rc:]
+                    skip = [c != P.CELL_DONE and not i0 <= i < i0 + rc for i, c in enumerate(s["place"]["cells"])]
+                    cur = cur + i0 if cur >= 0 else -1
+                    areas = [P.AREAS[a] for a in P.plan_areas(plan)]
+                else:
+                    n_areas, i0 = 1, 0
         elif plan:
             rows, cols, n_areas = plan["rows"], plan["cols"], len(P.plan_areas(plan))
             ins = s["inspect"]
@@ -1489,7 +1502,8 @@ class MainWindow(QMainWindow):
         self.insp_view.set_extra(dz=dzs, judges=judges, tol=tol, skip=skip,
                                  roller=(m or {}).get("roller"), ref_z=(m or {}).get("ref_z"))    # 3D: 단차 막대 높이·색 (V2)
         self.insp_view.set_data(rows, cols, cells, cur, shift, areas)
-        self.insp_view.view2d.set_roller(dict(m, tol=tol) if m else None, rows, cols, [t for _, t in cells],
+        self.insp_view.view2d.set_roller(dict(m, tol=tol) if m else None, rows, cols,
+                                         [t for _, t in (cells[i0:i0 + rows * cols] if m else cells)],      # 단면은 지금 인도만
                                          (m or {}).get("area") or "upper", shift)
         vals = [abs(d) for d in dzs if d is not None]
         judged = [j for j in judges if j != P.J_NONE]
@@ -1513,7 +1527,7 @@ class MainWindow(QMainWindow):
         """검사 노드 칸별 메모. 두드려 넣기를 미리 계산해서 못 한다고 본 칸, 두드려도 실패한 칸은 팝업으로 알린다.
         (paving_inspect inspector._repress: fixable() 가 아니면 '꺼진 블록은 repress 불가', INSERT_FAIL 등)"""
         notes, sts = m.get("notes") or [], m.get("status") or []
-        no = {idx: k + 1 for k, idx in enumerate(P.install_order(m["rows"], m["cols"]))}
+        no = {idx: k + 1 + m.get("no_offset", 0) for k, idx in enumerate(P.install_order(m["rows"], m["cols"]))}
         for i, note in enumerate(notes):
             if not note or not self.changed(f"insp_note_{i}", (m.get("seq"), note)):
                 continue
@@ -1546,7 +1560,7 @@ class MainWindow(QMainWindow):
         cur = m.get("current", -1)
         if self.changed("insp_cur", (m.get("seq"), cur)) and cur is not None and cur >= 0 and m.get("state") == "measuring":
             no = {idx: k + 1 for k, idx in enumerate(P.install_order(m["rows"], m["cols"]))}
-            self.log("INFO", f"단차 검사: {no.get(cur, '?')}번 칸 측정 중")
+            self.log("INFO", f"단차 검사: {no.get(cur, 0) + m.get('no_offset', 0)}번 칸 측정 중")
         self.inspect_notes(m)
         if self.changed("insp_link", self.inspect_alive()) and not self.inspect_alive():
             self.log("WARN", "단차 검사 노드 소식이 끊겼습니다")

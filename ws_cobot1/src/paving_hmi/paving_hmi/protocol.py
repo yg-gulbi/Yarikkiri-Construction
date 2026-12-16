@@ -290,9 +290,11 @@ def _stage_ratio(i, s, insp):
         return (s["ok"] + s["skip"] + cur) / n
     if insp and insp.get("seq", 0) > 0:
         m = len(insp.get("status") or []) or n
+        off = insp.get("no_offset", 0)            # 12-16: 양쪽 인도면 24칸 기준 (아래쪽은 12칸 끝난 데서 이어짐)
+        m = max(n, m)
         if insp.get("state") == "measuring":
             order = install_order(insp["rows"], insp["cols"])
             cur = insp.get("current", -1)
-            return (order.index(cur) if cur in order else 0) / m
-        return sum(1 for v in insp.get("status") or [] if v) / m
+            return (off + (order.index(cur) if cur in order else 0)) / m
+        return (off + sum(1 for v in insp.get("status") or [] if v)) / m
     return sum(1 for v in s["inspect"]["dz"] if v is not None) / n

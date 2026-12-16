@@ -44,7 +44,7 @@ from rclpy.qos import DurabilityPolicy, QoSProfile
 from rclpy.signals import SignalHandlerOptions
 
 from .decision import Decider, make_decider, parse_answer, parse_install_result, safe_choice
-from .hmi_state import InspectState, parse_hmi_answer, parse_request
+from .hmi_state import InspectState, parse_hmi_answer, parse_request, request_offset
 from .topics import (INSPECT_DECISION_TOPIC, INSPECT_REQ_TOPIC, INSPECT_TOPIC, INSTALL_TOPIC,
                      LEGACY_CMD_TOPIC, LEGACY_INSTALL_TOPIC, LEGACY_RESULT_TOPIC)
 from .calibration import apply_calibration, make_record, measure_points, save_calibration, thickness_warning
@@ -228,14 +228,14 @@ def main(args=None):
                 extra += f", 설치 {res['install_status']}"
             if res.get('fail_reason'):
                 extra = f", 사유 {res['fail_reason']}" + extra
-            log.info(f"칸 {res['cell_id']}: {res['status']} 최대편차 {res['worst_dev_mm']} mm, "
+            log.info(f"칸 {res['cell_id'] + state.s['no_offset']}: {res['status']} 최대편차 {res['worst_dev_mm']} mm, "
                      f"기울기 {res.get('tilt_mm')} mm (기준 {res['ref_z_mm']}){extra}")
             if res.get('neighbor_detail'):
-                log.info(f"  칸 {res['cell_id']} 이웃 높이차: {', '.join(res['neighbor_detail'])}")
+                log.info(f"  칸 {res['cell_id'] + state.s['no_offset']} 이웃 높이차: {', '.join(res['neighbor_detail'])}")
             for d in res.get('repress_detail') or []:
                 log.info(f"  칸 {res['cell_id']} 두드리기 {d}")
             if res.get('note'):
-                log.info(f"  칸 {res['cell_id']} 메모: {res['note']}")
+                log.info(f"  칸 {res['cell_id'] + state.s['no_offset']} 메모: {res['note']}")
 
         def on_cell_start(cid):
             state.measuring(cid)
@@ -243,7 +243,7 @@ def main(args=None):
 
         def measured(cid, zs):
             legacy_pub({'type': 'measured', 'cell_id': cid, 'z_points_mm': zs})
-            log.info(f'칸 {cid} 측정 {zs} (판정은 전체 측정 뒤 평균 기준)')
+            log.info(f"칸 {cid + state.s['no_offset']} 측정 {zs} (판정은 전체 측정 뒤 평균 기준)")
 
         dcfg = cfg.get('decision', {})
         src = decision_source or (dcfg.get('source', 'terminal') if once else 'hmi')
@@ -323,7 +323,7 @@ def main(args=None):
                 return got
             return measure
 
-        def run(ids, tol, area='upper'):
+        def run(ids, tol, area='upper', no_offset=0):
             c = copy.deepcopy(cfg)
             if tol is not None:
                 c['judge']['tolerance'] = tol
@@ -332,7 +332,7 @@ def main(args=None):
                 c['area'][k] = [c['area'][k][0], c['area'][k][1] + dy]
             ist = {cid: st for (a, cid), st in install_status.items() if a == area}
             all_ids = list(range(1, rows * cols + 1))
-            state.start(ids or all_ids, c['judge']['tolerance'])
+            state.start(ids or all_ids, c['judge']['tolerance'], no_offset)
             state.s['area'] = area
             publish_state()
             log.info(f"검사 시작: {area} 인도 (Y {dy:+.1f}, origin {c['area']['origin_xy']}), 칸 {ids or '전체'}, "
@@ -383,7 +383,7 @@ def main(args=None):
             if area not in offsets:
                 log.warn(f'모르는 인도 {area} → upper')
                 area = 'upper'
-            pending.append((*parse_request(m.data), area))
+            pending.append((*parse_request(m.data), area, request_offset(m.data)))
         node.create_subscription(String, INSPECT_REQ_TOPIC, on_req, 10)
         publish_state()
         log.info(f'단차 검사 요청 대기: {INSPECT_REQ_TOPIC} → 결과 {INSPECT_TOPIC}, 작업자 답 {INSPECT_DECISION_TOPIC}')
@@ -391,11 +391,11 @@ def main(args=None):
         while rclpy.ok():
             rclpy.spin_once(node, timeout_sec=0.1)
             if pending:
-                ids, tol, area = pending.pop(0)
+                ids, tol, area, no_off = pending.pop(0)
                 pending.clear()
                 try:
                     robot.ensure_tcp(r.get('tcp_name', ''))   # 12-15: 평탄화가 TCP 를 못 되돌렸을 때 대비
-                    run(ids, tol, area)
+                    run(ids, tol, area, no_off)
                 except Exception as e:  # 한 번 실패해도 다음 요청은 받는다
                     log.error(f'검사 중단: {e}')
                     state.s.update(state='done', current=-1, ask=None, msg=f'검사 중단: {e}', error=True)
