@@ -208,9 +208,14 @@ PUSH_FREE_MM = 45.0        # 이만큼 가도록 블록이 안 느껴지면 멈�
 PUSH_LOAD_FORCE = 1.5      # 이 힘 이상이 한 번이라도 느껴지면 '블록을 밀고 있음' [N] (마찰 약 3 N, 잡음 약 0.3 N)
 # 줄마다 따로 (1~3줄 번호: 접촉 판단 힘 [N]). 없는 줄은 PUSH_CONTACT_FORCE
 #   3줄: 실기에서 X, Y 밀기 모두 덜 밀림 (자갈 없을 때도) -> 6N으로 올리니 잘 밀림 (2026-12-12)
-#   1, 2줄도 같은 값으로 맞춤 (4줄은 밀기 방식이 달라 PUSH_CONTACT_FORCE 4N 그대로)
+#   1, 2줄도 같은 값으로 맞춤 (4줄은 아래 ROW4_PUSH_FORCE)
 ROW_PUSH_FORCE = {1: 6.0, 2: 6.0, 3: 6.0}
 PUSH_MAX_DIST = 80.0       # 시작점이 놓은 X + SHIFT_DX(60)라 60이면 놓은 X에서 멈춤 -> 20mm 더
+# 4줄 -X 밀기 (12-16 사용자 "힘 더 주자 ... 돌이 끼여있으면 못 밀을 때가 ... 진짜 억지로 끼워놓을 정도로"): 4 N -> 25 N.
+#   힘 = 강성 x (목표 - 실제). 강성 200 N/m 이면 끝까지 가도 약 13 N 이라 힘 기준만 올리면 안 나옴 -> 1000 으로 같이 올림
+#   (25 N 에 25 mm 더 감, 4 N·200 의 20 mm 와 비슷해 걸리는 시간도 비슷). HMI 힘 정지 40 N 보다 낮게
+ROW4_PUSH_FORCE = 25.0
+ROW4_PUSH_STIFFNESS = 1000
 BACKOFF = 3.0
 PUSH_TIMEOUT = 20.0
 
@@ -726,7 +731,8 @@ def main(args=None):
         return None
 
     # ===================================== 7. 벽까지 밀기 (순응제어 + 접촉 감지 정지) =====================================
-    def push_until_wall(axis, sign, label, max_dist=PUSH_MAX_DIST, contact_force=PUSH_CONTACT_FORCE):
+    def push_until_wall(axis, sign, label, max_dist=PUSH_MAX_DIST, contact_force=PUSH_CONTACT_FORCE,
+                        stiffness=PUSH_STIFFNESS):
         """순응제어(밀기 축만 부드럽게)로 axis 방향(sign)으로 천천히 이동, 반력이 contact_force 이상 변하면 정지."""
         link.checkpoint()
         start_pos, _ = get_current_posx(ref=DR_BASE)
@@ -735,7 +741,7 @@ def main(args=None):
         target[axis] += sign * max_dist
 
         stx = [3000, 3000, 3000, 200, 200, 200]
-        stx[axis] = PUSH_STIFFNESS
+        stx[axis] = stiffness
 
         set_ref_coord(DR_BASE)
         task_compliance_ctrl(stx=stx)
@@ -887,7 +893,8 @@ def main(args=None):
         grip()
         move(ROW4_PULL_X, pull_y, ROW4_PULL_Z + APPROACH_DZ)
         move(ROW4_PULL_X, pull_y, ROW4_PULL_Z, DOWN_VEL, DOWN_ACC)
-        hit_x = push_until_wall(axis=0, sign=-1, label="4줄 -X", max_dist=ROW4_PUSH_MAX_DIST)
+        hit_x = push_until_wall(axis=0, sign=-1, label="4줄 -X", max_dist=ROW4_PUSH_MAX_DIST,
+                                contact_force=ROW4_PUSH_FORCE, stiffness=ROW4_PUSH_STIFFNESS)
 
         pos, _ = get_current_posx(ref=DR_BASE)
         move(pos[0] + BACKOFF, pos[1], pos[2], DOWN_VEL, DOWN_ACC)
