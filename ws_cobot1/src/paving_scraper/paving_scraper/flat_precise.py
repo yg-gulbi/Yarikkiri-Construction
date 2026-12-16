@@ -41,6 +41,8 @@ PRECISE_PARAMS = {
                                  #   재기 하한(바닥 + 1) 6.79, 쓸기 하한(바닥 + 2) 7.79. 시작/진입 높이도 바닥 기준이라 같이 움직임
     "upper_prec_floor_z": 5.79,  # 위쪽 인도 (실측 3번 11.79, 같은 이유로 −6)
     "prec_probe_dz": 20.0,       # 재기 시작 높이 = 바닥 + 이 값 (원본 flat_probe_z 26.2 = 6.2 + 20)
+    "prec_probe_low_dz": 14.0,   # 두 번째 점부터 시작 높이 = 바닥 + 이 값 (12-16 사용자 "시작 높이도 낮춰봐": 1 mm/s 로 내려가는 거리 6 mm 줄임)
+    "prec_probe_clear": 8.0,     #   단, 바로 앞 점에서 닿은 높이보다 이만큼은 위 (12-15 에 자갈이 19.5 까지 쌓인 적 있음). 상한은 prec_probe_dz
     "prec_entry_dz": 15.0,       # 쓸기 진입 높이 = 바닥 + 이 값 (원본 start_z 21.2 = 6.2 + 15). 계획 날 높이 상한은 이보다 1 mm 아래
     "prec_floor_margin": 1.0,    # 재기 하한 = 바닥 + 이 값 (원본 surface_probe floor_margin 1.0). 쓸기 하한은 flat_plan floor_margin 2.0
     "prec_probe_vel": 1.0,       # 재기 하강 mm/s (원본 1.0. 올리면 빨라지지만 모래를 더 누름)
@@ -123,7 +125,7 @@ class Precise:
         return list(self.dr["get_current_posx"](self.dr["DR_BASE"])[0])
 
     # ----- 재기 -----
-    def probe_point(self, x, y, z_top, z_low, ori):
+    def probe_point(self, x, y, z_top, z_low, ori, next_start=None):
         """한 점 재기 → {x, z_contact, stop_reason, z_min}. 힘 한계면 ForceLimit."""
         p = self.p
         self.line([x, y, z_top, *ori], p["prec_point_vel"], f"재기 x {x:.0f}: 시작 높이로")
@@ -173,7 +175,8 @@ class Precise:
               "z_min": round(min(zs), 3) if zs else None, "n": len(zs)}
         self.log.info(f"재기 x {x:.0f}: 닿은 z {'없음' if zc is None else f'{zc:.2f}'} (멈춘 이유 {why}, 최저 z "
                       f"{pt['z_min']}, 샘플 {len(zs)}개)")
-        self.line([x, y, z_top, *ori], p["prec_up_vel"], f"재기 x {x:.0f}: 위로")
+        z_up = next_start(pt["z_contact"]) if next_start else z_top      # 다음 점 시작 높이로 (옆으로 갈 때 자갈에 안 걸리게 먼저 올라감)
+        self.line([x, y, z_up, *ori], p["prec_up_vel"], f"재기 x {x:.0f}: 위로")
         if why.startswith("force"):
             raise ForceLimit(f"재기 x {x:.0f}: 힘 한계 ({why} N) — 정지")
         return pt
@@ -182,11 +185,18 @@ class Precise:
         """xs 를 차례로 재기. 반환 점 목록."""
         p = self.p
         z_top, z_low = floor_z + p["prec_probe_dz"], floor_z + p["prec_floor_margin"]
+        z_min = floor_z + p["prec_probe_low_dz"]
+
+        def next_start(zc):
+            """다음 점 시작 높이. 못 쟀으면(None) 원래 높이."""
+            return z_top if zc is None else min(z_top, max(z_min, zc + p["prec_probe_clear"]))
+        z_start = z_top
         pts = []
         for k, x in enumerate(xs):
             self.gate()
             self.status(phase=phase, step=k, steps=len(xs), msg=f"{area_ko} 높이 재기 {k + 1}/{len(xs)} (x {x:.0f})")
-            pts.append(self.probe_point(x, y, z_top, z_low, ori))
+            pts.append(self.probe_point(x, y, z_start, z_low, ori, next_start if k < len(xs) - 1 else lambda zc: z_top))   # 마지막 점은 원래 높이로 (쓸기·들기가 그 높이에서 시작)
+            z_start = next_start(pts[-1]["z_contact"])
         self.status(step=len(xs))
         return pts
 
