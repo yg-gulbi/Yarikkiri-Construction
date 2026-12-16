@@ -49,8 +49,8 @@ PRECISE_PARAMS = {
     "prec_stop_n": 1.0,          # 기준 대비 이만큼 힘이 늘면 닿음 (원본 1.0)
     "prec_n_stop": 3,            # 연속 샘플 수
     "prec_force_max_n": 30.0,    # 재기·쓸기 중 힘 한계 (원본 30)
-    "prec_point_vel": 40.0,      # 점 사이 공중 이동 mm/s (원본 vel_move 40)
-    "prec_up_vel": 20.0,         # 점 끝나고 재기 시작 높이로 올라가는 mm/s (원본 20)
+    "prec_point_vel": 100.0,     # 점 사이 공중 이동 mm/s (원본 40 → 12-16 사용자 "100으로")
+    "prec_up_vel": 60.0,         # 점 끝나고 재기 시작 높이로 올라가는 mm/s (원본 20 → 12-16 사용자 "60으로")
     "prec_drag_vel": 10.0,       # 쓸기 mm/s (원본 vel_drag 10)
     "prec_z_vel": 2.0,           # 쓸기 전 날 높이까지 내려가는 mm/s (원본 vel_z 2)
     "prec_air_vel": 15.0,        # 쓸기 사이 들기·내리기 mm/s (원본 vel_air_z 15)
