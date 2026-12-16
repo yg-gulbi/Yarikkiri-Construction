@@ -17,7 +17,8 @@ from paving_flatten.blade import Y_CENTER
 from paving_flatten.params import PARAMS
 from paving_flatten.run_log import RunLog
 
-ROLL_ARGS = ('-p mode:=roll -p lanes:=[0.0,22.0,-22.0] -p x_end:=395.0 -p repeat:=1 -p press_n:=1.5 '
+# 누를 힘 1.5 → 2.0 N(내리막에서 뜸), 속도 5 → 2.5 mm/s(오르막에서 모래를 덜 밂) (사용자 2026-12-16, 실기 미확인)
+ROLL_ARGS = ('-p mode:=roll -p lanes:=[0.0,22.0,-22.0] -p x_end:=395.0 -p repeat:=1 -p vel:=2.5 -p press_n:=2.0 '
              '-p floor_z:=6.2 -p sink_mm:=8.0 -p lift_mm:=8.0')
 N_LANES = 3
 

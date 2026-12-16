@@ -231,6 +231,7 @@ def test_all_ok(monkeypatch, tmp_path):
     calls = fake_ros(monkeypatch, tmp_path)
     assert fa.main(['--log-root', str(tmp_path), '--step']) == 0
     assert [c['tool'] for c in calls] == ['roller', 'scraper', 'roller']
+    assert all('vel:=2.5' in fa.ROLL_ARGS and 'press_n:=2.0' in fa.ROLL_ARGS and c['roll_args'].startswith('-p mode') for c in calls[::2])
     assert calls[1]['flat_roll_dir'].endswith('_s05_roll') and calls[1]['flat_pause'] == 'true'
     s, r = summary(tmp_path)
     assert r == 'ok' and s['compare']['after']['sd'] == 0 < s['compare']['before']['sd']
