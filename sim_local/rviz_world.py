@@ -4,6 +4,8 @@
   설치 구역 바닥 · -X 벽 · +Y 벽, 칸 12개 (번호 = 놓는 순서, 3 2 1 / 6 5 4 ... 와 같은 번호),
   적재 기둥 4개와 쌓인 블록, 평탄화 영역과 스크래퍼, 집고 있는 블록
 상태는 /paving/status (설치·적재대·평탄화), /paving/inspect_result (단차 판정 색) 를 따른다.
+12-16: 다짐판(거치대·손, /paving/tamp_status holding)과 ④ 롤러(받침·손, /paving/inspect_result roller.held) 추가 (사용자 "rviz 에는 템퍼도 없어").
+  자리·치수는 HMI 와 같은 값 (paving_hmi.protocol TAMP_RACK·ROLLER_PICK·ROLLER_WHEEL_FROM_TCP).
 """
 import json
 import os
@@ -33,13 +35,20 @@ CELL_RGBA = {0: (0.85, 0.86, 0.87, 0.35), 1: (0.96, 0.69, 0.25, 0.9), 2: (0.35, 
 JUDGE_RGBA = {1: (0.35, 0.84, 0.55, 1.0), 2: (0.93, 0.44, 0.39, 1.0), 3: (0.82, 0.71, 0.87, 1.0),
               4: (0.96, 0.80, 0.65, 1.0), 5: (0.34, 0.40, 0.45, 1.0)}
 mm = 0.001
+try:
+    from paving_hmi import protocol as HP
+    TAMP_RACK, ROLLER_PICK, WHEEL_D = HP.TAMP_RACK, HP.ROLLER_PICK, HP.ROLLER_WHEEL_FROM_TCP
+except Exception:
+    TAMP_RACK, ROLLER_PICK, WHEEL_D = (288.17, -214.71, -10.73), (508.2, -201.0, 8.0), 35.3
 
 
 class WorldNode(Node):
     def __init__(self):
         super().__init__("paving_rviz_world")
         self.pub = self.create_publisher(MarkerArray, "/paving/rviz_world", 1)
-        self.status, self.insp = None, None
+        self.status, self.insp, self.tamp = None, None, None
+        self.create_subscription(String, "/paving/tamp_status", self.on_tamp,
+                                 QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
         self.create_subscription(String, "/paving/status", self.on_status, 10)
         self.create_subscription(String, "/paving/inspect_result", self.on_insp,
                                  QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
@@ -48,6 +57,12 @@ class WorldNode(Node):
     def on_status(self, m):
         try:
             self.status = json.loads(m.data)
+        except ValueError:
+            pass
+
+    def on_tamp(self, m):
+        try:
+            self.tamp = json.loads(m.data)
         except ValueError:
             pass
 
@@ -161,6 +176,39 @@ class WorldNode(Node):
         else:
             out.append(self.box("scraper", 0, P["pick_x"], P["pick_y"], P["pick_z"], P["pick_z"] + 80, 20, 75,   # 날 끝 = 집는 TCP z
                                 dark))
+
+        # 12-16 다짐판: 거치대(상자 + 판) ↔ 손. 판 밑면 = 쥐는 TCP (HMI view3d·real3d 와 같은 약속).
+        #   손: CAD X(판 70) = −툴 x, Y = 툴 y, Z(위) = −툴 z → Y 축 180° = (0, 1, 0, 0)
+        th = bool((self.tamp or {}).get("holding"))
+        tr = (self.tamp or {}).get("rack_pose") or TAMP_RACK
+        tan = (0.49, 0.40, 0.03, 1.0)
+        out.append(self.box("tamp_rack", 0, tr[0], tr[1], -45.0, tr[2], 80, 84, (0.52, 0.57, 0.62, 1.0)))
+        if HAVE_CAD:
+            if th:
+                out.append(self.cad("tamper", 0, "rg2_tamper_06", (0.0, 0.0, TCP_LEN), (0.0, 1.0, 0.0, 0.0), tan, frame=TOOL_FRAME))
+            else:
+                out.append(self.cad("tamper", 0, "rg2_tamper_06", (tr[0] * mm, tr[1] * mm, tr[2] * mm), (0, 0, 0, 1), tan))
+        else:
+            out.append(self.box("tamper", 0, 0, 0, TCP_LEN / mm - 8, TCP_LEN / mm, 70, 76, tan, frame=TOOL_FRAME) if th else
+                       self.box("tamper", 0, tr[0], tr[1], tr[2], tr[2] + 8, 70, 76, tan))
+        out.append(self.text("label", 2, tr[0], tr[1] - 55, 40, "다짐판", 14))
+
+        # 12-16 ④ 롤러: 받침 CAD (밑면 = 꽂힌 바퀴 바닥 − 8) ↔ 손. 바퀴 바닥 = TCP 에서 공구 축으로 35.3 (roller_test.yaml).
+        #   손 자세는 스크래퍼와 같음 → 같은 회전 (√½, √½, 0, 0)
+        rh = bool(((self.insp or {}).get("roller") or {}).get("held"))
+        rp = ROLLER_PICK
+        if HAVE_CAD:
+            out.append(self.box("roller_stand", 1, rp[0], rp[1], -45.0, rp[2] - 8.0, 74, 56, (0.52, 0.57, 0.62, 1.0)))
+            out.append(self.cad("roller_stand", 0, "rg2_roller_stand_v6", (rp[0] * mm, rp[1] * mm, (rp[2] - 8.0) * mm),
+                                (0, 0, 0, 1), (0.67, 0.72, 0.72, 1.0)))
+            for i, (name, col) in enumerate((("rg2_roller_fork_v6", (0.20, 0.29, 0.37, 1.0)),
+                                             ("rg2_roller_wheel_v6", (0.83, 0.33, 0.0, 1.0)))):
+                if rh:
+                    out.append(self.cad("roller", i, name, (0.0, 0.0, TCP_LEN + WHEEL_D * mm), (0.70710678, 0.70710678, 0.0, 0.0),
+                                        col, frame=TOOL_FRAME))
+                else:
+                    out.append(self.cad("roller", i, name, (rp[0] * mm, rp[1] * mm, rp[2] * mm), (0, 0, 0, 1), col))
+        out.append(self.text("label", 3, rp[0], rp[1] - 45, 70, "롤러", 14))
 
         # 집고 있는 블록 (설치 칸 진행 중 집기 뒤 ~ 내려놓기)
         ph = (s.get("place") or {}).get("phase")

@@ -227,6 +227,21 @@ if V3.HAVE_3D:
                 self.rack_tmp = [self.boxr(V3.rgba("#7d6608"), tr[0] - 35, tr[0] + 35, tr[1] - 38, tr[1] + 38, zt, zt + 8)]
             self.label("다짐판", tr[0], tr[1] - 50, Z_TABLE + 50)
 
+            # 12-16 ④ 롤러 받침 (origin/main rg2_roller_v6_d64 stand, 74 x 56 x 42). 받침 밑면 = 꽂힌 바퀴 바닥 − 8 (CAD "공구 바닥 Z8").
+            #   그 아래 지지대(높이 미측정)는 상자. 바퀴 축 = 로봇 Y (roller_test.yaml orient: 손가락이 Y 로 닫힘)
+            rp = V3.P.ROLLER_PICK
+            zs = rp[2] - 8.0
+            rst = robot_model.cad_stl("rg2_roller_stand_v6")
+            self.boxr(V3.rgba("#85929e"), rp[0] - 37, rp[0] + 37, rp[1] - 28, rp[1] + 28, Z_TABLE, zs)
+            if rst is not None:
+                self.cad_item(rst, V3.rgba("#aab7b8"), rp[0], rp[1], zs)
+            self.dock_rol = []
+            for name, col in (("rg2_roller_fork_v6", "#34495e"), ("rg2_roller_wheel_v6", "#d35400")):
+                rc = robot_model.cad_stl(name)
+                if rc is not None:
+                    self.dock_rol.append(self.cad_item(rc, V3.rgba(col), rp[0], rp[1], rp[2]))
+            self.label("롤러", rp[0] - 45, rp[1] - 40, Z_TABLE + 20)    # 아래쪽 인도 글자와 안 겹치게 낮게
+
         def sand_top(self, side):
             return SAND_TOP
 
@@ -240,6 +255,9 @@ if V3.HAVE_3D:
             th = bool(self.arm and getattr(self.arm, "tamper", False))
             for it in getattr(self, "rack_tmp", []):     # 12-16: 다짐판도 손에 쥐면 거치대에서 사라짐
                 it.setVisible(not th)
+            rh = bool(self.arm and getattr(self.arm, "roller", False))
+            for it in getattr(self, "dock_rol", []):     # 12-16: 롤러도 손에 쥐면 받침에서 사라짐
+                it.setVisible(not rh)
             super()._tick()
 
     # ------------------------------------------------------------------ ① 적재대
@@ -470,7 +488,7 @@ if V3.HAVE_3D:
     class RealInspect3D(RealGrid3D):
         """④ 단차 (view3d.Inspect3D 와 같은 set_extra(dz, judges, tol, skip)). 블록 윗면 = 벽 윗면 + 단차 × EXAG."""
 
-        EXAG = 5.0             # 단차 1 mm → 그림 5 mm (작아서 안 보이므로 과장)
+        EXAG = 2.0             # 단차 1 mm → 그림 2 mm (작아서 과장). 12-16 사용자 "단차 과장도 2배로 줄이고" (그 전 5)
 
         def __init__(self, empty_text="설치 후 검사합니다"):
             super().__init__(empty_text)
@@ -480,8 +498,38 @@ if V3.HAVE_3D:
             self.probe = self.mesh(V3.C_ACCENT)
             self.probe.hide()
             self.probe_z = 120.0
+            self.rlines, self._rsig = [], None       # 12-16: 롤러 굴린 높이 선 (줄마다 GLLinePlotItem)
+
+        def draw_roller_lines(self):
+            """12-16 사용자 "얘도 평탄화처럼": 검사 노드가 보낸 굴린 높이 선(바퀴 바닥 z)을 블록 위에 그림.
+            선 높이 = 블록 윗면(벽 윗면) + (z − 기준) × EXAG. 기준 = ref_z(손끝) + to_finger, 없으면 선의 중앙값 (2D 롤러 단면과 같음)."""
+            rol = self.extra.get("roller") or {}
+            lines = rol.get("lines") or []
+            sig = (len(lines), sum(len(ln.get("pts", [])) for ln in lines), self.extra.get("ref_z"))
+            if sig == self._rsig:
+                return
+            self._rsig = sig
+            for it in self.rlines:
+                self.removeItem(it)
+            self.rlines = []
+            allz = [z for ln in lines for _, z in ln.get("pts", [])]
+            if not allz:
+                return
+            ref = self.extra.get("ref_z")
+            ref = ref + float(rol.get("to_finger", 38.5)) if ref is not None else sorted(allz)[len(allz) // 2]
+            top0 = self.STOP + BLOCK[2]
+            for ln in lines:
+                pts = [self.w(x, ln["y"], top0 + (z - ref) * self.EXAG + 0.8) for x, z in ln.get("pts", [])]
+                if len(pts) < 2:
+                    continue
+                it = gl.GLLinePlotItem(pos=np.array(pts, dtype=float), color=(0.11, 0.15, 0.19, 1.0), width=2.5,
+                                       antialias=True)
+                it.setGLOptions("opaque")
+                self.addItem(it)
+                self.rlines.append(it)
 
         def update_cells(self, built):
+            self.draw_roller_lines()
             P_ = V3.P
             n = len(self.cells_it)
 

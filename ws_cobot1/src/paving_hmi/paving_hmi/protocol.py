@@ -78,6 +78,9 @@ TAMP_STATUS_TOPIC = "/paving/tamp_status"
 TAMP_PLATE_OFFSET = 31.2       # 판을 쥔 TCP z − 판 바닥 z (tamp_flat.yaml tamper.plate_offset_mm, 12-15 실측)
 TAMP_RACK = (288.17, -214.71, -10.73)   # 거치대에서 쥐는 TCP (tamp_flat.yaml tamper.rack_pose). 상태에 rack_pose 가 오면 그것
 TAMP_PLATE = (70.0, 76.0)      # 판 X x Y [mm] (06_tamper.stl)
+# 12-16 ④ 롤러 (준혁 jhkzzinzzinmak, paving_inspect config/roller_test.yaml): 받침에 꽂힌 바퀴 바닥, TCP → 바퀴 바닥 (공구 축)
+ROLLER_PICK = (508.2, -201.0, 8.0)
+ROLLER_WHEEL_FROM_TCP = 35.3
 INSTALL_TOPIC = "/paving/install_result"             # 설치 → 검사: {"cell_id": 설치번호, "status": PLACED|FAILED|SKIPPED}
 INSPECT_LINK_TIMEOUT = 30.0                 # 이 시간 동안 소식이 없으면 검사 노드 없음
 #   12-13: 3 s → 30 s. 접촉 측정 이동 중에는 검사 노드가 10 s 가까이 상태를 못 보내 '연결 끊김'이 잘못 떴다

@@ -58,6 +58,7 @@ from paving_hmi.guard import Guard
 from paving_hmi import auth
 from paving_hmi.view3d import DualView, Flat3D, Inspect3D, Place3D, Stock3D      # V2: 단계별 탭 2D/3D 전환
 from paving_hmi.real3d import RealInspect3D, RealPlace3D, RealStock3D            # 12-15 V3: ①③④ 3D 도 실제 좌표 작업장
+from paving_hmi.insp_view import InspectPanel2D                                   # 12-16: ④ 롤러 단면 (평탄화처럼)
 from paving_hmi.sand_view import FlatPanel2D, FlatPanel3D, ProbeRecorder, blade_from_joints                                   # 평탄화 자갈 단면 (12-14)
 from paving_hmi import view3d                                                    # V3: 관절값 연동 (JOINT_SOURCE)
 
@@ -691,6 +692,9 @@ class MainWindow(QMainWindow):
         view3d.SCRAPER_SOURCE = _scraper_held
         # 12-16 chan: 다짐판 = 다짐판 노드가 실제로 쥐었다고 알린 동안(holding)만 손에, 아니면 거치대에
         view3d.TAMPER_SOURCE = lambda: bool(node.tamp_st.get("holding"))
+        # 12-16 ④ 롤러: 검사 노드가 보내는 roller.held (준혁 inspect_node, 찬형이 상태만 더함). 검사 소식이 끊기면 받침에
+        view3d.ROLLER_SOURCE = lambda: bool(((node.insp_meas or {}).get("roller") or {}).get("held")) \
+            and time.time() - node.insp_time < P.INSPECT_LINK_TIMEOUT
         def _grip_closed():
             ts = node.tamp_st                     # 12-16: 다짐판 노드가 판을 다루는 동안은 그 노드의 gripper_closed
             if ts.get("state") == "running" and "gripper_closed" in ts:
@@ -919,7 +923,7 @@ class MainWindow(QMainWindow):
 
         # ④ 단차
         w = QWidget(); l = QVBoxLayout(w)
-        self.insp_view = DualView(GridView("설치 후 검사합니다"), lambda: (RealInspect3D or Inspect3D)("설치 후 검사합니다"))
+        self.insp_view = DualView(InspectPanel2D(GridView("설치 후 검사합니다")), lambda: (RealInspect3D or Inspect3D)("설치 후 검사합니다"))
         l.addWidget(self.insp_view, 1)
         l.addWidget(self.legend([(GRAY, "미검사"), (GREEN, "합격"), (RED, "불합격"), (ACCEPT_C, "통과(작업자)"),
                                  (MEASFAIL_C, "측정 실패"), (DARK, "미설치")]))
@@ -1465,6 +1469,7 @@ class MainWindow(QMainWindow):
             areas, shift = [P.AREAS[a] for a in P.plan_areas(plan)], plan["pattern"] == "running"
         else:
             self.insp_view.set_data(0, 0, [])
+            self.insp_view.view2d.set_roller(None, 0, 0, [])
             self.lbl_insp.setText("단차 검사 노드·작업 노드 없음" if not self.inspect_alive() else "-")
             self.lbl_insp.setStyleSheet("color: #7f8c8d;")
             return
@@ -1480,8 +1485,12 @@ class MainWindow(QMainWindow):
                 cells.append((ACCEPT_C, f"{head}\n통과" + (f" {dz:+.2f}" if dz is not None else "")))
             else:
                 cells.append((JUDGE_COLOR.get(j, GRAY), f"{head}\n" + ("-" if dz is None else f"{dz:+.2f}")))
-        self.insp_view.set_extra(dz=dzs, judges=judges, tol=tol, skip=skip)    # 3D: 단차 막대 높이·색 (V2)
+        # 12-16: 롤러 굴린 높이 선·기준 (검사 노드 roller, ref_z) → 3D 블록 위 선, 2D 아래 롤러 단면
+        self.insp_view.set_extra(dz=dzs, judges=judges, tol=tol, skip=skip,
+                                 roller=(m or {}).get("roller"), ref_z=(m or {}).get("ref_z"))    # 3D: 단차 막대 높이·색 (V2)
         self.insp_view.set_data(rows, cols, cells, cur, shift, areas)
+        self.insp_view.view2d.set_roller(dict(m, tol=tol) if m else None, rows, cols, [t for _, t in cells],
+                                         (m or {}).get("area") or "upper", shift)
         vals = [abs(d) for d in dzs if d is not None]
         judged = [j for j in judges if j != P.J_NONE]
         src = ""

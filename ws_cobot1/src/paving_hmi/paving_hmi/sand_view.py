@@ -40,7 +40,7 @@ def _full(sw):
     return str(sw.get("label", "")).startswith("finish") or abs(sw["x1"] - sw["x0"]) > 0.7 * (WALL_X[1] - WALL_X[0])
 
 
-Z_EX = 2.0     # 12-16 사용자: 평탄화 높이 과장. 2D 자갈 단면·3D 높이 지도 모두 이 값으로 고정 (웹 단면은 따로)
+Z_EX = 1.0     # 12-16 사용자: 평탄화 높이 과장. 2D 자갈 단면·3D 높이 지도 모두 이 값으로 고정. 2 → 1 (12-16 "1배로 줄여달라고 하네", 웹 단면도 1배)
 
 
 class ProbeRecorder:
@@ -478,7 +478,7 @@ class SandSection(QWidget, SandLogic):
         head_w = QFontMetrics(p.font()).horizontalAdvance(head)
         p.setFont(QFont(FONT, 8))
         p.setPen(QColor("#909497"))
-        hint = f"세로 {Z_EX:g}배 과장"     # 12-15 사용자 "자갈 단면에 평탄화 v2 예상 빼라"
+        hint = f"세로 {Z_EX:g}배 과장" if Z_EX != 1 else "세로 실제 비율"     # 12-15 사용자 "자갈 단면에 평탄화 v2 예상 빼라"
         if not self.tamp and head_w + QFontMetrics(p.font()).horizontalAdvance(hint) + 40 < self.width():    # 12-15: 좁으면 제목과 겹쳐서 안 씀 (12-16: 다지기 글 자리)
             p.drawText(QRectF(10, 4, self.width() - 20, 22), Qt.AlignRight | Qt.AlignVCenter, hint)
 
@@ -783,7 +783,7 @@ if V3.HAVE_3D:
             self.leg.setFont(QFont(FONT, 9))
             self.leg.setText("색 = 기준 T 와 차이: <span style='color:#2a6bb8'>■ 낮음(모자람)</span> "
                              "<span style='color:#b8a06e'>■ T 근처</span> <span style='color:#e67e22'>■ 높음(남음)</span>"
-                             f" · 선 = 0.5 mm 등고선 · 높이 차이 {self.EX:g}배 과장(연석 2배 높이까지) · 휠 = 확대·축소")
+                             " · 선 = 0.5 mm 등고선 · 높이 " + (f"차이 {self.EX:g}배 과장" if self.EX != 1 else "실제 비율") + "(연석 2배 높이까지) · 휠 = 확대·축소")
             self.msg = QLabel(self)
             self.msg.setStyleSheet("color: #7f8c8d; background: transparent;")
             self.msg.setFont(QFont(FONT, 13))

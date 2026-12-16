@@ -37,6 +37,43 @@ function render(d){
  else{$("map").innerHTML='<p class="hint">시공 계획 없음</p>';$("legend").innerHTML="";}
  stock(d,s);
  if(d.cell2d)draw_sec(d.cell2d,s);   // 2026-12-15: 위에서 본 2D 는 뺌 (사용자 "단면도만")
+ draw_insp(im,p);                     // 2026-12-16: ④ 롤러 단면 (HMI insp_view 와 같음)
+}
+// ---------------------------------------------------------------- ④ 롤러 단면 (2026-12-16, 사용자 "웹도 전부 바꿔")
+// HMI paving_hmi/insp_view.py 와 같은 그림. 줄마다 한 칸: 블록(윗면 = 기준 + 단차, 판정 색, 번호·단차), 굴린 높이 선(바퀴 바닥 z),
+//   기준 점선·허용 띠, 굴리는 중이면 바퀴(지름 64). 가로 = 로봇 X (왼쪽 로봇 쪽 벽 354.6), 세로 2배.
+//   칸 x = 354.6 + 37.5 + 75·r (HMI real3d.cell_xy), 줄 c ↔ 롤러 c+1 번 줄 (roller_test.yaml row_y 1 = 도로 쪽)
+function draw_insp(im,p){
+ const cv=$("cv_insp"), g=cv.getContext("2d"), W=cv.width, H=cv.height;
+ g.clearRect(0,0,W,H); g.font="13px sans-serif";   // 캔버스가 칸 폭으로 줄어 보여서 13px
+ if(!im){g.fillStyle="#7f8c8d";g.textAlign="center";g.fillText("단차 검사 노드 소식 없음",W/2,H/2);$("inspsecinfo").textContent="";return;}
+ const rows=im.rows, cols=im.cols, rol=im.roller||{}, lines=rol.lines||[], tf=rol.to_finger||38.5, ZEX=2, WR=32, BL=75, X0=354.6, X1=659.4;
+ const allz=[].concat(...lines.map(l=>(l.pts||[]).map(q=>q[1]))).sort((a,b)=>a-b);
+ const ref=im.ref_z!=null?im.ref_z+tf:(allz.length?allz[allz.length>>1]:null), tol=im.tol||(p&&p.tol);
+ const no={}; order(rows,cols,1).forEach((idx,k)=>no[idx]=k+1);
+ const rolling=rol.held&&rol.rolling&&(im.state=="measuring"||im.state=="deciding");
+ $("inspsecinfo").textContent=(rolling?`${rol.row}번 줄 굴리는 중 x ${Math.round(rol.x)} · `:rol.held?"롤러 쥠 · ":"")+`세로 ${ZEX}배`+(tol?` · 허용 ±${tol} mm`:"");
+ const L=62, R=W-8, T0=6, B0=H-18, kx=(R-L)/(X1-X0), kz=kx*ZEX, PX=x=>L+(x-X0)*kx, h=(B0-T0)/Math.max(cols,1);
+ g.fillStyle="#909497"; g.textAlign="center"; for(let x=400;x<=650;x+=50)g.fillText(x,PX(x),H-5);
+ for(let k=0;k<cols;k++){
+  const c=cols-1-k, rowno=c+1, T=T0+k*h+2, B=T0+(k+1)*h-2, mid=(T+B)/2, zc=ref!=null?ref:28, PZ=z=>mid-(z-zc)*kz;
+  const ln=lines.find(l=>l.row==rowno);
+  g.save(); g.beginPath(); g.rect(L,T,R-L,B-T); g.clip();
+  g.fillStyle="#f8f9f9"; g.fillRect(L,T,R-L,B-T);
+  if(ref!=null&&tol){g.fillStyle="rgba(61,165,255,0.16)"; g.fillRect(L,PZ(ref+tol),R-L,PZ(ref-tol)-PZ(ref+tol));}
+  for(let r=0;r<rows;r++){const i=r*cols+c, j=im.judge[i]; if(j==5)continue;
+   const d=im.dz[i]==null?0:im.dz[i], x=X0+BL/2+BL*r, zt=PZ(zc+d);
+   g.fillStyle=JC[j]||"#d5d8dc"; g.strokeStyle="#7f8c8d"; g.fillRect(PX(x-BL/2)+1,zt,BL*kx-2,B-zt+2); g.strokeRect(PX(x-BL/2)+1,zt,BL*kx-2,B-zt+2);}
+  if(ref!=null){g.strokeStyle="#2e86c1"; g.setLineDash([4,3]); g.beginPath(); g.moveTo(L,PZ(ref)); g.lineTo(R,PZ(ref)); g.stroke(); g.setLineDash([]);}
+  if(ln&&ln.pts&&ln.pts.length){g.strokeStyle="#1b2631"; g.lineWidth=1.6; g.beginPath(); ln.pts.forEach((q,n)=>n?g.lineTo(PX(q[0]),PZ(q[1])):g.moveTo(PX(q[0]),PZ(q[1]))); g.stroke(); g.lineWidth=1;}
+  if(rolling&&rol.row==rowno){g.fillStyle="rgba(211,84,0,0.24)"; g.strokeStyle="#a04000"; g.beginPath();
+   g.ellipse(PX(rol.x),PZ(rol.z+WR),WR*kx,WR*kz,0,0,2*Math.PI); g.fill(); g.stroke();}
+  g.restore();
+  g.fillStyle="#5d6d7e"; g.textAlign="right"; g.fillText(`${rowno}번 줄`,L-6,mid+4);
+  g.fillStyle="#1b2631"; g.textAlign="center";
+  for(let r=0;r<rows;r++){const i=r*cols+c, j=im.judge[i], d=im.dz[i], x=X0+BL/2+BL*r;
+   g.fillText(`${no[i]}번`+(j==5?" 미설치":d!=null?` ${d>0?"+":""}${d.toFixed(2)}`:""),PX(x),T+12);}
+ }
 }
 // 칸 맵: p = 계획(없으면 검사 노드 격자), s = 작업 상태(없을 수 있음), im = 단차 검사 노드 결과(크기가 같을 때만)
 function render_map(p,s,im){
@@ -104,11 +141,12 @@ if(location.search.includes("poll"))poll();else{fetch("/api/snapshot").then(r=>r
 function sd(a){if(a.length<2)return null;const m=a.reduce((x,y)=>x+y,0)/a.length;return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/a.length);}
 function draw_sec(c,s){
  const cv=$("cv_sec"), g=cv.getContext("2d"), W=cv.width, H=cv.height, L=c.layout, fz=L.floor_z;
- // 12-16 사용자 "전부 3배로 통일": 세로 = 가로 mm 당 픽셀 × 3 고정 (HMI 2D·3D 와 같음). 전엔 높이 24 mm 를 칸에 꽉 채워 9배쯤
- const x0=L.flat_x[0]-10, x1=L.flat_x[1]+10, ml=38, mb=22, kx=(W-ml-8)/(x1-x0), zspan=(H-mb-8)/(3*kx), z0=fz-2, z1=z0+zspan;
+ // 12-16 사용자 "전부 3배로 통일": 세로 = 가로 mm 당 픽셀 × 고정 배율 (HMI 2D·3D 와 같음). 전엔 높이 24 mm 를 칸에 꽉 채워 9배쯤
+ //   12-16 "1배로 줄여달라고 하네": 3 → 1 (HMI sand_view Z_EX 1 과 같음)
+ const ZEX=1, x0=L.flat_x[0]-10, x1=L.flat_x[1]+10, ml=38, mb=22, kx=(W-ml-8)/(x1-x0), zspan=(H-mb-8)/(ZEX*kx), z0=fz-2, z1=z0+zspan;
  const PX=x=>ml+(x1-x)/(x1-x0)*(W-ml-8), PZ=z=>H-mb-(z-z0)/(z1-z0)*(H-mb-8);   // 로봇 쪽 = 오른쪽 (위에서 본 그림과 같게 먼 쪽이 왼쪽)
  g.clearRect(0,0,W,H); g.font="10px sans-serif"; g.fillStyle="#5d6d7e"; g.strokeStyle="#eaecee"; g.lineWidth=1;
- const zst=zspan>30?5:2; for(let z=Math.ceil(z0/zst)*zst;z<=z1;z+=zst){g.beginPath();g.moveTo(ml,PZ(z));g.lineTo(W-8,PZ(z));g.stroke();g.textAlign="right";g.fillText(z.toFixed(0),ml-4,PZ(z)+3);}
+ const zst=zspan>120?20:zspan>60?10:zspan>30?5:2;   // 12-16: 1배면 범위가 넓어 눈금 간격도 넓게 for(let z=Math.ceil(z0/zst)*zst;z<=z1;z+=zst){g.beginPath();g.moveTo(ml,PZ(z));g.lineTo(W-8,PZ(z));g.stroke();g.textAlign="right";g.fillText(z.toFixed(0),ml-4,PZ(z)+3);}
  g.textAlign="center"; for(let x=400;x<=650;x+=50)g.fillText(x,PX(x),H-6);
  g.textAlign="left";g.fillText("← 먼 쪽 (x 큼)",ml+2,12);g.textAlign="right";g.fillText("로봇 쪽 →",W-10,12);
  g.fillStyle="#a6acaf"; g.fillRect(ml,PZ(fz),W-ml-8,PZ(z0)-PZ(fz));                              // 바닥
