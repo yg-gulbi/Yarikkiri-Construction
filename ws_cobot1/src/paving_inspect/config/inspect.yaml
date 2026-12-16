@@ -5,8 +5,8 @@ robot:
   model: m0609
   set_autonomous: true            # 시작할 때 set_robot_mode(AUTONOMOUS)
   home_j: [0, 0, 90, 0, 90, 0]    # 시작할 때 movej로 가는 준비 자세(관절 각도). 관절 전부 0(특이 자세)에서는 movel이 거부됨
-  home_vel: 30
-  home_acc: 30
+  home_vel: 60                    # 관절 속도 °/s (12-16 사용자 "홈 복귀속도 이런거 200으로": mm/s 가 아니라 관절 한계 150 때문에 30 → 60)
+  home_acc: 60
   # 빈 값이면 set_tool/set_tcp를 건너뜀. 에뮬레이터에는 등록 이름이 없을 수 있어 기본은 빈 값.
   # 실기: tool_name "Tool Weight_1"(rokey/move.py와 같게), tcp_name은 닫은 RG2 손가락 끝을 등록한 이름
   tool_name: ""                   # 실기: jhk 설치 코드는 "Tool Weight", rokey/move.py는 "Tool Weight_1"

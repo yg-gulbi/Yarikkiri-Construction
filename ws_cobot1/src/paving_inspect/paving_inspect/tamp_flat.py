@@ -237,7 +237,7 @@ def _above(pose, dz):
 
 def carry_speed(tm):
     """travel 높이에서 수평으로 나르는 (속도, 가속도)."""
-    return tm.get('carry_vel', 150), tm.get('carry_acc', 100)
+    return tm.get('carry_vel', 200), tm.get('carry_acc', 200)
 
 
 def pick_plate(robot, tm, travel_tcp):

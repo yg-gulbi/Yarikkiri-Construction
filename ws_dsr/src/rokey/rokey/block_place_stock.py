@@ -176,7 +176,8 @@ SHIFT_DX = 60.0
 PUSH_DOWN_DZ = 30.0
 APPROACH_DZ = 50.0
 
-VEL, ACC = 150, 100
+VEL, ACC = 200, 200          # 이동 높이에서 나르기 (12-16 사용자 "나르는 속도 200으로 해보자", 전 150/100. 짧은 거리라 가속도도 같이 올림)
+FAR_X, FAR_VEL, FAR_ACC = 600.0, 150, 100   # 출발·도착 중 하나라도 이보다 멀면 예전 속도 (4줄 x 628: 팔이 거의 펴져 손끝이 조금만 빨라도 관절이 크게 돎)
 DOWN_VEL, DOWN_ACC = 50, 30
 
 # ---------- 하강 순응제어 ----------
@@ -378,9 +379,12 @@ def main(args=None):
         wait(wait_s)
 
     # ===================================== 4. 이동 =====================================
-    def move(x, y, z, vel=VEL, acc=ACC, rz=None):
+    def move(x, y, z, vel=None, acc=None, rz=None):
         rz = RZ if rz is None else rz
         link.checkpoint()                                       # HMI 일시정지면 여기서 기다림, 정지면 StopJob
+        if vel is None:                                         # 나르기: 먼 쪽(FAR_X)이면 예전 속도
+            far = max(x, get_current_posx(ref=DR_BASE)[0][0]) > FAR_X
+            vel, acc = (FAR_VEL, FAR_ACC) if far else (VEL, ACC)
         log.info(f"이동 -> ({x:.2f}, {y:.2f}, {z:.2f}, RZ {rz:.1f})")
         movel(posx(x, y, z, RX, RY, rz), vel=vel, acc=acc,
               ref=DR_BASE, mod=DR_MV_MOD_ABS)
@@ -1123,7 +1127,7 @@ def main(args=None):
             movej([max(-l, min(l, float(x))) for x, l in zip(what[1], lim)], vel=20, acc=20)
         elif what == "home":
             go_travel(*get_current_posx(ref=DR_BASE)[0][:2])    # 수직으로 먼저 올라감
-            movej(HOME_J, vel=30, acc=30)
+            movej(HOME_J, vel=60, acc=60)
         elif what == "gripper_open":
             release()
         elif what == "gripper_close":

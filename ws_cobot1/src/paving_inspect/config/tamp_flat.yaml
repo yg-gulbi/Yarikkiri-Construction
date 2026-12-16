@@ -8,8 +8,8 @@ robot:
   model: m0609
   set_autonomous: true
   home_j: [0, 0, 90, 0, 90, 0]
-  home_vel: 30
-  home_acc: 30
+  home_vel: 60                    # 관절 속도 °/s (12-16 사용자 "홈 복귀속도 이런거 200으로": mm/s 가 아니라 관절 한계 150 때문에 30 → 60)
+  home_acc: 60
   tool_name: "Tool Weight"        # 12-15 실기 RG2 tool weight
   tcp_name: "GripperDA_v1"        # 시작할 때 ensure_tcp 로 확인 (12-15 펜던트 TCP 가 바뀌어 도로를 찍은 사고)
 
@@ -25,8 +25,8 @@ tamper:                           # 다짐판 거치대 (12-15 실기 교시·�
   place_clear_mm: 0.5             # 반납할 때 rack_pose 보다 이만큼 위에서 놓음
   grip_vel: 20
   grip_wait_s: 1.0
-  carry_vel: 150                  # travel 높이에서 수평으로 나르는 속도: 거치대 ↔ 인도, 자리 → 자리 (12-16 사용자 "나르는 속도 전부 150", 블록과 같게)
-  carry_acc: 100
+  carry_vel: 200                  # travel 높이에서 수평으로 나르는 속도: 거치대 ↔ 인도, 자리 → 자리 (12-16 사용자 "나르는 속도 전부 150" → "200으로 해보자", 블록과 같게)
+  carry_acc: 200                  # 100 이면 350 mm 이동에서 200 까지 못 올라가 빨라지지 않음
   approach_vel: 60                # 거치대 위 수직 이동
   approach_acc: 60
   plate_offset_mm: 31.2           # 다짐판을 쥔 TCP Z - 판 바닥 Z (12-15 실측 B 20.0 - A -11.18)
