@@ -479,7 +479,7 @@ class SandSection(QWidget, SandLogic):
             p.drawText(QRectF(10, 4, self.width() - 20, 22), Qt.AlignRight | Qt.AlignVCenter, hint)
 
         # 눈금
-        step = next(s for s in (1, 2, 5, 10) if (zhi - zlo) / s <= 7)
+        step = next((s for s in (1, 2, 5, 10, 20, 50) if (zhi - zlo) / s <= 7), 100)   # 12-16: 세로 3배 고정이면 범위가 70 mm 넘음 (10 까지만 보다 StopIteration → 2D 안 그려짐)
         z = math.ceil(zlo / step) * step
         while z <= zhi:
             p.setPen(QPen(QColor("#f2f3f4"), 1))
