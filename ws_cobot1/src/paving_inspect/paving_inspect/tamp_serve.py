@@ -3,7 +3,7 @@
 스크래퍼(paving_scraper scraper_node)와 같은 방식으로 요청을 받아 다지고 상태를 보낸다.
 다지는 동작은 tamp_flat.run_tamp_flat (신유찬 12-15) 을 그대로 부르고, 여기서는 바꾸지 않는다.
   - 로봇 객체를 TampRobot 으로 감싸서 그리퍼 다묾/벌림·이동만 엿보고 (판을 쥐었는지, 지금 X),
-  - 로그 줄("누르기 시작", "누르기 k/n", "{인도} {i}번 자리: 판 바닥 a → b")로 단계·결과를 읽는다.
+  - 로그 줄("두드리기 시작", "타격 k/n" 또는 "누르기 시작", "누르기 k/n", "{인도} {i}번 자리: 판 바닥 a → b")로 단계·결과를 읽는다.
 
 실행:  ros2 run paving_inspect tamp_flat --ros-args -p wait_request:=true
 토픽 (std_msgs/String JSON)
@@ -52,6 +52,9 @@ class TampRobot:
     def movel(self, pos, vel, acc):
         self._s.before_move(pos)
         return self._r.movel(pos, vel, acc)
+
+    def stop_requested(self):
+        return self._s.cancel
 
     def begin_return(self):
         self._s.st['phase'] = 'return'            # before_move 가 반납 이동을 [정지]로 끊지 않게
@@ -130,10 +133,11 @@ class TampServer:
         return min(1.0, len(self.st['done']) / n)
 
     def on_log(self, m):
-        if m.startswith('누르기 시작'):
-            self.set(phase='press', press_k=0, press_n=int(self.cfg.get('press', {}).get('count', 1)))
+        if m.startswith(('누르기 시작', '두드리기 시작')):
+            kind = 'press' if m.startswith('누르기') else 'tap'      # 화면 단계 이름은 둘 다 press (HMI 가 그 이름으로 그림)
+            self.set(phase='press', press_k=0, press_n=int(self.cfg.get(kind, {}).get('count', 1)))
             return
-        k = re.match(r'\s*누르기 (\d+)/(\d+)', m)
+        k = re.match(r'\s*(?:누르기|타격) (\d+)/(\d+)', m)
         if k:
             self.set(press_k=int(k.group(1)), press_n=int(k.group(2)))
             return

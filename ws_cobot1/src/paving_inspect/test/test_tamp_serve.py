@@ -147,3 +147,11 @@ def test_lift_failure_does_not_go_to_rack():
     tried = [e[1] for e in robot.log if e[0] == 'tried']
     assert len(tried) == 1 and abs(tried[0][1] - 153.11) < 0.01   # 올리기 한 번만, 거치대로는 안 감
     assert msgs[-1]['state'] == 'failed' and msgs[-1]['holding']
+
+
+def test_tap_log_lines_update_hit_count():
+    srv, msgs, _ = server()
+    srv.on_log('두드리기 시작 (392.6, 153.1) z 1.00↔2.00, 5회')
+    assert msgs[-1]['phase'] == 'press' and (msgs[-1]['press_k'], msgs[-1]['press_n']) == (0, 5)
+    srv.on_log('  타격 3/5: 0.80 s, 최대 30.0 N')
+    assert (msgs[-1]['press_k'], msgs[-1]['press_n']) == (3, 5) and msgs[-1]['method'] == 'tap'

@@ -49,6 +49,9 @@ def tap_plate(robot, x, y, z_top, orient, t, z_min=None, log=None):
     """다짐판 두드리기 (tamp_flat 전용, 12-15). paving_common 의 tap_down 과 같은 동작이지만
     - 힘·동작 확인 간격을 t['poll_s'](기본 0.02 s)로 늘림: 5 ms 간격(초당 약 400번 서비스 요청) 중
       브링업 heartbeat 5 s 끊김(1.3014)으로 로봇이 세 번 멈춤 → 요청량을 줄인다
+    - 상한(max_force_n)을 넘어도 정지 명령을 안 보냄 (12-16, ycs tamp_tap 방식): 기록만 하고 내리기가 끝나면 올라감.
+      예전엔 상한 초과 → QSTOP 직후 로봇이 멈춘 적이 많았음. abort_force_n 을 넘을 때만 정지 명령
+    - 타격 사이에 관제 [정지]·안전 감시 정지가 왔으면 남은 타격을 안 함 (12-16)
     - 타격마다 내리기(amovel)·올리기(movel)·동작 확인 결과를 보고, 실패하면 그 타격 번호와 함께 바로 멈춘다
     - 타격마다 걸린 시간·최대 힘을 로그에 남긴다
     로봇 객체에 dr 이 없으면(가짜 로봇) robot.tap_down 을 그대로 쓴다."""
@@ -62,11 +65,11 @@ def tap_plate(robot, x, y, z_top, orient, t, z_min=None, log=None):
         return TapResult(False, reason='invalid_target')
     dr = robot.dr
     vel, acc = t.get('vel', 40.0), t.get('acc', t.get('vel', 40.0))
-    limit, abort = t.get('max_force_n', 30.0), t.get('abort_force_n', 80.0)
+    limit, abort = t.get('max_force_n', 45.0), t.get('abort_force_n', 60.0)
     poll = float(t.get('poll_s', 0.02))
     n = int(t.get('count', 5))
     info(f'두드리기 시작 ({x:.1f}, {y:.1f}) z {z_up:.2f}↔{z_down:.2f}, {n}회, {vel} mm/s, '
-         f'힘 한계 {limit} N / 전체 중단 {abort} N, 확인 간격 {poll * 1000:.0f} ms')
+         f'상한 {limit} N(정지 명령 없음) / 전체 중단 {abort} N, 확인 간격 {poll * 1000:.0f} ms')
     robot.movel(up, t.get('approach_vel', 30), t.get('approach_acc', 30))
     dr.set_ref_coord(dr.DR_BASE)
     dr.task_compliance_ctrl(t.get('stiffness', [3000, 3000, 1500, 200, 200, 200]))
@@ -74,7 +77,11 @@ def tap_plate(robot, x, y, z_top, orient, t, z_min=None, log=None):
     try:
         time.sleep(t.get('settle_s', 0.3))
         f0 = dr.get_tool_force(dr.DR_BASE)[2]
+        stop_requested = getattr(robot, 'stop_requested', lambda: False)   # 관제용 래퍼(TampRobot)에만 있음
         for k in range(1, n + 1):
+            if stop_requested():
+                info(f'  정지 요청 → 남은 타격 {n - k + 1}번 안 함')
+                break                        # 아래에서 순응제어를 풀고, 다음 movel 에서 취소 처리 (Z 먼저 올리고 반납)
             t0, peak, hit = time.monotonic(), 0.0, ''
             ret = dr.amovel(robot.posx(*down), vel=vel, acc=acc, ref=dr.DR_BASE, mod=dr.DR_MV_MOD_ABS)
             if ret not in (0, None):
@@ -88,11 +95,9 @@ def tap_plate(robot, x, y, z_top, orient, t, z_min=None, log=None):
                     robot._move_stop()
                     res.ok, res.reason, hit = False, 'abort_force', ' 전체 중단'
                     break
-                if df > limit:
-                    robot._move_stop()
-                    res.over_force += 1
+                if df > limit and not hit:
+                    res.over_force += 1      # 기록만. 내리기가 끝날 때까지 기다림
                     hit = ' 상한 초과'
-                    break
                 st = dr.check_motion()
                 if st == 0:
                     break

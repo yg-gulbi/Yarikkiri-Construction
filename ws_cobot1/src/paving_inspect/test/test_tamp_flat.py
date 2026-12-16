@@ -192,17 +192,31 @@ def test_tap_plate_normal_five_taps():
 
 
 def test_tap_plate_over_force_counts_and_continues():
-    dr = FakeDR(forces=[0.0, 70.0, 0.0])          # 첫 타격에서 70 N → 그 타격만 멈춤
+    dr = FakeDR(forces=[0.0, 70.0, 0.0])          # 첫 타격에서 70 N (상한 60, 중단 85)
     r = real_like(dr)
     res = tap_plate(r, 400.0, 150.0, 5.0, [0, 180, 0], T, -10.0)
     assert res.ok and res.taps == 5 and res.over_force == 1 and res.peak_force == 70.0
-    assert ('stop',) in r.log
+    assert ('stop',) not in r.log                 # 상한은 기록만, 정지 명령 안 보냄
 
 
 def test_tap_plate_abort_force():
     dr = FakeDR(forces=[0.0, 90.0])
     res = tap_plate(real_like(dr), 400.0, 150.0, 5.0, [0, 180, 0], T, -10.0)
     assert not res.ok and res.reason == 'abort_force' and res.taps == 1
+
+
+def test_tap_plate_stop_request_skips_rest():
+    dr = FakeDR()
+    r = real_like(dr)
+    r.stop_requested = lambda: dr.n_amovel >= 2
+    res = tap_plate(r, 400.0, 150.0, 5.0, [0, 180, 0], T, -10.0)
+    assert dr.n_amovel == 2 and res.taps == 2 and not dr.compliance
+
+
+def test_yaml_uses_tamp_tap_values():
+    c = cfg()
+    assert c['method'] == 'tap' and c['tap']['depth_mm'] == 3.0 and c['tap']['count'] == 5
+    assert c['tap']['max_force_n'] == 45.0 and c['tap']['abort_force_n'] == 60.0
 
 
 def test_tap_plate_stops_when_robot_stops_mid_tap():
