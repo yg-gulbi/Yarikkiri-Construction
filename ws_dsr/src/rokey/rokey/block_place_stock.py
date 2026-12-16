@@ -281,6 +281,7 @@ def main(args=None):
     use_hmi = bool(node.declare_parameter("hmi", True).value)
     wait_hmi = bool(node.declare_parameter("wait_hmi", False).value)
     use_flat = bool(node.declare_parameter("flat", True).value)        # false: ② 평탄화 건너뜀
+    tamp_only = bool(node.declare_parameter("tamp_only", False).value)  # true: [시작]을 누르면 다지기만 (launch tamp_only:=true)
     use_inspect = bool(node.declare_parameter("inspect", True).value)  # false: ④ 단차 검사 건너뜀
     n_jobs = NUM_ROWS * len(ROW1) + (len(ROW4) if DO_ROW4 else 0)
     if use_hmi:
@@ -1032,6 +1033,12 @@ def main(args=None):
         ensure_tcp("작업 시작")
         if not first:
             go_travel(*get_current_posx(ref=DR_BASE)[0][:2])    # 멈춘 자리에서 수직으로 먼저 올라감
+        if tamp_only:                                           # 12-16: 다지기만 보기 (적재대·긁기·설치·검사 안 함)
+            go_travel(*get_current_posx(ref=DR_BASE)[0][:2])
+            link.stage(1, "② 다지기만")
+            link.run_tamp()
+            link.stage_done(1, "② 다지기 완료")
+            return
 
         # 1) 멈춘 칸이 블록을 들고 있었거나 밀기 중이었으면 그것부터 끝냄
         if prog["cur"] is not None and (prog["holding"] or prog["step"] == "push"):
@@ -1157,6 +1164,10 @@ def main(args=None):
             try:
                 run_job(first)
                 first = False
+                if tamp_only:
+                    log.info("===== 다지기 끝 =====")
+                    link.finish(STOPPED, "다지기 끝. [시작]을 누르면 다시 다집니다")
+                    continue
                 log.info(f"===== 완료: {sum(prog['done'])} / {len(jobs)}개 =====")
                 for n in sorted(results):
                     tag, slot, hx, hy, py_ = results[n]

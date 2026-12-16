@@ -29,6 +29,7 @@
 #   web_port    : 웹 포트 (기본 8000) -> 같은 Wi-Fi 에서 http://<노트북 IP>:8000
 #   repo        : 저장소(c-1) 경로. 비우면 이 패키지 설치 위치에서 찾음 (ws_dsr/install/rokey/share/rokey 에서 5단계 위)
 #   flat        : ② 평탄화를 할지 (기본 true, false 면 평탄화·다짐판 노드를 안 띄우고 ② 를 건너뜀)
+#   tamp_only   : true 면 [시작]을 눌렀을 때 다지기만 함 (긁기·검사 노드는 안 띄움. 기본 false)
 #   inspect     : ④ 단차 검사를 할지 (기본 true, false 면 검사 노드를 안 띄우고 ④ 를 건너뜀)
 #   db          : DB 기록 노드(paving_db_logger)도 띄울지 (기본 true)
 
@@ -74,18 +75,20 @@ def setup(context):
         actions.append(Node(package="paving_hmi", executable="paving_db_logger", output="screen"))
 
     robot_nodes = []                                  # 로봇을 움직이는 노드 (bringup 뒤에 띄움)
-    if arg("flat").lower() == "true":
-        robot_nodes.append(Node(package="paving_scraper", executable="scraper_node", output="screen"))
+    tamp_only = arg("tamp_only").lower() == "true"
+    if arg("flat").lower() == "true" or tamp_only:
+        if not tamp_only:
+            robot_nodes.append(Node(package="paving_scraper", executable="scraper_node", output="screen"))
         # 2026-12-16: ② 쓸기 뒤 다지기. 요청 대기로 띄움 (없으면 ② 끝에서 TAMP_LINK 알람). 따로 또 켜면 요청을 둘이 받으니 금지
         robot_nodes.append(Node(package="paving_inspect", executable="tamp_flat", output="screen",
                                 parameters=[{"wait_request": True}]))
-    if arg("inspect").lower() == "true":
+    if arg("inspect").lower() == "true" and not tamp_only:
         # 2026-12-16: 재는 방법은 롤러 (paving_inspect config/inspect.yaml measure.method). 롤러가 받침에 꽂혀 있어야 함
         robot_nodes.append(Node(package="paving_inspect", executable="inspect_node", output="screen",
                                 parameters=[{"method": "roller"}]))
 
     # flat/inspect 를 작업 노드에도 넘김: false 면 그 단계를 건너뜀 (안 넘기면 노드가 없어서 거기서 멈춤)
-    params = {"wait_hmi": True,
+    params = {"wait_hmi": True, "tamp_only": tamp_only,
               "flat": arg("flat").lower() == "true",
               "inspect": arg("inspect").lower() == "true"}
     if arg("grip_depth"):
@@ -124,6 +127,7 @@ def generate_launch_description():
         DeclareLaunchArgument("web_port", default_value="8000", description="관제 웹 포트"),
         DeclareLaunchArgument("repo", default_value="", description="c-1 저장소 경로 (비우면 자동)"),
         DeclareLaunchArgument("flat", default_value="true", description="평탄화 노드도 띄울지"),
+        DeclareLaunchArgument("tamp_only", default_value="false", description="[시작]을 누르면 다지기만"),
         DeclareLaunchArgument("inspect", default_value="true", description="단차 검사 노드도 띄울지"),
         DeclareLaunchArgument("db", default_value="true", description="DB 기록 노드도 띄울지"),
         DeclareLaunchArgument("debug_task", default_value="false", description="작업 노드를 gdb 로 띄울지 (죽는 위치 찾기)"),
