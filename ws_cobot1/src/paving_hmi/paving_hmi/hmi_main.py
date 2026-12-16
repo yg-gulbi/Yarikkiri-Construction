@@ -1556,8 +1556,8 @@ class MainWindow(QMainWindow):
             self.sl_speed.blockSignals(False)
         # 힘 모니터 (2026-12-14): 단계마다 바뀌던 작업 노드 값 대신 고정선 경고 8 N / 위험 9 N (protocol)
         g = self.node.guard
-        if g.available and (time.time() - g.t_force < 1.0 or not g.force_on):   # 상시 값이 그림 / 작업 중 아님 → 0 N
-            return
+        if g.available:      # 12-16 사용자 "실시간으로 띄우고 늦게 들어온 값은 버리자": 두산 힘만 그림 (update_force_live).
+            return           #   전엔 두산 값이 1 s 끊기면 작업 노드 접촉 힘으로 바꿔 그려서, DB 힘이 멈춰도 화면은 움직였음
         # 두산 힘 값이 안 들어오면 (패키지 없음·서비스 없음) 예전처럼 작업 노드가 보내는 접촉 힘을 그림
         f, lim, warn = s["force"], P.FORCE_DANGER_N, P.FORCE_WARN_N
         self.lbl_force.setText(f"현재 {f:.1f} N  /  경고 {warn:.1f} N  /  위험 {lim:.1f} N")
@@ -1754,6 +1754,11 @@ class MainWindow(QMainWindow):
             if on:
                 self.force_rezero("작업 시작 (힘 측정 켬)")
             self.log("INFO", "힘 측정 켬 (작업 중)" if on else "힘 측정 끔 (작업 중 아님, 0 N 표시)")
+        ts = getattr(self.node, "tamp_st", None) or {}     # 12-16: 다짐판 누르는 중이면 정지 기준 60 N (guard.TAMP_PRESS_FORCE_STOP)
+        pressing = ts.get("state") == "running" and ts.get("phase") == "press"
+        if self.changed("tamp_pressing", pressing):
+            g.pressing = pressing
+            self.log("INFO", "다짐판 누르기: 힘 정지 기준 60 N" if pressing else f"힘 정지 기준 {g.force_stop:.0f} N")
         g.poll()
         if g.available and not on:
             self.force_idle()
@@ -1782,6 +1787,8 @@ class MainWindow(QMainWindow):
                 self.close_popup("fault")
                 if getattr(self, "cur_alarm", None):
                     self.popup_alarm(self.cur_alarm)         # 이제 재시도/정지 선택
+            elif kind == "lost":                             # 12-16: 두산 답이 1 s 넘게 없어 다시 요청 (1·10·100·1000번째만)
+                self.log("WARN", f"[감시] {info}")
         ok = g.available and g.connected()
         # 12-15: 실제 노드는 동기 이동이라 늦음↔정상이 몇 초마다 바뀌어 로그가 이 경고로 덮였음(가상 시험 20분에 191번) → 1분에 한 번만
         if self.changed("force_stale", g.force_stale()) and g.force_stale() and time.time() - getattr(self, "_stale_t", 0.0) > 60.0:
@@ -1822,8 +1829,10 @@ class MainWindow(QMainWindow):
         if not g.available or now - getattr(self, "_t_mon", 0.0) < 0.1 or now - g.t_data > 1.0:
             return
         self._t_mon = now
+        fresh = g.force_fresh()        # 12-16 (힘로그_2026-12-16): 멈춘 값을 DB 에 계속 쌓지 않음 → 1 s 넘은 힘은 비움(None)
         self.node.mon_pub.publish(String(data=json.dumps({
-            "force_vec": g.force_vec, "force": g.force, "force_rel": getattr(self, "force_rel", None),
+            "force_vec": g.force_vec if fresh else None, "force": g.force if fresh else None,
+            "force_rel": getattr(self, "force_rel", None) if fresh else None,
             "ext_torque": g.ext_torque, "jts": g.jts, "tcp": g.tcp, "robot_state": g.state})))
 
     def guard_enable(self, on):
