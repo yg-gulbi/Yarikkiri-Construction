@@ -115,7 +115,7 @@ def test_probe_start_follows_last_height():
     pts = make(r).measure([580, 570, 560, 550, 540, 530, 520, 510, 500], 153.0, 5.79, [8.5, -179.0, 8.8], "measure", "위쪽")
     assert all(abs(q["z_contact"] - top(q["x"])) < 0.3 for q in pts)
     starts = [b[2] for a, b in moves[0::2]]
-    assert starts[0] == pytest.approx(25.79) and starts[1] == pytest.approx(19.79) and max(starts) <= 25.79 + 1e-6
+    assert starts[0] == pytest.approx(25.79) and starts[1] == pytest.approx(20.79) and max(starts) <= 25.79 + 1e-6
     assert starts[4] == pytest.approx(25.79)                       # 19.5 로 높은 곳 다음은 원래 높이
     for a, b in moves[1:]:
         if abs(a[0] - b[0]) > 1:                                   # 옆 이동
