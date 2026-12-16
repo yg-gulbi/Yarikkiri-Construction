@@ -1,0 +1,5 @@
+2026-12-16T18:41:02.229+09:00 INFO run start 20261216_184102_scr_flatten
+2026-12-16T18:41:02.229+09:00 INFO 로그 폴더: /home/ms-01/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten/20261216_184102_scr_flatten
+2026-12-16T18:41:02.248+09:00 INFO 쓸기 계획 방법: rl
+2026-12-16T18:41:02.367+09:00 INFO 로봇 컨트롤러 서비스 기다리는 중 (안 뜨면 bringup·dson·도메인 확인)
+2026-12-16T18:41:04.455+09:00 INFO 고정 툴·TCP 확인: {'pose_frame': '공구 끝 (scraper) = GripperDA_v1 + -4.7 mm (공구 축)', 'tool': 'Tool Weight', 'tcp': 'GripperDA_v1', 'tcp_z': 280.0, 'tip_tool': 'scraper', 'tip_d': -4.699999999999989, 'tcp_offset_mm': [0.0, -0.0, 280.0], 'tcp_rot_diff_deg': 0.0}

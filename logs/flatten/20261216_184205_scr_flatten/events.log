@@ -1,0 +1,4 @@
+2026-12-16T18:42:05.790+09:00 INFO run start 20261216_184205_scr_flatten
+2026-12-16T18:42:05.790+09:00 INFO 로그 폴더: /home/ms-01/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten/20261216_184205_scr_flatten
+2026-12-16T18:42:05.810+09:00 INFO 쓸기 계획 방법: rl
+2026-12-16T18:42:05.952+09:00 INFO 로봇 컨트롤러 서비스 기다리는 중 (안 뜨면 bringup·dson·도메인 확인)
