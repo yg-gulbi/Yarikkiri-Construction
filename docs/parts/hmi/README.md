@@ -413,7 +413,7 @@ sudo apt install python3-pyqtgraph python3-opengl python3-pyqt5.qtopengl
 사용자 "평탄화 공정에서 유찬이 탬핑 집어넣자 / 슥삭하고 그다음에 탕탕 / 스크래퍼처럼", "다지기 그냥 평탄화에 무조건 포함, 고속이든 정밀이든 전부".
 - 순서: ② = 스크래퍼 쓸기(scraper_node) → 다짐판 다지기(신유찬 `paving_inspect tamp_flat`). 계획 켬/끔 없음, 고속·정밀 모두.
 - 다짐판 노드: origin/ycs `78cf1c9` 의 `tamp_flat.py`·`config/tamp_flat.yaml`·시험·`TAMP_FLAT.md`·setup 항목·inspect_node `ensure_tcp` 한 줄을 가져옴.
-  다지는 동작(probe → press 40 N × 2 s × 2번 → 다시 재기, yaml `method: press`)은 그대로. tap 은 실기에서 heartbeat 끊김(1.3014)이라 yaml 기본 press 유지.
+  다지는 동작(probe → press 30 N × 2 s × 2번(12-16 에 40 → 30, `docs/parts/flatten/troubleshooting.md`) → 다시 재기, yaml `method: press`)은 그대로. tap 은 실기에서 heartbeat 끊김(1.3014)이라 yaml 기본 press 유지.
 - 요청 대기: `ros2 run paving_inspect tamp_flat --ros-args -p wait_request:=true` (`tamp_serve.py`, 새 파일). 스크래퍼와 같은 방식.
   - `/paving/tamp_request {"id","areas"}` → `/paving/tamp_status` (transient_local, 바뀔 때 + 0.5 s): state, tool(보관/집는 중/사용 중/반납 중), holding, gripper_closed,
     phase(pick/move/probe/press/remeasure/return), area, spot/spots, xs, press_k/n, done(자리별 z 전·후·내려앉음), progress

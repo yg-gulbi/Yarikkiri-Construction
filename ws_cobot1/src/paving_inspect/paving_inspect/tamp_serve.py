@@ -53,6 +53,9 @@ class TampRobot:
         self._s.before_move(pos)
         return self._r.movel(pos, vel, acc)
 
+    def begin_return(self):
+        self._s.st['phase'] = 'return'            # before_move 가 반납 이동을 [정지]로 끊지 않게
+
     def probe_z(self, *a, **k):
         self._s.set(phase='remeasure' if self._s.st['phase'] == 'press' else 'probe')
         return self._r.probe_z(*a, **k)

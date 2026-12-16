@@ -141,7 +141,7 @@ def press_plate(robot, x, y, z_top, orient, c, z_min=None, log=None):
         return res
     info = log.info if log else (lambda m: None)
     n = int(c.get('count', 1))
-    force = float(c.get('force_n', 40.0))
+    force = float(c.get('force_n', 30.0))
     abort = float(c.get('abort_force_n', 70.0))
     dt = float(c.get('sample_dt_s', 0.05))
     hold = float(c.get('hold_s', 2.0))
@@ -259,6 +259,27 @@ def place_plate(robot, tm, travel_tcp):
     robot.gripper_close(tm.get('grip_wait_s', 1.0))
 
 
+def lift_straight(robot, tm, travel_tcp, log=None):
+    """지금 X·Y·자세 그대로 Z 만 travel 높이로 (12-16). 이미 높으면 안 움직임.
+    홈 벽까지 여유가 2 mm 라서, 멈춘 뒤 거치대로 바로 가면 판이 벽을 친다 (12-16 실기, 외력 96 N 안전 정지).
+    robot.movel 은 도착하지 않으면 예외를 내므로, 다 올라가지 못하면 거치대 쪽으로 움직이지 않는다."""
+    cur = list(robot.current_pos())
+    if cur[2] >= travel_tcp - 1.0:
+        return
+    if log:
+        log.info(f'판을 먼저 수직으로 올림: ({cur[0]:.1f}, {cur[1]:.1f}) z {cur[2]:.1f} → {travel_tcp:.1f}')
+    robot.movel(cur[:2] + [travel_tcp] + cur[3:], tm.get('grip_vel', 20), tm.get('grip_vel', 20))
+
+
+def return_plate(robot, tm, travel_tcp, log=None):
+    """수직으로 올린 뒤 거치대에 반납. 정상 종료·정지·오류가 모두 이 길을 쓴다."""
+    begin = getattr(robot, 'begin_return', None)   # 관제용 래퍼(TampRobot): 반납 중에는 [정지]가 또 끼어들지 않게
+    if begin:
+        begin()
+    lift_straight(robot, tm, travel_tcp, log)
+    place_plate(robot, tm, travel_tcp)
+
+
 def run_tamp_flat(robot, cfg, areas, dry_run=False, log=None, rows=None):
     """다짐판 평탄화 한 번. rows(list)에 자리별 결과를 채운다 (중단돼도 그때까지).
     벽·물체에 걸림, 힘 한계(abort) 는 TampAbort 로 멈추고 판은 반납한다."""
@@ -280,7 +301,11 @@ def run_tamp_flat(robot, cfg, areas, dry_run=False, log=None, rows=None):
     info(f'다짐판 평탄화: 인도 {areas}, 자리 X {xs}, 판 바닥 측정 {z_start - off:.1f}→{z_limit - off:.1f}, '
          f'{"위치 확인만(dry_run)" if dry_run else ("누르기(press)" if method == "press" else "두드리기(tap)")}')
 
-    pick_plate(robot, tm, travel)
+    try:
+        pick_plate(robot, tm, travel)
+    except TampAbort:                        # 판을 쥔 뒤 올리는 중에 [정지] → 거치대에 다시 내려놓음
+        return_plate(robot, tm, travel, log)
+        raise
     robot_stopped = False
     try:
         for area in areas:
@@ -330,7 +355,7 @@ def run_tamp_flat(robot, cfg, areas, dry_run=False, log=None, rows=None):
                 robot.movel([x, y, travel, *orient], mv, ma)
     finally:
         if not robot_stopped:
-            place_plate(robot, tm, travel)   # 중단·오류여도 판은 거치대로 (로봇이 멈춘 경우는 움직일 수 없음)
+            return_plate(robot, tm, travel, log)   # 중단·오류여도 판은 거치대로 (로봇이 멈춘 경우는 움직일 수 없음)
     return rows
 
 

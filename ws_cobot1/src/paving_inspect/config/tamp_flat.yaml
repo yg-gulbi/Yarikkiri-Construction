@@ -58,7 +58,8 @@ method: press                     # press: 힘 제어로 지그시 누르기 | t
 
 press:                            # 힘 제어 누르기 (method: press). 닿은 높이 기준
   count: 2                        # 자리마다 누르는 횟수
-  force_n: 40.0                   # 아래로 누르는 힘 (set_desired_force, 판 무게 상쇄한 상대값). tap 2~5번째 타격 평균 약 50 N 보다 낮게 시작
+  force_n: 30.0                   # 아래로 누르는 힘 (set_desired_force, 판 무게 상쇄한 상대값)
+                                  # 12-16: 40 → 30. 40 N 은 3번 자리(X 484)에서 관절2 외력 20.9 Nm 로 HMI 안전 감시 한계 20 Nm 를 넘어 멈춤
   ramp_s: 0.5                     # 힘을 올리고 내리는 시간
   hold_s: 2.0                     # 힘이 force_n × reach_ratio 에 닿은 뒤 유지 시간
   reach_ratio: 0.8

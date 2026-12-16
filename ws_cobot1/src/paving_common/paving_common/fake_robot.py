@@ -8,11 +8,16 @@ class FakeRobotIO:
         self.ws, self.surface, self.fail_movel = workspace, surface, fail_movel
         self.on_tap, self.tap_force = on_tap, tap_force
         self.log = []
+        self.pos = [0.0, 0.0, 400.0, 0.0, 180.0, 0.0]
+
+    def current_pos(self):
+        return list(self.pos)
 
     def tap_down(self, x, y, z_top, orient, t, z_min=None):
         self.log.append(('tap', round(x, 3), round(y, 3)))
         if self.tap_force > t.get('abort_force_n', 80.0):
             return TapResult(False, 1, self.tap_force, 'abort_force')
+        self.pos = [x, y, z_top, *orient]
         n = int(t.get('count', 5))
         over = n if self.tap_force > t.get('max_force_n', 30.0) else 0
         if self.on_tap:
@@ -31,6 +36,7 @@ class FakeRobotIO:
             raise ValueError(f'이동 거부 (SR-S06): {why}')
         if self.fail_movel:
             raise RuntimeError('movel 실패 (가짜 로봇)')
+        self.pos = list(pos)
         self.log.append(('movel', tuple(round(v, 3) for v in pos)))
 
     def gripper_close(self, wait_s=0):
@@ -48,6 +54,7 @@ class FakeRobotIO:
             return ProbeResult(False, reason='invalid_target')
         self.log.append(('probe', round(x, 3), round(y, 3)))
         z = self.surface(x, y)
+        self.pos = [x, y, z if isinstance(z, (int, float)) else z_limit, *orient]   # 홈 안에 있음
         if isinstance(z, tuple):
             return end_of_travel(z[1], z_limit, 1.0, p.get('rest_margin_mm', 2.0), p.get('rest_below_z'))
         if z is None:

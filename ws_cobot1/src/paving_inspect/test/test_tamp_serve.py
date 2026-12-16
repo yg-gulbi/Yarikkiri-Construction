@@ -85,3 +85,65 @@ def test_request_parsing_and_busy_ignored():
     srv.on_req(M)
     assert len(srv.pending) == 1
     assert tamp_serve.STATUS_TOPIC == '/paving/tamp_status'
+
+
+def run_cancelled_at(k_cancel):
+    """k_cancel 번째 동작(이동·측정·누르기)이 끝날 때 관제 [정지]. 반환 (서버, 로봇, 이동 목록[(전, 후)])."""
+    srv, msgs, robot = server()
+    moves, n = [], {'k': 0}
+
+    def hook(name):
+        orig = getattr(robot, name)
+
+        def f(*a, **kw):
+            before = robot.current_pos()
+            out = orig(*a, **kw)
+            if name == 'movel':
+                moves.append((before, robot.current_pos()))
+            n['k'] += 1
+            if n['k'] == k_cancel:
+                srv.cancel = True
+            return out
+        setattr(robot, name, f)
+    for name in ('movel', 'probe_z', 'tap_down', 'gripper_close'):
+        hook(name)
+    srv.run(1, ['upper'])
+    return msgs, robot, moves, n['k']
+
+
+def test_cancel_anywhere_lifts_straight_before_moving_sideways():
+    """12-16 실기: 홈 안에서 [정지] 되자 판이 거치대로 비스듬히 나가 벽을 침 → 어느 시점이든 Z 먼저."""
+    _, _, _, total = run_cancelled_at(10 ** 6)
+    travel = cfg()['travel_z'] + cfg()['tamper']['plate_offset_mm']
+    stopped = 0
+    for k in range(1, total + 1):
+        msgs, robot, moves, _ = run_cancelled_at(k)
+        for a, b in moves:
+            if max(abs(a[0] - b[0]), abs(a[1] - b[1])) > 0.01:
+                assert a[2] >= travel - 1.0, (k, a, b)          # 옆으로 가는 이동은 벽 위에서만
+        assert [e[1] for e in robot.log if e[0] == 'gripper'] == ['open', 'close', 'open', 'close'], k
+        assert not msgs[-1]['holding'] and msgs[-1]['state'] in ('stopped', 'done'), k
+        stopped += msgs[-1]['state'] == 'stopped'
+    assert stopped > 20
+
+
+def test_lift_failure_does_not_go_to_rack():
+    srv, msgs, robot = server()
+    orig = robot.movel
+
+    def movel(pos, v, a):
+        if srv.st['phase'] == 'return':
+            robot.log.append(('tried', tuple(pos)))
+            raise RuntimeError('movel 실패 (가짜)')
+        return orig(pos, v, a)
+    robot.movel = movel
+    tap = robot.tap_down
+
+    def tap_down(*a, **k):
+        srv.cancel = True
+        return tap(*a, **k)
+    robot.tap_down = tap_down
+    srv.run(1, ['upper'])
+    tried = [e[1] for e in robot.log if e[0] == 'tried']
+    assert len(tried) == 1 and abs(tried[0][1] - 153.11) < 0.01   # 올리기 한 번만, 거치대로는 안 감
+    assert msgs[-1]['state'] == 'failed' and msgs[-1]['holding']

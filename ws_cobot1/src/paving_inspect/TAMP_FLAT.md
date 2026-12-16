@@ -44,7 +44,7 @@ ros2 run paving_inspect tamp_flat --ros-args -p area:=upper -p dry_run:=true   #
    1. 판 바닥 Z 60 높이로 자리 위 이동
    2. **접촉 측정**: 천천히 내려가 판이 바닥에 닿는 높이를 잼 (순응제어 + 힘 변화 3 N)
       - 안 닿으면 그 자리 건너뜀(`no_contact`), 예상보다 20 mm 넘게 높으면 벽·물체에 걸린 것으로 보고 전체 중단
-   3. **누르기**(`method: press`, 기본): 닿은 높이 + 1 mm까지 내려간 뒤 순응제어 + `set_desired_force`로 **아래로 40 N, 2초 유지**. 자리마다 2번
+   3. **누르기**(`method: press`, 기본): 닿은 높이 + 1 mm까지 내려간 뒤 순응제어 + `set_desired_force`로 **아래로 30 N, 2초 유지**. 자리마다 2번
    4. 다시 재서 얼마나 내려갔는지 기록 → 위로
 3. 다짐판 반납 → 그리퍼 닫기 → home → CSV 기록 (`~/c1_logs/tamp_flat/tamp_flat_YYYYMMDD_HHMMSS.csv`)
 
@@ -54,6 +54,7 @@ ros2 run paving_inspect tamp_flat --ros-args -p area:=upper -p dry_run:=true   #
 | 누르는 힘 변화 > 70 N (`press.abort_force_n`) | 전체 중단, 판 반납 |
 | 닿은 높이보다 6 mm 더 내려감 | 그 자리 누르기만 끝 (`max_push`) |
 | 5초 안에 힘이 안 섬 | 그 자리 누르기만 끝 (`no_force`) |
+| 관제 [정지], HMI 안전 감시 정지, 측정 오류 | 그 자리에서 **Z로 먼저 올린 뒤** 판 반납. 다 못 올라가면 거치대로 가지 않고 멈춤 (12-16 추가) |
 | 이동 명령 실패 (로봇 정지, `move_fail`) | 더 움직이지 않음. **펜던트 알람 확인 → 복구 → 다짐판을 Z로만 먼저 올린 뒤 손으로 거치대에 반납** |
 
 Ctrl+C로 끊으면 CSV가 저장되지 않을 수 있습니다.
@@ -67,13 +68,14 @@ Ctrl+C로 끊으면 CSV가 저장되지 않을 수 있습니다.
 | `wall_x`, `wall_margin_mm`, `step_mm` | [354.6, 659.4], 3, 57 | 벽 위치, 판 끝 여유, 자리 간격 상한 → 6자리 |
 | `bed_z` | −25.5 | 다 고른 바닥 예상 높이 (젠가 윗면 −11.55 − 두께 14) |
 | `method` | `press` | `press`(누르기) / `tap`(두드리기, 아래 참고) |
-| `press.force_n`, `hold_s`, `count` | 40, 2.0, 2 | 누르는 힘, 유지 시간, 자리마다 횟수 |
+| `press.force_n`, `hold_s`, `count` | 30, 2.0, 2 | 누르는 힘(12-16에 40 → 30), 유지 시간, 자리마다 횟수 |
 
 ## 실기 결과 (12-15, 위쪽 인도)
 | 방식 | 결과 |
 | --- | --- |
 | press 40 N | **6자리 모두 완료**, 평균 0.8 mm 다져짐 (0.34~1.55), 최대 힘 42~46 N |
 | press 55 N | 2자리 완료 후 3번 자리에서 로봇 정지 (누르기 하나가 14 s 걸린 뒤 이동 실패). 다져진 양은 40 N과 비슷 → 40 N 유지 |
+| press 40 N (12-16, HMI 안전 감시 켬) | 3번 자리에서 관절2 외력 20.9 Nm > 20 Nm로 정지, 판을 안 올리고 반납하러 가다 −Y 벽에 부딪힘 → 30 N + Z 먼저 올리기로 변경 (실기 전) |
 | tap (두드리기) | 네 번 모두 도중에 정지. 펜던트 알람 `1.3014 heartbeat packet was not received for 5 seconds` |
 
 ### ⚠️ 알려진 문제: heartbeat 끊김 (브링업 담당 확인 요청)
