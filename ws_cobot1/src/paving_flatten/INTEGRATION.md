@@ -1,6 +1,6 @@
 # 평탄화(파트1) 통합 안내
 
-HMI·관제 통합 담당자가 읽는 문서입니다. 브랜치는 `feat/part1-flatten-v2-scraper-integration`(스크래퍼 V5판, 2026-12-14)입니다. 이전 1차안(옛 테이프 스크래퍼)은 `feat/part1-flatten-integration`에 그대로 있습니다.
+HMI·관제 통합 담당자가 읽는 문서입니다. 브랜치는 `feat/part1-flatten-v2-scraper-integration-fix`(스크래퍼 V5판, 2026-12-16 수정. 이전 `feat/part1-flatten-v2-scraper-integration` 위에 바로 합칠 수 있음)입니다. 이전 1차안(옛 테이프 스크래퍼)은 `feat/part1-flatten-integration`에 그대로 있습니다.
 
 - 이 브랜치는 main에서 갈라졌고, 평탄화를 실행하는 데 필요한 코드만 담았습니다.
 - 원본은 `feat/part1-flatten-v2-scraper`이고, 시험·분석 도구와 실기 기록은 그쪽에 있습니다. 기준은 main `f1aef7d`(작업맵 X480)입니다.
@@ -21,9 +21,9 @@ ros2 run paving_flatten scraper_pick --ros-args -p action:=flatten -p interactiv
   - 반납 전 쥠 확인
 - 쓸기 계획 승인은 호출하는 쪽(HMI)의 책임입니다.
 
-## 2. 흐름 (옛 스크래퍼 약 40분, V5 는 측정점·쓸기 수가 늘어 더 걸림 — 실측 전)
+## 2. 흐름 (V5 실측 약 22분, 쓸기 10번, 2026-12-14 20:48 실행)
 
-받침에서 스크래퍼 집기 → 30점 높이 측정(x 654~361, 양 끝 포함) → 쓸기 계획 → 쓸기 → 다시 측정 → 받침에 반납
+받침에서 스크래퍼 집기 → 30점 높이 측정(x 652~362, 양 끝 포함) → 쓸기 계획 → 쓸기 → 다시 측정 → 받침에 반납
 
 ## 3. 실행 전 조건
 
@@ -48,13 +48,15 @@ ros2 run paving_flatten scraper_pick --ros-args -p action:=flatten -p interactiv
 | `result` | 의미 |
 |---|---|
 | `ok` | 정상 완료 |
-| `user_stop_returned` | 중단됨, 스크래퍼는 반납함 |
+| `user_stop_returned` | 중단되었거나 쓸기 계획을 거부함, 스크래퍼는 반납함 |
 | `user_stop` | 중단됨, 반납하지 못함 → 펜던트로 회수 |
-| `error: ...` | 오류로 정지 |
+| `error: 윗면 재기 실패…` / `error: 쓸기 실패…` / `error: 쓸기 뒤 다시 재기 실패…` | 평탄화 실패, 스크래퍼는 반납함 (2026-12-16 이전에는 `ok` 로 남았음) |
+| 그 밖의 `error: ...` | 오류로 정지 |
 
 - `run.json`의 `flatten` 항목:
   - `before`, `after`: 쓸기 전후 높이(평균·σ·범위)
   - `plan`: 쓸기 계획
+  - `drag_rc`, `after_rc`: 쓸기·다시 재기 종료 코드 (0 = 정상)
   - `drag_dir`: 하위 측정 로그 경로
 - `events.log`: 진행 중 기록이 시각과 함께 한 줄씩 쌓입니다.
 - `log_root` 기본값은 `~/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten`입니다. 다른 곳에 쓰려면 `-p log_root:=<경로>`를 줍니다.

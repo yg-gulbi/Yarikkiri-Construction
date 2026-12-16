@@ -212,7 +212,7 @@ def plan_ot(xs, zs, T, c, zt, cap, eps=2.0, min_load=15.0):
 
 # 강건 지역 탐색 (docs/parts/flatten/evidence/E20_계획_방법_비교.md, logs/flatten/20261213_method_cmp/robust.py local_r 와 같은 탐색)
 # 실제 δ(날이 더 들어가는 깊이)·η(구멍 채움 비율)를 모르므로 계획 하나를 12가지 가정에서 시뮬레이션한 평균 점수로 고른다.
-ROBUST_ENS = [(d, e) for d in (1.0, 1.5, 2.0, 2.5) for e in (1.0, 0.5, 0.2)]
+ROBUST_ENS = [(d, e) for d in (-0.5, 0.0, 0.5, 1.0) for e in (1.0, 0.5, 0.2)]   # δ: 오프셋 0(flat_drag_mm 0) 중심 (사용자 2026-12-15). 이전 1~2.5 는 옛 스크래퍼 휨 기준
 ROBUST_EVAL = (365, 650)   # σ 를 보는 x 범위 (1 mm 칸)
 
 
@@ -243,7 +243,7 @@ def plan_robust(xs, zs, c):
     drag = c["flat_drag_mm"]
     g0 = grid(xs, zs)
     Tw = sum(g0) / len(g0)
-    pos = [float(x) for x in range(360, 659, 10)] + [float(xf)]
+    pos = [float(xn)] + [float(x) for x in range(360, 659, 10) if xn < x < xf] + [float(xf)]   # 양 끝(flat_end_x~flat_far_x) 밖으로 나가지 않게
     max_n = int(c.get("flat_robust_max", 10))
 
     def sweep(x0, x1, cut):

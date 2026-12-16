@@ -55,7 +55,7 @@ def _sd(v):
 
 
 def predict_ens(xs, zs, sweeps, T, p):
-    """12가지 가정(δ 1~2.5 × η 1·0.5·0.2, ROBUST_ENS)마다 잰 점 위치의 예상 σ → 평균·가장 나쁜 값·잃음 평균.
+    """12가지 가정(δ −0.5~1 × η 1·0.5·0.2, ROBUST_ENS)마다 잰 점 위치의 예상 σ → 평균·가장 나쁜 값·잃음 평균.
     실제 δ(날이 더 들어가는 깊이)·η(구멍 채움)를 모르므로 이상 모델(δ = flat_drag_mm, η 1) 하나보다 이 범위가 승인 판단에 맞다."""
     sds, lost = [], []
     for dl, e in ROBUST_ENS:
@@ -86,7 +86,7 @@ def plan_lines(pl, before, p):
     over = sum(s.get("overflow", 0.0) for s in sw)
     L = [f"[scr] 예상 결과 (시뮬레이션 모델): σ {before['sd']:.2f} → {pr['sd']:.2f} mm, 벽 밖으로 잃는 양 {pr['lost']:.0f} mm²"
          + (f" (그중 상한 넘어 옆 벽 너머 {over:.0f})" if over else ""),
-         f"[scr] 예상 범위 (12가지 가정 δ 1~2.5 mm × 구멍 채움 η 1·0.5·0.2): σ 평균 {pr['ens']['sd_mean']:.2f}, "
+         f"[scr] 예상 범위 (12가지 가정 δ −0.5~1 mm × 구멍 채움 η 1·0.5·0.2): σ 평균 {pr['ens']['sd_mean']:.2f}, "
          f"가장 나쁜 {pr['ens']['sd_worst']:.2f} mm, 잃는 양 평균 {pr['ens']['lost_mean']:.0f} mm² — 실제 δ·η 를 몰라서 위 한 값보다 이 범위로 판단"]
     if info["planner"] == "robust":
         rb = info["robust"]

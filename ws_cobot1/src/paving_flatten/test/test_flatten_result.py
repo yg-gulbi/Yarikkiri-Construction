@@ -1,0 +1,104 @@
+"""평탄화 결과가 run.json 에 맞게 남는지 + 양 끝 범위 (2026-12-16). 로봇·ROS 통신 없이 가짜로."""
+import json
+import os
+import sys
+import types
+
+import pytest
+
+from paving_flatten import scraper_pick as sp
+from paving_flatten.params import PARAMS
+from paving_flatten.plan_sweep import build_sweeps
+
+
+def run_pick(monkeypatch, tmp_path, rcs, answers=None):
+    """rcs: 하위 노드 종료 코드 (실행 순서). answers 가 있으면 Enter 확인을 켠다. 반환 (동작 기록, run.json)."""
+    rec, pos, sel = [], [572.0, -220.0, 77.5, 171.8, 179.02, 82.32], dict(tcp='GripperDA_v1', tool='Tool Weight', mode=1)
+    over = dict(action='flatten', interactive=answers is not None, log_root=str(tmp_path), flat_robust_iters=30)
+
+    class Node:
+        def declare_parameter(self, k, v):
+            return types.SimpleNamespace(value=over.get(k, v))
+
+        def get_logger(self):
+            return types.SimpleNamespace(info=lambda m: None, warning=lambda m: None, error=lambda m: None)
+
+        def destroy_node(self):
+            pass
+
+    def movel(p, *a, **k):
+        pos[:] = list(p)
+        return 0
+
+    def put(k):
+        return lambda v, *a: (sel.__setitem__(k, v), 0)[1]
+    fns = dict(movel=movel, wait=lambda t: None, get_current_posx=lambda *a: (list(pos), 0), check_motion=lambda: 0,
+               set_digital_output=lambda n, v: rec.append(('do', n, v)), set_tcp=put('tcp'), set_tool=put('tool'),
+               get_tcp=lambda: sel['tcp'], get_tool=lambda: sel['tool'], set_robot_mode=put('mode'), get_robot_mode=lambda: sel['mode'],
+               add_tcp=lambda *a: 0, del_tcp=lambda *a: 0, add_tool=lambda *a: 0, del_tool=lambda *a: 0, DR_BASE=0, DR_MV_MOD_ABS=0)
+
+    class Dsr(types.ModuleType):
+        def __getattr__(self, n):
+            if n.startswith('_ros2_'):
+                return types.SimpleNamespace(wait_for_service=lambda timeout_sec: True)
+            raise AttributeError(n)
+    dsr, common = Dsr('DSR_ROBOT2'), types.ModuleType('DR_common2')
+    dsr.__dict__.update(fns)
+    common.posx = lambda *a: list(a[0]) if len(a) == 1 else list(a)
+    monkeypatch.setitem(sys.modules, 'DSR_ROBOT2', dsr)
+    monkeypatch.setitem(sys.modules, 'DR_common2', common)
+    monkeypatch.setattr(sp.rclpy, 'init', lambda **k: None)
+    monkeypatch.setattr(sp.rclpy, 'create_node', lambda *a, **k: Node())
+    monkeypatch.setattr(sp.rclpy, 'ok', lambda: False)
+    todo = iter(rcs)
+
+    class Popen:
+        def __init__(self, cmd):
+            rec.append(('run', cmd[3]))
+            n = len([r for r in rec if r[0] == 'run'])
+            d = tmp_path / f'2099123{n}_000001_{"s04_surf" if cmd[3] == "surface_probe" else "s04_drag"}'
+            d.mkdir()
+            if cmd[3] == 'surface_probe':
+                pts = [dict(x=x, z_contact=14.0 + (2.0 if 560 <= x <= 620 else 0.0), z_min=13.9, stop_reason='stop_n') for x in sp.probe_xs(PARAMS)]
+                (d / 'summary.json').write_text(json.dumps(dict(points=pts)))
+                (d / 'run.json').write_text(json.dumps(dict(config=dict(floor_z=6.2))))
+
+        def wait(self, timeout=None):
+            return next(todo)
+    monkeypatch.setattr(sp.subprocess, 'Popen', Popen)
+    it = iter(answers or [])
+
+    def ask(m=''):
+        if next(it) == '^C':
+            raise KeyboardInterrupt
+        return ''
+    monkeypatch.setattr('builtins.input', ask)
+    monkeypatch.setattr(sys, 'argv', ['scraper_pick'])
+    sp.main()
+    d = [x for x in os.listdir(tmp_path) if x.endswith('_scr_flatten')][0]
+    return rec, json.loads((tmp_path / d / 'run.json').read_text())
+
+
+@pytest.mark.parametrize('rcs,answers,nodes,result', [
+    ([0, 0, 0], None, 3, 'ok'),
+    ([1], None, 1, 'error: 윗면 재기 실패'),
+    ([0, 1], None, 2, 'error: 쓸기 실패'),
+    ([0, 0, 1], None, 3, 'error: 쓸기 뒤 다시 재기 실패'),
+    ([0], ['', '^C'], 1, 'user_stop_returned'),   # 계획 거부
+])
+def test_result_matches_outcome_and_always_returns(monkeypatch, tmp_path, rcs, answers, nodes, result):
+    rec, run = run_pick(monkeypatch, tmp_path, rcs, answers)
+    assert run['result'].startswith(result)
+    assert len([r for r in rec if r[0] == 'run']) == nodes
+    last_run = max(i for i, r in enumerate(rec) if r[0] == 'run')
+    assert ('do', PARAMS['open_do'], 1) in rec[last_run:]   # 어느 경우든 마지막에 스크래퍼를 놓음
+    if nodes > 1:
+        assert run['flatten']['drag_rc'] == rcs[1]
+
+
+@pytest.mark.parametrize('seed', range(8))
+def test_plan_stays_off_both_end_walls(seed):
+    xs = sp.probe_xs(PARAMS)
+    zs = [17.0 if (x < 400) == (seed % 2 == 0) else 12.0 for x in xs]
+    sw, _ = build_sweeps(xs, zs, 14.0, dict(PARAMS, flat_robust_iters=300, flat_robust_seed=seed))
+    assert sw and all(362.0 <= s[k] <= 652.0 for s in sw for k in ('x0', 'x1'))

@@ -351,6 +351,7 @@ def main(args=None):
 
     # ===== 평탄화 (action:=flatten): 측정 → 계획(계획쓸기 + 기본쓸기) → 승인 → 쓸기 → 재측정 =====
     def flatten():
+        """반환 = run.json 의 result: "ok" | "user_stop_returned"(계획 거부) | "error: ..."(측정·쓸기 실패). 어느 경우든 이어서 반납한다."""
         flat = {}
         if p["pause_at_start"]:
             confirm_start("[scr] 날 양옆 벽 틈(각 약 2.5 mm), 높이 확인 후 Enter → 윗면 재기·쓸기 자동 진행 (Ctrl+C 중단) ")
@@ -364,7 +365,7 @@ def main(args=None):
         flat["before"] = before
         if rc != 0 or before is None or before["n"] < 3:   # 쓸지 않고 바로 반납 단계로
             say("ERROR", f"윗면 재기 실패 (rc={rc}, 유효 점 {before and before['n']}) → 쓸기 안 함")
-            return "skip"
+            return f"error: 윗면 재기 실패 (rc={rc}), 쓸기 안 함"
         pl = fs.make_plan(d, p)   # 지도·T → 계획쓸기 + 기본쓸기
         flat["plan"] = dict(pl["info"], sweeps=pl["sweeps"], T=round(pl["T_plan"], 3), predict=pl["predict"])
         flat.update(target=pl["T"], passes_z=[s_["z"] for s_ in pl["sweeps"]])
@@ -385,20 +386,23 @@ def main(args=None):
             except (KeyboardInterrupt, EOFError):
                 print()
                 say("WARN", "사용자가 쓸기 계획 거부 (Ctrl+C) → 쓸지 않고 반납")
-                return "skip"
+                return "user_stop_returned"
         far = p["sweep_far_x"] > p["start_x"] + 0.5   # sweep_far_x = flat_far_x (check_start)
         if far:
             to_far_end()
         rc, flat["drag_dir"] = run_node("drag_probe", pl["drag_args"], "s04_drag")
         if far:
             back_to_start(10.0)   # 가운데 더미 위로 지나가게 10 mm 더 높이
+        flat["drag_rc"] = rc
         if rc == 0:           # 다시 재서 전후 비교
-            _, _, flat["after"] = measure()
+            flat["after_rc"], _, flat["after"] = measure()
             if flat["after"] and flat["after"].get("n"):
                 for ln_ in fs.compare_lines(flat["before"], flat["after"], p["flat_xs"]):
                     say("INFO", ln_)
-            log.set_info(flatten=flat)
-        return f"rc={rc}"
+        log.set_info(flatten=flat)
+        if rc != 0:
+            return f"error: 쓸기 실패 (rc={rc})"
+        return "ok" if flat["after_rc"] == 0 else f"error: 쓸기 뒤 다시 재기 실패 (rc={flat['after_rc']})"
 
     # ===== 단계 실험 (action:=sweep / probe / surface) =====
     def experiment(action):
@@ -505,19 +509,22 @@ def main(args=None):
             result = "ok"
             say("INFO", f"결과: 완료 ({n}번)")
             return
+        outcome = "ok"
         pick_up()                                   # 들기
         if not p["run_drag"]:                       # 시작점까지만
             if p["pause_at_start"]:
                 confirm_start()
             drag = "skip"
         elif p["action"] == "flatten":              # 측정 → 계획쓸기 + 기본쓸기 → 재측정
-            drag = flatten()
+            drag = outcome = flatten()
         else:                                       # 단계 실험
             drag = experiment(p["action"])
         if p["return_scraper"]:                     # 내려놓기
             put_back()
-        result = "ok"
-        say("INFO", f"결과: 완료 (drag {drag}, 반납 {bool(p['return_scraper'])})")
+        elif outcome == "user_stop_returned":       # 반납하지 않는 설정
+            outcome = "user_stop"
+        result = outcome
+        say("INFO" if result == "ok" else "ERROR", f"결과: {'완료' if result == 'ok' else result} (drag {drag}, 반납 {bool(p['return_scraper'])})")
     except KeyboardInterrupt:
         result = "user_stop"
         say("WARN", "결과: 사용자 중단")
