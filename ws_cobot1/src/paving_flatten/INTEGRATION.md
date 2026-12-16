@@ -1,6 +1,6 @@
 # 평탄화(파트1) 통합 안내
 
-HMI·관제 통합 담당자가 읽는 문서입니다. 브랜치는 `feat/part1-flatten-v2-scraper-integration-fix`(스크래퍼 V5판, 2026-12-16 수정. 이전 `feat/part1-flatten-v2-scraper-integration` 위에 바로 합칠 수 있음)입니다. 이전 1차안(옛 테이프 스크래퍼)은 `feat/part1-flatten-integration`에 그대로 있습니다.
+HMI·관제 통합 담당자가 읽는 문서입니다. 브랜치는 `feat/part1-flatten-v2-scraper-integration`(스크래퍼 V5판, 2026-12-16 수정)입니다. 2026-12-14판(`5ebd67e`)을 이미 옮겨 쓰고 있다면 7장의 변경점을 반영합니다. 이전 1차안(옛 테이프 스크래퍼)은 `feat/part1-flatten-integration`에 그대로 있습니다.
 
 - 이 브랜치는 main에서 갈라졌고, 평탄화를 실행하는 데 필요한 코드만 담았습니다.
 - 원본은 `feat/part1-flatten-v2-scraper`이고, 시험·분석 도구와 실기 기록은 그쪽에 있습니다. 기준은 main `f1aef7d`(작업맵 X480)입니다.
@@ -83,6 +83,43 @@ ros2 run paving_flatten scraper_pick --ros-args -p action:=flatten -p interactiv
 - 시험과 분석에 쓰는 노드는 이 브랜치에 넣지 않았습니다(`map_check`, `roller_map`, `offset_report`, `diag_check` 등).
 - 테스트: `python3 -m pytest -q src/paving_flatten/test`
 
-## 7. 문의
+## 7. 2026-12-14판(`5ebd67e`)에서 바뀐 점
+
+코드를 다른 패키지로 옮겨 적어 쓰는 경우 아래 항목을 반영합니다. 전체 차이는 `git diff 5ebd67e -- ws_cobot1/src/paving_flatten` 으로 봅니다. 시험과 가상 로봇 시뮬레이션까지 확인했고, **실기 검증은 아직입니다.**
+
+높이는 V5 날끝 TCP(`F1_V5_TCP`) 기준입니다. 다른 TCP를 쓰면 z 숫자를 그대로 복사하지 말고 "스터드 윗면 + 값"으로 옮깁니다.
+
+**꼭 반영할 것 (모래가 벽을 넘음, 날이 벽에 너무 붙음)**
+
+| 항목 | 이전 | 지금 | 위치 |
+|---|---|---|---|
+| 벽 윗면 `flat_wall_top_z` | 스터드 윗면 + 25 (31.2) | 스터드 윗면 + 15 (21.2) | `params.py` |
+| 벽 여유 `flat_wall_margin` | 3.0 | 1.0 | `params.py` |
+| 더미 비탈 `flat_repose_tan` | 0.7 | 0.2 | `params.py` |
+| 양 끝 x `flat_far_x` / `flat_end_x` | 654 / 361 | 652 / 362 | `params.py` |
+| 계획 가정 `ROBUST_ENS` | (δ, η) 12가지, δ 1.0~2.5 | (δ, η, tan) 12가지, δ 0.5~1.5 | `plan_sweep.py` |
+| 깎는 높이 후보 `ROBUST_CUTS` | 평균 + 0, 1 | 평균 + 0, 1, 2, 3, 4.5 | `plan_sweep.py` |
+| 쓸기 최대 수 `flat_robust_max` | 10 | 20 | `params.py` |
+| 탐색 횟수 `flat_robust_iters` | 1500 | 3000 | `params.py` |
+| 벽 밖으로 잃는 양 벌점 `flat_robust_lost` | 0.005 | 0.02 | `params.py` |
+| 한 번에 옮기는 양 `load_cap` | 0이 될 수 있음 (상한 없음으로 처리됨) | 최소 1 | `sweep_model.py` |
+
+이 항목들은 서로 맞물려 있으니 한꺼번에 옮깁니다. `ROBUST_ENS` 값이 3개로 늘어 `robust_score`와 `flatten_steps.predict_ens`도 함께 바뀝니다.
+
+**시간을 줄이는 것**
+
+| 항목 | 이전 | 지금 | 위치 |
+|---|---|---|---|
+| 천천히 재기 시작하는 높이 `flat_near_mm` | 매번 26.2 | 둘째 점부터 앞 점 높이 + 6 mm. 시작부터 닿으면 26.2로 올라가 다시 잼 | `surface_probe.py` |
+| 측정 점 사이 이동 | 40 mm/s | 100 mm/s | `surface_probe.py` |
+| 쓸기 사이 이동 | 50 mm/s | 120 mm/s | `drag_probe.py` |
+| 쥐고 이동 / 빈 그리퍼 이동 | 100 / 150 mm/s | 200 / 250 mm/s | `params.py` |
+| 받침에서 천천히 움직이는 높이 `dock_slow_dz` | 70 mm 전부 | 30 mm | `scraper_pick.py` |
+
+쓸기(10 mm/s), 측정 하강(1 mm/s), 날을 꽂는 속도는 그대로입니다.
+
+**결과 기록:** 측정·쓸기·재측정이 실패하면 `result`가 `ok`가 아니라 `error: ...`로 남습니다 (5장).
+
+## 8. 문의
 
 평탄화 담당은 파트1입니다. 실행 환경과 실기 기록은 `docs/parts/flatten/`에 있습니다.
