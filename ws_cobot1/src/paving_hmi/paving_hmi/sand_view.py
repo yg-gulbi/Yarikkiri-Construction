@@ -40,6 +40,9 @@ def _full(sw):
     return str(sw.get("label", "")).startswith("finish") or abs(sw["x1"] - sw["x0"]) > 0.7 * (WALL_X[1] - WALL_X[0])
 
 
+Z_EX = 2.0     # 12-16 사용자: 평탄화 높이 과장. 2D 자갈 단면·3D 높이 지도 모두 이 값으로 고정 (웹 단면은 따로)
+
+
 class ProbeRecorder:
     """평탄화 노드가 잰 점을 토픽으로 안 보낼 때(지금 chan 의 scraper_node) HMI 가 관절값으로 잰 점을 만든다 (12-15).
 
@@ -423,7 +426,14 @@ class SandSection(QWidget, SandLogic):
         band = 6.0 * n_sw + 8 if n_sw else 0                    # 위쪽 띠: 쓸기 화살표 (쓸기마다 한 줄)
         L, R, Tp, B = 58.0, self.width() - 14.0, 30.0 + band, self.height() - 40.0
         sx = lambda x: L + (x - P.FLAT_X_NEAR) / (P.FLAT_X_FAR - P.FLAT_X_NEAR) * (R - L)     # noqa: E731
-        sz = lambda z: B - (z - zlo) / max(zhi - zlo, 1e-6) * (B - Tp)                         # noqa: E731
+        # 12-16 사용자 "둘다 2배로 고정": 세로 = 가로 mm 당 픽셀 × Z_EX 로 고정 (그 전엔 잰 값이 칸에 꽉 차게 자동).
+        #   보이는 높이 범위는 칸 크기로 정해짐. 칸이 낮으면 잰 값 가운데를 칸 가운데에
+        kz = (R - L) / (P.FLAT_X_FAR - P.FLAT_X_NEAR) * Z_EX
+        half = max(B - Tp, 1.0) / max(kz, 1e-6) / 2
+        mid = (min(allz) + max(allz)) / 2 if allz else (zlo + zhi) / 2
+        zlo = max(mid - half, min([floor] + allz) - 3.0)        # 칸이 남으면 바닥을 아래에 붙임 (회색 바닥이 넓게 안 보이게)
+        zhi = zlo + 2 * half
+        sz = lambda z: B - (z - zlo) * kz                                                      # noqa: E731
 
         # 제목
         n_all = len(last.get("xs", [])) or len(last.get("pts", []))
@@ -442,12 +452,12 @@ class SandSection(QWidget, SandLogic):
         head_w = QFontMetrics(p.font()).horizontalAdvance(head)
         p.setFont(QFont(FONT, 8))
         p.setPen(QColor("#909497"))
-        hint = "세로 과장"     # 12-15 사용자 "자갈 단면에 평탄화 v2 예상 빼라"
+        hint = f"세로 {Z_EX:g}배 과장"     # 12-15 사용자 "자갈 단면에 평탄화 v2 예상 빼라"
         if not self.tamp and head_w + QFontMetrics(p.font()).horizontalAdvance(hint) + 40 < self.width():    # 12-15: 좁으면 제목과 겹쳐서 안 씀 (12-16: 다지기 글 자리)
             p.drawText(QRectF(10, 4, self.width() - 20, 22), Qt.AlignRight | Qt.AlignVCenter, hint)
 
         # 눈금
-        step = next(s for s in (1, 2, 5, 10) if (zhi - zlo) / s <= 7)
+        step = next(s for s in (1, 2, 5, 10, 20, 50, 100, 1000) if (zhi - zlo) / s <= 7)
         z = math.ceil(zlo / step) * step
         while z <= zhi:
             p.setPen(QPen(QColor("#f2f3f4"), 1))
@@ -719,7 +729,7 @@ if V3.HAVE_3D:
     class SandMap3D(gl.GLViewWidget, SandLogic):
         """인도 자갈 높이 지도 (등각 시점). 단위: 1 = 10 mm. x = 로봇 X(가운데 507 mm 기준), y = 인도 폭 0~8, z = 높이 × EX."""
 
-        EX = 3.0                     # 12-15 사용자: 모래 평균 = 연석 높이 절반, 높이 차이 3배, 연석 위로 안 넘음 (그 전 실제 비율·바닥부터)
+        EX = Z_EX                    # 12-16 사용자 "둘다 2배로 고정" (그 전 3배). 12-15 사용자: 모래 평균 = 연석 높이 절반, 연석 위로 안 넘음 (그 전 실제 비율·바닥부터)
         CX = (P.FLAT_X_NEAR + P.FLAT_X_FAR) / 2
         WY = 8.0                     # 인도 안쪽 폭 80 mm
         NY = 9
@@ -745,7 +755,7 @@ if V3.HAVE_3D:
             self.leg.setFont(QFont(FONT, 9))
             self.leg.setText("색 = 기준 T 와 차이: <span style='color:#2a6bb8'>■ 낮음(모자람)</span> "
                              "<span style='color:#b8a06e'>■ T 근처</span> <span style='color:#e67e22'>■ 높음(남음)</span>"
-                             " · 선 = 0.5 mm 등고선 · 높이 차이 3배 과장(연석 2배 높이까지) · 휠 = 확대·축소")
+                             f" · 선 = 0.5 mm 등고선 · 높이 차이 {self.EX:g}배 과장(연석 2배 높이까지) · 휠 = 확대·축소")
             self.msg = QLabel(self)
             self.msg.setStyleSheet("color: #7f8c8d; background: transparent;")
             self.msg.setFont(QFont(FONT, 13))
@@ -801,7 +811,7 @@ if V3.HAVE_3D:
 
         def sz(self, z):
             # 12-15 사용자 "연석 위를 넘지 못하게 축소하고 거기서 높이 3배": 모래 평균(ref) = 연석(벽 HW) 높이의 절반,
-            #   높이 차이 × 3 (1 mm → 0.3). 모래 면은 _draw 에서 0 ~ 연석 높이 2배로 자름 (점·날은 같은 식, 안 자름)
+            #   높이 차이 × EX (12-16 부터 2배, 1 mm → 0.2). 모래 면은 _draw 에서 0 ~ 연석 높이 2배로 자름 (점·날은 같은 식, 안 자름)
             return self.HW * 0.5 + (z - getattr(self, "ref", PARAMS["floor_z"] + 8.0)) / 10.0 * self.EX
 
         # ---- 바뀌지 않는 것: 바닥판, 양 끝 벽, 뒤쪽 벽
