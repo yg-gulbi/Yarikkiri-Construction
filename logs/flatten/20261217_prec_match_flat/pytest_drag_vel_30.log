@@ -1,0 +1,21 @@
+..............................F.                                         [100%]
+=================================== FAILURES ===================================
+____________________ test_sweep_drags_at_flat_branch_speed _____________________
+
+    def test_sweep_drags_at_flat_branch_speed():
+        """UT-PF-04: 쓸기 이동은 flat 브랜치 drag_probe vel_drag 10 mm/s."""
+        r = FakeRobot(lambda x: 0.0, step=1.0)
+        api, vels = r.api(), []
+        am = api["amovel"]
+        api["amovel"] = lambda pos, **kw: (vels.append((list(pos), kw["vel"])), am(pos, **kw))
+        pr = Precise(dict(PRECISE_PARAMS, prec_tare_s=0.0), api, r.line, lambda: None, lambda **kw: None, r.stop, Log())
+        pr.sweep([dict(x0=654.0, x1=400.0, z=80.0, label="a")], -117.7, 74.2, [8.5, -179.0, 8.8], "아래", lambda k, d: None)
+>       assert [v for pos, v in vels if pos[0] == 400.0] == [10.0]
+E       assert [30.0] == [10.0]
+E         At index 0 diff: 30.0 != 10.0
+E         Use -v to get more diff
+
+test/test_flat_precise.py:220: AssertionError
+=========================== short test summary info ============================
+FAILED test/test_flat_precise.py::test_sweep_drags_at_flat_branch_speed - ass...
+1 failed, 31 passed in 42.77s

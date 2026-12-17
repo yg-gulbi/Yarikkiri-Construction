@@ -1,0 +1,44 @@
+...............................F                                         [100%]
+=================================== FAILURES ===================================
+_____________________ test_run_area_on_flat_branch_surface _____________________
+
+    def test_run_area_on_flat_branch_surface():
+        """ST-PF-01: 기본 설정(바닥 1.50)으로 flat 브랜치가 잰 모래(− 4.70)를 재고 → 계획 → 쓸고 → 다시 잼.
+        잰 높이는 브랜치 값 − 4.70 (±0.3), 450 은 빈 곳, 날 z 는 바닥 + 2 ~ 진입 − 1, 쓸기 속도 10."""
+        xs = sorted(BRANCH_2136)
+    
+        def surface(x):   # 잰 점 사이 직선
+            for a, b in zip(xs, xs[1:]):
+                if a <= x <= b:
+                    za, zb = BRANCH_2136[a] - TIP_D, BRANCH_2136[b] - TIP_D
+                    return za + (zb - za) * (x - a) / (b - a)
+            return BRANCH_2136[xs[0] if x < xs[0] else xs[-1]] - TIP_D
+        r = FakeRobot(surface)   # 한 걸음 0.02 mm (0.05 면 되짚어 찾은 닿음이 0.3 mm 넘게 깊어짐)
+        api, vels = r.api(), []
+        am = api["amovel"]
+        api["amovel"] = lambda pos, **kw: (vels.append((list(pos), kw["vel"])), am(pos, **kw))
+        p = dict(PRECISE_PARAMS, prec_tare_s=0.0, prec_anneal_iters=20000)
+        pr = Precise(p, api, r.line, lambda: None, lambda **kw: None, r.stop, Log())
+        fz = p["prec_floor_z"]
+        res = pr.run_area(p["prec_start_y"], fz, ORI, "아래쪽 인도", lambda k, d: None)
+        got = {q["x"]: q for q in res["before_points"]}
+        assert len(got) == 30 and res["after"]["n"] == 30
+        ends = {652: PLAN_DEFAULTS["flat_far_x"], 362: PLAN_DEFAULTS["flat_end_x"]}   # 양 끝은 지금 끝 x 에서 잼 (그 밖은 끝 값 그대로)
+        for x, tip in BRANCH_2136.items():
+            if x == 450:
+                assert got[x]["stop_reason"] == "floor"
+            else:
+                assert got[ends.get(x, x)]["z_contact"] == pytest.approx(tip - TIP_D, abs=0.3), x
+        sw = res["plan"]["sweeps"]
+        assert sw and all(fz + 2.0 <= s["z"] <= fz + p["prec_entry_dz"] - 1.0 for s in sw)
+        drags = [v for pos, v in vels if any(abs(pos[0] - s["x1"]) < 1e-6 and abs(pos[2] - s["z"]) < 1e-6 for s in sw)]
+>       assert drags and set(drags) == {10.0}
+E       assert ([10.0, 10.0, 2.0, 10.0, 10.0, 10.0, ...] and {2.0, 10.0} == {10.0}
+E         Extra items in the left set:
+E         2.0
+E         Use -v to get more diff)
+
+test/test_flat_precise.py:260: AssertionError
+=========================== short test summary info ============================
+FAILED test/test_flat_precise.py::test_run_area_on_flat_branch_surface - asse...
+1 failed, 31 passed in 43.44s

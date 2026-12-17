@@ -1,0 +1,190 @@
+diff --git a/ws_cobot1/src/paving_scraper/paving_scraper/flat_precise.py b/ws_cobot1/src/paving_scraper/paving_scraper/flat_precise.py
+index 2ff25ab..d3ae163 100644
+--- a/ws_cobot1/src/paving_scraper/paving_scraper/flat_precise.py
++++ b/ws_cobot1/src/paving_scraper/paving_scraper/flat_precise.py
+@@ -20,6 +20,9 @@
+ 쓸기 (줄마다, drag_probe 와 같음)
+   쓸기 진입 높이(z_entry)에서 출발 x 로 → 정지 기준 → 날 높이로 vel_z 하강 → vel_drag 로 끝 x 까지 → z_entry + lift 로 들기.
+   움직이는 동안 |ΔF| > force_max_n 이면 즉시 정지·오류.
++끝 마무리 (12-18, 사용자 "제일 끝은 올라가면 안 됨, 높을 경우에만")
++  다시 잰 뒤 벽 쪽 양 끝 점이 목표 높이 T + prec_finish_tol 보다 높으면 그쪽만, 벽 끝 x 에서 안쪽으로 prec_finish_len 만큼
++  날 z = T (쓸기 범위로 자름) 로 당긴다. 그 구간 점만 다시 재서 결과(after)를 바꾼다. 높지 않거나 빈 곳이면 하지 않는다.
+ """
+ import statistics
+ import time
+@@ -73,6 +76,9 @@ PRECISE_PARAMS = {
+     "prec_lift_mm": 10.0,        # 쓸기 끝에서 진입 높이 위로 드는 높이 (원본 lift_mm 10)
+     "prec_tare_s": 0.5,          # 정지 기준 힘을 모으는 시간
+     "prec_remeasure": True,      # 쓸고 나서 다시 재서 전후 σ 를 남김 (False 면 시간 절반 가까이 줄음)
++    "prec_finish": True,         # 끝 마무리: 다시 잰 벽 쪽 끝 점이 목표보다 높을 때만 벽 → 안쪽으로 한 번 당김 (12-18 사용자). 다시 재기가 꺼져 있으면 안 함
++    "prec_finish_tol": 0.5,      #   끝 점이 목표 T + 이 값보다 높으면 함 (mm)
++    "prec_finish_len": 80.0,     #   벽 끝 x 에서 안쪽으로 당기는 길이 (mm). 끝에 남는 작은 더미는 안쪽(빈 곳 쪽)에 놓임
+     "prec_planner": "robust",    # robust (원본 기본) | ot | greedy
+     "prec_search": "anneal",     # robust 탐색 방법: anneal = 담금질 (12-17 파트1 final), local = 그 전 방식. 담금질을 못 쓰면 자동으로 local
+     "prec_anneal_iters": 1200000,  # 담금질 횟수
+@@ -263,17 +269,19 @@ class Precise:
+         return pts
+ 
+     # ----- 쓸기 -----
+-    def sweep(self, sweeps, y, floor_z, ori, area_ko, on_stroke):
+-        """계획 쓸기 목록 실행. 지금 위치는 진입 높이 근처라고 본다. on_stroke(k, dur) 는 쓸기 시작·끝 알림."""
++    def sweep(self, sweeps, y, floor_z, ori, area_ko, on_stroke, k0=0, total=None):
++        """계획 쓸기 목록 실행. 지금 위치는 진입 높이 근처라고 본다. on_stroke(k, dur) 는 쓸기 시작·끝 알림.
++        k0·total: 번호를 이어서 매길 때 (끝 마무리는 계획 쓸기 뒤 번호)."""
+         p = self.p
+         z_in = floor_z + p["prec_entry_dz"]
+         z_up = z_in + p["prec_lift_mm"]
+-        for k, s in enumerate(sweeps, 1):
++        n = total or k0 + len(sweeps)
++        for k, s in enumerate(sweeps, k0 + 1):
+             self.gate()
+             x0, x1, z = float(s["x0"]), float(s["x1"]), float(s["z"])
+             if not (floor_z + 1.0 <= z < z_in):
+                 raise RuntimeError(f"쓸기 {k}: 날 z {z:.2f} 가 범위({floor_z + 1.0:.1f} ~ {z_in:.1f}) 밖")
+-            self.status(phase="sweep", msg=f"{area_ko} 쓸기 {k}/{len(sweeps)} (x {x0:.0f} → {x1:.0f}, 날 z {z:.2f})")
++            self.status(phase="sweep", msg=f"{area_ko} 쓸기 {k}/{n} (x {x0:.0f} → {x1:.0f}, 날 z {z:.2f})")
+             c = self._pos()
+             if abs(c[0] - x0) > 0.5 or abs(c[1] - y) > 0.5:     # 다른 x: 들어서 옮긴 뒤 진입 높이로
+                 if c[2] < z_up - 0.5:
+@@ -283,10 +291,41 @@ class Precise:
+             base = self.tare()
+             self.watch_move([x0, y, z, *ori], p["prec_z_vel"], base, f"쓸기 {k}: 날 높이로 내림")
+             on_stroke(k, abs(x1 - x0) / max(p["prec_drag_vel"], 0.1))
+-            self.watch_move([x1, y, z, *ori], p["prec_drag_vel"], base, f"쓸기 {k}/{len(sweeps)}")
++            self.watch_move([x1, y, z, *ori], p["prec_drag_vel"], base, f"쓸기 {k}/{n}")
+             on_stroke(k, None)
+             self.line([x1, y, z_up, *ori], p["prec_air_vel"], f"쓸기 {k}: 들기")
+ 
++    # ----- 끝 마무리 -----
++    def finish_ends(self, xs, after_pts, T, c, y, floor_z, ori, area_ko, on_stroke, k0=0):
++        """다시 잰 결과에서 벽 쪽 양 끝 점이 T + prec_finish_tol 보다 높은 쪽만 벽 → 안쪽으로 당기고, 그 구간 점을 다시 잰다.
++        반환 {"sides": [...], "sweeps": [...], "points": 바뀐 after_pts}. 할 것이 없으면 sweeps 가 빈 목록."""
++        p = self.p
++        xf, xn, L = float(c["flat_far_x"]), float(c["flat_end_x"]), float(p["prec_finish_len"])
++        z = fp._clamp(T, c)
++        by_x = {pt["x"]: pt for pt in after_pts}
++        sides, sw = [], []
++        for name, x_end, x_in in (("먼 쪽", xf, xf - L), ("가까운 쪽", xn, xn + L)):
++            pt = by_x.get(x_end)
++            zc = pt.get("z_contact") if pt else None
++            high = zc is not None and zc > T + p["prec_finish_tol"]
++            sides.append({"side": name, "x": x_end, "z": zc, "high": high})
++            if high:
++                sw.append({"x0": x_end, "x1": x_in, "z": z, "label": f"끝 마무리 {name}"})
++        msg = ", ".join(f"{s['side']} x {s['x']:.0f} z {_zs(s['z'])}" for s in sides)
++        if not sw:
++            self.log.info(f"{area_ko} 끝 마무리 안 함: 목표 {T:.2f} + {p['prec_finish_tol']} 보다 높은 끝 없음 ({msg})")
++            return {"sides": sides, "sweeps": [], "points": after_pts}
++        self.log.info(f"{area_ko} 끝 마무리 {len(sw)}번: 목표 {T:.2f} + {p['prec_finish_tol']} 보다 높은 끝 ({msg}) → "
++                      + ", ".join(f"x {s['x0']:.0f} → {s['x1']:.0f} 날 z {s['z']:.2f}" for s in sw))
++        self.sweep(sw, y, floor_z, ori, area_ko, on_stroke, k0=k0)
++        redo = [x for x in xs if any(min(s["x0"], s["x1"]) <= x <= max(s["x0"], s["x1"]) for s in sw)]
++        new = {pt["x"]: pt for pt in self.measure(redo, y, floor_z, ori, "remeasure", area_ko)}
++        pts = [new.get(pt["x"], pt) for pt in after_pts]
++        self.log.info(f"{area_ko} 끝 마무리 뒤 끝 점: " + ", ".join(
++            f"x {s['x0']:.0f} {_zs(new[s['x0']]['z_contact'])}"
++            for s in sw if s["x0"] in new))
++        return {"sides": sides, "sweeps": sw, "points": pts}
++
+     # ----- 인도 하나 전체 -----
+     def run_area(self, y, floor_z, ori, area_ko, on_stroke):
+         """재기 → 계획 → 쓸기 → (다시 재기). 반환 결과 dict. 지금 위치는 이 인도 위 공중이라고 본다."""
+@@ -320,6 +359,12 @@ class Precise:
+         self.sweep(sw, y, floor_z, ori, area_ko, on_stroke)
+         if p["prec_remeasure"]:
+             after_pts = self.measure(xs, y, floor_z, ori, "remeasure", area_ko)
++            if p["prec_finish"]:
++                first = fp.summarize(after_pts, floor_z)
++                fin = self.finish_ends(xs, after_pts, pl["T_plan"], c, y, floor_z, ori, area_ko, on_stroke, k0=len(sw))
++                res["finish"] = {"sides": fin["sides"], "sweeps": [{k: s[k] for k in ("x0", "x1", "z", "label")} for s in fin["sweeps"]],
++                                 "after_before_finish": _brief(first)}
++                after_pts = fin["points"]
+             after = fp.summarize(after_pts, floor_z)
+             res["after_points"], res["after"] = after_pts, _brief(after)
+             if after["n"]:
+@@ -327,6 +372,10 @@ class Precise:
+         return res
+ 
+ 
++def _zs(z):
++    return "빈 곳" if z is None else f"{z:.2f}"
++
++
+ def _brief(s):
+     if not s.get("n"):
+         return {"n": 0}
+diff --git a/ws_cobot1/src/paving_scraper/test/test_flat_precise.py b/ws_cobot1/src/paving_scraper/test/test_flat_precise.py
+index e4b5b38..8bd6c86 100644
+--- a/ws_cobot1/src/paving_scraper/test/test_flat_precise.py
++++ b/ws_cobot1/src/paving_scraper/test/test_flat_precise.py
+@@ -260,3 +260,70 @@ def test_run_area_on_flat_branch_surface():
+     # 어떤 쓸기의 "날 높이로 내림"(prec_z_vel) 위치가 다른 쓸기 끝점과 같을 수 있어 그 속도는 빼고 센다 (12-18, 끝 656/359)
+     v = p["prec_drag_vel"]
+     assert drags and set(drags) <= {v, p["prec_z_vel"]} and drags.count(v) >= len(sw)
++
++
++# ----- 끝 마무리 (12-18, 사용자 "제일 끝은 올라가면 안 됨, 높을 경우에만") -----
++def _finish(after, surface=lambda x: 79.0, **over):
++    """바닥 74.2, 목표 T 79.0. after = {x: z_contact 또는 None}. 반환 (결과, 쓸기 이동 [(x, z, vel)], 다시 잰 x)."""
++    r = FakeRobot(surface, step=0.05)
++    api, moves = r.api(), []
++    am = api["amovel"]
++    api["amovel"] = lambda pos, **kw: (moves.append((pos[0], pos[2], kw["vel"])), am(pos, **kw))
++    p = dict(PRECISE_PARAMS, prec_tare_s=0.0, **over)
++    pr = Precise(p, api, r.line, lambda: None, lambda **kw: None, r.stop, Log())
++    c = fpr.fp.flat_config(74.2, start_dz=p["prec_entry_dz"])
++    xs = fpr.fp.probe_xs(c)
++    pts = [dict(x=x, z_contact=after.get(x, 79.0), stop_reason="stop_n" if after.get(x, 79.0) is not None else "floor") for x in xs]
++    seen = []
++    m = pr.measure
++    pr.measure = lambda xx, *a: (seen.extend(xx), m(xx, *a))[1]
++    fin = pr.finish_ends(xs, pts, 79.0, c, -117.7, 74.2, [8.5, -179.0, 8.8], "아래쪽 인도", lambda k, d: None, k0=14)
++    return fin, moves, seen, c, p
++
++
++def test_finish_only_high_far_end():
++    """UT-PF-06: 먼 쪽 끝만 T + 0.5 보다 높으면 그쪽만 벽 끝 → 안쪽 80 mm 를 날 z = T, 쓸기 속도로 당기고 그 구간만 다시 잰다."""
++    fin, moves, seen, c, p = _finish({656.0: 80.0})
++    xf = c["flat_far_x"]
++    assert [(s["x0"], s["x1"], s["z"]) for s in fin["sweeps"]] == [(xf, xf - p["prec_finish_len"], 79.0)]
++    assert (xf - p["prec_finish_len"], 79.0, p["prec_drag_vel"]) in moves
++    assert seen and all(xf - p["prec_finish_len"] <= x <= xf for x in seen) and xf in seen
++    got = {q["x"]: q["z_contact"] for q in fin["points"]}
++    assert got[xf] == pytest.approx(79.0, abs=0.5)          # 80 → 다시 잰 값으로 바뀜 (가짜 모래 79, 걸음 0.05 라 약 0.35 깊게 잼)
++    assert [s["high"] for s in fin["sides"]] == [True, False]
++
++
++def test_finish_near_end_goes_inward():
++    """UT-PF-07: 가까운 쪽 끝만 높으면 359 → 439 (+X, 안쪽)."""
++    fin, moves, seen, c, p = _finish({359.0: 81.0})
++    xn = c["flat_end_x"]
++    assert [(s["x0"], s["x1"]) for s in fin["sweeps"]] == [(xn, xn + p["prec_finish_len"])]
++
++
++@pytest.mark.parametrize("after", [{656.0: 79.5, 359.0: 79.4}, {656.0: None, 359.0: None}, {656.0: 78.0}])
++def test_finish_skipped_when_ends_not_high(after):
++    """UT-PF-08: 끝이 T + 0.5 이하이거나 빈 곳이면 마무리 안 함 (로봇 안 움직이고 다시 재지 않음)."""
++    fin, moves, seen, c, p = _finish(after)
++    assert fin["sweeps"] == [] and moves == [] and seen == []
++
++
++def test_finish_blade_height_clamped():
++    """UT-PF-09: 목표가 쓸기 하한(바닥 + 2) 아래면 날 z 는 하한으로 자른다."""
++    r = FakeRobot(lambda x: 75.0, step=0.05)
++    pr = make(r)
++    c = fpr.fp.flat_config(74.2, start_dz=pr.p["prec_entry_dz"])
++    xs = fpr.fp.probe_xs(c)
++    pts = [dict(x=x, z_contact=77.0 if x == c["flat_far_x"] else 75.0) for x in xs]
++    fin = pr.finish_ends(xs, pts, 75.0, c, -117.7, 74.2, [8.5, -179.0, 8.8], "아래쪽 인도", lambda k, d: None)
++    assert fin["sweeps"][0]["z"] == pytest.approx(74.2 + c["floor_margin"])
++
++
++def test_run_area_reports_finish(monkeypatch):
++    """IT-PF-02: run_area 결과에 finish(양 끝 판정·마무리 쓸기·마무리 전 after)가 남고, prec_finish False 면 없다."""
++    monkeypatch.setattr(fpr.fp, "PLAN_DEFAULTS", dict(fpr.fp.PLAN_DEFAULTS, flat_xs=[600.0, 500.0, 400.0]))
++    r = FakeRobot(lambda x: 79.0 + (x - 361.0) / 100.0, step=0.05)
++    res = make(r, prec_anneal_iters=5000).run_area(-117.7, 74.2, [8.5, -179.0, 8.8], "아래쪽 인도", lambda k, d: None)
++    assert {"sides", "sweeps", "after_before_finish"} <= set(res["finish"]) and len(res["finish"]["sides"]) == 2
++    r2 = FakeRobot(lambda x: 79.0 + (x - 361.0) / 100.0, step=0.05)
++    res2 = make(r2, prec_anneal_iters=5000, prec_finish=False).run_area(-117.7, 74.2, [8.5, -179.0, 8.8], "아래쪽 인도", lambda k, d: None)
++    assert "finish" not in res2

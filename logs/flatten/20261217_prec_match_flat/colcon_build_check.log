@@ -1,0 +1,13 @@
+[0.268s] WARNING:colcon.colcon_core.package_selection:ignoring unknown package 'paving_flatten' in --packages-skip
+Starting >>> paving_common
+Starting >>> paving_scraper
+Starting >>> paving_stock
+Finished <<< paving_stock [2.38s]
+Finished <<< paving_scraper [2.40s]
+Finished <<< paving_common [2.41s]
+Starting >>> paving_hmi
+Starting >>> paving_inspect
+Finished <<< paving_inspect [2.08s]
+Finished <<< paving_hmi [2.15s]
+
+Summary: 5 packages finished [4.81s]

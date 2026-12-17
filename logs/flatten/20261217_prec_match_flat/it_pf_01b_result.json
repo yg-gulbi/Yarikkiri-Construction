@@ -1,0 +1,136 @@
+{
+ "test": "IT-PF-01 원인 가르기 (01a 같은 입력, 01b 끝자리 흔들림)",
+ "A_same_all": true,
+ "B_self_changes": true,
+ "dJ_main_shift_minus_branch": [
+  0.007,
+  0.009,
+  -0.004,
+  0.003,
+  0.034,
+  0.0,
+  0.009
+ ],
+ "dJ_branch_self_perturbed": [
+  -0.026,
+  0.004,
+  0.007,
+  0.092,
+  0.004
+ ],
+ "self_range": [
+  -0.026,
+  0.092
+ ],
+ "shift_within_self_range": true,
+ "iters_all": [
+  1200000
+ ],
+ "rows": [
+  {
+   "map": "20261216_190333_s04_surf",
+   "J_branch": 0.429,
+   "J_main_shift": 0.436,
+   "A_same": true,
+   "A_J": 0.429,
+   "A_iters": 1200000,
+   "A_s": 46.4,
+   "B_changed_z": 0,
+   "B_same": true,
+   "B_J": 0.429,
+   "B_iters": 1200000,
+   "B_n": 15,
+   "B_s": 45.9
+  },
+  {
+   "map": "20261216_192553_s04_surf",
+   "J_branch": 0.46,
+   "J_main_shift": 0.469,
+   "A_same": true,
+   "A_J": 0.46,
+   "A_iters": 1200000,
+   "A_s": 46.3,
+   "B_changed_z": 2,
+   "B_same": false,
+   "B_J": 0.434,
+   "B_iters": 1200000,
+   "B_n": 16,
+   "B_s": 45.9
+  },
+  {
+   "map": "20261216_194637_s04_surf",
+   "J_branch": 0.458,
+   "J_main_shift": 0.454,
+   "A_same": true,
+   "A_J": 0.458,
+   "A_iters": 1200000,
+   "A_s": 44.1,
+   "B_changed_z": 1,
+   "B_same": false,
+   "B_J": 0.462,
+   "B_iters": 1200000,
+   "B_n": 15,
+   "B_s": 43.3
+  },
+  {
+   "map": "20261216_201045_s04_surf",
+   "J_branch": 1.185,
+   "J_main_shift": 1.188,
+   "A_same": true,
+   "A_J": 1.185,
+   "A_iters": 1200000,
+   "A_s": 73.1,
+   "B_changed_z": 2,
+   "B_same": false,
+   "B_J": 1.192,
+   "B_iters": 1200000,
+   "B_n": 20,
+   "B_s": 51.5
+  },
+  {
+   "map": "20261216_203533_s04_surf",
+   "J_branch": 1.258,
+   "J_main_shift": 1.292,
+   "A_same": true,
+   "A_J": 1.258,
+   "A_iters": 1200000,
+   "A_s": 51.3,
+   "B_changed_z": 1,
+   "B_same": false,
+   "B_J": 1.35,
+   "B_iters": 1200000,
+   "B_n": 20,
+   "B_s": 49.9
+  },
+  {
+   "map": "20261216_205942_s04_surf",
+   "J_branch": 1.479,
+   "J_main_shift": 1.479,
+   "A_same": true,
+   "A_J": 1.479,
+   "A_iters": 1200000,
+   "A_s": 49.9,
+   "B_changed_z": 0,
+   "B_same": true,
+   "B_J": 1.479,
+   "B_iters": 1200000,
+   "B_n": 20,
+   "B_s": 66.3
+  },
+  {
+   "map": "20261217_213604_s04_surf",
+   "J_branch": 0.47,
+   "J_main_shift": 0.479,
+   "A_same": true,
+   "A_J": 0.47,
+   "A_iters": 1200000,
+   "A_s": 44.7,
+   "B_changed_z": 3,
+   "B_same": false,
+   "B_J": 0.474,
+   "B_iters": 1200000,
+   "B_n": 12,
+   "B_s": 44.3
+  }
+ ]
+}

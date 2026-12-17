@@ -1,0 +1,20 @@
+{
+ "test": "IT-PF-01b",
+ "rows": [
+  {
+   "map": "20261216_205942_s04_surf",
+   "J_branch": 1.479,
+   "J_main_shift": 1.479,
+   "A_same": true,
+   "A_J": 1.479,
+   "A_iters": 1200000,
+   "A_s": 49.9,
+   "B_changed_z": 0,
+   "B_same": true,
+   "B_J": 1.479,
+   "B_iters": 1200000,
+   "B_n": 20,
+   "B_s": 66.3
+  }
+ ]
+}

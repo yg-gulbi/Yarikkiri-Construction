@@ -1,0 +1,22 @@
+................................F......                                  [100%]
+=================================== FAILURES ===================================
+________________________ test_finish_only_high_far_end _________________________
+
+    def test_finish_only_high_far_end():
+        """UT-PF-06: 먼 쪽 끝만 T + 0.5 보다 높으면 그쪽만 벽 끝 → 안쪽 80 mm 를 날 z = T, 쓸기 속도로 당기고 그 구간만 다시 잰다."""
+        fin, moves, seen, c, p = _finish({656.0: 80.0})
+        xf = c["flat_far_x"]
+        assert [(s["x0"], s["x1"], s["z"]) for s in fin["sweeps"]] == [(xf, xf - p["prec_finish_len"], 79.0)]
+        assert (xf - p["prec_finish_len"], 79.0, p["prec_drag_vel"]) in moves
+        assert seen and all(xf - p["prec_finish_len"] <= x <= xf for x in seen) and xf in seen
+        got = {q["x"]: q["z_contact"] for q in fin["points"]}
+>       assert got[xf] == pytest.approx(79.0, abs=0.3)          # 다시 잰 값으로 바뀜 (가짜 모래는 79)
+E       assert 78.65 == 79.0 ± 3.0e-01
+E         comparison failed
+E         Obtained: 78.65
+E         Expected: 79.0 ± 3.0e-01
+
+test/test_flat_precise.py:292: AssertionError
+=========================== short test summary info ============================
+FAILED test/test_flat_precise.py::test_finish_only_high_far_end - assert 78.6...
+1 failed, 38 passed in 64.81s (0:01:04)

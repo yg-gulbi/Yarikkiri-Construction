@@ -1,0 +1,48 @@
+# after fix (uncommitted on fix/part1-flatten-precise-match-flat @ a93a6b3), 2026-12-17T22:07:30+09:00
+ M ws_cobot1/src/paving_scraper/paving_scraper/flat_plan.py
+ M ws_cobot1/src/paving_scraper/paving_scraper/flat_precise.py
+ M ws_cobot1/src/paving_scraper/test/test_flat_plan.py
+ M ws_cobot1/src/paving_scraper/test/test_flat_precise.py
+?? "docs/parts/flatten/\354\240\225\353\260\200\353\252\250\353\223\234_flat\353\247\236\354\266\244_2026-12-17.md"
+?? run_flatten.sh
+?? setup_20261213_163750.log
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-7.4.4, pluggy-1.4.0 -- /usr/bin/python3
+rootdir: /home/ms-01/ws_cobot_pjt/c-1_flat/ws_cobot1/src/paving_scraper
+plugins: launch-testing-ros-0.26.13, ament-xmllint-0.17.5, ament-copyright-0.17.5, ament-pep257-0.17.5, ament-flake8-0.17.5, ament-lint-0.17.5, launch-testing-3.4.13, colcon-core-0.21.3, typeguard-4.1.5, cov-4.1.0
+collecting ... collected 32 items
+
+test/test_flat_plan.py::test_finish_return_pass_higher PASSED            [  3%]
+test/test_flat_plan.py::test_simulate_keeps_volume PASSED                [  6%]
+test/test_flat_plan.py::test_plan_robust_improves_and_stays_inside[anneal] PASSED [  9%]
+test/test_flat_plan.py::test_plan_robust_improves_and_stays_inside[local] PASSED [ 12%]
+test/test_flat_plan.py::test_anneal_falls_back_to_local PASSED           [ 15%]
+test/test_flat_plan.py::test_anneal_stops_at_time_limit PASSED           [ 18%]
+test/test_flat_plan.py::test_pile_above_wall_is_penalised PASSED         [ 21%]
+test/test_flat_plan.py::test_find_contact_back PASSED                    [ 25%]
+test/test_flat_plan.py::test_probe_xs_has_both_ends_far_first PASSED     [ 28%]
+test/test_flat_plan.py::test_summarize_empty_and_failed_points PASSED    [ 31%]
+test/test_flat_plan.py::test_make_plan_robot_frame_limits PASSED         [ 34%]
+test/test_flat_plan.py::test_load_cap_never_zero PASSED                  [ 37%]
+test/test_flat_plan.py::test_flat_surface_plans_no_sweep[anneal] PASSED  [ 40%]
+test/test_flat_plan.py::test_flat_surface_plans_no_sweep[local] PASSED   [ 43%]
+test/test_flat_plan.py::test_robust_cuts_match_flat_branch PASSED        [ 46%]
+test/test_flat_precise.py::test_probe_finds_surface PASSED               [ 50%]
+test/test_flat_precise.py::test_probe_empty_spot_reaches_floor PASSED    [ 53%]
+test/test_flat_precise.py::test_probe_force_limit_raises PASSED          [ 56%]
+test/test_flat_precise.py::test_sweep_runs_and_checks_range PASSED       [ 59%]
+test/test_flat_precise.py::test_sweep_force_limit_stops PASSED           [ 62%]
+test/test_flat_precise.py::test_run_area_measures_plans_sweeps PASSED    [ 65%]
+test/test_flat_precise.py::test_probe_start_follows_last_height PASSED   [ 68%]
+test/test_flat_precise.py::test_probe_starts_inside_sand_remeasures PASSED [ 71%]
+test/test_flat_precise.py::test_cancel_while_planning_does_not_sweep PASSED [ 75%]
+test/test_flat_precise.py::test_heights_match_flat_branch[prec_floor_z] PASSED [ 78%]
+test/test_flat_precise.py::test_heights_match_flat_branch[upper_prec_floor_z] PASSED [ 81%]
+test/test_flat_precise.py::test_rising_drift_is_not_contact PASSED       [ 84%]
+test/test_flat_precise.py::test_rising_sudden_rise_is_contact PASSED     [ 87%]
+test/test_flat_precise.py::test_rising_large_force_always_contact PASSED [ 90%]
+test/test_flat_precise.py::test_probe_ignores_slow_air_drift PASSED      [ 93%]
+test/test_flat_precise.py::test_sweep_drags_at_flat_branch_speed PASSED  [ 96%]
+test/test_flat_precise.py::test_run_area_on_flat_branch_surface PASSED   [100%]
+
+============================= 32 passed in 43.87s ==============================

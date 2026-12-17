@@ -1,0 +1,5 @@
+설치본 경로 /tmp/claude-1000/s/233766081688/scratchpad/colcon_check/install/paving_scraper/lib/python3.12/site-packages/paving_scraper/flat_precise.py
+prec_floor_z 1.5 upper 1.5 drag 10.0 rise_n 0.4
+ROBUST_CUTS (0.0, 1.0, 2.0, 3.0, 4.5)
+HMI flat_model floor_z 1.5 start_z 16.5 wall 16.5
+HMI task_sim FLAT_FLOOR_Z 1.5
