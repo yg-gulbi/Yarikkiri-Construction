@@ -4,9 +4,9 @@
 roller_map 의 mode: rt (한 줄 재기) / rt_air (공중 시험: 방향, 반응 지연, 명령이 끊기면 멈추는지).
 
 한 줄: 닿음 → [들기 → 공중(가며 Fx·Fz 0점) → 내리기(닿은 뒤 앞으로 가며 힘이 맞을 때까지) → 굴리기 seg_mm] 되풀이
-굴리기: 위아래 속도 = 경사 × 앞 속도 + (Fz − press_n) / b_ns.  경사 = 최근 SLOPE_MM 동안의 높이 변화
-        앞 속도 = vel × max(0.3, 1 − |경사|).  Fx 가 max(FX_MIN, 0.5 × Fz) 를 넘으면 앞으로 가지 않고 위로만
-힘 방향으로 본 경사(Fx / Fz)는 기록만 한다 (slope_f). 실제 경사(slope_z)와 비교해 쓸지 정한다.
+굴리기 (사용자 방식): 받는 힘 (Fx, Fz) 의 방향 = 모래 면이 미는 방향. 거기에 수직으로 앞으로 가고,
+        힘이 기준보다 세면 힘 방향으로 물러나고 약하면 누른다. 오르막이면 기준을 press_n × cos(경사) 로 약하게.
+        평지에서도 앞에서 조금 밀리므로, 높이 변화(slope_z)가 거의 없는 곳의 Fx / Fz 를 재서 뺀다 (fx_flat).
 다시 닿은 높이가 들기 전보다 FLOAT_MM 넘게 낮으면 그 앞 구간은 떠 있던 것 (checks 의 float).
 앞 = −x (로봇 쪽). 오르막이면 모래가 롤러를 +x 로 민다 → Fx > 0.
 """
@@ -23,10 +23,15 @@ AIR_TOL_N = 0.4      # 공중 힘이 이만큼 넘게 변하면 닿은 것으로
 TOUCH_N = 0.7        # 내리다가 이만큼 늘면 힘 맞추기 시작
 SETTLE_N, SETTLE_MAX_S = 0.5, 1.0   # 닿은 뒤 힘이 목표 ±SETTLE_N 에 들면 (늦어도 SETTLE_MAX_S 뒤) 굴리기로
 SLOPE_MM = 6.0
-FX_MIN = 0.6         # 이보다 작은 Fx 는 잡음 (공중 반복 차이 약 0.3 N 의 2배)
+TAU_DIR = 0.2        # 힘 방향 평균 시간 s
+DIR_FZ_MIN = 1.0     # 방향을 낼 때 Fz 는 최소 이 값 (살짝 닿았을 때 방향이 튀지 않게)
+DIR_UP, DIR_DOWN = math.radians(80), math.radians(-30)
+FLAT_TAN, FLAT_MM, FLAT_MAX = 0.1, 10.0, 0.6   # |slope_z| 가 이보다 작으면 평지, 이만큼 굴러가며 평균, 최대 비율
+LOST_N, LOST_S, LOST_DOWN = 0.4, 0.3, 0.5   # 힘이 이보다 작은 채 이 시간이 지나면 떨어진 것 → 느리게 가며 적어도 이 속도로 내려감
+V_BACK = 1.0         # 힘 방향으로 물러날 때 뒤로 가는 속도 한계 mm/s
 FLOAT_MM = 0.5
 SHAKE_N, SHAKE_MAX, B_MAX = 1.0, 4, 32.0   # 2 s 안에 힘이 목표 ±SHAKE_N 을 번갈아 이 횟수 지나면 떨림 → b_ns 2배(둔하게), B_MAX 를 넘으면 정지
-EXTRA = ['vc_x', 'vc_z', 'fx_net', 'fz_net', 'slope_z', 'slope_f']
+EXTRA = ['vc_x', 'vc_z', 'fx_net', 'fz_net', 'slope_z', 'slope_f', 'fx_flat']
 
 
 def fit_slope(pts):
@@ -52,26 +57,36 @@ def drops(segs):
     return out
 
 
-def roll_speed(fx, fz, slope, c, steep):
-    """굴리기 속도 → (앞 속도 ≥ 0, 위아래 속도, 급한 턱인지). fx·fz 는 공중 0점을 뺀 값."""
-    lim = max(FX_MIN, 0.5 * max(fz, 0.0))
-    steep = fx > (0.7 * lim if steep else lim)
-    if steep:
-        return 0.0, 1.0, True
-    v = c['vel'] * max(0.3, 1.0 - abs(slope))
-    return v, max(-V_DOWN, min(V_UP, slope * v + (fz - c['press_n']) / c['b_ns'])), False
+def force_angle(fx, fz, flat):
+    """받는 힘의 방향으로 본 모래 면의 각도 rad (앞이 오르막이면 +). flat = 평지에서의 Fx / Fz."""
+    return max(DIR_DOWN, min(DIR_UP, math.atan2(fx - flat * max(fz, 0.0), max(fz, DIR_FZ_MIN))))
+
+
+def roll_speed(fx, fz, th, flat, c, lost=False):
+    """굴리기 속도 → (앞, 위). 힘에 수직으로 앞으로 + 힘 방향으로 (힘 − 기준) / b_ns. fx·fz 는 공중 0점을 뺀 값."""
+    co, si = math.cos(th), math.sin(th)
+    force = (fx - flat * max(fz, 0.0)) * si + fz * co
+    want = c['press_n'] * (co if th > 0 else 1.0)
+    e = max(-V_DOWN, min(V_UP, (force - want) / c['b_ns']))
+    v = c['vel'] * max(0.3, co)
+    if lost:
+        return c['vel'] * 0.3, min(e, -LOST_DOWN)
+    return max(-V_BACK, v * co - e * si), max(-V_DOWN, min(V_UP, v * si + e * co))
 
 
 class Stream:
     """읽기 + 속도 명령. tick() 한 번 = 값 하나 읽고, DT 가 지났으면 속도를 보낸다."""
 
-    def __init__(self, s, base):
+    def __init__(self, s, base, flat=0.0):
         self.s, self.r, self.c, self.base = s, s.r, s.c, base
         self.v = [0.0, 0.0]      # 보낸 속도 [앞, 위]
         self.want = [0.0, 0.0]
         self.f = None            # 평균 낸 [fx, fz] (정지 기준값 base 대비)
         self.zero = [0.0, 0.0]
-        self.slope = 0.0
+        self.slope = 0.0         # 높이로 본 경사 (공중에서 따라갈 때, 평지 찾을 때)
+        self.fd = None           # 방향용으로 더 길게 평균 낸 [fx, fz]
+        self.th, self.flat, self.n_flat = 0.0, flat, 0
+        self.lost, self.t_touch = False, time.monotonic()
         self.t_send = self.t_ok = self.t_f = time.monotonic()
         self.pose = None
         self.send_on = True
@@ -101,11 +116,17 @@ class Stream:
         d = [ext[0] - self.base[0], ext[2] - self.base[2]]
         a = 1.0 - math.exp(-max(now - self.t_f, 1e-4) / TAU_F)
         self.f = d if self.f is None else [f + a * (v - f) for f, v in zip(self.f, d)]
+        a = 1.0 - math.exp(-max(now - self.t_f, 1e-4) / TAU_DIR)
+        self.fd = d if self.fd is None else [f + a * (v - f) for f, v in zip(self.fd, d)]
         self.t_f = self.t_ok = now
         self.pose = pose
         fx, fz = self.net()
+        if fz > LOST_N:
+            self.t_touch = now
+        self.lost = now - self.t_touch > LOST_S
+        self.th = force_angle(self.fd[0] - self.zero[0], self.fd[1] - self.zero[1], self.flat)
         s.log.add([round(now - s.t0, 4), s.lane, s.k, phase, *[round(v, 3) for v in pose], *[round(v, 4) for v in ext], round(d[1], 4), 0,
-                   *s.joint_cols(), *[round(v, 4) for v in (*self.v, fx, fz, self.slope, fx / max(fz, 0.5))]])
+                   *s.joint_cols(), *[round(v, 4) for v in (*self.v, fx, fz, self.slope, math.tan(self.th), self.flat)]])
         mag = sum((e - b) ** 2 for e, b in zip(ext[:3], self.base[:3])) ** 0.5
         if mag > c['force_max_n']:
             raise RuntimeError(f'힘 한계 {mag:.1f} N')
@@ -206,17 +227,18 @@ def lane(s, st, z_c, x_end, seg_mm):
             if st.tick('down', z_c):
                 fx, fz = st.net()
                 if t_touch is None and fz > TOUCH_N:
-                    t_touch = time.monotonic()
-                st.want = [0.0, -V_DOWN] if t_touch is None else list(roll_speed(fx, fz, st.slope, c, False)[:2])
+                    t_touch = st.t_touch = time.monotonic()
+                    st.lost = False
+                st.want = [0.0, -V_DOWN] if t_touch is None else list(roll_speed(fx, fz, st.th, st.flat, c, st.lost))
                 if t_touch and (abs(fz - c['press_n']) <= SETTLE_N or time.monotonic() - t_touch > SETTLE_MAX_S):
                     break
             if t_touch is None and time.monotonic() - t0 > 15.0:
                 raise RuntimeError('내려도 닿지 않음')
         x, z = st.pose[0], st.pose[2]
-        ck = dict(x=round(x, 1), z=round(z, 3), fx0=round(st.zero[0], 2), fz0=round(st.zero[1], 2), b_ns=c['b_ns'])
+        ck = dict(x=round(x, 1), z=round(z, 3), fx0=round(st.zero[0], 2), fz0=round(st.zero[1], 2), b_ns=c['b_ns'], fx_flat=round(st.flat, 3))
         checks.append(ck)
         # 굴리기
-        x0, steep, side, flips, t0 = x, False, 0, [], time.monotonic()
+        x0, side, flips, t0 = x, 0, [], time.monotonic()
         hist, out = [], []
         segs.append(out)
         while st.pose[0] > max(x0 - seg_mm, x_end):
@@ -231,19 +253,20 @@ def lane(s, st, z_c, x_end, seg_mm):
                 hist = [h for h in hist if h[0] - x <= SLOPE_MM]
                 if hist[0][0] - x >= SLOPE_MM / 2:
                     st.slope = max(-1.0, min(1.0, fit_slope([(-h[0], h[1]) for h in hist])))
-            v, vz, steep_now = roll_speed(fx, fz, st.slope, c, steep)
-            if steep_now and not steep:
-                s.log.event('INFO', f'[rt] 급한 턱 x {x:.1f} z {z:.2f} Fx {fx:.2f} Fz {fz:.2f} → 앞으로 멈추고 위로')
-            steep = steep_now
-            st.want = [v, vz]
+                    gx, gz = (f - q0 for f, q0 in zip(st.fd, st.zero))
+                    if abs(st.slope) < FLAT_TAN and gz > LOST_N:
+                        st.n_flat += 1
+                        st.flat += max(0.2 / FLAT_MM, 1.0 / (st.n_flat + 5)) * (gx / gz - st.slope - st.flat)
+                        st.flat = max(0.0, min(FLAT_MAX, st.flat))
+            st.want = list(roll_speed(fx, fz, st.th, st.flat, c, st.lost))
             out.append((x, z, fz))
             e = fz - c['press_n']
             sd = 1 if e > SHAKE_N else -1 if e < -SHAKE_N else side
             if side and sd != side:
                 flips = [t for t in flips if now - t < 2.0] + [now]
                 if len(flips) >= SHAKE_MAX:
-                    c['b_ns'], flips = c['b_ns'] * 2.0, []
-                    s.log.event('WARN', f"[rt] x {x:.0f} 떨림 → b_ns {c['b_ns']:g}")
+                    c['b_ns'], c['vel'], flips = c['b_ns'] * 2.0, max(0.5, c['vel'] / 2.0), []   # 속도도 줄여야 방향 오차가 힘으로 커지지 않음
+                    s.log.event('WARN', f"[rt] x {x:.0f} 떨림 → b_ns {c['b_ns']:g}, 속도 {c['vel']:g}")
                     if c['b_ns'] > B_MAX:
                         raise RuntimeError('떨림이 멈추지 않음')
             side = sd
@@ -275,6 +298,7 @@ def run_lanes(s, say, lane_result):
         check_direction(st)
     finally:
         st.halt()
+    flat = 0.0
     for li, dy in enumerate(c['lanes'], 1):
         for k in range(1, c['repeat'] + 1):
             s.lane, s.k = li, k
@@ -286,7 +310,7 @@ def run_lanes(s, say, lane_result):
             z_c = s.touchdown(start[0], y, z_top, rot, base)
             if z_c is None:
                 raise RuntimeError(f'줄 {li}: 닿지 않음')
-            st = Stream(s, base)
+            st = Stream(s, base, flat)
             try:
                 out, checks = lane(s, st, z_c, c['x_end'], c['seg_mm'])
             finally:
@@ -295,6 +319,7 @@ def run_lanes(s, say, lane_result):
             r.move_line(top, c['vel_move'], 200.0, wait=True)
             row = lane_result(li, k, y, z_c, out, 'done', start[0], c['x_end'], time.monotonic() - t1)
             row['checks'] = checks
+            flat = st.flat           # 다음 줄은 이 값에서 시작
             rows.append(row)
             say(f"[rt] 줄 {li} 회 {k}: {row['dur_s']} s, 누른 힘 {row['dfz']['mean']:.2f} σ {row['dfz']['sd']:.2f} N, "
                 f"다시 닿기 {len(checks)}번 중 떠 있던 구간 {sum(bool(q.get('float')) for q in checks)}")

@@ -15,10 +15,11 @@ CLOCK = [0.0]
 class Sand:
     """read() 한 번 = 2 ms. 속도 명령은 delay s 늦게, tau 로 따라감. 힘 = k × 파고든 깊이 + 가짜 힘(움직일 때, 시간에 따라 변함) + 잡음."""
 
-    def __init__(self, surface, k=3.0, delay=0.08, fake=1.4, drift=0.0, noise=0.1, watchdog=True, tilt=0.0, shake_frame=False, cut=None):
+    def __init__(self, surface, k=3.0, delay=0.08, fake=1.4, drift=0.0, noise=0.1, watchdog=True, tilt=0.0, shake_frame=False, cut=None, mu=0.15, fx_err=0.0):
         self.p = [570.0, -118.5, 40.0, 0.0, 180.0, 0.0]
         self.surface, self.k, self.delay, self.fake, self.drift, self.noise = surface, k, delay, fake, drift, noise
         self.watchdog, self.swap, self.cut = watchdog, shake_frame, cut
+        self.mu, self.fx_err = mu, fx_err                # 평지에서도 앞에서 미는 비율, 닿았을 때만 생기는 Fx 오차 N
         self.q, self.cmd, self.v, self.t_cmd = [], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], 0.0
         self.target, self.rnd, self.calls, self.depth = None, random.Random(0), [], 0.0
 
@@ -80,7 +81,7 @@ class Sand:
         tan = -(self.surface(x + 0.5) - self.surface(x - 0.5))          # 앞(−x)으로 오르막이면 +
         go = math.tanh(math.hypot(*v) / 0.3) * (self.fake + self.drift * CLOCK[0])
         g = lambda: self.rnd.gauss(0, self.noise)  # noqa: E731
-        return list(self.p), [2.0 + go + n * tan + g(), g(), 0.5 + go + n + g(), 0.0, 0.0, 0.0]
+        return list(self.p), [2.0 + go + n * (tan + self.mu) + (self.fx_err if n else 0.0) + g(), g(), 0.5 + go + n + g(), 0.0, 0.0, 0.0]
 
 
 @pytest.fixture(autouse=True)
@@ -179,3 +180,31 @@ def test_drops_finds_floating_segment_only():
     d = rt.drops([seg(570, 540), seg(536, 510, 1.5), seg(506, 480)])       # 둘째 구간만 1.5 mm 뜸
     assert d[0] is None and d[1] > 1.0 and d[2] < -1.0
     assert all(abs(v) < 0.4 for v in rt.drops([seg(570, 540), seg(536, 510), seg(506, 480)])[1:])
+
+
+@pytest.mark.parametrize('deg', [0, 15, 40])
+def test_moves_perpendicular_to_force_and_presses_less_uphill(deg):
+    a, c, flat = math.radians(deg), rc(), 0.15
+    def force(n):                                     # 모래 면이 n 으로 밀 때 (평지 저항 포함)
+        fz = n * math.cos(a)
+        return n * math.sin(a) + flat * fz, fz
+    fx, fz = force(2.0 * math.cos(a))                 # 오르막 기준 = 2 N × cos
+    th = rt.force_angle(fx, fz, flat)
+    v = rt.roll_speed(fx, fz, th, flat, c)
+    assert th == pytest.approx(a) and v[0] > 0
+    assert -v[0] * math.sin(a) + v[1] * math.cos(a) == pytest.approx(0.0, abs=1e-6)   # 힘 방향 성분 0 = 수직
+    hard = rt.roll_speed(*force(4.0), th, flat, c)
+    assert hard[1] > v[1] and (deg == 0 or hard[0] < v[0])                            # 세면 힘 방향으로 물러남
+
+
+def test_learns_flat_resistance_and_keeps_it_for_next_lane():
+    r = Sand(lambda x: 13.0, k=5.0, mu=0.3)
+    res, rows = rm.run(r, FakeLog(), rc(repeat=2), 'rt', say=lambda m: None)
+    assert res == 'ok', res
+    assert rows[1]['checks'][0]['fx_flat'] > 0.25     # 둘째 줄은 첫 줄에서 배운 값으로 시작
+    assert max(map(abs, (e + 0.4 for e in errs(r, rows[1])))) < 0.25
+
+
+def test_contact_lost_goes_slow_and_down():
+    v = rt.roll_speed(0.0, 0.1, 0.0, 0.15, rc(b_ns=32.0), lost=True)
+    assert v[0] < 0.5 and v[1] <= -rt.LOST_DOWN
