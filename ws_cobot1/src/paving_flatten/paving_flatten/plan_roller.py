@@ -3,11 +3,10 @@
 1. 지도: 롤러가 실제로 지나간 구간만 롤러 값(바퀴 모양 되돌림 − 고무 두께), 그 밖은 스크래퍼 점 모두.
    (이전 build_plan_roller 는 롤러 구간을 385~630 으로 고정해 595·615 점을 버림 → 목표가 0.8 mm 낮아져 모래가 넘침, 실기 20261215_215224)
 2. 폭 방향: plan_y (옆벽에 붙여 시작, 이득이 있을 때만)
-3. 길이 방향: plan_robust 결과에서 출발해 2D 예상 지도로 다시 다듬음. 끝벽으로 미는 쓸기는 벽마다 WALL_PUSH 번까지.
+3. 길이 방향: 폭 방향 쓸기 뒤의 좌우 평균 높이로 plan_robust (담금질, v2 최종과 같은 방식. 사용자 2026-12-17). 이전의 2D 다시 다듬기는 뺌.
 y 는 인도 가운데(blade.Y_CENTER) 기준. 모델은 실측으로 검증되지 않음.
 """
 import os
-import random
 
 import numpy as np
 
@@ -18,8 +17,6 @@ from paving_flatten.roller_plan import roller_surface
 from paving_flatten.surface_report import analyze, trap_mean
 from paving_flatten.sweep_model import load_cap
 
-WALL_PUSH, WALL_NEAR = 1, 15.0   # 끝벽 15 mm 안까지 미는 쓸기는 벽마다 1번
-REFINE_ITERS = 300
 OVERLAP_TOL = 1.0                # 겹침점에서 (스크래퍼 − 맞춘 롤러) 허용 차 mm
 
 
@@ -41,57 +38,6 @@ def make_map(lanes, points, sleeve):
     return P.map_from_lanes(surf, ends), surf, ends, warn
 
 
-def wall_ok(sw, c):
-    far = sum(s['x1'] > s['x0'] and s['x1'] > c['flat_far_x'] - WALL_NEAR for s in sw)
-    near = sum(s['x1'] < s['x0'] and s['x1'] < c['flat_end_x'] + WALL_NEAR for s in sw)
-    return far <= WALL_PUSH and near <= WALL_PUSH
-
-
-def refine_x(G0, sw, T, c, iters=REFINE_ITERS, seed=0, max_n=8):
-    """길이 방향 쓸기를 2D 예상 지도로 다듬음: 점수 = 면 σ + LOST_W·잃음 + 시간. 끝벽 밀기 횟수 제한."""
-    rnd, n_ok = random.Random(seed), 0
-    xn, xf = float(c['flat_end_x']), float(c['flat_far_x'])
-
-    def mk(x0, x1, z):
-        z = round(min(max(z, T - 0.5, c['floor_z'] + c['floor_margin']), c['start_z'] - 1.0), 3)   # 평균보다 깊게 파지 않음 → 남는 모래가 벽에 안 몰림
-        return dict(axis='x', x0=float(x0), x1=float(x1), z=z, cut=z)
-
-    def cost(q):
-        G, lost = G0.copy(), np.zeros(len(P.D))
-        for s in q:
-            lost += P.apply(G, s, T, c)
-        t = sum(abs(s['x1'] - s['x0']) / 10.0 + 20.0 for s in q)
-        return float(np.mean(P.flat2d(G) + P.LOST_W * lost / 75.0)) + 0.0005 * t
-
-    cur = [mk(s['x0'], s['x1'], s['z']) for s in sw][:max_n]
-    while not wall_ok(cur, c):   # 앞쪽의 벽 밀기부터 벽에서 떼어 놓음
-        s = next(s for s in cur if (s['x1'] > s['x0'] and s['x1'] > xf - WALL_NEAR) or (s['x1'] < s['x0'] and s['x1'] < xn + WALL_NEAR))
-        s['x1'] += -20.0 if s['x1'] > s['x0'] else 20.0
-    cur = [s for s in cur if abs(s['x1'] - s['x0']) >= 20]
-    cj = cost(cur)
-    for _ in range(iters):
-        q = [dict(s) for s in cur]
-        op = rnd.random()
-        if op < 0.5 and q:
-            s = rnd.choice(q)
-            k = rnd.choice(('x0', 'x1'))
-            s[k] = min(max(s[k] + rnd.choice((-40, -20, -10, 10, 20, 40)), xn), xf)
-        elif op < 0.7 and q:
-            s = rnd.choice(q)
-            s.update(mk(s['x0'], s['x1'], s['z'] + rnd.choice((-0.5, 0.5, 1.0))))
-        elif op < 0.8 and q:
-            q.pop(rnd.randrange(len(q)))
-        elif len(q) < max_n:
-            a, b = rnd.uniform(xn, xf), rnd.uniform(xn, xf)
-            q.insert(rnd.randrange(len(q) + 1), mk(round(a), round(b), T + rnd.choice((0.0, 0.5, 1.0))))
-        if any(abs(s['x1'] - s['x0']) < 20 for s in q) or not wall_ok(q, c):
-            continue
-        j = cost(q)
-        if j < cj:
-            cur, cj, n_ok = q, j, n_ok + 1
-    return cur, dict(J=round(cj, 3), accepted=n_ok, iters=iters)
-
-
 def plan(lanes, points, c):
     """반환 dict(T, T_plan, sweeps(길이), y_sweeps(폭), info, predict, H, G, warnings). 쓸기마다 label."""
     H, surf, ends, warn = make_map(lanes, points, float(c.get('roller_sleeve_mm', 0.0)))
@@ -101,8 +47,7 @@ def plan(lanes, points, c):
     ys, Gy, yi = P.plan_y(G0, T, c, P.cross)
     xs = [float(x) for x in range(P.WALL_X[0], P.WALL_X[1] + 1)]
     zs = [float(v) for v in Gy[:, b].mean((0, 1))]
-    seed, xi = build_sweeps(xs, zs, trap_mean(xs, zs), dict(c, flat_planner='robust'))
-    sw, ri = refine_x(Gy, seed, T, c)
+    sw, xi = build_sweeps(xs, zs, trap_mean(xs, zs), dict(c, flat_planner='robust'))
     G, lost = G0.copy(), np.zeros(len(P.D))
     for s in ys + sw:
         lost += P.apply(G, s, T, c)
@@ -116,7 +61,7 @@ def plan(lanes, points, c):
         raise ValueError(f"모래 최고 높이 {H.max():.1f} mm 가 너무 높음 (시작 높이 한계 {c['flat_probe_z']:g} − 1.5). 손으로 낮춘 뒤 다시 잴 것")
     pr = dict(sd0=round(f0, 2), sd=round(float(f1.mean()), 2), sd_worst=round(float(f1.max()), 2),
               lost=round(float(lost.mean()) / 1000.0, 1), lost_worst=round(float(lost.max()) / 1000.0, 1))   # cm³
-    return dict(T=T, T_plan=T, sweeps=sw, y_sweeps=ys, info=dict(planner='roller2d', ends=ends, y=yi, seed=xi.get('robust'), x=ri),
+    return dict(T=T, T_plan=T, sweeps=sw, y_sweeps=ys, info=dict(planner='roller2d', ends=ends, y=yi, x=xi['robust']),
                 predict=pr, start_z=start_z, H=H, G=G.mean(0), warnings=warn)
 
 

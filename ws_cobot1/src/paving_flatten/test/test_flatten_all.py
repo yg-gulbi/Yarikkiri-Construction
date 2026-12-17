@@ -5,7 +5,6 @@ import shlex
 import sys
 import types
 
-import numpy as np
 import pytest
 
 from paving_flatten import blade
@@ -43,7 +42,7 @@ def write_surf(d):
 @pytest.fixture(scope='module')
 def planned(tmp_path_factory):
     t = tmp_path_factory.mktemp('p')
-    c = dict(PARAMS, start_y=-118.5, flat_robust_iters=150)
+    c = dict(PARAMS, start_y=-118.5, flat_anneal_iters=100000)
     lanes, pts = Q.load(write_roll(str(t / 'r')), write_surf(str(t / 's')), c)
     return Q.plan(lanes, pts, c), c
 
@@ -63,7 +62,7 @@ def test_plan_keeps_sand_and_limits(planned):
     pr = pl['predict']
     assert pr['sd'] < 0.7 * pr['sd0']
     assert pr['lost'] < 3.0                                       # cm³ (넘친 계획은 같은 모델에서 21.5)
-    assert Q.wall_ok(pl['sweeps'], c)
+    assert pl['info']['x']['search'] == 'anneal' and not pl['info']['x']['search_error'] and len(pl['sweeps']) <= c['flat_robust_max']
     assert all(s['z'] >= pl['T'] - 0.51 for s in pl['sweeps'])     # 평균보다 깊게 파지 않음
     assert all(c['flat_end_x'] <= min(s['x0'], s['x1']) and max(s['x0'], s['x1']) <= c['flat_far_x'] for s in pl['sweeps'])
     for s in pl['y_sweeps']:
@@ -88,14 +87,7 @@ def test_drag_args_accepted(planned):
 def test_too_high_pile_refused():
     lanes = {y: [(float(x), 26.0) for x in range(396, 571)] for y in (-22.0, 0.0, 22.0)}
     with pytest.raises(ValueError, match='너무 높음'):
-        Q.plan(lanes, [(652.0, 25.0), (361.0, 25.0)], dict(PARAMS, flat_robust_iters=5))
-
-
-def test_refine_limits_wall_pushes():
-    sw = [dict(x0=500.0, x1=652.0, z=14.0) for _ in range(4)]
-    G = P.ensemble(np.full((81, 305), 14.0))
-    out, _ = Q.refine_x(G, sw, 14.0, PARAMS, iters=5)
-    assert Q.wall_ok(out, PARAMS)
+        Q.plan(lanes, [(652.0, 25.0), (361.0, 25.0)], dict(PARAMS, flat_anneal_iters=100))
 
 
 # ----- scraper_pick 흐름 (가짜 로봇) -----
@@ -170,7 +162,7 @@ def run_pick(monkeypatch, tmp_path, over, answers, drag_rc=0):
 
 @pytest.mark.parametrize('answers,drag_rc,swept', [([], 0, True), (['', ''], 0, True), (['', '^C'], 0, False), (['', ''], 1, True)])   # [] = Enter 없음 (기본)
 def test_pick_flow(monkeypatch, tmp_path, answers, drag_rc, swept):
-    over = dict(action='flatten', start_y=-118.5, flat_roll_dir=write_roll(str(tmp_path / 'r')), log_root=str(tmp_path), flat_robust_iters=60)
+    over = dict(action='flatten', start_y=-118.5, flat_roll_dir=write_roll(str(tmp_path / 'r')), log_root=str(tmp_path), flat_anneal_iters=20000)
     if answers:
         over['interactive'] = True
     rec, run, d = run_pick(monkeypatch, tmp_path, over, answers, drag_rc)

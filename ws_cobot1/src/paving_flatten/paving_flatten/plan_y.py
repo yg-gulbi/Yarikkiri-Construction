@@ -15,14 +15,13 @@ from paving_flatten.sweep_model import PILE_H, PILE_SLOPE, WALL_X, grid, load_ca
 from paving_flatten.sweep_model2d import NX, NY, WALL_Y, band, ix, iy
 
 Y_REACH = 35            # 후보 격자의 |y| (실제 한계는 blade.y_reach: 깊이별 날 두께)
-LOST_W = 0.01           # 벽 밖으로 잃는 양 1 mm² 의 벌점 (2026-12-16 실기에서 모래가 넘쳐 0.005 → 0.01)
 CUT_BELOW = 1.0         # 폭 방향 쓸기 날은 평균 높이보다 이만큼까지만 낮게
 XC_RANGE = (396, 618)   # 돌린 날(길이 75)이 양 끝벽 사이에 들어가는 xc: 벽 + 37 + 여유 약 4
-D = np.array([d for d, _ in ROBUST_ENS])
-ETA = np.array([e for _, e in ROBUST_ENS])
+D = np.array([d for d, _, _ in ROBUST_ENS])
+ETA = np.array([e for _, e, _ in ROBUST_ENS])
 
 
-def sim_lines(g, p0, p1, cut, cap, T, eta):
+def sim_lines(g, p0, p1, cut, cap, T, eta, wall_top=np.inf):
     """줄마다 쓸기 하나. g[줄, 칸] (바뀜), p0→p1 은 칸 번호, cut·cap·eta 는 줄마다. 반환 줄마다 잃은 양."""
     n, L = g.shape
     d = -1 if p1 < p0 else 1
@@ -55,6 +54,7 @@ def sim_lines(g, p0, p1, cut, cap, T, eta):
             lim = cut + h - PILE_SLOPE * k
             on = on & (g[:, i] < lim)
             f = np.where(on, np.minimum(carry, lim - g[:, i]), 0.0)
+            lost += np.maximum(g[:, i] + f - np.maximum(g[:, i], wall_top), 0.0)   # 벽 윗면보다 높게 쏟은 양도 벌점 (simulate 의 wall_top)
             g[:, i] += f
             carry = carry - f
             on = on & (carry > 0.01)
@@ -66,7 +66,7 @@ def apply(G, s, T, c):
     """쓸기 하나를 모든 가정에 적용 (G 바뀜). 반환 가정마다 잃은 양 mm³."""
     E = len(D)
     cut = s["z"] - D
-    cap = np.array([load_cap(v, c) for v in cut])
+    cap = np.array([load_cap(v, dict(c, flat_repose_tan=t)) for v, (_, _, t) in zip(cut, ROBUST_ENS)])
     if s.get("axis") == "y":
         b = band(s["xc"], lo=WALL_X[0], hi=WALL_X[1])
         a0, a1 = ix(b[0]), ix(b[-1]) + 1
@@ -78,7 +78,7 @@ def apply(G, s, T, c):
         sub = G[:, a0:a1, :].reshape(-1, NX).copy()
         p0, p1 = ix(s["x0"]), ix(s["x1"])
     w = a1 - a0
-    lost = sim_lines(sub, p0, p1, np.repeat(cut, w), np.repeat(cap, w), T, np.repeat(ETA, w))
+    lost = sim_lines(sub, p0, p1, np.repeat(cut, w), np.repeat(cap, w), T, np.repeat(ETA, w), c['flat_wall_top_z'])
     if s.get("axis") == "y":
         G[:, :, a0:a1] = sub.reshape(E, w, NY).transpose(0, 2, 1)
     else:
@@ -110,7 +110,7 @@ def flat2d(G):
 
 
 def plan_y(G0, T, c, goal, max_n=10, iters=300, seed=0, min_gain=0.01):
-    """반환 (쓸기 목록, 예상 G, info). 점수 = 가정 평균(goal + LOST_W·잃음/75) + 0.0005·시간. 쓸기가 이득이 없으면 빈 목록."""
+    """반환 (쓸기 목록, 예상 G, info). 점수 = 가정 평균(goal + flat_robust_lost·잃음/75) + 0.0005·시간. 쓸기가 이득이 없으면 빈 목록."""
     z_lo, z_hi = c["floor_z"] + c["floor_margin"], c["start_z"] - 1.0
 
     def fix(s):
@@ -123,7 +123,7 @@ def plan_y(G0, T, c, goal, max_n=10, iters=300, seed=0, min_gain=0.01):
 
     def cost(G, lost, sw):
         t = sum(abs(s["y1"] - s["y0"]) / 10.0 + 20.0 for s in sw)
-        return float(np.mean(goal(G) + LOST_W * lost / 75.0)) + 0.0005 * t
+        return float(np.mean(goal(G) + c['flat_robust_lost'] * lost / 75.0)) + 0.0005 * t
 
     def run(sw):
         G, lost = G0.copy(), np.zeros(len(D))

@@ -39,21 +39,21 @@ def band(center, width=BLADE_W, lo=WALL_Y[0], hi=WALL_Y[1]):
     return [v for v in range(a, a + width) if lo <= v <= hi]
 
 
-def sweep_x(H, s, T, blade_y=0.0, fill_eff=1.0):
+def sweep_x(H, s, T, blade_y=0.0, fill_eff=1.0, wall_top=None):
     """x 쓸기 하나: 날이 덮는 y 행마다 simulate. s = dict(x0, x1, cut, cap). 반환 잃음 mm³."""
     lost = 0.0
     for y in band(blade_y):
-        lost += simulate(H[iy(y)], [dict(s)], T, fill_eff=fill_eff)
+        lost += simulate(H[iy(y)], [dict(s)], T, fill_eff=fill_eff, wall_top=wall_top)
     return lost
 
 
-def sweep_y(H, s, T, fill_eff=1.0):
+def sweep_y(H, s, T, fill_eff=1.0, wall_top=None):
     """y 쓸기 하나 (날 90° 회전): s = dict(xc, y0, y1, cut, cap). 날이 덮는 x 열마다 y 방향 simulate. 반환 잃음 mm³."""
     lost = 0.0
     for x in band(s["xc"], lo=WALL_X[0], hi=WALL_X[1]):
         j = ix(x)
         col = [H[i][j] for i in range(NY)]
-        lost += simulate(col, [dict(x0=s["y0"], x1=s["y1"], cut=s["cut"], cap=s.get("cap"))], T, walls=WALL_Y, fill_eff=fill_eff)
+        lost += simulate(col, [dict(x0=s["y0"], x1=s["y1"], cut=s["cut"], cap=s.get("cap"))], T, walls=WALL_Y, fill_eff=fill_eff, wall_top=wall_top)
         for i in range(NY):
             H[i][j] = col[i]
     return lost

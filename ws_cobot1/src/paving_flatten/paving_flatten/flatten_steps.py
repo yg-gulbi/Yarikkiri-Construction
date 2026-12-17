@@ -55,12 +55,13 @@ def _sd(v):
 
 
 def predict_ens(xs, zs, sweeps, T, p):
-    """12가지 가정(δ −0.5~1 × η 1·0.5·0.2, ROBUST_ENS)마다 잰 점 위치의 예상 σ → 평균·가장 나쁜 값·잃음 평균.
+    """12가지 가정(δ 0.5~1.5 × η 1·0.5 × 더미 각도 tan 0.2·0.35, ROBUST_ENS)마다 잰 점 위치의 예상 σ → 평균·가장 나쁜 값·잃음 평균.
     실제 δ(날이 더 들어가는 깊이)·η(구멍 채움)를 모르므로 이상 모델(δ = flat_drag_mm, η 1) 하나보다 이 범위가 승인 판단에 맞다."""
     sds, lost = [], []
-    for dl, e in ROBUST_ENS:
+    for dl, e, tan in ROBUST_ENS:
+        pt = dict(p, flat_repose_tan=tan)
         g = grid(xs, zs)
-        lost.append(simulate(g, [dict(s, cut=s["z"] - dl, cap=load_cap(s["z"] - dl, p)) for s in sweeps], T, fill_eff=e))
+        lost.append(simulate(g, [dict(s, cut=s["z"] - dl, cap=load_cap(s["z"] - dl, pt)) for s in sweeps], T, fill_eff=e))
         sds.append(_sd([max(p["floor_z"] + 1.0, g[int(round(x)) - WALL_X[0]]) for x in xs]))
     return dict(sd_mean=round(sum(sds) / len(sds), 2), sd_worst=round(max(sds), 2), lost_mean=round(sum(lost) / len(lost), 1))
 
@@ -86,12 +87,14 @@ def plan_lines(pl, before, p):
     over = sum(s.get("overflow", 0.0) for s in sw)
     L = [f"[scr] 예상 결과 (시뮬레이션 모델): σ {before['sd']:.2f} → {pr['sd']:.2f} mm, 벽 밖으로 잃는 양 {pr['lost']:.0f} mm²"
          + (f" (그중 상한 넘어 옆 벽 너머 {over:.0f})" if over else ""),
-         f"[scr] 예상 범위 (12가지 가정 δ −0.5~1 mm × 구멍 채움 η 1·0.5·0.2): σ 평균 {pr['ens']['sd_mean']:.2f}, "
+         f"[scr] 예상 범위 (12가지 가정 δ 0.5~1.5 mm × 구멍 채움 η 1·0.5 × 더미 각도 2): σ 평균 {pr['ens']['sd_mean']:.2f}, "
          f"가장 나쁜 {pr['ens']['sd_worst']:.2f} mm, 잃는 양 평균 {pr['ens']['lost_mean']:.0f} mm² — 실제 δ·η 를 몰라서 위 한 값보다 이 범위로 판단"]
     if info["planner"] == "robust":
         rb = info["robust"]
-        L.append(f"[scr] 계획 방식 robust (강건 지역 탐색): 출발 {rb['start']} (12가지 가정 평균 J {rb['seed_J']}), "
-                 f"{rb['iters']}번 중 {rb['accepted']}번 채택 → J {rb['J']}, 쓸기 {len(sw)}번, 목표 Tw {Tp:.2f} (벽~벽 평균)")
+        if rb["search_error"]:
+            L.append(f"[scr] 주의: 고른 탐색 방법을 못 써서 {rb['search']} 로 계획함 ({rb['search_error']})")
+        L.append(f"[scr] 계획 방식 robust ({dict(anneal='담금질', local='강건 지역 탐색')[rb['search']]}): 출발 {rb['start']} (12가지 가정 평균 J {rb['seed_J']}), "
+                 f"{rb['iters']}번 탐색 → J {rb['J']}, 쓸기 {len(sw)}번, 목표 Tw {Tp:.2f} (벽~벽 평균)")
         for k, s in enumerate(sw, 1):
             L.append(f"[scr] 쓸기 {k}: x {s['x0']:.0f} → {s['x1']:.0f}, 날 z {s['z']:.2f} (깎는 높이 Tw{s['cut'] - Tp:+.1f})"
                      + (f", 넘침 예상 {s['overflow']:.0f} mm²" if s.get("overflow") else ""))

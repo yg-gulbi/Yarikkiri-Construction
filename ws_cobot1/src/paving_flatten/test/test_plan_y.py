@@ -21,11 +21,11 @@ def test_apply_equals_reference_model():
     sw = [dict(axis='x', x0=640.0, x1=400.0, z=11.5), dict(axis='y', xc=500, y0=35, y1=-20, z=11.0),
           dict(axis='x', x0=361.0, x1=654.0, z=11.0), dict(axis='y', xc=420, y0=-35, y1=35, z=10.0)]
     got = sum(P.apply(G, s, 11.0, PARAMS) for s in sw)
-    for k, (d, e) in enumerate(ROBUST_ENS):
+    for k, (d, e, tan) in enumerate(ROBUST_ENS):
         R, lost = [list(r) for r in H], 0.0
         for s in sw:
-            q = dict(s, cut=s['z'] - d, cap=load_cap(s['z'] - d, PARAMS))
-            lost += (M.sweep_y if s['axis'] == 'y' else M.sweep_x)(R, q, 11.0, fill_eff=e)
+            q = dict(s, cut=s['z'] - d, cap=load_cap(s['z'] - d, dict(PARAMS, flat_repose_tan=tan)))
+            lost += (M.sweep_y if s['axis'] == 'y' else M.sweep_x)(R, q, 11.0, fill_eff=e, wall_top=PARAMS['flat_wall_top_z'])
         assert np.abs(G[k] - np.array(R)).max() < 1e-9 and abs(lost - got[k]) < 1e-6
 
 

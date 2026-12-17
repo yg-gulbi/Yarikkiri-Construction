@@ -19,7 +19,7 @@ def load_cap(cut, c):
     if c.get("flat_max_load", 0.0) > 0:
         return float(c["flat_max_load"])
     H = max(0.0, c.get("flat_wall_top_z", 31.2) - c.get("flat_wall_margin", 3.0) - cut)
-    return H * H / (2.0 * c.get("flat_repose_tan", 0.7))
+    return max(1.0, H * H / (2.0 * c.get("flat_repose_tan", 0.7)))   # 0 이면 simulate 가 상한 없음으로 봄 → 날이 벽 윗면 근처일 때도 1 이상
 
 
 def grid(xs, zs, walls=WALL_X):
@@ -39,12 +39,12 @@ def grid(xs, zs, walls=WALL_X):
     return out
 
 
-def simulate(g, sweeps, T, walls=WALL_X, upto=None, fill_eff=1.0):
+def simulate(g, sweeps, T, walls=WALL_X, upto=None, fill_eff=1.0, wall_top=None):
     """쓸기 예상 (시뮬레이션 페이지와 같은 모델). g: grid() 결과 (바뀜).
 
     날이 지나가면 cut 위는 실어 가고, T(또는 cut 중 낮은 쪽) 아래는 실은 것으로 채움. 끝에서 남은 양은 날 앞에 비탈 더미로 쏟고 (PILE_H, PILE_SLOPE),
     벽 밖으로 나가는 양은 잃음. upto=(k, x): k 번째 쓸기(0부터)는 x 까지만 진행하고 멈춤 (실시간 표시).
-    반환 잃은 양 (mm², 날 폭 1 mm 당).
+    반환 잃은 양 (mm², 날 폭 1 mm 당). wall_top 을 주면 쓸기 끝에 벽 윗면보다 높게 쏟은 양도 더한다 (옆 벽을 넘을 수 있는 양, 지도에서 빼지는 않음. 2026-12-16).
     """
     lost = 0.0
     for k, s in enumerate(sweeps):
@@ -92,6 +92,8 @@ def simulate(g, sweeps, T, walls=WALL_X, upto=None, fill_eff=1.0):
                 if g[i] >= lim:
                     break
                 f = min(carry, lim - g[i])
+                if wall_top is not None:
+                    lost += max(0.0, g[i] + f - max(g[i], wall_top))
                 g[i] += f
                 carry -= f
                 n += 1

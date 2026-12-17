@@ -8,6 +8,7 @@ setup(
     name=package_name,
     version='0.1.0',
     packages=find_packages(exclude=['test']),
+    package_data={package_name: ['*.c']},   # anneal.c: 처음 쓸 때 컴파일
     data_files=[
         ('share/ament_index/resource_index/packages', ['resource/' + package_name]),
         ('share/' + package_name, ['package.xml']),
@@ -15,7 +16,7 @@ setup(
         ('share/' + package_name + '/web', glob('web/*')),
     ],
     install_requires=['setuptools'],
-    zip_safe=True,
+    zip_safe=False,
     maintainer='yg-gulbi',
     maintainer_email='user@example.com',
     description='C-1 파트1 바닥 평탄화',
