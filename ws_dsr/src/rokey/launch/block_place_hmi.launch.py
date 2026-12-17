@@ -94,7 +94,10 @@ def setup(context):
     # flat/inspect 를 작업 노드에도 넘김: false 면 그 단계를 건너뜀 (안 넘기면 노드가 없어서 거기서 멈춤)
     params = {"wait_hmi": True, "tamp_only": tamp_only, "row4_only": row4_only,
               "flat": flat,
-              "inspect": inspect}
+              "inspect": inspect,
+              "drop_test": arg("drop_test").lower() == "true",
+              "tilt_test": arg("tilt_test").lower() == "true",
+              "press_drag": arg("press_drag").lower() == "true"}
     if arg("grip_depth"):
         params["grip_depth"] = float(arg("grip_depth"))
     params["area"] = arg("area")
@@ -131,6 +134,9 @@ def generate_launch_description():
         DeclareLaunchArgument("web_port", default_value="8000", description="관제 웹 포트"),
         DeclareLaunchArgument("repo", default_value="", description="c-1 저장소 경로 (비우면 자동)"),
         DeclareLaunchArgument("flat", default_value="true", description="평탄화 노드도 띄울지"),
+        DeclareLaunchArgument("tilt_test", default_value="true", description="1~3줄을 벽 쪽 앞을 들어 기울여 놓기"),
+        DeclareLaunchArgument("press_drag", default_value="false", description="1~3줄 블록 뒤쪽 끝을 누른 채 -X 로 끌기"),
+        DeclareLaunchArgument("drop_test", default_value="false", description="1줄 1번만 얕게 잡아 벽 앞에 떨어뜨리기 (시험)"),
         DeclareLaunchArgument("tamp_only", default_value="false", description="[시작]을 누르면 다지기만"),
         DeclareLaunchArgument("row4_only", default_value="false", description="4줄만 놓기"),
         DeclareLaunchArgument("inspect", default_value="true", description="단차 검사 노드도 띄울지"),
