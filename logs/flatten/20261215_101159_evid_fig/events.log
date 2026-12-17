@@ -1,0 +1,4 @@
+2026-12-15T10:11:59.210+09:00 INFO run start 20261215_101159_evid_fig
+2026-12-15T10:12:02.387+09:00 INFO e21 -> e21_flatten_trials.png
+2026-12-15T10:12:03.413+09:00 INFO e22 -> e22_run_outcomes.png
+2026-12-15T10:12:03.415+09:00 INFO run end result=ok

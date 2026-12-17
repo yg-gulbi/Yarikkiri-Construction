@@ -1,0 +1,10 @@
+start 2026-12-16T10:30:23+09:00 base 5ebd67e far=652 near=362 ENS=-0.5..1
+........s.......................................                         [100%]
+47 passed, 1 skipped in 6.30s
+pytest rc=0
+Starting >>> paving_flatten
+Finished <<< paving_flatten [1.02s]
+
+Summary: 1 package finished [1.14s]
+build rc=0
+end 2026-12-16T10:30:32+09:00

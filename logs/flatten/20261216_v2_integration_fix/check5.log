@@ -1,0 +1,9 @@
+2026-12-16T11:36:03+09:00
+........s.........................................                       [100%]
+49 passed, 1 skipped in 15.31s
+Starting >>> paving_flatten
+Finished <<< paving_flatten [1.05s]
+
+Summary: 1 package finished [1.17s]
+build rc=0
+2026-12-16T11:36:21+09:00

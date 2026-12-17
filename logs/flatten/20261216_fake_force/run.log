@@ -1,0 +1,12 @@
+/home/yg-gulbi/.local/lib/python3.12/site-packages/matplotlib/projections/__init__.py:63: UserWarning: Unable to import Axes3D. This may be due to multiple versions of Matplotlib being installed (e.g. as a system package and as a pip package). As a result, the 3D projection is not available.
+  warnings.warn("Unable to import Axes3D. This may be due to multiple versions of "
+내려가는 중(안 닿음) ext_fz N
+20261216_070443 평균 2.30 z30이상 2.37 z20이하 2.31 z 16~39
+20261216_070649 평균 2.15 z30이상 2.18 z20이하 2.18 z 16~39
+20261216_070903 평균 2.21 z30이상 2.21 z20이하 2.20 z 15~39
+20261215_211843 평균 1.57 z30이상 1.57 z20이하 1.53 z 15~39
+20261215_212649 평균 1.50 z30이상 1.48 z20이하 1.61 z 15~39
+공중 x이동 평균 1.29 범위 0.99~1.65
+1.0 굴림 평균 2.05 지시 대비 +1.05 상승 0.071 mm/mm
+1.5 굴림 평균 2.33 지시 대비 +0.83 상승 0.055 mm/mm
+2.0 굴림 평균 2.57 지시 대비 +0.57 상승 0.049 mm/mm

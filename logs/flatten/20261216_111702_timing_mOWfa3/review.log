@@ -1,0 +1,38 @@
+2026-12-16T11:17:16+09:00 START historical-timing-and-5991c98-planner-offline
+Offline only. No ROS node, real-time robot connection or new samples. archived run clocks {'20261214_204853_scr_flatten': 1345.856, '20261214_205011_s04_surf': 470.737, '20261214_205925_s04_drag': 201.05, '20261214_210255_s04_surf': 479.7}
+before measured 30 sd 4.917334741333803 first and last 654.0 361.0
+after measured 30 sd 1.0847201538014466 first and last 654.0 361.0
+historical strokes 10 surface % 70.61951650102239 other 194.36899999999991
+5991c98 input original points from /home/yg-gulbi/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten/20261214_205011_s04_surf sha256 2a8cc5becd31c3c43536c89af6d07eaae735c75b870a86c0879f61af290f863c
+{'start_x': 620.0, 'flat_far_x': 652.0, 'flat_end_x': 362.0, 'flat_planner': 'robust', 'flat_robust_iters': 3000, 'flat_robust_max': 20, 'flat_robust_lost': 0.02, 'flat_robust_seed': 0, 'flat_wall_top_z': 21.2, 'floor_z': 6.2}
+Offline make_plan seconds 8.702942909003468 sweeps 20 predicted 1.74 x_pairs [(515.0, 475.0), (411.0, 415.0), (550.0, 570.0), (518.0, 529.0), (400.0, 362.0), (530.0, 534.0), (430.0, 460.0), (426.0, 471.0), (520.0, 540.0), (550.0, 605.0), (420.0, 525.0), (640.0, 595.0), (625.0, 645.0), (545.0, 605.0), (620.0, 470.0), (650.0, 545.0), (415.0, 550.0), (405.0, 480.0), (397.0, 617.0), (625.0, 535.0)]
+2026-12-16T11:17:25+09:00 END historical-timing-and-5991c98-planner-offline rc=0
+2026-12-16T11:17:45+09:00 START route.compare.v1.offline.20strokes.13models
+n, scenarios, map 20 13 305 sweep footprints [[472, 515], [411, 447], [550, 571], [518, 553], [359, 400], [530, 578], [430, 463], [426, 480], [520, 585], [550, 614], [420, 529], [579, 640], [625, 656], [545, 624], [454, 620], [535, 650], [415, 570], [405, 493], [397, 631], [534, 625]]
+First and last fixed, preserve overlapping order, 50 mm/s and 50 mm/s^2 ideal rest-to-rest, no change to Z or tare, no motion executed
+margin 10 DP CacheInfo(hits=190, misses=189, maxsize=None, currsize=189) max grid diff 0 max loss diff 2.842170943040401e-14 order (0, 2, 3, 5, 8, 9, 11, 12, 1, 6, 7, 10, 13, 14, 15, 16, 4, 17, 18, 19)
+margin 0 DP CacheInfo(hits=253, misses=229, maxsize=None, currsize=229) max grid diff 0 max loss diff 2.842170943040401e-14 order (0, 2, 3, 5, 8, 9, 11, 1, 6, 7, 10, 13, 14, 12, 15, 16, 17, 4, 18, 19)
+margin 20 DP CacheInfo(hits=118, misses=127, maxsize=None, currsize=127) max grid diff 0 max loss diff 2.842170943040401e-14 order (0, 2, 3, 5, 8, 9, 11, 12, 1, 4, 6, 7, 10, 13, 14, 15, 16, 17, 18, 19)
+before {'order': [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20], 'd': [64.0, 135.0, 52.0, 129.0, 168.0, 104.0, 34.0, 49.0, 10.0, 185.0, 115.0, 30.0, 100.0, 15.0, 180.0, 130.0, 145.0, 83.0, 8.0], 'mm': 1736.0, 'trapezoid_seconds': 52.768206882062614, 'cruise_seconds': 34.72}
+after {'order': [1, 3, 4, 6, 9, 10, 12, 13, 2, 7, 8, 11, 14, 15, 16, 17, 5, 18, 19, 20], 'd': [75.0, 52.0, 1.0, 14.0, 10.0, 35.0, 30.0, 234.0, 15.0, 34.0, 51.0, 20.0, 15.0, 180.0, 130.0, 150.0, 43.0, 83.0, 8.0], 'mm': 1180.0, 'trapezoid_seconds': 40.31785106288571, 'cruise_seconds': 23.6, 'margin': 10, 'grid_diff': 0, 'loss_diff': 2.842170943040401e-14}
+2026-12-16T11:17:45+09:00 END route.compare.v1.offline.20strokes.13models rc=0
+2026-12-16T11:17:55+09:00 START route.compare.v2.offline.original-gap-range.8-185mm.13models
+margin 10 DP CacheInfo(hits=98, misses=154, maxsize=None, currsize=154) max grid diff 0 max loss diff 2.842170943040401e-14 order (0, 2, 3, 1, 6, 7, 5, 8, 10, 9, 11, 12, 13, 14, 15, 16, 4, 17, 18, 19)
+margin 0 DP CacheInfo(hits=125, misses=188, maxsize=None, currsize=188) max grid diff 0 max loss diff 2.842170943040401e-14 order (0, 2, 3, 1, 6, 7, 5, 8, 9, 11, 10, 13, 12, 14, 15, 16, 17, 4, 18, 19)
+margin 20 DP CacheInfo(hits=70, misses=106, maxsize=None, currsize=106) max grid diff 0 max loss diff 0 order (0, 2, 3, 1, 4, 6, 7, 5, 8, 10, 9, 11, 12, 13, 14, 15, 16, 17, 18, 19)
+before {'order': [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20], 'd': [64.0, 135.0, 52.0, 129.0, 168.0, 104.0, 34.0, 49.0, 10.0, 185.0, 115.0, 30.0, 100.0, 15.0, 180.0, 130.0, 145.0, 83.0, 8.0], 'mm': 1736.0, 'trapezoid_seconds': 52.768206882062614, 'cruise_seconds': 34.72}
+after {'order': [1, 3, 4, 2, 7, 8, 6, 9, 11, 10, 12, 13, 14, 15, 16, 17, 5, 18, 19, 20], 'd': [75.0, 52.0, 118.0, 15.0, 34.0, 59.0, 14.0, 120.0, 25.0, 35.0, 30.0, 100.0, 15.0, 180.0, 130.0, 150.0, 43.0, 83.0, 8.0], 'mm': 1286.0, 'trapezoid_seconds': 43.529883657716915, 'cruise_seconds': 25.72, 'margin': 10, 'grid_diff': 0, 'loss_diff': 2.842170943040401e-14}
+2026-12-16T11:17:55+09:00 END route.compare.v2.offline.original-gap-range.8-185mm.13models rc=0
+2026-12-16T11:18:15+09:00 START chart.historical-vs-offline
+timing 14620 bytes
+Rendered 1600x900 comparison for historical run and candidate; no robot motion
+2026-12-16T11:18:16+09:00 END chart.historical-vs-offline rc=0
+2026-12-16T11:18:43+09:00 START verify.log.chart.report
+28:- 모델이 통과하거나 재료를 쌓아 높이를 바꾼 X 범위를 구했다. �
+41:기존 순서 1~20을 1 → 3 → 4 → 2 → 7 → 8 → 6 → 9 → 11 → 10 → 12 
+45:실기 비교 시 동일한 시작면에서 쓸기 사이 시간과 전체 시간, 작�
+## feat/part1-flatten-v2-scraper-integration-fix...origin/feat/part1-flatten-v2-scraper-integration-fix
+5026cdca834a8cb774fe93aecaa08d721a4b42e788db611fa756a316b97c6338  bounded.json
+fd16c6782a6f3321d4884a6b92d2cef07cfa33dc37f7d7ef78cd95b68cba8ec6  comparison.png
+2026-12-16T11:18:43+09:00
+2026-12-16T11:18:43+09:00 END verify.log.chart.report rc=0

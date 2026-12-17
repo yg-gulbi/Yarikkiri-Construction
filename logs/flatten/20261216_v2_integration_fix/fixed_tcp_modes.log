@@ -1,0 +1,11 @@
+2026-12-16T12:12:59+09:00
+........                                                                 [100%]
+8 passed in 0.27s
+
+Summary: 1 package finished [1.05s]
+build rc=0
+/tmp/claude-1000/s/501610592605/scratchpad/ci/paving_flatten/lib/python3.12/site-packages/paving_flatten/tool_frame.py
+21:  tool_name: "Tool Weight"   # 팀 고정 툴 무게. 확인만 하고 바꾸지 않음
+22:  tcp_name: "GripperDA_v1"   # 팀 고정 TCP (Z 280). 확인만 하고 바꾸지 않음, 날끝은 tool_frame 이 환산
+패키지 안 전환 호출 없음
+2026-12-16T12:13:02+09:00

@@ -1,0 +1,44 @@
+2026-12-15T21:35:21+09:00
+== ok
+2026-12-15T21:35:21+09:00 시작. START_Y -118.5 | ROLL -p mode:=roll -p lanes:=[0.0,22.0,-22.0] -p x_end:=395.0 -p repeat:=1 -p force_n:=2.0 -p force_mode:=rel -p floor_z:=6.2 -p floor_margin:=-0.5 -p sink_mm:=8.0 -p lift_mm:=8.0 | SURF -p xs:=[652.0,635.0,615.0,595.0,560.0,380.0,361.0] -p floor_z:=6.2
+2026-12-15T21:35:21+09:00 1/2 롤러 3줄
+  ros2 17 ['roll_args:=-p mode:=roll -p lanes:=[0.0,22.0,-22.0] -p x_end:=395.0 -p repeat:=1 -p force_n:=2.0 -p force_mode:=rel -p floor_z:=6.2 -p floor_margin:=-0.5 -p sink_mm:=8.0 -p lift_mm:=8.0']
+2026-12-15T21:35:22+09:00 롤러 정상: /tmp/tmp.oylDFj0nSI/ok/20261215_213522_s05_roll
+2026-12-15T21:35:22+09:00 2/2 스크래퍼 7점
+  ros2 15 ['surface_args:=-p xs:=[652.0,635.0,615.0,595.0,560.0,380.0,361.0] -p floor_z:=6.2']
+2026-12-15T21:35:23+09:00 끝. 롤러 /tmp/tmp.oylDFj0nSI/ok/20261215_213522_s05_roll | 스크래퍼 /tmp/tmp.oylDFj0nSI/ok/20261215_213523_s04_surf
+종료 코드 0
+== skip
+2026-12-15T21:35:23+09:00 시작. START_Y -118.5 | ROLL -p mode:=roll -p lanes:=[0.0,22.0,-22.0] -p x_end:=395.0 -p repeat:=1 -p force_n:=2.0 -p force_mode:=rel -p floor_z:=6.2 -p floor_margin:=-0.5 -p sink_mm:=8.0 -p lift_mm:=8.0 | SURF -p xs:=[652.0,635.0,615.0,595.0,560.0,380.0,361.0] -p floor_z:=6.2
+2026-12-15T21:35:23+09:00 1/2 롤러 3줄
+  ros2 17 ['roll_args:=-p mode:=roll -p lanes:=[0.0,22.0,-22.0] -p x_end:=395.0 -p repeat:=1 -p force_n:=2.0 -p force_mode:=rel -p floor_z:=6.2 -p floor_margin:=-0.5 -p sink_mm:=8.0 -p lift_mm:=8.0']
+2026-12-15T21:35:24+09:00 중단: 롤러 실패 → 스크래퍼 안 함. 20261215_213524_s05_roll: 3/3개, 실패 ['줄 2 no_contact']
+종료 코드 1
+== rollerr
+2026-12-15T21:35:24+09:00 시작. START_Y -118.5 | ROLL -p mode:=roll -p lanes:=[0.0,22.0,-22.0] -p x_end:=395.0 -p repeat:=1 -p force_n:=2.0 -p force_mode:=rel -p floor_z:=6.2 -p floor_margin:=-0.5 -p sink_mm:=8.0 -p lift_mm:=8.0 | SURF -p xs:=[652.0,635.0,615.0,595.0,560.0,380.0,361.0] -p floor_z:=6.2
+2026-12-15T21:35:24+09:00 1/2 롤러 3줄
+  ros2 17 ['roll_args:=-p mode:=roll -p lanes:=[0.0,22.0,-22.0] -p x_end:=395.0 -p repeat:=1 -p force_n:=2.0 -p force_mode:=rel -p floor_z:=6.2 -p floor_margin:=-0.5 -p sink_mm:=8.0 -p lift_mm:=8.0']
+2026-12-15T21:35:26+09:00 중단: 롤러 실패 → 스크래퍼 안 함. 20261215_213525_s05_roll 결과 error: 줄 2
+종료 코드 1
+== ctrlc
+2026-12-15T21:35:26+09:00 시작. START_Y -118.5 | ROLL -p mode:=roll -p lanes:=[0.0,22.0,-22.0] -p x_end:=395.0 -p repeat:=1 -p force_n:=2.0 -p force_mode:=rel -p floor_z:=6.2 -p floor_margin:=-0.5 -p sink_mm:=8.0 -p lift_mm:=8.0 | SURF -p xs:=[652.0,635.0,615.0,595.0,560.0,380.0,361.0] -p floor_z:=6.2
+2026-12-15T21:35:26+09:00 1/2 롤러 3줄
+  ros2 17 ['roll_args:=-p mode:=roll -p lanes:=[0.0,22.0,-22.0] -p x_end:=395.0 -p repeat:=1 -p force_n:=2.0 -p force_mode:=rel -p floor_z:=6.2 -p floor_margin:=-0.5 -p sink_mm:=8.0 -p lift_mm:=8.0']
+2026-12-15T21:35:27+09:00 중단: 롤러 실패 → 스크래퍼 안 함. 20261215_213527_scr_flatten 결과 user_stop_returned
+종료 코드 1
+== nolog
+2026-12-15T21:35:27+09:00 시작. START_Y -118.5 | ROLL -p mode:=roll -p lanes:=[0.0,22.0,-22.0] -p x_end:=395.0 -p repeat:=1 -p force_n:=2.0 -p force_mode:=rel -p floor_z:=6.2 -p floor_margin:=-0.5 -p sink_mm:=8.0 -p lift_mm:=8.0 | SURF -p xs:=[652.0,635.0,615.0,595.0,560.0,380.0,361.0] -p floor_z:=6.2
+2026-12-15T21:35:27+09:00 1/2 롤러 3줄
+  ros2 17 ['roll_args:=-p mode:=roll -p lanes:=[0.0,22.0,-22.0] -p x_end:=395.0 -p repeat:=1 -p force_n:=2.0 -p force_mode:=rel -p floor_z:=6.2 -p floor_margin:=-0.5 -p sink_mm:=8.0 -p lift_mm:=8.0']
+2026-12-15T21:35:27+09:00 중단: 롤러 실패 → 스크래퍼 안 함. 로그 폴더 없음 (*_scr_flatten)
+종료 코드 1
+== few
+2026-12-15T21:35:27+09:00 시작. START_Y -118.5 | ROLL -p mode:=roll -p lanes:=[0.0,22.0,-22.0] -p x_end:=395.0 -p repeat:=1 -p force_n:=2.0 -p force_mode:=rel -p floor_z:=6.2 -p floor_margin:=-0.5 -p sink_mm:=8.0 -p lift_mm:=8.0 | SURF -p xs:=[652.0,635.0,615.0,595.0,560.0,380.0,361.0] -p floor_z:=6.2
+2026-12-15T21:35:27+09:00 1/2 롤러 3줄
+  ros2 17 ['roll_args:=-p mode:=roll -p lanes:=[0.0,22.0,-22.0] -p x_end:=395.0 -p repeat:=1 -p force_n:=2.0 -p force_mode:=rel -p floor_z:=6.2 -p floor_margin:=-0.5 -p sink_mm:=8.0 -p lift_mm:=8.0']
+2026-12-15T21:35:28+09:00 롤러 정상: /tmp/tmp.oylDFj0nSI/few/20261215_213528_s05_roll
+2026-12-15T21:35:28+09:00 2/2 스크래퍼 7점
+  ros2 15 ['surface_args:=-p xs:=[652.0,635.0,615.0,595.0,560.0,380.0,361.0] -p floor_z:=6.2']
+2026-12-15T21:35:29+09:00 중단: 스크래퍼 실패. 20261215_213529_s04_surf: 5/7개, 실패 []
+종료 코드 1
+2026-12-15T21:35:29+09:00

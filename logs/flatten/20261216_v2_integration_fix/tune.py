@@ -1,0 +1,65 @@
+"""중간 더미 벌점 비교: 벌점 무게 w(벽 위로 쏟은 양), 여유 tol, 순서 바꾸기(swap), 반복, seed"""
+import sys,random,time,datetime; from multiprocessing import Pool
+sys.path.insert(0,'.')
+from paving_flatten import plan_sweep as ps
+from paving_flatten.params import PARAMS as P
+from paving_flatten.surface_report import analyze,trap_mean
+from paving_flatten.sweep_model import grid,simulate,load_cap,WALL_X
+S='/tmp/claude-1000/s/501610592605/scratchpad/'; W=P['flat_wall_top_z']
+def score(g0,sw,T,c,w,tol):
+    t=sum(abs(s['x1']-s['x0']) for s in sw)/10+20*len(sw); tot=0
+    for d,e,tan in ps.ROBUST_ENS:
+        ct=dict(c,flat_repose_tan=tan); g=list(g0); r=[dict(s,cut=s['z']-d,cap=load_cap(s['z']-d,ct)) for s in sw]
+        g2=list(g0); r2=[dict(s) for s in r]
+        a=simulate(g,r,T,fill_eff=e,wall_top=W+tol); 
+        lost=sum(s.get('overflow',0) for s in r)
+        v=g[10:296]; m=sum(v)/len(v)
+        # a = 잃음 + 벽 위로 쏟음. 잃음은 지도 총량 차로 구함
+        real=sum(g0)-sum(g); over=a-real
+        tot+=(sum((x-m)**2 for x in v)/len(v))**.5+.02*real+w*over+.0005*t
+    return tot/len(ps.ROBUST_ENS)
+def plan(xs,zs,c,w,tol,swap,iters,seed):
+    xn,xf=c['flat_end_x'],c['flat_far_x']; g0=grid(xs,zs); Tw=sum(g0)/len(g0)
+    pos=[xn]+[float(x) for x in range(370,652,10)]+[xf]
+    def sweep(a,b,cut): z=min(max(round(cut,3),8.2),20.2); return dict(x0=a,x1=b,z=z,cut=z,cap=load_cap(z,c))
+    seeds=[]
+    for pl,T in (('greedy',trap_mean(xs,zs)),('ot',trap_mean(xs,zs)),('ot',Tw)):
+        s,_=ps.build_sweeps(xs,zs,T,dict(c,flat_planner=pl)); seeds.append([{k:q[k] for k in('x0','x1','z','cut','cap')} for q in s])
+    cj,cur=min(((score(g0,s,Tw,c,w,tol),s) for s in seeds),key=lambda q:q[0]); rnd=random.Random(seed)
+    for _ in range(iters):
+        sw=[dict(s) for s in cur]; op=rnd.random()
+        if swap and op<.12 and len(sw)>1:
+            s=sw.pop(rnd.randrange(len(sw))); sw.insert(rnd.randrange(len(sw)+1),s)
+        else:
+            op=rnd.random()
+            if op<.5:
+                s=rnd.choice(sw); k=rnd.choice(('x0','x1')); s[k]=float(min(max(s[k]+rnd.choice((-20,-10,-5,5,10,20)),xn),xf))
+                if abs(s['x1']-s['x0'])<(20 if swap!=2 else 10): continue
+            elif op<.65: s=rnd.choice(sw); s.update(sweep(s['x0'],s['x1'],Tw+rnd.choice(ps.ROBUST_CUTS)))
+            elif op<.8 and len(sw)>1: sw.pop(rnd.randrange(len(sw)))
+            elif len(sw)<c['flat_robust_max']:
+                a,b=rnd.sample(pos,2); sw.insert(rnd.randrange(len(sw)+1),sweep(a,b,Tw+rnd.choice(ps.ROBUST_CUTS)))
+            else: continue
+        j=score(g0,sw,Tw,c,w,tol)
+        if j<cj-1e-9: cur,cj=sw,j
+    return cur,g0,Tw
+def ev(sw,g0,T):
+    out=[]
+    for d,e in ((.5,1),(1,1),(1.5,1),(1,.5)):
+        g=list(g0); pk=0;ov=0
+        for s in sw: simulate(g,[dict(x0=s['x0'],x1=s['x1'],cut=s['z']-d,cap=None)],T,fill_eff=e); pk=max(pk,max(g)); ov=max(ov,sum(max(0,v-W) for v in g))
+        v=g[10:296]; m=sum(v)/len(v); out.append(((sum((x-m)**2 for x in v)/len(v))**.5,pk,ov,sum(g0)-sum(g)))
+    return out
+def job(a):
+    m,(w,tol,swap,it,seed)=a; r=analyze(S+f'20261214_{m}_s04_surf')['rows']; t=time.time()
+    sw,g0,T=plan([q['x'] for q in r],[q['z'] for q in r],dict(P),w,tol,swap,it,seed); o=ev(sw,g0,T)
+    return a,len(sw),max(x[0] for x in o),o[1][0],max(x[1] for x in o),max(x[2] for x in o),max(x[3] for x in o),time.time()-t
+if __name__=='__main__':
+    V=[(w,tol,sp,3000,sd) for w in (0.,.005,.01,.02) for tol in (0.,1.) for sp in (0,1) for sd in (0,1) if not(w==0 and tol)]
+    if len(sys.argv)>1: V=eval(sys.argv[1])
+    M=('205011','200037','203425'); print(datetime.datetime.now().isoformat()); res={}
+    with Pool() as p:
+        for a,*r in p.imap_unordered(job,[(m,v) for v in V for m in M]): res.setdefault(a[1],{})[a[0]]=r
+    for v in V:
+        print('w %.3f tol %g swap %d it %d seed %d |'%v,' | '.join('n%2d σ최악 %.2f σ %.2f 더미 %.1f 벽위 %3.0f 끝벽 %2.0f %2.0fs'%tuple(res[v][m]) for m in M))
+    print(datetime.datetime.now().isoformat())

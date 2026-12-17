@@ -1,0 +1,30 @@
+start 2026-12-15T15:02:49+09:00 R4
+...F......                                                               [100%]
+=================================== FAILURES ===================================
+_____________ test_build_plan_roller_y_first_and_only_when_useful ______________
+
+    def test_build_plan_roller_y_first_and_only_when_useful():
+        from paving_flatten.roller_plan import build_plan_roller
+        c = dict(PARAMS, flat_robust_iters=100)
+        prof = [11 + 1.5 * np.sin(j / 40.0) for j in range(M.NX)]
+        flat = M.measure([list(prof) for _ in range(M.NY)])
+        sw, info = build_plan_roller(flat['lanes'], flat['points'], c)
+        assert sw and all(s['axis'] == 'x' for s in sw) and info['y']['n'] == 0
+        tilt = M.measure([[v + 0.05 * (i - 40) for v in prof] for i in range(M.NY)])   # 좌우 차 4 mm
+        sw, info = build_plan_roller(tilt['lanes'], tilt['points'], c)
+        ax = [s['axis'] for s in sw]
+        assert info['y']['n'] > 0 and ax == sorted(ax, reverse=True) and 'x' in ax      # y 가 모두 x 앞
+>       assert all(s['y0'] > s['y1'] for s in sw if s['axis'] == 'y')                  # 높은 쪽(+y) → 낮은 쪽
+E       assert False
+E        +  where False = all(<generator object test_build_plan_roller_y_first_and_only_when_useful.<locals>.<genexpr> at 0x74ec101f2260>)
+
+test/test_plan_y.py:60: AssertionError
+=========================== short test summary info ============================
+FAILED test/test_plan_y.py::test_build_plan_roller_y_first_and_only_when_useful
+1 failed, 9 passed in 7.46s
+end 2026-12-15T15:02:58+09:00
+start 2026-12-15T15:04:31+09:00 R4 전체 시험
+........................................................................ [ 84%]
+.............                                                            [100%]
+85 passed in 96.99s (0:01:36)
+end 2026-12-15T15:06:09+09:00

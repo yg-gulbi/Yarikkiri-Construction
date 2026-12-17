@@ -1,0 +1,22 @@
+/home/yg-gulbi/.local/lib/python3.12/site-packages/matplotlib/projections/__init__.py:63: UserWarning: Unable to import Axes3D. This may be due to multiple versions of Matplotlib being installed (e.g. as a system package and as a pip package). As a result, the 3D projection is not available.
+  warnings.warn("Unable to import Axes3D. This may be due to multiple versions of "
+start 2026-12-16 13:53:52.652140 지도 205011, δ1 η1 tan0.2, 프레임당 4 mm, 30 fps, font Noto Sans CJK JP
+1 sd 4.39 기존 4.39
+2 sd 4.02 기존 4.02
+3 sd 3.92 기존 3.92
+4 sd 3.71 기존 3.71
+5 sd 3.65 기존 3.65
+6 sd 3.44 기존 3.44
+7 sd 3.03 기존 3.03
+8 sd 2.83 기존 2.83
+9 sd 2.77 기존 2.77
+10 sd 2.47 기존 2.47
+11 sd 2.33 기존 2.33
+12 sd 2.19 기존 2.19
+13 sd 1.64 기존 1.64
+14 sd 1.17 기존 1.17
+15 sd 0.93 기존 0.93
+16 sd 0.35 기존 0.35
+17 sd 0.35 기존 0.35
+ffmpeg rc 0 frames 869 sec 28.966666666666665 /home/yg-gulbi/ws_cobot_pjt/C_1_project/doc/flatten-algorithm/평탄화_시뮬레이션_측정1.mp4
+end 2026-12-16 13:54:11.294948

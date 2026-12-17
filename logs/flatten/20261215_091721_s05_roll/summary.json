@@ -1,0 +1,20 @@
+{
+  "mode": "hold",
+  "rows": [
+    {
+      "lane": 1,
+      "pass": 1,
+      "y": -119.5,
+      "x_from": 620.003662109375,
+      "x_to": null,
+      "z_contact": null,
+      "stop": "no_contact",
+      "n": 0,
+      "dur_s": 0,
+      "dfz": null,
+      "z": null,
+      "x_reached": null,
+      "profile": []
+    }
+  ]
+}

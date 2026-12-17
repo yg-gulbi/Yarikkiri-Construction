@@ -1,0 +1,14 @@
+== feat/part1-flatten-v2-scraper-integration
+apply rc=0 
+........s.......................................                         [100%]
+47 passed, 1 skipped in 5.82s
+== feat/part1-flatten-v2-scraper
+apply rc=0 --exclude=*INTEGRATION.md
+    def test_map_points_from_main_map():
+>       m = json.load(open(MAP, encoding='utf-8'))
+E       FileNotFoundError: [Errno 2] No such file or directory: '/tmp/claude-1000/s/501610592605/scratchpad/t/ws_cobot1/src/paving_flatten/test/../../../../docs/parts/system/작업맵/AI_절대좌표.json'
+
+test/test_map_check.py:11: FileNotFoundError
+=========================== short test summary info ============================
+FAILED test/test_map_check.py::test_map_points_from_main_map - FileNotFoundEr...
+1 failed, 69 passed in 37.65s

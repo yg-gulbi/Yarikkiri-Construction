@@ -1,0 +1,6 @@
+2026-12-16T08:20:04.528+09:00 INFO run start 20261216_082004_scr_flatten
+2026-12-16T08:20:04.528+09:00 INFO 로그 폴더: /tmp/claude-1000/s/259760221021/scratchpad/l/20261216_082004_scr_flatten
+2026-12-16T08:20:04.647+09:00 INFO 로봇 컨트롤러 서비스 기다리는 중 (안 뜨면 bringup·dson·도메인 확인)
+2026-12-16T08:20:05.520+09:00 INFO 고정 툴·TCP 확인: {'pose_frame': '공구 끝 (roller) = GripperDA_v1 + 35.3 mm (공구 축)', 'tool': 'Tool Weight', 'tcp': 'GripperDA_v1', 'tcp_z': 280.0, 'tip_tool': 'roller', 'tip_d': 35.30000000000001, 'tcp_offset_mm': [-0.0, 0.0, 280.0], 'tcp_rot_diff_deg': 0.0}
+2026-12-16T08:20:05.540+09:00 INFO 시작 위치 (공구 끝 roller) [508.2, -201.0, 57.2, 171.8, 179.0, 82.4]
+2026-12-16T08:20:05.548+09:00 INFO 수직으로 올림 → X 508.2 Y -201.0 Z 130.0 (250 mm/s)

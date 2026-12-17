@@ -1,0 +1,15 @@
+    def test_matches_robot_log():
+        """실기 20261215_100414_scr_flatten: TCP 없음(플랜지) [513.6, −201.8, 393.1, 171.7, 179.0, 82.2] 에서
+        F1_ROLL_TCP(315.3) 선택 뒤 같은 자리 X 508.2 Y −201.0, 그 뒤 z 78.0 까지 수직 이동. 로그 반올림 0.1 → 허용 0.15."""
+        tip = tf.tip_from_tcp([513.6, -201.8, 393.1, 171.7, 179.0, 82.2], 315.3)
+        assert close(tip[:2], [508.2, -201.0], 0.15)
+>       assert tip[2] == pytest.approx(78.0, abs=0.15)
+E       assert 77.84802171718985 == 78.0 ± 1.5e-01
+E         comparison failed
+E         Obtained: 77.84802171718985
+E         Expected: 78.0 ± 1.5e-01
+
+src/paving_flatten/test/test_tool_frame.py:56: AssertionError
+=========================== short test summary info ============================
+FAILED src/paving_flatten/test/test_tool_frame.py::test_matches_robot_log - a...
+1 failed, 14 passed in 0.13s

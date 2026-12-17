@@ -1,0 +1,20 @@
+2026-12-15T14:12:19+09:00
+Starting >>> paving_flatten
+Finished <<< paving_flatten [6.16s]
+
+Summary: 1 package finished [7.10s]
+build 0
+usage: height_map [-h] --roll ROLL [ROLL ...] [--surf [SURF ...]]
+                  [--y-center Y_CENTER] [--log-root LOG_ROOT]
+
+롤러·스크래퍼 로그 → 높이 지도
+
+options:
+  -h, --help            show this help message and exit
+  --roll ROLL [ROLL ...]
+                        roller_map mode:=roll 로그 폴더
+  --surf [SURF ...]     surface_probe 로그 폴더
+  --y-center Y_CENTER   인도 가운데 y (BASE)
+  --log-root LOG_ROOT
+run 0
+2026-12-15T14:12:31+09:00

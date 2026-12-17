@@ -1,0 +1,133 @@
+2026-12-16T11:11:40+09:00 START git.preflight
+## feat/part1-flatten-v2-scraper-integration-fix...origin/feat/part1-flatten-v2-scraper-integration-fix
+ M ws_cobot1/src/paving_flatten/INTEGRATION.md
+ M ws_cobot1/src/paving_flatten/paving_flatten/flatten_steps.py
+ M ws_cobot1/src/paving_flatten/paving_flatten/params.py
+ M ws_cobot1/src/paving_flatten/paving_flatten/plan_sweep.py
+ M ws_cobot1/src/paving_flatten/paving_flatten/sweep_model.py
+ M ws_cobot1/src/paving_flatten/test/test_flatten_result.py
+2e20bdd7b0feadae8da508c8c6c9aaa08c18ffebe52d82ed21d9a82e4f30378e  -
+ssh: Could not resolve hostname github.com: Temporary failure in name resolution
+fatal: Could not read from remote repository.
+
+Please make sure you have the correct access rights
+and the repository exists.
+2026-12-16T11:11:40+09:00 END git.preflight rc=128
+2026-12-16T11:11:49+09:00 START remote.head
+d0866dd58e2cd63f96fa4e1b2df6b1c030762754	refs/heads/feat/part1-flatten-v2-scraper-integration-fix
+2026-12-16T11:11:51+09:00 END remote.head rc=0
+2026-12-16T11:11:53+09:00 START offline.colcon.build.pytest.Jazzy.paving_flatten.no-motion
+Starting >>> paving_flatten
+running egg_info
+creating ../../build/paving_flatten/paving_flatten.egg-info
+writing ../../build/paving_flatten/paving_flatten.egg-info/PKG-INFO
+writing dependency_links to ../../build/paving_flatten/paving_flatten.egg-info/dependency_links.txt
+writing entry points to ../../build/paving_flatten/paving_flatten.egg-info/entry_points.txt
+writing requirements to ../../build/paving_flatten/paving_flatten.egg-info/requires.txt
+writing top-level names to ../../build/paving_flatten/paving_flatten.egg-info/top_level.txt
+writing manifest file '../../build/paving_flatten/paving_flatten.egg-info/SOURCES.txt'
+reading manifest file '../../build/paving_flatten/paving_flatten.egg-info/SOURCES.txt'
+writing manifest file '../../build/paving_flatten/paving_flatten.egg-info/SOURCES.txt'
+running build
+running build_py
+creating /home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/build/paving_flatten/build/lib/paving_flatten
+copying paving_flatten/params.py -> /home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/build/paving_flatten/build/lib/paving_flatten
+copying paving_flatten/plan_sweep.py -> /home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/build/paving_flatten/build/lib/paving_flatten
+copying paving_flatten/core.py -> /home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/build/paving_flatten/build/lib/paving_flatten
+copying paving_flatten/drag_probe.py -> /home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/build/paving_flatten/build/lib/paving_flatten
+copying paving_flatten/robot.py -> /home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/build/paving_flatten/build/lib/paving_flatten
+copying paving_flatten/surface_report.py -> /home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/build/paving_flatten/build/lib/paving_flatten
+copying paving_flatten/scraper_pick.py -> /home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/build/paving_flatten/build/lib/paving_flatten
+copying paving_flatten/surface_probe.py -> /home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/build/paving_flatten/build/lib/paving_flatten
+copying paving_flatten/run_log.py -> /home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/build/paving_flatten/build/lib/paving_flatten
+copying paving_flatten/flatten_steps.py -> /home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/build/paving_flatten/build/lib/paving_flatten
+copying paving_flatten/drag_analysis.py -> /home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/build/paving_flatten/build/lib/paving_flatten
+copying paving_flatten/sweep_model.py -> /home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/build/paving_flatten/build/lib/paving_flatten
+copying paving_flatten/__init__.py -> /home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/build/paving_flatten/build/lib/paving_flatten
+warning: build_py: byte-compiling is disabled, skipping.
+
+running install
+running install_lib
+creating /home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/install/paving_flatten/lib/python3.12/site-packages/paving_flatten
+copying /home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/build/paving_flatten/build/lib/paving_flatten/params.py -> /home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/install/paving_flatten/lib/python3.12/site-packages/paving_flatten
+copying /home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/build/paving_flatten/build/lib/paving_flatten/plan_sweep.py -> /home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/install/paving_flatten/lib/python3.12/site-packages/paving_flatten
+copying /home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/build/paving_flatten/build/lib/paving_flatten/core.py -> /home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/install/paving_flatten/lib/python3.12/site-packages/paving_flatten
+copying /home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/build/paving_flatten/build/lib/paving_flatten/drag_probe.py -> /home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/install/paving_flatten/lib/python3.12/site-packages/paving_flatten
+copying /home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/build/paving_flatten/build/lib/paving_flatten/robot.py -> /home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/install/paving_flatten/lib/python3.12/site-packages/paving_flatten
+copying /home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/build/paving_flatten/build/lib/paving_flatten/surface_report.py -> /home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/install/paving_flatten/lib/python3.12/site-packages/paving_flatten
+copying /home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/build/paving_flatten/build/lib/paving_flatten/scraper_pick.py -> /home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/install/paving_flatten/lib/python3.12/site-packages/paving_flatten
+copying /home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/build/paving_flatten/build/lib/paving_flatten/surface_probe.py -> /home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/install/paving_flatten/lib/python3.12/site-packages/paving_flatten
+copying /home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/build/paving_flatten/build/lib/paving_flatten/run_log.py -> /home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/install/paving_flatten/lib/python3.12/site-packages/paving_flatten
+copying /home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/build/paving_flatten/build/lib/paving_flatten/flatten_steps.py -> /home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/install/paving_flatten/lib/python3.12/site-packages/paving_flatten
+copying /home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/build/paving_flatten/build/lib/paving_flatten/drag_analysis.py -> /home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/install/paving_flatten/lib/python3.12/site-packages/paving_flatten
+copying /home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/build/paving_flatten/build/lib/paving_flatten/sweep_model.py -> /home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/install/paving_flatten/lib/python3.12/site-packages/paving_flatten
+copying /home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/build/paving_flatten/build/lib/paving_flatten/__init__.py -> /home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/install/paving_flatten/lib/python3.12/site-packages/paving_flatten
+running install_data
+warning: install_lib: byte-compiling is disabled, skipping.
+
+creating /home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/install/paving_flatten/share/ament_index/resource_index/packages
+copying resource/paving_flatten -> /home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/install/paving_flatten/share/ament_index/resource_index/packages
+copying package.xml -> /home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/install/paving_flatten/share/paving_flatten
+creating /home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/install/paving_flatten/share/paving_flatten/config
+copying config/flatten.yaml -> /home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/install/paving_flatten/share/paving_flatten/config
+running install_egg_info
+Copying ../../build/paving_flatten/paving_flatten.egg-info to /home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/install/paving_flatten/lib/python3.12/site-packages/paving_flatten-0.1.0-py3.12.egg-info
+running install_scripts
+Installing drag_probe script to /home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/install/paving_flatten/lib/paving_flatten
+Installing scraper_pick script to /home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/install/paving_flatten/lib/paving_flatten
+Installing surface_probe script to /home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/install/paving_flatten/lib/paving_flatten
+writing list of installed files to '/home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/build/paving_flatten/install.log'
+--- stderr: paving_flatten
+warning: build_py: byte-compiling is disabled, skipping.
+
+warning: install_lib: byte-compiling is disabled, skipping.
+
+---
+Finished <<< paving_flatten [1.20s]
+
+Summary: 1 package finished [1.31s]
+  1 package had stderr output: paving_flatten
+/home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/install/paving_flatten
+paving_flatten drag_probe
+paving_flatten scraper_pick
+paving_flatten surface_probe
+/home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/install/paving_flatten/lib/python3.12/site-packages/paving_flatten/__init__.py /home/yg-gulbi/ws_cobot_pjt/ws_dsr/install/dsr_msgs2/lib/python3.12/site-packages/dsr_msgs2/__init__.py
+{'flat_robust_iters': 3000, 'flat_robust_max': 20, 'flat_wall_top_z': 21.2, 'action': 'sweep', 'interactive': True, 'log_root': '~/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten'}
+........s.........................................                       [100%]
+=========================== short test summary info ============================
+SKIPPED [1] src/paving_flatten/test/test_core.py:101: could not import 'paving_flatten.stiffness_probe': No module named 'paving_flatten.stiffness_probe'
+49 passed, 1 skipped in 15.35s
+2026-12-16T11:12:12+09:00 END offline.colcon.build.pytest.Jazzy.paving_flatten.no-motion rc=0
+2026-12-16T11:12:26+09:00 START commit.part1.only
+[feat/part1-flatten-v2-scraper-integration-fix 5991c98] fix(flatten): 실측 벽 높이에 맞춰 운반량을 제한하고 높은 더미를 나눠 쓸도록 조정
+ 6 files changed, 42 insertions(+), 19 deletions(-)
+5991c98 fix(flatten): 실측 벽 높이에 맞춰 운반량을 제한하고 높은 더미를 나눠 쓸도록 조정
+ ws_cobot1/src/paving_flatten/INTEGRATION.md         |  2 +-
+ .../paving_flatten/paving_flatten/flatten_steps.py  |  9 +++++----
+ .../src/paving_flatten/paving_flatten/params.py     | 10 ++++++----
+ .../src/paving_flatten/paving_flatten/plan_sweep.py | 21 ++++++++++++---------
+ .../paving_flatten/paving_flatten/sweep_model.py    |  2 +-
+ .../src/paving_flatten/test/test_flatten_result.py  | 17 +++++++++++++++++
+ 6 files changed, 42 insertions(+), 19 deletions(-)
+5991c9816da17a43e1a72f2f81ed16559876431e
+## feat/part1-flatten-v2-scraper-integration-fix...origin/feat/part1-flatten-v2-scraper-integration-fix [ahead 1]
+2026-12-16T11:12:26+09:00 END commit.part1.only rc=0
+2026-12-16T11:12:36+09:00 START git.push.and.compare
+To github.com:yg-gulbi/c-1.git
+   d0866dd..5991c98  feat/part1-flatten-v2-scraper-integration-fix -> feat/part1-flatten-v2-scraper-integration-fix
+2026-12-16T11:12:41+09:00 START experiment.environment.and.parameters.no-motion
+/home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/install/paving_flatten
+[('tool', 'scraper'), ('mode', 'flatten'), ('action', 'flatten'), ('run_drag', True), ('pause_at_start', True), ('approve_plan', True), ('interactive', True), ('return_scraper', True), ('flat_surf_dir', ''), ('flat_planner', 'robust'), ('flat_robust_iters', 3000), ('flat_robust_max', 20), ('flat_wall_top_z', 21.2)]
+verified /home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v2/ws_cobot1/install/paving_flatten/lib/python3.12/site-packages/paving_flatten/scraper_pick.py dsr01
+[('DR_init', '/home/yg-gulbi/ws_cobot_pjt/ws_dsr/install/dsr_common2/lib/python3.12/site-packages/DR_init.py'), ('DR_common2', '/home/yg-gulbi/ws_cobot_pjt/ws_dsr/install/dsr_common2/lib/python3.12/site-packages/DR_common2.py'), ('DSR_ROBOT2', '/home/yg-gulbi/ws_cobot_pjt/ws_dsr/install/dsr_common2/lib/python3.12/site-packages/DSR_ROBOT2.py'), ('dsr_msgs2', '/home/yg-gulbi/ws_cobot_pjt/ws_dsr/install/dsr_msgs2/lib/python3.12/site-packages/dsr_msgs2/__init__.py')]
+pick [('pick_x', 572.2), ('pick_y', -220.0), ('pick_z', 7.5), ('pick_a', 171.8), ('pick_b', 179.02), ('pick_c', 82.32)]
+measurement count 30 652.0 362.0
+## feat/part1-flatten-v2-scraper-integration-fix...origin/feat/part1-flatten-v2-scraper-integration-fix
+2026-12-16T11:12:42+09:00 END experiment.environment.and.parameters.no-motion rc=0
+5991c9816da17a43e1a72f2f81ed16559876431e	refs/heads/feat/part1-flatten-v2-scraper-integration-fix
+## feat/part1-flatten-v2-scraper-integration-fix...origin/feat/part1-flatten-v2-scraper-integration-fix
+0	0
+2026-12-16T11:12:43+09:00 END git.push.and.compare rc=0
+2026-12-16T11:12:59+09:00 START evidence.final
+## feat/part1-flatten-v2-scraper-integration-fix...origin/feat/part1-flatten-v2-scraper-integration-fix
+2026-12-16T11:12:59+09:00 END evidence.final rc=0

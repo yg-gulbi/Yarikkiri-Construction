@@ -1,0 +1,46 @@
+2026-12-16T11:34:39+09:00
+=== 12-14코드(실기비교): 결과 ok, 전체 19.9분, 쓸기 [10], σ 4.92 → 1.01
+  register           1.1 s
+  select             1.1 s
+  select             1.1 s
+  to_pick_open       3.2 s
+  pick_up           25.0 s
+  measure          472.1 s
+  make_plan          7.5 s
+  to_far_end         3.9 s
+  back_to_start      6.0 s
+  measure          468.7 s
+  put_back          21.8 s
+  하위 노드 [('surface_probe', 470.0), ('drag_probe', 183.5), ('surface_probe', 466.7)]
+  내역 {'drag 공중·이동': 57.0, 'drag 꽂기': 28.0, 'drag 쓸기': 70.0, 'drag 합': 183.5, 'scr 공중·이동': 57.2, 'surf 공중·이동': 141.7, 'surf 재기 하강': 705.1, 'surf 합': 936.7}
+  경고 없음
+=== 속도변경전: 결과 ok, 전체 22.3분, 쓸기 [19], σ 4.92 → 1.21
+  register           1.1 s
+  select             1.1 s
+  select             1.1 s
+  to_pick_open       3.2 s
+  pick_up           25.0 s
+  measure          471.9 s
+  make_plan         15.1 s
+  to_far_end         3.7 s
+  back_to_start      3.5 s
+  measure          467.0 s
+  put_back          21.8 s
+  하위 노드 [('surface_probe', 469.9), ('drag_probe', 324.5), ('surface_probe', 465.0)]
+  내역 {'drag 공중·이동': 93.8, 'drag 꽂기': 56.7, 'drag 쓸기': 126.1, 'drag 합': 324.5, 'scr 공중·이동': 54.5, 'surf 공중·이동': 141.1, 'surf 재기 하강': 703.8, 'surf 합': 934.9}
+  경고 없음
+=== 속도변경후: 결과 ok, 전체 20.5분, 쓸기 [19], σ 4.92 → 1.21
+  register           1.1 s
+  select             1.1 s
+  select             1.1 s
+  to_pick_open       2.8 s
+  pick_up           15.2 s
+  measure          440.6 s
+  make_plan         15.3 s
+  back_to_start      1.8 s
+  measure          436.0 s
+  put_back          13.3 s
+  하위 노드 [('surface_probe', 438.6), ('drag_probe', 299.2), ('surface_probe', 433.9)]
+  내역 {'drag 공중·이동': 68.6, 'drag 꽂기': 56.7, 'drag 쓸기': 126.1, 'drag 합': 299.2, 'scr 공중·이동': 30.3, 'surf 공중·이동': 78.7, 'surf 재기 하강': 703.8, 'surf 합': 872.5}
+  경고 없음
+2026-12-16T11:36:03+09:00

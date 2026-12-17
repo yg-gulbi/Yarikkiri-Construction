@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" font-family="Noto Sans CJK KR, Pretendard, Apple SD Gothic Neo, Malgun Gothic, sans-serif" xml:lang="ko"><title>쓸기 20회는 그대로 두고 공중 이동을 450 mm 줄인다</title><desc>로봇 실험 전 추정치   /   기본 모델과 12가지 가정에서 최종 높이와 재료 손실은 일치했다. 실기 단축 시간은 미확인.</desc>
+<rect x="0" y="0" width="1600" height="900" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<rect x="0" y="0" width="1600" height="9" rx="0" fill="#007B70" stroke="none" stroke-width="2"/>
+<text x="56" y="58" font-size="26" fill="#007B70" font-weight="700" text-anchor="start">C–1     V5 스크래퍼    /    쓸기 사이의 빈 이동</text>
+<text x="1544" y="58" font-size="25" fill="#007B70" font-weight="700" text-anchor="end">5991c98   /   오프라인 계산</text>
+<text x="54" y="124" font-size="49" fill="#142D43" font-weight="700" text-anchor="start">쓸기 20회는 그대로 두고 공중 이동을 450 mm 줄인다</text>
+<rect x="0" y="805" width="1600" height="95" rx="0" fill="#142D43" stroke="none" stroke-width="2"/>
+<rect x="56" y="837" width="7" height="32" rx="3" fill="#68DECA" stroke="none" stroke-width="2"/>
+<text x="85" y="862" font-size="29" fill="#FFFFFF" font-weight="600" text-anchor="start">로봇 실험 전 추정치   /   기본 모델과 12가지 가정에서 최종 높이와 재료 손실은 일치했다. 실기 단축 시간은 미확인.</text>
+<text x="56" y="186" font-size="28" fill="#4B6479" font-weight="700" text-anchor="start">실험 기록</text>
+<text x="233" y="186" font-size="28" fill="#142D43" font-weight="700" text-anchor="start">12월 14일 20시 48분 시작   ·   쓸기 10회   ·   총 22분 26초</text>
+<rect x="56" y="206" width="1046.8184055352133" height="68" rx="8" fill="#DDF4EF" stroke="none" stroke-width="2"/>
+<text x="579.4092027676066" y="250" font-size="29" fill="#007B70" font-weight="700" text-anchor="middle">전후 30점씩 측정   15분 50초  (70.6%)</text>
+<rect x="1106.8184055352133" y="206" width="218.28410766084932" height="68" rx="8" fill="#E7F0FD" stroke="none" stroke-width="2"/>
+<text x="1215.960459365638" y="250" font-size="29" fill="#1B59AB" font-weight="700" text-anchor="middle">쓸기  3분 21초</text>
+<rect x="1329.1025131960625" y="206" width="210.8974868039373" height="68" rx="8" fill="#F5F8FA" stroke="none" stroke-width="2"/>
+<text x="1434.5512565980312" y="250" font-size="29" fill="#4B6479" font-weight="700" text-anchor="middle">기타  3분 14초</text>
+<text x="56" y="311" font-size="24" fill="#4B6479" font-weight="500" text-anchor="start">쓸기에는 공중 이동과 힘 측정이 포함된다. 기타는 공구 교체, 승인 대기, 계획 계산, 단계 전환 등이다.</text>
+<path d="M56 343 L1544 343" stroke="#C9D8E0" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<text x="56" y="392" font-size="28" fill="#4B6479" font-weight="700" text-anchor="start">순서 비교</text>
+<text x="233" y="392" font-size="28" fill="#142D43" font-weight="700" text-anchor="start">같은 날의 작업 전 높이로 새로 계산한 20회 계획   ·   쓸기 사이 19번의 수평 이동만 비교</text>
+<text x="56" y="479" font-size="31" fill="#1B59AB" font-weight="700" text-anchor="start">기존 순서</text>
+<rect x="233" y="445" width="36.68" height="44" rx="0" fill="#1B59AB" stroke="none" stroke-width="2"/>
+<rect x="269.68" y="445" width="77.38" height="44" rx="0" fill="#719CCF" stroke="none" stroke-width="2"/>
+<path d="M269.68202764976957 445 L269.68202764976957 489" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<rect x="347.06" y="445" width="29.8" height="44" rx="0" fill="#1B59AB" stroke="none" stroke-width="2"/>
+<path d="M347.0581797235023 445 L347.0581797235023 489" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<rect x="376.86" y="445" width="73.94" height="44" rx="0" fill="#719CCF" stroke="none" stroke-width="2"/>
+<path d="M376.86232718894007 445 L376.86232718894007 489" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<rect x="450.8" y="445" width="96.29" height="44" rx="0" fill="#1B59AB" stroke="none" stroke-width="2"/>
+<path d="M450.7995391705069 445 L450.7995391705069 489" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<rect x="547.09" y="445" width="59.61" height="44" rx="0" fill="#719CCF" stroke="none" stroke-width="2"/>
+<path d="M547.0898617511521 445 L547.0898617511521 489" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<rect x="606.7" y="445" width="19.49" height="44" rx="0" fill="#1B59AB" stroke="none" stroke-width="2"/>
+<path d="M606.6981566820276 445 L606.6981566820276 489" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<rect x="626.19" y="445" width="28.08" height="44" rx="0" fill="#719CCF" stroke="none" stroke-width="2"/>
+<path d="M626.1854838709677 445 L626.1854838709677 489" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<rect x="654.27" y="445" width="5.73" height="44" rx="0" fill="#1B59AB" stroke="none" stroke-width="2"/>
+<path d="M654.2701612903226 445 L654.2701612903226 489" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<rect x="660.0" y="445" width="106.03" height="44" rx="0" fill="#719CCF" stroke="none" stroke-width="2"/>
+<path d="M660.0017281105991 445 L660.0017281105991 489" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<rect x="766.04" y="445" width="65.91" height="44" rx="0" fill="#1B59AB" stroke="none" stroke-width="2"/>
+<path d="M766.0357142857142 445 L766.0357142857142 489" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<rect x="831.95" y="445" width="17.19" height="44" rx="0" fill="#719CCF" stroke="none" stroke-width="2"/>
+<path d="M831.948732718894 445 L831.948732718894 489" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<rect x="849.14" y="445" width="57.32" height="44" rx="0" fill="#1B59AB" stroke="none" stroke-width="2"/>
+<path d="M849.1434331797235 445 L849.1434331797235 489" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<rect x="906.46" y="445" width="8.6" height="44" rx="0" fill="#719CCF" stroke="none" stroke-width="2"/>
+<path d="M906.4591013824885 445 L906.4591013824885 489" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<rect x="915.06" y="445" width="103.17" height="44" rx="0" fill="#1B59AB" stroke="none" stroke-width="2"/>
+<path d="M915.0564516129032 445 L915.0564516129032 489" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<rect x="1018.22" y="445" width="74.51" height="44" rx="0" fill="#719CCF" stroke="none" stroke-width="2"/>
+<path d="M1018.2246543778801 445 L1018.2246543778801 489" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<rect x="1092.74" y="445" width="83.11" height="44" rx="0" fill="#1B59AB" stroke="none" stroke-width="2"/>
+<path d="M1092.7350230414745 445 L1092.7350230414745 489" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<rect x="1175.84" y="445" width="47.57" height="44" rx="0" fill="#719CCF" stroke="none" stroke-width="2"/>
+<path d="M1175.8427419354837 445 L1175.8427419354837 489" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<rect x="1223.41" y="445" width="4.59" height="44" rx="0" fill="#1B59AB" stroke="none" stroke-width="2"/>
+<path d="M1223.4147465437786 445 L1223.4147465437786 489" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<text x="1243.9999999999998" y="479" font-size="31" fill="#1B59AB" font-weight="700" text-anchor="start">1,736 mm</text>
+<text x="1544" y="479" font-size="33" fill="#1B59AB" font-weight="700" text-anchor="end">52.8초</text>
+<text x="233" y="530" font-size="21" fill="#4B6479" font-weight="500" text-anchor="start">쓸기 번호    1  →  2  →  3  →  4  →  5  →  6  →  7  →  8  →  9  →  10  →  11  →  12  →  13  →  14  →  15  →  16  →  17  →  18  →  19  →  20</text>
+<text x="56" y="594" font-size="31" fill="#007B70" font-weight="700" text-anchor="start">순서 조정</text>
+<rect x="233" y="560" width="42.99" height="44" rx="0" fill="#007B70" stroke="none" stroke-width="2"/>
+<rect x="275.99" y="560" width="29.8" height="44" rx="0" fill="#56B3A4" stroke="none" stroke-width="2"/>
+<path d="M275.98675115207374 560 L275.98675115207374 604" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<rect x="305.79" y="560" width="67.63" height="44" rx="0" fill="#007B70" stroke="none" stroke-width="2"/>
+<path d="M305.7908986175115 560 L305.7908986175115 604" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<rect x="373.42" y="560" width="8.6" height="44" rx="0" fill="#56B3A4" stroke="none" stroke-width="2"/>
+<path d="M373.4233870967742 560 L373.4233870967742 604" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<rect x="382.02" y="560" width="19.49" height="44" rx="0" fill="#007B70" stroke="none" stroke-width="2"/>
+<path d="M382.02073732718895 560 L382.02073732718895 604" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<rect x="401.51" y="560" width="33.82" height="44" rx="0" fill="#56B3A4" stroke="none" stroke-width="2"/>
+<path d="M401.508064516129 560 L401.508064516129 604" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<rect x="435.32" y="560" width="8.02" height="44" rx="0" fill="#007B70" stroke="none" stroke-width="2"/>
+<path d="M435.32430875576034 560 L435.32430875576034 604" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<rect x="443.35" y="560" width="68.78" height="44" rx="0" fill="#56B3A4" stroke="none" stroke-width="2"/>
+<path d="M443.3485023041474 560 L443.3485023041474 604" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<rect x="512.13" y="560" width="14.33" height="44" rx="0" fill="#007B70" stroke="none" stroke-width="2"/>
+<path d="M512.1273041474653 560 L512.1273041474653 604" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<rect x="526.46" y="560" width="20.06" height="44" rx="0" fill="#56B3A4" stroke="none" stroke-width="2"/>
+<path d="M526.4562211981565 560 L526.4562211981565 604" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<rect x="546.52" y="560" width="17.19" height="44" rx="0" fill="#007B70" stroke="none" stroke-width="2"/>
+<path d="M546.5167050691242 560 L546.5167050691242 604" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<rect x="563.71" y="560" width="57.32" height="44" rx="0" fill="#56B3A4" stroke="none" stroke-width="2"/>
+<path d="M563.7114055299537 560 L563.7114055299537 604" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<rect x="621.03" y="560" width="8.6" height="44" rx="0" fill="#007B70" stroke="none" stroke-width="2"/>
+<path d="M621.0270737327187 560 L621.0270737327187 604" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<rect x="629.62" y="560" width="103.17" height="44" rx="0" fill="#56B3A4" stroke="none" stroke-width="2"/>
+<path d="M629.6244239631335 560 L629.6244239631335 604" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<rect x="732.79" y="560" width="74.51" height="44" rx="0" fill="#007B70" stroke="none" stroke-width="2"/>
+<path d="M732.7926267281105 560 L732.7926267281105 604" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<rect x="807.3" y="560" width="85.97" height="44" rx="0" fill="#56B3A4" stroke="none" stroke-width="2"/>
+<path d="M807.3029953917049 560 L807.3029953917049 604" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<rect x="893.28" y="560" width="24.65" height="44" rx="0" fill="#007B70" stroke="none" stroke-width="2"/>
+<path d="M893.2764976958524 560 L893.2764976958524 604" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<rect x="917.92" y="560" width="47.57" height="44" rx="0" fill="#56B3A4" stroke="none" stroke-width="2"/>
+<path d="M917.9222350230414 560 L917.9222350230414 604" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<rect x="965.49" y="560" width="4.59" height="44" rx="0" fill="#007B70" stroke="none" stroke-width="2"/>
+<path d="M965.4942396313363 560 L965.4942396313363 604" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<text x="986.0794930875575" y="594" font-size="31" fill="#007B70" font-weight="700" text-anchor="start">1,286 mm</text>
+<text x="1544" y="594" font-size="33" fill="#007B70" font-weight="700" text-anchor="end">43.5초</text>
+<text x="233" y="645" font-size="21" fill="#4B6479" font-weight="500" text-anchor="start">쓸기 번호    1  →  3  →  4  →  2  →  7  →  8  →  6  →  9  →  11  →  10  →  12  →  13  →  14  →  15  →  16  →  17  →  5  →  18  →  19  →  20</text>
+<rect x="56" y="677" width="1488" height="98" rx="12" fill="#F5F8FA" stroke="none" stroke-width="2"/>
+<text x="82" y="738" font-size="31" fill="#007B70" font-weight="700" text-anchor="start">이동 거리  25.9% 감소</text>
+<path d="M433 700 L433 752" stroke="#C9D8E0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<text x="471" y="738" font-size="31" fill="#142D43" font-weight="700" text-anchor="start">예상 절감  약 9.2초</text>
+<text x="1511" y="738" font-size="25" fill="#4B6479" font-weight="500" text-anchor="end">수평 속도 50 mm/s   ·   가속도 50 mm/s² 가정</text>
+</svg>

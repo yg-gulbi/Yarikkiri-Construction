@@ -1,0 +1,35 @@
+const {chromium}=require('/home/yg-gulbi/.npm/_npx/31e32ef8478fbf80/node_modules/playwright')
+const assert=require('node:assert/strict')
+;(async()=>{
+ const browser=await chromium.launch({executablePath:'/opt/google/chrome/chrome',headless:true})
+ try{
+ for (const w of [736,320]){
+ const page=await browser.newPage({viewport:{width:w+32,height:600},colorScheme:w===736?'light':'dark',reducedMotion:'reduce'})
+ const errors=[]
+ page.on('pageerror',e=>errors.push(e.message))
+ await page.route(/^https?:/,r=>r.abort())
+ await page.goto('file://'+process.cwd()+'/preview.html',{waitUntil:'domcontentloaded'})
+ const contents=page.frameLocator('iframe')
+ const root=contents.locator('#xp-c1')
+ const get=s=>contents.locator('#xp-'+s)
+ await get('surface').waitFor({timeout:5000,state:'attached'})
+ let read=async()=>get('surface').getAttribute('d')
+ const curve=await read()
+ console.log(w,await get('index').textContent(),await get('detail').textContent())
+ const box=await root.boundingBox()
+ console.log('root',box)
+ await page.screenshot({path:'layout'+w+'.png',clip:{x:0,y:0,width:w+32,height:Math.min(600,box.height+42)}})
+ await get('next').click()
+ assert.notEqual(curve,await read())
+ await get('next').click()
+ assert(await get('next').isDisabled())
+ for(let i=0;i<4;i++)await get('back').click()
+ assert(await get('back').isDisabled())
+ console.log('step',await get('index').textContent(),'errors',errors)
+ assert.deepEqual(errors,[])
+ const ok=await root.evaluate(el=>el.scrollWidth<=el.clientWidth+1)
+ assert(ok)
+ await page.close()
+ }
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

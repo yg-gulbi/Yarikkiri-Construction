@@ -1,0 +1,28 @@
+2026-12-15T14:00:36 start, levels (0.15, 0.3), ens [(-0.5, 1.0), (-0.5, 0.5), (-0.5, 0.2), (0.0, 1.0), (0.0, 0.5), (0.0, 0.2), (0.5, 1.0), (0.5, 0.5), (0.5, 0.2), (1.0, 1.0), (1.0, 0.5), (1.0, 0.2)], iters 1500 seed 0, nmap 14, model /home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v3_planner/ws_cobot1/src/paving_flatten/paving_flatten/sweep_model2d.py
+  14/14 done 106s
+2026-12-15T14:02:22 end 106s
+2026-12-15T14:02:29 start, levels (0.15, 0.3), ens [(-0.5, 1.0), (-0.5, 0.5), (-0.5, 0.2), (0.0, 1.0), (0.0, 0.5), (0.0, 0.2), (0.5, 1.0), (0.5, 0.5), (0.5, 0.2), (1.0, 1.0), (1.0, 0.5), (1.0, 0.2)], iters 1500 seed 0, nmap None, model /home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v3_planner/ws_cobot1/src/paving_flatten/paving_flatten/sweep_model2d.py
+  20/448 done 265s
+  40/448 done 479s
+  60/448 done 644s
+  80/448 done 766s
+  100/448 done 941s
+  120/448 done 1101s
+  140/448 done 1266s
+  160/448 done 1385s
+  180/448 done 1476s
+  200/448 done 1589s
+  220/448 done 1685s
+  240/448 done 1767s
+  260/448 done 1985s
+  280/448 done 2209s
+  300/448 done 2379s
+  320/448 done 2507s
+  340/448 done 2629s
+  360/448 done 2724s
+  380/448 done 2844s
+  400/448 done 2963s
+  420/448 done 3094s
+  440/448 done 3221s
+  448/448 done 3243s
+2026-12-15T14:56:32 end 3243s

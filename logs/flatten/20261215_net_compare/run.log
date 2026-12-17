@@ -1,0 +1,55 @@
+start 2026-12-15T10:31:06.337730
+laptop runs 95 dates ['20261211', '20261212', '20261213', '20261214', '20261215'] 총 149.6분 med_ms 중앙 18.3 hz 중앙 44.0 >0.5s/분 7.24 >1s 합 653 max 3.6
+server runs 10 dates ['20261213', '20261214', '20261215'] 총 9.6분 med_ms 중앙 1.25 hz 중앙 807.5 >0.5s/분 0.0 >1s 합 0 max 0.01
+end 2026-12-15T10:31:21.544039
+start 2026-12-15T10:31:51.141966
+end 2026-12-15T10:31:53.066604 rows 102
+('laptop', 'comm') 25
+('laptop', 'ok') 115
+('laptop', 'other_err') 31
+('laptop', 'running') 28
+('laptop', 'user_stop') 26
+('server', 'comm') 2
+('server', 'ok') 41
+('server', 'other_err') 9
+('server', 'running') 2
+('server', 'user_stop') 11
+-- ('laptop', 'comm')
+20261212_101114_s03_stiff_x error: move_line 실패
+20261212_102943_s03_stiff_x error: 서비스 없음: ['/dsr01/dsr_controller2/motion/mov
+20261212_113308_s04_drag error: move_line 실패
+20261212_114712_s04_drag error: read_data_rt 응답 없음
+20261212_123605_s04_drag error: move_line 실패
+20261212_123631_s04_drag error: read_data_rt 응답 없음
+20261212_135045_scr_flatten error: 이동 명령이 3번 모두 실행되지 않음: 목표 [509.4, -226.7, 20
+20261212_135622_scr_flatten error: 이동 명령이 3번 모두 실행되지 않음: 목표 [640.0, -136.0, 80
+20261212_172140_s04_drag error: read_data_rt 응답 없음
+20261212_173701_s04_drag error: read_data_rt 응답 없음
+20261213_101117_scr_flatten error: 서비스 없음 ['movel', 'get_current_posx', 'set_d
+20261213_101523_scr_flatten error: 서비스 없음 ['movel', 'get_current_posx', 'set_d
+20261213_102209_scr_flatten error: 서비스 없음 ['movel', 'get_current_posx', 'set_d
+20261213_121430_s04_surf error: move_line 실패
+20261213_132827_s04_drag error: move_line 실패
+20261213_133400_s04_surf error: read_data_rt 응답 없음
+20261213_133746_scr_flatten error: 이동 명령이 3번 모두 실행되지 않음: 목표 [650.0, -121.5, 80
+20261213_133826_s04_surf error: read_data_rt 응답 없음
+20261213_133848_scr_flatten error: 이동 명령이 3번 모두 실행되지 않음: 목표 [650.0, -121.5, 80
+20261213_133916_scr_flatten error: 이동 명령이 3번 모두 실행되지 않음: 목표 [650.0, -121.5, 80
+20261213_133927_scr_flatten error: 이동 명령이 3번 모두 실행되지 않음: 목표 [650.1, -121.5, 80
+20261213_151752_s04_surf error: move_line 실패
+20261213_161536_s04_surf error: read_data_rt 응답 없음
+20261213_162734_s04_surf error: move_line 실패
+20261214_193455_s04_surf error: move_line 실패
+-- ('server', 'comm')
+20261214_082741_s00_mapchk error: move_line 실패
+20261214_195310_s04_surf error: <built-in method take_response of PyCapsule
+-- ('server', 'other_err')
+20261214_082545_s00_mapchk error: 툴/TCP 불일치: 현재 툴 'Tool Weight', TCP 'FLAT PL
+20261214_082608_s00_mapchk error: 툴/TCP 불일치: 현재 툴 'Tool Weight', TCP 'FLAT PL
+20261214_082722_s00_mapchk error: 툴/TCP 불일치: 현재 툴 'Tool Weight', TCP 'FLAT PL
+20261214_083644_scr_test error: 직선 이동 거부: [505.0, -227.0, 7.5, 171.8, 179.0
+20261214_085207_s04_drag error: 힘 20.1 N > 20.0 N — 정지 (descend)
+20261214_092714_s04_drag error: 힘 20.0 N > 20.0 N — 정지 (descend)
+20261214_195640_s04_surf error: x 점 [654.0, 640.0, 630.0, 620.0, 610.0, 600
+20261214_195754_s04_surf error: x 점 [654.0, 640.0, 630.0, 620.0, 610.0, 600
+20261215_085130_s04_drag error: 툴/TCP 불일치: 현재 툴 'F1_ROLL_W', TCP 'F1_ROLL_T

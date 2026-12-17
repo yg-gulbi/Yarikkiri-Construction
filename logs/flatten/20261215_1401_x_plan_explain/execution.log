@@ -1,0 +1,260 @@
+2026-12-15T14:01:55+09:00 START Offline X sweep replay two trees on 20261214_210255 no robot
+fc8d9fc7fbb261807ec2d981a36de9300102b94349e2994f8878762c161a1aed  ../20261214_210255_s04_surf/summary.json
+605e19cfea64bfd99344485633eff48ad40e5b7a8e96fa14d5d0e853f266a4dc  ../20261214_210255_s04_surf/run.json
+## feat/part1-flatten-v3-planner
+?? ws_cobot1/src/paving_flatten/paving_flatten/plan_y.py
+?? ws_cobot1/src/paving_flatten/test/test_plan_y.py
+c393464dee3befb10cd78296ea52e6359ef32160
+Input ../20261214_210255_s04_surf 30 T 14.780962301195684 Tw 14.862125232571461 params 0 1500 0.0 scenarios [(-0.5, 1.0), (-0.5, 0.5), (-0.5, 0.2), (0.0, 1.0), (0.0, 0.5), (0.0, 0.2), (0.5, 1.0), (0.5, 0.5), (0.5, 0.2), (1.0, 1.0), (1.0, 0.5), (1.0, 0.2)] src /home/yg-gulbi/ws_cobot_pjt/C_1_project/flatten_v3_planner/ws_cobot1/src/paving_flatten/paving_flatten/plan_sweep.py
+Search seconds 4.725456067000778 Score calls 1458
+{'start': 'ot_벽T', 'seed_J': {'greedy': 1.226, 'ot_점T': 1.206, 'ot_벽T': 1.145}, 'J': 0.467, 'accepted': 19, 'iters': 1500} [[640.0, 420.0, 15.862], [649.0, 615.0, 14.862], [654.0, 366.0, 15.862], [361.0, 654.0, 15.862]] {'sd_mean': 0.44, 'sd_worst': 0.72, 'lost_mean': 4.2}
+First 6 calls [(0, None, 1.2258, None), (0, None, 1.20634, None), (0, None, 1.14466, None), (1, 0.8444218515250481, 1.15666, False), (2, 0.25891675029296335, 0.89752, True), (3, 0.9182343317851318, 0.91602, False)]
+Initial [[655.0, 417.0, 14.86], [654.0, 371.0, 14.86], [361.0, 644.0, 14.86]]
+Grid sd before/after avg, lost, estimated s, J 0.8675307630731692 0.3645845384620664 4.220596980640631 163.5 0.46743752336526956
+scenarios (delta,eta,sd,lost) [(-0.5, 1.0, 0.5991, 0.0), (-0.5, 0.5, 0.5649, 0.0), (-0.5, 0.2, 0.5096, 0.0), (0.0, 1.0, 0.4809, 0.0), (0.0, 0.5, 0.3385, 0.0), (0.0, 0.2, 0.3544, 0.0), (0.5, 1.0, 0.4252, 0.0), (0.5, 0.5, 0.2017, 0.0), (0.5, 0.2, 0.2796, 12.705), (1.0, 1.0, 0.2619, 0.0), (1.0, 0.5, 0.1227, 0.0), (1.0, 0.2, 0.2366, 37.942)]
+## feat/part1-flatten-v3...origin/feat/part1-flatten-v3
+b98484cea45fcfe0b67c87bc9561151886bb1afb
+Input ../20261214_210255_s04_surf 30 T 14.780962301195684 Tw 14.862125232571461 params 0 1500 0.0 scenarios [(1.0, 1.0), (1.0, 0.5), (1.0, 0.2), (1.5, 1.0), (1.5, 0.5), (1.5, 0.2), (2.0, 1.0), (2.0, 0.5), (2.0, 0.2), (2.5, 1.0), (2.5, 0.5), (2.5, 0.2)] src /home/yg-gulbi/ws_cobot_pjt/C_1_project/ws_cobot_pjt/ws_cobot1/src/paving_flatten/paving_flatten/plan_sweep.py
+Search seconds 7.447124955000618 Score calls 1487
+{'start': 'ot_벽T', 'seed_J': {'greedy': 3.447, 'ot_점T': 3.431, 'ot_벽T': 3.273}, 'J': 1.105, 'accepted': 12, 'iters': 1500} [[649.0, 427.0, 15.862], [654.0, 366.0, 15.862], [361.0, 654.0, 15.862]] {'sd_mean': 0.08, 'sd_worst': 0.43, 'lost_mean': 195.3}
+First 6 calls [(0, None, 3.44717, None), (0, None, 3.43145, None), (0, None, 3.27261, None), (1, 0.8444218515250481, 3.28461, False), (2, 0.25891675029296335, 2.79107, True), (3, 0.9182343317851318, 2.80957, False)]
+Initial [[655.0, 417.0, 14.86], [654.0, 371.0, 14.86], [361.0, 644.0, 14.86]]
+Grid sd before/after avg, lost, estimated s, J 0.8675307630731692 0.058883584849904684 195.29004634186026 140.3 1.105483816559206
+scenarios (delta,eta,sd,lost) [(1.0, 1.0, 0.3636, 0.0), (1.0, 0.5, 0.0851, 0.0), (1.0, 0.2, 0.1564, 10.027), (1.5, 1.0, 0.0, 111.038), (1.5, 0.5, 0.0168, 113.091), (1.5, 0.2, 0.0686, 119.446), (2.0, 1.0, 0.0, 258.038), (2.0, 0.5, 0.0032, 258.166), (2.0, 0.2, 0.013, 258.56), (2.5, 1.0, 0.0, 405.038), (2.5, 0.5, 0.0, 405.038), (2.5, 0.2, 0.0, 405.038)]
+2026-12-15T14:02:07+09:00 END Offline X sweep replay two trees on 20261214_210255 no robot exit=0
+2026-12-15T14:02:15+09:00 START Inspect selected mutations and verify delta 0 eta 0.5 sweep profile
+initial candidates and accepted proposals
+0 1.2258 [[654.0, 590.0, 14.78], [625.0, 570.0, 14.78], [361.0, 420.0, 14.78], [654.0, 371.0, 14.78], [361.0, 644.0, 14.78]]
+0 1.206345 [[653.0, 419.0, 14.78], [654.0, 371.0, 14.78], [361.0, 644.0, 14.78]]
+0 1.14466 [[655.0, 417.0, 14.86], [654.0, 371.0, 14.86], [361.0, 644.0, 14.86]]
+1 1.15666 [[655.0, 417.0, 14.86], [654.0, 371.0, 14.86], [361.0, 644.0, 14.86], [600.0, 640.0, 14.862]]
+2 0.897524 [[655.0, 417.0, 14.86], [654.0, 371.0, 14.86], [361.0, 649.0, 14.86]]
+3 0.916024 [[655.0, 417.0, 14.86], [654.0, 371.0, 14.86], [361.0, 649.0, 14.86], [620.0, 450.0, 15.862]]
+4 0.868931 [[655.0, 417.0, 15.862], [654.0, 371.0, 14.86], [361.0, 649.0, 14.86]]
+6 0.867679 [[655.0, 427.0, 15.862], [654.0, 371.0, 14.86], [361.0, 649.0, 14.86]]
+15 0.721758 [[655.0, 427.0, 15.862], [654.0, 371.0, 14.86], [361.0, 649.0, 15.862]]
+17 0.721054 [[654.0, 427.0, 15.862], [654.0, 371.0, 14.86], [361.0, 649.0, 15.862]]
+18 0.720816 [[654.0, 407.0, 15.862], [654.0, 371.0, 14.86], [361.0, 649.0, 15.862]]
+22 0.600753 [[654.0, 407.0, 15.862], [654.0, 371.0, 15.862], [361.0, 649.0, 15.862]]
+27 0.575103 [[654.0, 371.0, 15.862], [361.0, 649.0, 15.862]]
+44 0.552971 [[654.0, 371.0, 15.862], [361.0, 654.0, 15.862]]
+74 0.55093 [[654.0, 366.0, 15.862], [361.0, 654.0, 15.862]]
+301 0.537448 [[654.0, 610.0, 14.862], [654.0, 366.0, 15.862], [361.0, 654.0, 15.862]]
+307 0.51752 [[654.0, 610.0, 14.862], [654.0, 386.0, 15.862], [361.0, 654.0, 15.862]]
+315 0.503961 [[649.0, 610.0, 14.862], [654.0, 386.0, 15.862], [361.0, 654.0, 15.862]]
+327 0.503186 [[649.0, 610.0, 14.862], [654.0, 376.0, 15.862], [361.0, 654.0, 15.862]]
+339 0.495403 [[649.0, 610.0, 14.862], [654.0, 371.0, 15.862], [361.0, 654.0, 15.862]]
+772 0.482875 [[620.0, 420.0, 15.862], [649.0, 610.0, 14.862], [654.0, 371.0, 15.862], [361.0, 654.0, 15.862]]
+781 0.47772 [[640.0, 420.0, 15.862], [649.0, 610.0, 14.862], [654.0, 371.0, 15.862], [361.0, 654.0, 15.862]]
+803 0.475688 [[640.0, 420.0, 15.862], [649.0, 610.0, 14.862], [654.0, 366.0, 15.862], [361.0, 654.0, 15.862]]
+851 0.467438 [[640.0, 420.0, 15.862], [649.0, 615.0, 14.862], [654.0, 366.0, 15.862], [361.0, 654.0, 15.862]]
+example 0.0 0.5 [0.8675307630731692, 0.675383139943594, 0.9726875718751021, 0.3384566594697379, 0.3384714825219931] 12.458 20.862
+361 [15.8915, 15.8915, 15.8915, 15.8915, 15.862]
+365 [15.5303, 15.5303, 15.5303, 15.5303, 15.5303]
+380 [14.9315, 14.9315, 14.9315, 14.9315, 14.9315]
+400 [14.493, 14.493, 14.493, 14.4931, 14.4931]
+418 [12.9623, 12.9623, 12.9623, 13.9122, 13.9122]
+419 [12.7101, 12.7101, 12.7101, 13.7861, 13.7861]
+420 [12.458, 12.458, 12.458, 13.66, 13.66]
+430 [14.2644, 14.2644, 14.2644, 14.5632, 14.5632]
+450 [14.7943, 14.7943, 14.7943, 14.8282, 14.8282]
+500 [13.5597, 13.5666, 13.5666, 14.2143, 14.2143]
+520 [13.7104, 14.2863, 14.2863, 14.5742, 14.5742]
+550 [14.3497, 14.6059, 14.6059, 14.734, 14.734]
+560 [14.3883, 14.6252, 14.6252, 14.7437, 14.7437]
+570 [14.0339, 14.448, 14.448, 14.6551, 14.6551]
+590 [14.1717, 14.5169, 14.5169, 14.6895, 14.6895]
+595 [14.2837, 14.5729, 14.5729, 14.7175, 14.7175]
+600 [14.3957, 14.6289, 14.762, 14.8121, 14.8121]
+610 [17.4915, 15.862, 19.262, 15.862, 15.862]
+620 [16.8952, 15.862, 14.862, 14.8621, 14.8621]
+630 [15.1507, 15.1507, 14.862, 14.8621, 14.8621]
+640 [15.6318, 15.6318, 14.862, 14.8621, 14.8621]
+648 [16.9676, 16.9676, 14.862, 14.8621, 14.8621]
+650 [17.3015, 17.3015, 17.3015, 15.862, 15.862]
+654 [17.9694, 17.9694, 17.9694, 15.862, 15.862]
+global range 12.458 21.362
+grid F samples
+370 6.231
+380 7.588
+390 6.715
+400 3.716
+410 2.7
+416 -1.89
+417 -3.538
+418 -5.438
+419 -7.59
+420 -9.994
+423 -16.123
+430 -24.1
+440 -28.514
+450 -30.297
+460 -35.31
+470 -41.464
+480 -47.423
+490 -50.384
+500 -57.241
+510 -62.463
+520 -68.275
+530 -73.016
+540 -73.669
+550 -77.317
+560 -82.228
+570 -88.916
+580 -92.396
+590 -95.992
+600 -101.664
+610 -89.302
+620 -66.287
+630 -55.551
+640 -50.02
+650 -33.14
+654 -21.712
+2026-12-15T14:02:15+09:00 END Inspect selected mutations and verify delta 0 eta 0.5 sweep profile exit=0
+2026-12-15T14:02:24+09:00 START Compare both complete plans under matching assumptions and check X sample coordinates
+0.467 0 sd 0.8675307630731692 common delta0 set J 0.8675307630731693 previous set J 0.8675307630731693
+0.467 1 sd 0.6590973592061736 common delta0 set J 0.6800973592061736 previous set J 1.7586870900679645
+0.467 2 sd 0.9971122680039045 common delta0 set J 1.0298122680039048 previous set J 2.0632211343424003
+0.467 3 sd 0.46764438272758824 common delta0 set J 0.5458473676307914 previous set J 1.484547404109535
+0.467 4 sd 0.3645845384620664 common delta0 set J 0.46743752336526967 previous set J 1.2419285098359072
+1.105 0 sd 0.8675307630731692 common delta0 set J 0.8675307630731693 previous set J 0.8675307630731693
+1.105 1 sd 1.486088102575598 common delta0 set J 0.6514365562091294 previous set J 1.787271003743881
+1.105 2 sd 0.3829619640896347 common delta0 set J 0.585826130464851 previous set J 1.317637283232597
+1.105 3 sd 0.058883584849904684 common delta0 set J 0.5583543764634203 previous set J 1.1054838165592062
+total removed + invalid 1436 45
+T/30 pt summary 30 1.0847201538014466 12.457956314086914 17.969390869140625
+30pt model avg 0.44170443835472817
+d 0 eta .5 max [(17.9694, 654), (17.9694, 654), (20.862, 614), (17.9694, 655), (17.9694, 655)]
+max lift 127.07303142857141
+-rw-rw-r-- 1 yg-gulbi yg-gulbi 1253 Nov 10 09:41 /home/yg-gulbi/.npm/_npx/31e32ef8478fbf80/node_modules/playwright/package.json
+-rw-r--r-- 1 yg-gulbi yg-gulbi 40972 Dec  9 10:35 /home/yg-gulbi/.codex/plugins/cache/openai-curated-remote/visualize/1.0.131/skills/visualize/scripts/render.py
+2026-12-15T14:02:24+09:00 END Compare both complete plans under matching assumptions and check X sample coordinates exit=0
+2026-12-15T14:02:31+09:00 START Measure effect of omitting each planned sweep with no replanning
+whole 0.46743752336526967
+omit 1 J 0.5070815838960205
+omit 2 J 0.5624451572861547
+omit 3 J 0.6835727986953634
+omit 4 J 0.5458473676307914
+terms [(-0.5, 1.0, [0.868, 0.763, 0.932, 0.599, 0.599]), (-0.5, 0.5, [0.868, 0.754, 0.924, 0.565, 0.565]), (-0.5, 0.2, [0.868, 0.746, 0.918, 0.628, 0.51]), (0.0, 1.0, [0.868, 0.692, 0.986, 0.481, 0.481]), (0.0, 0.5, [0.868, 0.675, 0.973, 0.338, 0.338]), (0.0, 0.2, [0.868, 0.639, 0.946, 0.517, 0.354]), (0.5, 1.0, [0.868, 0.625, 1.044, 0.427, 0.425]), (0.5, 0.5, [0.868, 0.586, 1.012, 0.372, 0.202]), (0.5, 0.2, [0.868, 0.671, 1.058, 0.467, 0.28]), (1.0, 1.0, [0.868, 0.552, 1.046, 0.368, 0.262]), (1.0, 0.5, [0.868, 0.483, 1.0, 0.396, 0.123]), (1.0, 0.2, [0.868, 0.721, 1.127, 0.453, 0.237])]
+"""2D 쓸기 모델 + 롤러 측정 흉내 (R1, 2026-12-15, 롤러 3D 지도 흐름용. 실측 미검증).
+
+지도 H[iy][ix]: x 1 mm (WALL_X 355~659, 305칸) × y 1 mm (인도 가운데 기준 −40~+40, 81칸).
+쓸기 하나는 sweep_model.simulate 를 그대로 쓴다 (모델을 새로 만들지 않음):
+  - x 쓸기 (날 끝선이 y 방향, 지금 쓸기): 날이 덮는 y 행마다 1차원 simulate.
+  - y 쓸기 (날 90° 회전, 날 끝선이 x 방향): 날이 덮는 x 열마다 1차원 simulate, 벽 = 인도 옆벽 y ±40.
+가정: 행·열 사이로 옆으로 흐르는 모래는 없음. 벽 너머(칸 밖)로 나간 양은 잃음 (1차원 모델과 같은 가정).
+잃음은 mm³ (칸 1 mm × 1 mm 의 합).
+"""
+import math
+import random
+
+from paving_flatten.sweep_model import WALL_X, simulate
+
+WALL_Y = (-40, 40)       # 인도 안쪽 폭 80 mm (작업맵 80.2), 가운데 0
+BLADE_W = 75             # 날 폭 mm
+ROLLER_R, ROLLER_W = 32.0, 24   # 롤러 V6 Ø64 × 24
+LANES = (-25.0, 0.0, 25.0)      # 롤러 줄 y (가운데 ± (40 − 12 − 여유 3), 2026-12-15 시뮬레이션 가정)
+ROLLER_X = (385, 630)           # 롤러가 지나가는 x (벽 − 바퀴 반지름)
+SCRAPER_XS = (361.0, 370.0, 380.0, 390.0, 630.0, 640.0, 654.0)   # 끝점 + 겹침점 390·630 (롤러와 높이 맞춤용)
+NX, NY = WALL_X[1] - WALL_X[0] + 1, WALL_Y[1] - WALL_Y[0] + 1
+
+
+def blank(z=11.0):
+    return [[z] * NX for _ in range(NY)]
+
+
+total 8
+drwxrwxr-x 2 yg-gulbi yg-gulbi 4096 Dec 15 10:50 .
+drwxrwxr-x 4 yg-gulbi yg-gulbi 4096 Dec 12 20:54 ..
+2026-12-15T14:02:31+09:00 END Measure effect of omitting each planned sweep with no replanning exit=1
+2026-12-15T14:02:56+09:00 START Extract 0.5 mm depth and 50 percent fill frames from planner tree; prior path lookup error after scoring checked directly
+selected cross section 0.5 0.5 bounds [(12.458, 17.9694, 654), (12.458, 17.9694, 654), (12.458, 21.362, 614), (13.66, 19.362, 365), (14.2611, 17.9694, 655)]
+track x values [(420, [12.458, 12.458, 12.458, 13.66, 14.261]), (520, [13.71, 14.286, 14.286, 14.574, 14.574]), (600, [14.396, 14.629, 15.262, 15.262, 15.262]), (610, [17.491, 15.362, 19.262, 15.362, 15.362]), (614, [17.253, 15.362, 21.362, 15.362, 15.362]), (620, [16.895, 15.362, 14.362, 14.612, 14.612]), (640, [15.632, 15.362, 14.362, 14.612, 14.612]), (650, [17.302, 17.302, 17.302, 15.362, 15.362]), (654, [17.969, 17.969, 17.969, 15.362, 15.362])]
+-rwxr-xr-x 1 nobody nogroup 296M Nov 12 06:01 /opt/google/chrome/chrome
+10710 section.json
+2026-12-15T14:02:56+09:00 END Extract 0.5 mm depth and 50 percent fill frames from planner tree; prior path lookup error after scoring checked directly exit=0
+2026-12-15T14:03:42+09:00 START Local interactive diagram check at 736 and 320 CSS pixels; no external requests
+warning: the source references window.openai; verify APIs beyond widgetState/setWidgetState before hosting
+/home/yg-gulbi/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten/20261215_1401_x_plan_explain/preview.html
+ 16860 x-sweep.html
+108282 preview.html
+125142 total
+browserType.launch: Target page, context or browser has been closed
+Browser logs:
+
+<launching> /opt/google/chrome/chrome --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,AvoidCorsURLLoaderRestartOnRedirect,TcpPortRandomizationWin,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,PreconnectToSearch,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface,SkipListAccountsWithoutGaiaCookies --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --enable-unsafe-swiftshader --edge-skip-compat-layer-relaunch --disable-stack-profiler --disable-infobars --disable-sync --do-not-de-elevate --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=/tmp/playwright_chromiumdev_profile-TBIn4u --remote-debugging-pipe --no-startup-window
+<launched> pid=22
+[pid=22][err] [1215/140343.782362:WARNING:chrome/app/chrome_main_linux.cc:84] Read channel stable from /opt/google/chrome/CHROME_VERSION_EXTRA
+[pid=22][err] [22:22:1215/140343.785932:ERROR:third_party/crashpad/crashpad/util/linux/socket.cc:45] setsockopt: Operation not permitted (1)
+Call log:
+[2m  - <launching> /opt/google/chrome/chrome --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,AvoidCorsURLLoaderRestartOnRedirect,TcpPortRandomizationWin,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,PreconnectToSearch,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface,SkipListAccountsWithoutGaiaCookies --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --enable-unsafe-swiftshader --edge-skip-compat-layer-relaunch --disable-stack-profiler --disable-infobars --disable-sync --do-not-de-elevate --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=/tmp/playwright_chromiumdev_profile-TBIn4u --remote-debugging-pipe --no-startup-window[22m
+[2m  - <launched> pid=22[22m
+[2m  - [pid=22][err] [1215/140343.782362:WARNING:chrome/app/chrome_main_linux.cc:84] Read channel stable from /opt/google/chrome/CHROME_VERSION_EXTRA[22m
+[2m  - [pid=22][err] [22:22:1215/140343.785932:ERROR:third_party/crashpad/crashpad/util/linux/socket.cc:45] setsockopt: Operation not permitted (1)[22m
+[2m  - [pid=22] <gracefully close start>[22m
+[2m  - [pid=22] <kill>[22m
+[2m  - [pid=22] <will force kill>[22m
+[2m  - [pid=22] <process did exit: exitCode=null, signal=SIGTRAP>[22m
+[2m  - [pid=22] starting temporary directories cleanup[22m
+[2m  - [pid=22] finished temporary directories cleanup[22m
+[2m  - [pid=22] <gracefully close end>[22m
+
+    at /home/yg-gulbi/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten/20261215_1401_x_plan_explain/check.cjs:4:31
+    at Object.<anonymous> (/home/yg-gulbi/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten/20261215_1401_x_plan_explain/check.cjs:35:3) {
+  log: [
+    '  - <launching> /opt/google/chrome/chrome --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,AvoidCorsURLLoaderRestartOnRedirect,TcpPortRandomizationWin,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,PreconnectToSearch,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface,SkipListAccountsWithoutGaiaCookies --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --enable-unsafe-swiftshader --edge-skip-compat-layer-relaunch --disable-stack-profiler --disable-infobars --disable-sync --do-not-de-elevate --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=/tmp/playwright_chromiumdev_profile-TBIn4u --remote-debugging-pipe --no-startup-window',
+    '  - <launched> pid=22',
+    '  - [pid=22][err] [1215/140343.782362:WARNING:chrome/app/chrome_main_linux.cc:84] Read channel stable from /opt/google/chrome/CHROME_VERSION_EXTRA',
+    '  - [pid=22][err] [22:22:1215/140343.785932:ERROR:third_party/crashpad/crashpad/util/linux/socket.cc:45] setsockopt: Operation not permitted (1)',
+    '  - [pid=22] <gracefully close start>',
+    '  - [pid=22] <kill>',
+    '  - [pid=22] <will force kill>',
+    '  - [pid=22] <process did exit: exitCode=null, signal=SIGTRAP>',
+    '  - [pid=22] starting temporary directories cleanup',
+    '  - [pid=22] finished temporary directories cleanup',
+    '  - [pid=22] <gracefully close end>'
+  ]
+}
+2026-12-15T14:03:44+09:00 END Local interactive diagram check at 736 and 320 CSS pixels; no external requests exit=1
+2026-12-15T14:03:56+09:00 START Retry isolated local rendering 736 and 320 after sandbox socket error
+736 2 / 4회 X 649 → 615 mm · 날 높이 14.862 mm
+root { x: 16, y: 16, width: 736, height: 418 }
+step 0 / 4회 errors []
+320 2 / 4회 X 649 → 615 mm · 날 높이 14.862 mm
+root { x: 16, y: 16, width: 320, height: 436 }
+step 0 / 4회 errors []
+2026-12-15T14:04:02+09:00 END Retry isolated local rendering 736 and 320 after sandbox socket error exit=0
+2026-12-15T14:04:23+09:00 START Recheck score contributions and compact mobile label
+candidate	sd	lost	time	J
+[[655.0, 417.0, 14.86], [654.0, 371.0, 14.86], [361.0, 644.0, 14.86]] 0.7280586742757007 69.28032864205066 140.4 1.144660317485954
+[[655.0, 417.0, 14.86], [654.0, 371.0, 14.86], [361.0, 644.0, 14.86], [600.0, 640.0, 14.862]] 0.7280586742757007 69.28032864205066 164.4 1.1566603174859542
+[[655.0, 417.0, 14.86], [654.0, 371.0, 14.86], [361.0, 649.0, 14.86]] 0.4359876415328715 78.2172439064823 140.9 0.897523861065283
+[[640.0, 420.0, 15.862], [649.0, 615.0, 14.862], [654.0, 366.0, 15.862], [361.0, 654.0, 15.862]] 0.3645845384620664 4.220596980640631 163.5 0.46743752336526956
+Replay visual has 5 frames with 305 cells
+usage: render.py [-h] [--title TITLE] [--force] [--serve] [--port PORT]
+                 [--share] [--metadata METADATA] [--check]
+                 [--chart-state FILE] [--connector-mocks CONNECTOR_MOCKS]
+                 [--dashboard] [--check-dashboard-edit ORIGINAL_HTML]
+                 [--preview-files]
+                 fragment [destination]
+render.py: error: destination already exists; pass --force to replace it
+2026-12-15T14:04:24+09:00 END Recheck score contributions and compact mobile label exit=2
+2026-12-15T14:04:33+09:00 START Refresh self-created preview and check compact mobile label
+warning: the source references window.openai; verify APIs beyond widgetState/setWidgetState before hosting
+/home/yg-gulbi/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten/20261215_1401_x_plan_explain/preview.html
+736 2 / 4회 X 649 → 615 mm · 날 높이 14.862 mm
+root { x: 16, y: 16, width: 736, height: 418 }
+step 0 / 4회 errors []
+320 2 / 4회 X 649 → 615 mm · 날 높이 14.862 mm
+root { x: 16, y: 16, width: 320, height: 418 }
+step 0 / 4회 errors []
+2026-12-15T14:04:39+09:00 END Refresh self-created preview and check compact mobile label exit=0
+2026-12-15T14:05:22+09:00 START Confirm report evidence links, proposal indices, data and tracked status
+Links OK ['execution.log', 'replay.py', '../20261214_210255_s04_surf/surface_report.md', '../20261214_210255_s04_surf/summary.json', '../20261214_210255_s04_surf/run.json', 'ws_cobot_pjt.json', 'flatten_v3_planner.json', 'layout736.png']
+last accepted proposal 851 number of attempts 1500
+## feat/part1-flatten-v3...origin/feat/part1-flatten-v3
+## feat/part1-flatten-v3-planner
+?? plan_y.py
+?? ../test/test_plan_y.py
+.gitignore:11:logs/	x-sweep.html
+2026-12-15T14:05:22+09:00 END Confirm report evidence links, proposal indices, data and tracked status exit=0

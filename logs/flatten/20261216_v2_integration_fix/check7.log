@@ -1,0 +1,27 @@
+2026-12-16T12:35:49+09:00
+        """출발 계획: 가능한 쓸기(10 mm 격자 × ROBUST_CUTS)를 모두 해 보고 (σ + 벌점) 을 가장 많이 줄이는 것을 하나씩 붙인다.
+        가운데 가정 (δ 1, η 1, tan 0.2) 하나로만 본다. 높은 더미를 가장자리부터 조금씩 덜어 내는 순서가 나온다 (2026-12-16)."""
+        lo, hi = ROBUST_EVAL[0] - WALL_X[0], ROBUST_EVAL[1] - WALL_X[0]
+        ct = dict(c, flat_repose_tan=0.2)
+>       pen, top = c.get("flat_robust_lost", 0.02), c["flat_wall_top_z"]
+E       KeyError: 'flat_wall_top_z'
+
+paving_flatten/plan_sweep.py:242: KeyError
+============================= slowest 4 durations ==============================
+22.73s call     test/test_flatten_result.py::test_robust_cuts_high_pile_in_layers
+4.11s call     test/test_flatten_result.py::test_robust_never_dumps_above_wall
+1.93s call     test/test_flatten_result.py::test_plan_stays_off_both_end_walls[3]
+1.86s call     test/test_flatten_result.py::test_plan_stays_off_both_end_walls[5]
+=========================== short test summary info ============================
+FAILED test/test_plan_sweep.py::test_plan_robust_improves_and_stays_inside - ...
+1 failed, 60 passed, 1 skipped in 41.77s
+
+real	0m42.491s
+user	0m43.921s
+sys	0m0.117s
+........                                                                 [100%]
+8 passed in 1.63s
+2026-12-16T12:36:34+09:00
+
+Summary: 1 package finished [1.10s]
+build rc=0

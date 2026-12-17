@@ -1,0 +1,15 @@
+start 2026-12-16 13:35:01.416433 측정1(205011) 첫 쓸기, δ1 η1 tan0.2
+T 14.916 sweep 540.0 585.0 14.92 cut 13.92 cap 98.59599999999998
+540 dug 6.0 filled 0.0 carry 6.0 lost 0.0
+545 dug 36.8 filled 0.0 carry 36.8 lost 0.0
+550 dug 69.4 filled 0.0 carry 69.4 lost 0.0
+555 dug 91.8 filled 0.0 carry 91.8 lost 0.0
+560 dug 96.7 filled 0.6 carry 96.2 lost 0.0
+565 dug 96.7 filled 8.3 carry 88.5 lost 0.0
+570 dug 96.7 filled 24.1 carry 72.6 lost 0.0
+575 dug 96.7 filled 47.0 carry 49.7 lost 0.0
+580 dug 96.7 filled 76.3 carry 20.4 lost 0.0
+585 dug 96.7 filled 96.7 carry 0.0 lost 0.0
+final lost 0.0 sum before-after 0.0
+changed x [540] 584
+end 2026-12-16 13:35:01.425917

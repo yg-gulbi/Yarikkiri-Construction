@@ -1,0 +1,84 @@
+start 2026-12-15T13:59:14+09:00 R3 test_plan_y
+.........                                                                [100%]
+============================= slowest 3 durations ==============================
+3.13s call     test/test_plan_y.py::test_plan_y_levels_tilt_and_skips_flat
+1.13s call     test/test_plan_y.py::test_apply_equals_reference_model
+0.07s call     test/test_sweep_model2d.py::test_x_sweep_on_y_uniform_map_equals_1d
+9 passed in 4.57s
+end 2026-12-15T13:59:21+09:00
+start 2026-12-15T14:01:44+09:00 plan_y 묶음 후보
+...                                                                      [100%]
+3 passed in 3.12s
+end 2026-12-15T14:01:49+09:00
+start 2026-12-15T14:31:30+09:00 plan_y_level
+...FF                                                                    [100%]
+=================================== FAILURES ===================================
+___________________ test_side_wall_holds_sand_until_wall_top ___________________
+
+    def test_side_wall_holds_sand_until_wall_top():
+        g = np.full((2, M.NY), 11.0); g[:, 40:] = 14.0
+        v0 = g.sum(1)
+        a = (np.full(2, 11.0), np.full(2, 500.0), 99.0, np.full(2, 0.2))
+        h = g.copy()
+        assert (P.sim_lines(h, 75, 5, *a) > 0).all()                            # 지금 모델: 벽에 닿으면 잃음
+        k = g.copy()
+        lost = P.sim_lines(k, 75, 5, *a, wall_top=31.2)
+>       assert (lost == 0).all() and np.abs(k.sum(1) - v0).max() < 0.05 and k.max() < 31.2
+E       AssertionError: assert (np.True_ and np.float64(0.0) < 0.05 and np.float64(33.5) < 31.2)
+E        +  where np.True_ = <built-in method all of numpy.ndarray object at 0x7159d8554ff0>()
+E        +    where <built-in method all of numpy.ndarray object at 0x7159d8554ff0> = array([0., 0.]) == 0.all
+E        +  and   np.float64(0.0) = <built-in method max of numpy.ndarray object at 0x7159d8554ed0>()
+E        +    where <built-in method max of numpy.ndarray object at 0x7159d8554ed0> = array([0., 0.]).max
+E        +      where array([0., 0.]) = <ufunc 'absolute'>((array([1014., 1014.]) - array([1014., 1014.])))
+E        +        where <ufunc 'absolute'> = np.abs
+E        +        and   array([1014., 1014.]) = <built-in method sum of numpy.ndarray object at 0x7159d85553b0>(1)
+E        +          where <built-in method sum of numpy.ndarray object at 0x7159d85553b0> = array([[31.4, 32.3, 32.7, 33.1, 33.5, 11. , 11. , 11. , 11. , 11. , 11. ,\n        11. , 11. , 11. , 11. , 11. , 11. , ...11. , 11. ,\n        11. , 11. , 11. , 11. , 11. , 11. , 11. , 11. , 11. , 11. , 14. ,\n        14. , 14. , 14. , 14. ]]).sum
+E        +  and   np.float64(33.5) = <built-in method max of numpy.ndarray object at 0x7159d85553b0>()
+E        +    where <built-in method max of numpy.ndarray object at 0x7159d85553b0> = array([[31.4, 32.3, 32.7, 33.1, 33.5, 11. , 11. , 11. , 11. , 11. , 11. ,\n        11. , 11. , 11. , 11. , 11. , 11. , ...11. , 11. ,\n        11. , 11. , 11. , 11. , 11. , 11. , 11. , 11. , 11. , 11. , 14. ,\n        14. , 14. , 14. , 14. ]]).max
+
+test/test_plan_y.py:57: AssertionError
+_______________________ test_plan_y_level_flattens_tilt ________________________
+
+    def test_plan_y_level_flattens_tilt():
+        H = [[11.0 + 0.04 * (i - 40) for _ in range(M.NX)] for i in range(M.NY)]
+        G = P.ensemble(H)
+        sw, info = P.plan_y_level(G, PARAMS)
+>       assert sw and all(t['level'] < 0.6 * t['level0'] for t in info)
+E       AssertionError: assert ([{'axis': 'y', 'cut': 12.0, 'xc': 396, 'y0': 35, ...}, {'axis': 'y', 'cut': 12.0, 'xc': 470, 'y0': 35, ...}, {'axis': 'y', 'cut': 12.0, 'xc': 544, 'y0': 35, ...}, {'axis': 'y', 'cut': 12.0, 'xc': 618, 'y0': 35, ...}] and False)
+E        +  where False = all(<generator object test_plan_y_level_flattens_tilt.<locals>.<genexpr> at 0x7159d90bdfc0>)
+
+test/test_plan_y.py:66: AssertionError
+============================= slowest 2 durations ==============================
+21.63s call     test/test_plan_y.py::test_plan_y_level_flattens_tilt
+5.14s call     test/test_plan_y.py::test_plan_y_levels_tilt_and_skips_flat
+=========================== short test summary info ============================
+FAILED test/test_plan_y.py::test_side_wall_holds_sand_until_wall_top - Assert...
+FAILED test/test_plan_y.py::test_plan_y_level_flattens_tilt - AssertionError:...
+2 failed, 3 passed in 28.38s
+end 2026-12-15T14:32:00+09:00
+start 2026-12-15T14:42:03+09:00 plan_y_level heap
+....F                                                                    [100%]
+=================================== FAILURES ===================================
+_______________________ test_plan_y_level_flattens_tilt ________________________
+
+    def test_plan_y_level_flattens_tilt():
+        H = [[11.0 + 0.04 * (i - 40) for _ in range(M.NX)] for i in range(M.NY)]
+        G = P.ensemble(H)
+        sw, info = P.plan_y_level(G, PARAMS)
+>       assert sw and all(t['level'] < 0.6 * t['level0'] for t in info)
+E       AssertionError: assert ([{'axis': 'y', 'cut': 11.5, 'xc': 396, 'y0': 35, ...}, {'axis': 'y', 'cut': 12.0, 'xc': 396, 'y0': -35, ...}, {'axis':......}, {'axis': 'y', 'cut': 11.5, 'xc': 544, 'y0': 35, ...}, {'axis': 'y', 'cut': 12.0, 'xc': 544, 'y0': -35, ...}, ...] and False)
+E        +  where False = all(<generator object test_plan_y_level_flattens_tilt.<locals>.<genexpr> at 0x785d251e1700>)
+
+test/test_plan_y.py:66: AssertionError
+============================= slowest 2 durations ==============================
+28.15s call     test/test_plan_y.py::test_plan_y_level_flattens_tilt
+5.07s call     test/test_plan_y.py::test_plan_y_levels_tilt_and_skips_flat
+=========================== short test summary info ============================
+FAILED test/test_plan_y.py::test_plan_y_level_flattens_tilt - AssertionError:...
+1 failed, 4 passed in 34.70s
+end 2026-12-15T14:42:40+09:00
+start 2026-12-15T14:51:59+09:00 R3b 제거 뒤 전체 시험
+........................................................................ [ 85%]
+............                                                             [100%]
+84 passed in 100.71s (0:01:40)
+end 2026-12-15T14:53:42+09:00

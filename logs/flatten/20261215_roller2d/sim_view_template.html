@@ -1,0 +1,81 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>평탄화 시뮬레이션</title>
+<style>
+:root{color-scheme:light}*{box-sizing:border-box}
+body{margin:0;background:#f4f4f2;color:#0b0b0b;font:15px/1.5 "Noto Sans CJK KR","Noto Sans KR",system-ui,sans-serif}
+main{max-width:1640px;margin:auto;padding:16px 20px}h1{font-size:20px;margin:0}h2{font-size:17px;margin:0}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+button,select{font:inherit;padding:6px 12px;border:1px solid #c3c2b7;border-radius:6px;background:#fff;color:inherit;cursor:pointer}
+#play{background:#1c5cab;border-color:#1c5cab;color:#fff;min-width:96px}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #2a78d6;outline-offset:2px}
+#t{flex:1;min-width:160px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.p{background:#fcfcfb;border:1px solid #e1e0d9;border-radius:8px;padding:12px 14px;min-width:0}
+canvas{display:block;width:100%}.v{height:min(46vh,430px);cursor:grab;touch-action:none}.s{height:120px}
+.now{min-height:24px;color:#0b0b0b}.num{display:flex;flex-wrap:wrap;gap:4px 24px;font-variant-numeric:tabular-nums;color:#52514e}.num b{color:#0b0b0b;font-size:18px}
+.c{color:#52514e;font-size:13px}.chips{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0;min-height:28px}.chips span{font-size:12px;padding:2px 7px;border:1px solid #c3c2b7;border-radius:4px;color:#52514e}
+.chips .on{background:#eb6834;border-color:#eb6834;color:#0b0b0b}.chips .done{background:#e1e0d9}
+</style></head><body><main>
+<h1>평탄화 시뮬레이션: x만 정리와 y → x 정리 비교</h1>
+<div class="bar"><label>모래 지도 <select id="m"></select></label><button id="play">재생</button><button id="re">처음부터</button>
+<label>속도 <select id="sp"><option value="0.5">0.5배</option><option value="1" selected>1배</option><option value="2">2배</option><option value="4">4배</option></select></label>
+<input id="t" type="range" min="0" max="1000" value="0" aria-label="진행 위치"></div>
+<div class="c" id="note"></div><div class="grid" id="g"></div>
+<p class="c">그림을 끌면 돌아갑니다. 높이는 5배 과장했습니다. 모래 거동은 시뮬레이션의 12가지 가정 중 하나(날 높이 오차 0, 채워지는 비율 50%)이며 실기 검증 전입니다. 화면 속도는 실제 로봇 속도가 아닙니다. 날 앞 더미 모양은 실린 양에 맞춰 그린 것입니다.</p>
+</main><script>
+const D=/*DATA*/null,NX=102,NY=27,X=i=>356+3*i,Y=j=>-39+3*j,$=s=>document.querySelector(s);
+const MEAS=5,GAP=.7,V=130; // 화면용: 측정 초, 쓸기 사이 초, mm/s
+const dec=b=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return Float32Array.from(new Int16Array(u.buffer),v=>v/100)};
+for(const d of D)for(const r of d.runs){r.st=r.st.map(dec);let t=MEAS;for(const s of r.sw){s.t0=t+GAP;s.t1=t=s.t0+Math.max(.5,Math.abs(s.b-s.a)/V)}r.end=t}
+const R=[[205,226,251],[134,182,239],[57,135,229],[28,92,171],[13,54,107]];
+const col=(z,l)=>{let u=Math.min(.9999,Math.max(0,(z-6)/13))*4,i=u|0,f=u-i;return 'rgb('+[0,1,2].map(k=>Math.min(255,(R[i][k]*(1-f)+R[i+1][k]*f)*l)|0)+')'};
+let cur=0,T=0,run=false,az=-.55,el=.62,last=0;
+$('#m').innerHTML=D.map((d,i)=>`<option value="${i}">${d.name}</option>`).join('');
+$('#g').innerHTML=['x만 정리 (롤러 측정)','y → x 정리 (롤러 측정)'].map(n=>`<section class="p"><h2>${n}</h2><div class="now"></div><canvas class="v"></canvas><div class="num"></div><div class="chips"></div><div class="c">앞뒤(x) 높이: 회색 처음, 파랑 지금, 점선 목표</div><canvas class="s"></canvas><div class="c">좌우(y) 높이</div><canvas class="s"></canvas></section>`).join('');
+const P=[...document.querySelectorAll('.p')];
+const ctx=c=>{const r=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*r)||c.height!==Math.round(h*r)){c.width=Math.round(w*r);c.height=Math.round(h*r)}const g=c.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);return[g,w,h]};
+function state(r){let k=-1;r.sw.forEach((s,i)=>{if(T>=s.t0)k=i});
+ if(k<0)return{z:r.st[0],k,s:null,done:0};
+ const s=r.sw[k];if(T>=s.t1)return{z:r.st[k+1],k,s:null,done:k+1};
+ const p=s.a+(s.b-s.a)*(T-s.t0)/(s.t1-s.t0),d=s.b<s.a?-1:1,A=r.st[k],B=r.st[k+1],z=new Float32Array(A.length);
+ for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const q=j*NX+i;z[q]=d*((s.ax=='x'?X(i):Y(j))-p)<=0?B[q]:A[q]}
+ return{z,k,s,p,d,done:k,carry:s.carry[Math.min(s.carry.length-1,Math.round(Math.abs(p-s.a)))]}}
+const sd=z=>{let n=0,a=0,b=0;for(let j=0;j<NY;j++)for(let i=3;i<99;i++){const v=z[j*NX+i];n++;a+=v;b+=v*v}return Math.sqrt(b/n-(a/n)**2)};
+function view(c,S,d){const[g,w,h]=ctx(c),k=Math.min(w/350,h/215),ca=Math.cos(az),sa=Math.sin(az),se=Math.sin(el),ce=Math.cos(el);
+ const pr=(x,y,z)=>{x-=507;const u=x*ca-y*sa,v=x*sa+y*ca;return[w/2+u*k,h*.5-(v*se+(z-11)*5*ce)*k]};
+ const poly=(p,f,s,lw=1)=>{g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.closePath();if(f){g.fillStyle=f;g.fill()}if(s){g.strokeStyle=s;g.lineWidth=lw;g.stroke()}};
+ let z=S.z;
+ if(S.s&&S.carry>1){z=z.slice();const s=S.s,H=Math.sqrt(2*.7*S.carry/75);for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const on=s.ax=='x'?Math.abs(Y(j))<=37:Math.abs(X(i)-s.xc)<=37,e=S.d*((s.ax=='x'?X(i):Y(j))-S.p);if(on&&e>0){const t=s.z+H-.7*e;if(t>z[j*NX+i])z[j*NX+i]=t}}}
+ const fx=sa>0?[...Array(NX-1).keys()].reverse():[...Array(NX-1).keys()],fy=ca>0?[...Array(NY-1).keys()].reverse():[...Array(NY-1).keys()];
+ poly([pr(355,-40,5),pr(659,-40,5),pr(659,40,5),pr(355,40,5)],'#e1e0d9');
+ const pt=new Array(NX*NY);for(let j=0;j<NY;j++)for(let i=0;i<NX;i++)pt[j*NX+i]=pr(X(i),Y(j),z[j*NX+i]);
+ const tool=()=>{if(S.s){const s=S.s,b=s.z,t=s.z+9,q=s.ax=='x'?[[S.p,-37],[S.p,37]]:[[s.xc-37,S.p],[s.xc+37,S.p]];poly([pr(...q[0],b),pr(...q[1],b),pr(...q[1],t),pr(...q[0],t)],'rgba(235,104,52,.72)','#8f3512',1.5)}};
+ const ys=S.s&&S.s.ax=='y',pos=S.s?S.p:0;let drawn=!S.s;
+ const cell=(i,j)=>{const a=j*NX+i,m=(z[a]+z[a+1]+z[a+NX]+z[a+NX+1])/4,l=1+Math.max(-.22,Math.min(.22,(z[a]-z[a+1])*.16+(z[a]-z[a+NX])*.1));const f=col(m,l);poly([pt[a],pt[a+1],pt[a+NX+1],pt[a+NX]],f,f,.6)};
+ if(ys){for(const j of fy){if(!drawn&&(ca>0?Y(j)<pos:Y(j)>pos)){tool();drawn=true}for(const i of fx)cell(i,j)}}
+ else for(const i of fx){if(!drawn&&(sa>0?X(i)<pos:X(i)>pos)){tool();drawn=true}for(const j of fy)cell(i,j)}
+ if(!drawn)tool();
+ for(const j of[0,NY-1])if((j==0)==(ca>0)){const e=[];for(let i=0;i<NX;i++)e.push(pt[j*NX+i]);poly([...e,pr(659,Y(j),5),pr(355,Y(j),5)],'#5d86bb')}
+ for(const i of[0,NX-1])if((i==0)==(sa>0)){const e=[];for(let j=0;j<NY;j++)e.push(pt[j*NX+i]);poly([...e,pr(X(i),40,5),pr(X(i),-40,5)],'#4a74ab')}
+ if(T<MEAS){const n=d.lanes.length,u=T/MEAS*(n+1),q=Math.min(n,u|0),hgt=(x,y)=>S.z[Math.max(0,Math.min(NY-1,Math.round((y+39)/3)))*NX+Math.max(0,Math.min(NX-1,Math.round((x-356)/3)))];
+  for(let a=0;a<Math.min(n,q+1);a++){const e=385+245*(a<q?1:u-q);g.beginPath();for(let x=385;x<=e;x+=3){const o=pr(x,d.lanes[a],hgt(x,d.lanes[a])+.3);x==385?g.moveTo(...o):g.lineTo(...o)}g.strokeStyle='#eb6834';g.lineWidth=2.5;g.stroke();if(a==q){const o=pr(e,d.lanes[a],hgt(e,d.lanes[a])+3);g.beginPath();g.arc(o[0],o[1],9,0,7);g.fillStyle='#eb6834';g.fill()}}
+  if(q==n)d.pts.slice(0,Math.ceil((u-n)*d.pts.length)).forEach(x=>{const a=pr(x,-37,hgt(x,-37)+.4),b=pr(x,37,hgt(x,37)+.4);poly([a,b],null,'#8f3512',3)})}
+ g.fillStyle='#52514e';g.font='12px "Noto Sans CJK KR",sans-serif';g.textAlign='center';
+ for(const[t,x,y]of[['x 355',355,-50],['x 659',659,-50],['y−',ca*sa<0?672:342,-30],['y+',ca*sa<0?672:342,30]])g.fillText(t,...pr(x,y,5))}
+function line(c,z,z0,T0,ax){const[g,w,h]=ctx(c),n=ax=='x'?NX:NY,pf=z=>Array.from({length:n},(_,a)=>{let s=0,m=0;for(let b=ax=='x'?1:3;b<(ax=='x'?NY-1:99);b++){s+=ax=='x'?z[b*NX+a]:z[a*NX+b];m++}return s/m}),L=38,lo=ax=='x'?6:8,hi=ax=='x'?19:16,fy=v=>h-18-(v-lo)/(hi-lo)*(h-26),fx=a=>L+a/(n-1)*(w-L-10);
+ g.font='11px sans-serif';g.fillStyle='#52514e';g.lineWidth=1;g.strokeStyle='#e1e0d9';for(const v of ax=='x'?[6,12,18]:[8,12,16]){g.beginPath();g.moveTo(L,fy(v));g.lineTo(w-10,fy(v));g.stroke();g.textAlign='right';g.fillText(v+' mm',L-3,fy(v)+4)}
+ g.textAlign='center';for(const a of[0,(n-1)/2,n-1])g.fillText(ax=='x'?Math.round(X(a)):Math.round(Y(a)),Math.min(w-16,fx(a)),h-3);
+ g.setLineDash([5,4]);g.strokeStyle='#0b0b0b';g.beginPath();g.moveTo(L,fy(T0));g.lineTo(w-10,fy(T0));g.stroke();g.setLineDash([]);
+ for(const[q,s,l]of[[z0,'#a3a29a',1.5],[z,'#2a78d6',2]]){g.beginPath();pf(q).forEach((v,a)=>a?g.lineTo(fx(a),fy(v)):g.moveTo(fx(a),fy(v)));g.strokeStyle=s;g.lineWidth=l;g.stroke()}}
+const total=()=>Math.max(...D[cur].runs.map(r=>r.end))+.5;
+function draw(){const d=D[cur];P.forEach((p,a)=>{const r=d.runs[a],S=state(r),c=p.querySelectorAll('canvas'),s=S.s,fin=T>=r.end;
+ p.querySelector('.now').textContent=T<MEAS?(T/MEAS*4<3?`측정: 롤러 ${Math.min(3,(T/MEAS*4|0)+1)}번째 줄`:'측정: 스크래퍼로 끝과 겹침점'):fin?`끝. 높이 편차 ${r.sd[0].toFixed(2)} → ${r.sd.at(-1).toFixed(2)} mm`:s?`${S.k+1}/${r.sw.length}번째 ${s.ax} 쓸기: ${s.ax} ${s.a.toFixed(0)} → ${s.b.toFixed(0)}`+(s.ax=='y'?` (x ${s.xc.toFixed(0)}, 날 90° 회전)`:'')+`, 날 높이 ${s.z.toFixed(1)} mm`:'다음 쓸기로 이동';
+ view(c[0],S,d);line(c[1],S.z,r.st[0],d.T,'x');line(c[2],S.z,r.st[0],d.T,'y');
+ const v=s?sd(S.z):r.sd[S.done];
+ p.querySelector('.num').innerHTML=`<span>높이 편차 <b>${v.toFixed(2)}</b> mm</span><span>날 앞에 실린 모래 <b>${((S.carry||0)/1000).toFixed(1)}</b> cm³</span><span>잃은 모래 <b>${(S.done?r.sw[S.done-1].lost:0).toFixed(1)}</b> cm³</span>`;
+ p.querySelector('.chips').innerHTML=r.sw.map((q,i)=>`<span class="${s&&i==S.k?'on':i<S.done?'done':''}">${i+1} ${q.ax}</span>`).join('')});
+ $('#t').value=T/total()*1000;$('#play').textContent=run?'멈춤':T>=total()?'다시 재생':'재생'}
+function tick(n){if(!run)return;T=Math.min(total(),T+Math.min(.1,(n-last)/1000)*+$('#sp').value);last=n;if(T>=total())run=false;draw();if(run)requestAnimationFrame(tick)}
+const go=()=>{if(T>=total())T=0;run=true;last=performance.now();requestAnimationFrame(tick)};
+$('#play').onclick=()=>{if(run){run=false;draw()}else go()};$('#re').onclick=()=>{T=0;if(!run)go()};$('#t').oninput=e=>{run=false;T=e.target.value/1000*total();draw()};
+function pick(i){cur=i;T=0;$('#note').textContent=D[i].note;draw()}$('#m').onchange=e=>pick(+e.target.value);
+let dr=null;for(const c of document.querySelectorAll('.v')){c.onpointerdown=e=>{dr=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(!dr)return;az+=(e.clientX-dr[0])*.006;el=Math.max(.2,Math.min(1.5,el+(e.clientY-dr[1])*.006));dr=[e.clientX,e.clientY];draw()};c.onpointerup=c.onpointercancel=()=>dr=null}
+addEventListener('resize',draw);const q=new URLSearchParams(location.search);pick(+(q.get('m')||0));if(q.has('t')){T=+q.get('t')*total();draw()}else go();
+</script></body></html>

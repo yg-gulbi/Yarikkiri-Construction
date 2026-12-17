@@ -1,0 +1,10 @@
+/home/yg-gulbi/.local/lib/python3.12/site-packages/matplotlib/projections/__init__.py:63: UserWarning: Unable to import Axes3D. This may be due to multiple versions of Matplotlib being installed (e.g. as a system package and as a pip package). As a result, the 3D projection is not available.
+  warnings.warn("Unable to import Axes3D. This may be due to multiple versions of "
+20261215_204614 20:46 (2 N) z 12.03~14.45 처음 14.45 끝 12.69 힘중앙 1.96 끝x 396
+20261215_204955 20:49 (2 N, 한 번 더) z 11.81~14.24 처음 14.24 끝 13.25 힘중앙 2.11 끝x 396
+20261216_070649 07:06 (1.5 N) z 13.62~21.44 처음 13.62 끝 21.44 힘중앙 2.29 끝x 429
+20261216_070903 07:09 (2 N) z 11.89~19.16 처음 12.53 끝 19.15 힘중앙 2.58 끝x 396
+20261216_075359 07:53 (1.5 N) z 7.35~10.40 처음 10.40 끝 7.35 힘중앙 1.43 끝x 447
+20261216_081442 08:14 (2 N) z 5.19~7.20 처음 7.16 끝 5.27 힘중앙 1.91 끝x 450
+20261216_082342 08:23 (1.5 N + 가짜 힘) z 4.85~6.80 처음 6.80 끝 5.10 힘중앙 3.02 끝x 450
+Wed Dec 16 10:06:41 AM KST 2026

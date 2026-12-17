@@ -1,0 +1,14 @@
+2026-12-15T14:10:40+09:00
+b98484cea45fcfe0b67c87bc9561151886bb1afb
+........................[map] 줄 [-20.0, 0.0, 20.0] · x 361~654 · 평균 T 11.32 · 스크래퍼 − 롤러 +1.14 mm (겹침점 3)
+[map] 결과: /tmp/pytest-of-yg-gulbi/pytest-7/test_cli_restores_virtual_terr0/logs/20261215_141045_s05_map
+평균 절대 오차 0.396, 치우침 -0.396, 모양 오차 0.018, 최대 0.455 mm
+......................................................................
+=============================== warnings summary ===============================
+test/test_height_map.py::test_cli_restores_virtual_terrain
+  Warning: Unable to import Axes3D. This may be due to multiple versions of Matplotlib being installed (e.g. as a system package and as a pip package). As a result, the 3D projection is not available.
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+94 passed, 1 warning in 78.29s (0:01:18)
+exit 0
+2026-12-15T14:12:03+09:00

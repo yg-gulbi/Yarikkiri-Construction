@@ -1,0 +1,33 @@
+/home/yg-gulbi/.local/lib/python3.12/site-packages/matplotlib/projections/__init__.py:63: UserWarning: Unable to import Axes3D. This may be due to multiple versions of Matplotlib being installed (e.g. as a system package and as a pip package). As a result, the 3D projection is not available.
+  warnings.warn("Unable to import Axes3D. This may be due to multiple versions of "
+start 2026-12-16T21:40:02.888633
+[surf] 로그 폴더: /tmp/tmpou12449e/20261216_214002_s04_surf
+[surf] 시작 [420.0, -118.5, 26.2, 0.0, 0.0, 0.0], 점 x [420.0, 410.0, 400.0, 390.0], 1.0 mm/s 로 z 7.2 까지
+[surf] 3초 뒤 시작 (Ctrl+C 취소)
+[surf] 2초 뒤 시작 (Ctrl+C 취소)
+[surf] 1초 뒤 시작 (Ctrl+C 취소)
+[surf] 1/4 x 420: 닿은 z 13.38 (스터드 위 7.2 mm) · 멈춘 이유 stop_n, 최저 z 13.20, ΔFz 최대 1.20 N, 공중 Fz σ 0.000, 끊김 정지 0회
+[surf] 2/4 x 410: 닿은 z 13.48 (스터드 위 7.3 mm) · 멈춘 이유 stop_n, 최저 z 13.30, ΔFz 최대 1.20 N, 공중 Fz σ 0.000, 끊김 정지 0회
+[surf] 3/4 x 400: 닿은 z 20.08 (스터드 위 13.9 mm) · 멈춘 이유 stop_n, 최저 z 20.04, ΔFz 최대 1.50 N, 공중 Fz σ 0.000, 끊김 정지 0회
+[surf] 4/4 x 390: 닿은 z 13.68 (스터드 위 7.5 mm) · 멈춘 이유 stop_n, 최저 z 13.50, ΔFz 최대 1.20 N, 공중 Fz σ 0.000, 끊김 정지 0회
+[surf] 3/4 x 400: 닿은 z 13.38 (스터드 위 7.2 mm) · 멈춘 이유 stop_n, 최저 z 13.20, ΔFz 최대 1.20 N, 공중 Fz σ 0.000, 끊김 정지 0회
+[surf] 닿은 높이 평균 z 13.48 (스터드 위 7.3 mm), 범위 13.38~13.68
+[surf] 결과=ok 로그: /tmp/tmpou12449e/20261216_214002_s04_surf
+# 윗면 x 방향 결과 — 20261216_214002_s04_surf
+
+- 목표 T (사다리꼴 평균, x 390~420) = **13.46 mm** (스터드 위 7.3 mm)
+- 남는 양 1 mm², 모자란 양 1 mm² (날 폭 1 mm 당 단면적. y 방향은 모름)
+- ±0.5 mm 안을 '맞음'으로 봄
+
+| x | 윗면 z | e = z − T | 판정 | 멈춘 이유 | 측정 중 들어간 깊이 |
+|---|---|---|---|---|---|
+| 420 | 13.38 | -0.08 | 맞음 | stop_n | 0.18 |
+| 410 | 13.48 | +0.02 | 맞음 | stop_n | 0.18 |
+| 400 | 13.38 | -0.08 | 맞음 | stop_n | 0.18 |
+| 390 | 13.68 | +0.22 | 맞음 | stop_n | 0.18 |
+
+측정 중 들어간 깊이: 평균 0.18, 최대 0.18 mm. 이 값이 크면 측정이 모래를 눌러 윗면이 바뀐 것이다.
+
+계산: surface_report.py (summary.json 의 z_contact, z_min). 그림: surface_report.png
+[(420.0, 13.38, None), (410.0, 13.48, None), (400.0, 13.38, [20.080000000000556, 13.380000000000273]), (390.0, 13.68, None)]
+end 2026-12-16T21:40:13.796931

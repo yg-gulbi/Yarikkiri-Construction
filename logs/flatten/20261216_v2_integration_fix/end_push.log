@@ -1,0 +1,19 @@
+## 20261214_205011_s04_surf
+actual 12-14 20:48
+  d0 eta1: lost total 2 mm2 = 0.2 cm3 | end pushes 1/10: ['near@361 peak79 lost0']
+  d0 eta0.5: lost total 2 mm2 = 0.2 cm3 | end pushes 1/10: ['near@361 peak79 lost0']
+  d1 eta0.2: lost total 63 mm2 = 4.7 cm3 | end pushes 1/10: ['near@361 peak101 lost44']
+now (fix)
+  d0 eta1: lost total 0 mm2 = 0.0 cm3 | end pushes 2/10: ['near@362 peak59 lost0', 'far@652 peak56 lost0']
+  d0 eta0.5: lost total 0 mm2 = 0.0 cm3 | end pushes 2/10: ['near@362 peak59 lost0', 'far@652 peak69 lost0']
+  d1 eta0.2: lost total 206 mm2 = 15.5 cm3 | end pushes 2/10: ['near@362 peak79 lost29', 'far@652 peak91 lost10']
+## 20261214_200037_s04_surf
+now (fix)
+  d0 eta1: lost total 0 mm2 = 0.0 cm3 | end pushes 3/10: ['far@647 peak33 lost0', 'far@652 peak51 lost0', 'near@362 peak12 lost0']
+  d0 eta0.5: lost total 0 mm2 = 0.0 cm3 | end pushes 3/10: ['far@647 peak33 lost0', 'far@652 peak51 lost0', 'near@362 peak17 lost0']
+  d1 eta0.2: lost total 128 mm2 = 9.6 cm3 | end pushes 3/10: ['far@647 peak46 lost0', 'far@652 peak61 lost33', 'near@362 peak118 lost52']
+## 20261214_203425_s04_surf
+now (fix)
+  d0 eta1: lost total 11 mm2 = 0.8 cm3 | end pushes 1/10: ['near@362 peak28 lost0']
+  d0 eta0.5: lost total 11 mm2 = 0.8 cm3 | end pushes 1/10: ['near@362 peak26 lost0']
+  d1 eta0.2: lost total 246 mm2 = 18.4 cm3 | end pushes 1/10: ['near@362 peak44 lost1']

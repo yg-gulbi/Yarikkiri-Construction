@@ -1,0 +1,18 @@
+/home/yg-gulbi/.local/lib/python3.12/site-packages/matplotlib/projections/__init__.py:63: UserWarning: Unable to import Axes3D. This may be due to multiple versions of Matplotlib being installed (e.g. as a system package and as a pip package). As a result, the 3D projection is not available.
+  warnings.warn("Unable to import Axes3D. This may be due to multiple versions of "
+2026-12-16T06:45:27.881458
+16 s {'planner': 'roller2d', 'ends': [(361.0, 15.903109290626656), (380.0, 17.810146007065327), (595.0, 17.087011179637614), (615.0, 17.283620657150475), (635.0, 10.511937032926216)], 'y': {'J0': 0.561, 'J': 0.329, 'n': 2, 'accepted': 16}, 'seed': {'start': 'ot_점T', 'seed_J': {'greedy': 1.199, 'ot_점T': 1.199, 'ot_벽T': 1.2}, 'J': 0.584, 'accepted': 68, 'iters': 1500}, 'x': {'J': 1.267, 'accepted': 14, 'iters': 300}}
+
+[scr] ===== 쓸기 계획 (승인 대기) =====
+[scr] 평균 높이 14.11 mm, 면 σ 2.29 → 예상 1.02 (가장 나쁜 가정 1.37) mm, 벽 밖으로 잃는 양 예상 0.9 (최대 3.7) cm³ — 모델 값, 실측 미검증
+[scr]  90° 1. x 539, y +34 → -20, 날 z 13.11
+[scr]  90° 2. x 539, y -34 → +0, 날 z 14.11
+[scr]  길이 1. x 410 → 550, 날 z 14.11
+[scr]  길이 2. x 585 → 630, 날 z 13.61
+[scr]  길이 3. x 377 → 556, 날 z 14.11
+[scr]  길이 4. x 585 → 400, 날 z 15.11
+[scr]  길이 5. x 375 → 505, 날 z 15.61
+[scr]  길이 6. x 652 → 600, 날 z 15.11
+[scr]  길이 7. x 511 → 365, 날 z 15.61
+[scr]  길이 8. x 590 → 652, 날 z 15.11
+넘친 계획을 같은 지도로: σ 0.79 최악 0.87, 잃음 21.5 최대 38.1 cm³

@@ -1,0 +1,16 @@
+start 2026-12-15T12:24:09+09:00 R1 test_sweep_model2d (worktree feat/part1-flatten-v3-planner)
+...                                                                      [100%]
+3 passed in 0.04s
+end 2026-12-15T12:24:10+09:00
+start 2026-12-15T12:33:11+09:00 R2 test roller_to_xz
+....                                                                     [100%]
+4 passed in 0.04s
+end 2026-12-15T12:33:12+09:00
+start 2026-12-15T12:35:14+09:00 R2 test roller_surface
+.....                                                                    [100%]
+5 passed in 0.05s
+end 2026-12-15T12:35:15+09:00
+start 2026-12-15T12:36:06+09:00 R2 test overlap flat filter
+......                                                                   [100%]
+6 passed in 0.05s
+end 2026-12-15T12:36:07+09:00

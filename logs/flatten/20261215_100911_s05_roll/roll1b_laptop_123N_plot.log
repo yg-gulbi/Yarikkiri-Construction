@@ -1,0 +1,8 @@
+/home/yg-gulbi/.local/lib/python3.12/site-packages/matplotlib/projections/__init__.py:63: UserWarning: Unable to import Axes3D. This may be due to multiple versions of Matplotlib being installed (e.g. as a system package and as a pip package). As a result, the 3D projection is not available.
+  warnings.warn("Unable to import Axes3D. This may be due to multiple versions of "
+start 2026-12-15T10:16:24.113845 out /home/yg-gulbi/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten/20261215_100911_s05_roll/roll1b_laptop_123N.png
+20261215_100501_s05_roll target 1.0 hold mean 0.428
+20261215_100650_s05_roll target 2.0 hold mean 1.26
+20261215_100911_s05_roll target 3.0 hold mean 2.534
+fit k 1.053 b -0.699
+end 2026-12-15T10:16:25.225518

@@ -1,0 +1,9 @@
+1 force_on [1]
+step x,q3,z 588.35 56.464 13.183
+dfz before/after 0.03 3.1
+dfz 575-531 3.76
+2 force_on [1]
+step x,q3,z 582.512 56.381 23.14
+dfz before/after 0.23 3.11
+dfz 575-531 3.01
+q3 at down end {1: 56.279, 2: 54.668}

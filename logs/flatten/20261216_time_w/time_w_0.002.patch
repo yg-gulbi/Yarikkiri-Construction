@@ -1,0 +1,65 @@
+diff --git a/ws_cobot1/src/paving_flatten/paving_flatten/params.py b/ws_cobot1/src/paving_flatten/paving_flatten/params.py
+index ebdda2d..0449593 100644
+--- a/ws_cobot1/src/paving_flatten/paving_flatten/params.py
++++ b/ws_cobot1/src/paving_flatten/paving_flatten/params.py
+@@ -62,6 +62,7 @@ PARAMS = {
+     "flat_robust_iters": 3000, # (flatten) local 탐색 횟수: 4번 따로 출발해 750번씩 → 가장 좋은 것으로 2000번 더 (2026-12-16)
+     "flat_robust_max": 20,   # (flatten) robust 쓸기 최대 수 (10 → 20: 한 번에 조금씩 나눠 옮김, 2026-12-16)
+     "flat_robust_lost": 0.02,  # (flatten) robust 점수에서 벽 밖으로 잃는 양 + 쓸기 끝에 벽 윗면보다 높게 쏟는 양 1 mm² 의 벌점 (0.005 → 0.02, 2026-12-16 실제로 벽을 넘음)
++    "flat_robust_time": 0.002,  # (flatten) robust 점수에서 시간 1 s 의 벌점 (쓸기 하나 = 이동/10 + 20 s). 0.0005 → 0.002: 쓸기 수를 줄임 (사용자 2026-12-16). 바꾸면 rl 정책은 다시 배워야 함
+     "flat_robust_seed": 0,   # (flatten) robust 무작위 seed (같으면 같은 계획)
+     "flat_wall_top_z": 21.2, # (flatten) 인도 레고 벽 윗면 z = 스터드 윗면 6.2 + 15 (사용자 2026-12-16). 이전 31.2 (6.2 + 25) 는 실제보다 10 높아 넘침을 막지 못함
+     "flat_wall_margin": 1.0, # (flatten) 날 앞 더미 꼭대기를 벽 윗면보다 이만큼 낮게 (3 → 1: 벽이 낮아 3 이면 거의 못 옮김, 2026-12-16)
+diff --git a/ws_cobot1/src/paving_flatten/paving_flatten/plan_sweep.py b/ws_cobot1/src/paving_flatten/paving_flatten/plan_sweep.py
+index 436976a..07c1732 100644
+--- a/ws_cobot1/src/paving_flatten/paving_flatten/plan_sweep.py
++++ b/ws_cobot1/src/paving_flatten/paving_flatten/plan_sweep.py
+@@ -221,7 +221,7 @@ ROBUST_EVAL = (365, 650)   # σ 를 보는 x 범위 (1 mm 칸)
+ 
+ 
+ def robust_score(g0, sw, T, c, ens=ROBUST_ENS):
+-    """J = 가정마다 (σ칸 + flat_robust_lost·잃음 + 0.0005·시간) 의 평균. 시간 = 날 이동 /10 mm/s + 쓸기마다 20 s (추정)."""
++    """J = 가정마다 (σ칸 + flat_robust_lost·잃음 + flat_robust_time·시간) 의 평균. 시간 = 날 이동 /10 mm/s + 쓸기마다 20 s (추정)."""
+     lo, hi = ROBUST_EVAL[0] - WALL_X[0], ROBUST_EVAL[1] - WALL_X[0]
+     t = sum(abs(s["x1"] - s["x0"]) for s in sw) / 10.0 + 20.0 * len(sw)
+     tot = 0.0
+@@ -232,7 +232,7 @@ def robust_score(g0, sw, T, c, ens=ROBUST_ENS):
+         lost = simulate(g, real, T, fill_eff=e, wall_top=c.get("flat_wall_top_z"))   # 벽보다 높게 쏟은 양도 벌점
+         v = g[lo:hi + 1]
+         m = sum(v) / len(v)
+-        tot += (sum((x - m) ** 2 for x in v) / len(v)) ** 0.5 + c.get("flat_robust_lost", 0.02) * lost + 0.0005 * t
++        tot += (sum((x - m) ** 2 for x in v) / len(v)) ** 0.5 + c.get("flat_robust_lost", 0.02) * lost + c.get("flat_robust_time", 0.002) * t
+     return tot / len(ens)
+ 
+ 
+@@ -255,7 +255,7 @@ def one_by_one(g0, Tw, c, pos, sweep, max_n):
+         for s in cand:
+             h = list(g)
+             lost = simulate(h, [dict(s, cut=s["z"] - 1.0, cap=load_cap(s["z"] - 1.0, ct))], Tw, wall_top=top)
+-            j = sd(h) + pen * lost + 0.0005 * (abs(s["x1"] - s["x0"]) / 10.0 + 20.0)
++            j = sd(h) + pen * lost + c.get("flat_robust_time", 0.002) * (abs(s["x1"] - s["x0"]) / 10.0 + 20.0)
+             if best is None or j < best[0]:
+                 best = (j, s, h)
+         if best[0] >= now - 1e-6:
+@@ -294,7 +294,7 @@ def _c_search(how, g0, Tw, c, start, sweep, max_n):
+     caps = [[load_cap(h["z"] - d, dict(c, flat_repose_tan=tan)) for d, _, tan in ROBUST_ENS] for h in hs]
+     conf = dict(wall0=WALL_X[0], ev0=ROBUST_EVAL[0] - WALL_X[0], ev1=ROBUST_EVAL[1] - WALL_X[0], max_n=max_n,
+                 xn=int(round(c["flat_end_x"])), xf=int(round(c["flat_far_x"])), T=Tw, wall_top=c.get("flat_wall_top_z", 1e9),
+-                pile_h=PILE_H, pile_slope=PILE_SLOPE, lost_w=c.get("flat_robust_lost", 0.02), time_w=0.0005)
++                pile_h=PILE_H, pile_slope=PILE_SLOPE, lost_w=c.get("flat_robust_lost", 0.02), time_w=c.get("flat_robust_time", 0.002))
+     effs, seed, max_s = [e for _, e, _ in ROBUST_ENS], int(c.get("flat_robust_seed", 0)), float(c.get("flat_anneal_max_s", 60.0))
+     if how == "rl":
+         from paving_flatten import rl_plan
+diff --git a/ws_cobot1/src/paving_flatten/paving_flatten/rl_plan.py b/ws_cobot1/src/paving_flatten/paving_flatten/rl_plan.py
+index 19f1f34..10f0341 100644
+--- a/ws_cobot1/src/paving_flatten/paving_flatten/rl_plan.py
++++ b/ws_cobot1/src/paving_flatten/paving_flatten/rl_plan.py
+@@ -18,7 +18,7 @@ TOP_RANGE, SD_MAX = (5.2, 7.7), 5.5   # 배운 지도 범위: 벽 윗면 − 평
+ def condition(c):
+     """정책이 배운 조건과 맞춰 볼 값들."""
+     from paving_flatten import plan_sweep as ps
+-    return np.array([c["flat_end_x"], c["flat_far_x"], c["flat_wall_top_z"], c["flat_wall_margin"], c["flat_robust_lost"], c["flat_drag_mm"],
++    return np.array([c["flat_end_x"], c["flat_far_x"], c["flat_wall_top_z"], c["flat_wall_margin"], c["flat_robust_lost"], c["flat_robust_time"], c["flat_drag_mm"],
+                      c.get("flat_max_load", 0.0), ps.PILE_H, ps.PILE_SLOPE, *ps.WALL_X, *ps.ROBUST_EVAL, *ps.ROBUST_CUTS,
+                      *[v for e in ps.ROBUST_ENS for v in e]], float)
+ 

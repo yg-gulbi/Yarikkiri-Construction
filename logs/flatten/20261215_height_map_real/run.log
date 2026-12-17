@@ -1,0 +1,20 @@
+2026-12-15T20:55:35+09:00
+  Warning: Unable to import Axes3D. This may be due to multiple versions of Matplotlib being installed (e.g. as a system package and as a pip package). As a result, the 3D projection is not available.
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+29 passed, 1 warning in 0.86s
+[map] 주의: 쓸 수 있는 겹침점 없음 → 롤러·스크래퍼 높이 차이를 맞추지 못함
+[map] 주의: 가까운 쪽 끝점 없음
+[map] 주의: 먼 쪽 끝점 없음
+[map] 줄 [0.0] · x 396~545 · 평균 T 13.02 · 스크래퍼 − 롤러 +0.00 mm (겹침점 0)
+[map] 결과: /home/yg-gulbi/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten/20261215_205537_s05_map
+[map] 주의: 쓸 수 있는 겹침점 없음 → 롤러·스크래퍼 높이 차이를 맞추지 못함
+[map] 주의: 가까운 쪽 끝점 없음
+[map] 주의: 먼 쪽 끝점 없음
+[map] 줄 [0.0] · x 396~545 · 평균 T 12.87 · 스크래퍼 − 롤러 +0.00 mm (겹침점 0)
+[map] 결과: /home/yg-gulbi/ws_cobot_pjt/C_1_project/ws_cobot_pjt/logs/flatten/20261215_205538_s05_map
+궤적 차이(2회-1회) n 150 중앙 -0.22 |중앙| 0.261 최대 0.601
+윗면 차이(2회-1회) n 150 중앙 -0.22 |중앙| 0.253 최대 0.574
+T 13.024 되돌리기 깎임 평균 0.022 최대 0.143
+T 12.867 되돌리기 깎임 평균 0.022 최대 0.133
+2026-12-15T20:55:40+09:00

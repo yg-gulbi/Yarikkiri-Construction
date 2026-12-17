@@ -1,0 +1,10 @@
+2026-12-15T20:54:06+09:00
+........................................................................ [ 71%]
+.............................                                            [100%]
+=============================== warnings summary ===============================
+test/test_height_map.py::test_cli_restores_virtual_terrain
+  Warning: Unable to import Axes3D. This may be due to multiple versions of Matplotlib being installed (e.g. as a system package and as a pip package). As a result, the 3D projection is not available.
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+101 passed, 1 warning in 1.84s
+2026-12-15T20:54:08+09:00

@@ -1,0 +1,18 @@
+2026-12-15T10:31:30+09:00
+wlo1             UP             172.24.0.x/22 fe80::75d6:a10:ce5f:1365/64 
+tailscale0       UNKNOWN        100.65.62.83/32 fd7a:115c:a1e0::dc33:3e54/128 fe80::7d22:12b2:61a6:cdb3/64 
+default via 172.24.0.x dev wlo1 proto dhcp src 172.24.0.x metric 600 
+172.17.0.0/16 dev docker0 proto kernel scope link src 172.17.0.1 linkdown 
+172.24.0.x/22 dev wlo1 proto kernel scope link src 172.24.0.x metric 600 
+wlo1:wifi:connected:DT_Campus_A
+tailscale0:tun:connected (externally):tailscale0
+lo:loopback:connected (externally):lo
+docker0:bridge:connected (externally):docker0
+p2p-dev-wlo1:wifi-p2p:disconnected:
+[connection]
+wifi.powersave = 3
+ROS_DOMAIN_ID=10 RMW=rmw_fastrtps_cpp DISC=;172.24.0.x:11811
+--- 172.24.0.x ping statistics ---
+30 packets transmitted, 30 received, 0% packet loss, time 5829ms
+rtt min/avg/max/mdev = 4.489/29.612/112.105/32.934 ms
+2026-12-15T10:31:36+09:00
