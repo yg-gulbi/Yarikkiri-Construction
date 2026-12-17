@@ -111,3 +111,8 @@ def test_flat_surface_plans_no_sweep(search):
     c = fp.flat_config(5.79, flat_robust_search=search, flat_anneal_iters=20000, flat_robust_iters=300)
     sw, info = fp.plan_robust(xs, [10.0] * len(xs), c)
     assert sw == [] and info["robust"]["start"] == "쓸기 없음"
+
+
+def test_robust_cuts_match_flat_branch():
+    """UT-PF-05: 깎는 높이 후보는 flat 브랜치(2ce046e plan_sweep.ROBUST_CUTS)와 같다 (12-17 20:28 의 (0, 1) 되돌림)."""
+    assert fp.ROBUST_CUTS == (0.0, 1.0, 2.0, 3.0, 4.5)

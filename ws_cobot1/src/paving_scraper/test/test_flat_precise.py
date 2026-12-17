@@ -6,11 +6,13 @@ from paving_scraper.flat_precise import PRECISE_PARAMS, ForceLimit, Precise
 
 
 class FakeRobot:
-    """amovel 목표로 호출마다 step mm 씩 다가간다. 모래 윗면(surface(x)) 아래로 들어가면 Fz 가 k N/mm 로 오른다."""
+    """amovel 목표로 호출마다 step mm 씩 다가간다. 모래 윗면(surface(x)) 아래로 들어가면 Fz 가 k N/mm 로 오른다.
+    air(z): 모래와 상관없이 공중에서 더해지는 Fz (천천히 변하는 힘 시험용)."""
 
-    def __init__(self, surface, k=2.0, step=0.02, fx_drag=0.0):
+    def __init__(self, surface, k=2.0, step=0.02, fx_drag=0.0, air=None):
         self.pos = [654.0, -117.7, 94.2, 8.5, -179.0, 8.8]
         self.target, self.surface, self.k, self.step, self.fx_drag = None, surface, k, step, fx_drag
+        self.air = air or (lambda z: 0.0)
         self.stopped = 0
 
     def _advance(self):
@@ -29,7 +31,7 @@ class FakeRobot:
 
         def get_tool_force(ref):
             pen = max(0.0, r.surface(r.pos[0]) - r.pos[2])
-            return [r.fx_drag if r.target else 0.0, 0.0, r.k * pen, 0.0, 0.0, 0.0]
+            return [r.fx_drag if r.target else 0.0, 0.0, r.k * pen + r.air(r.pos[2]), 0.0, 0.0, 0.0]
 
         def get_current_posx(ref):
             r._advance()
@@ -156,3 +158,101 @@ def test_cancel_while_planning_does_not_sweep(monkeypatch):
     with pytest.raises(Cancelled):
         pr.run_area(-117.7, 74.2, [8.5, -179.0, 8.8], "아래쪽 인도", lambda k, d: None)
     assert not swept and time.monotonic() - t < 30
+
+
+# ===== 12-17 flat 브랜치(feat/part1-flatten-v2-scraper-integration-anneal 2ce046e)와 같게 =====
+#   시험 계획: docs/parts/flatten/정밀모드_flat맞춤_2026-12-17.md (UT-PF-01 ~ 04, ST-PF-01)
+
+ORI = [PRECISE_PARAMS["prec_pick_a"], PRECISE_PARAMS["prec_pick_b"], PRECISE_PARAMS["prec_pick_c"]]
+# flat 브랜치 날끝 = GripperDA_v1 + d·공구 축 z, d = 275.3 − 280 (tool_frame), 공구 축 z = cos B (긁는 자세 B 179.02°) → 약 +4.70
+TIP_D = (275.3 - 280.0) * __import__("math").cos(__import__("math").radians(PRECISE_PARAMS["prec_pick_b"]))
+BRANCH_TIP = dict(floor=6.2, probe=26.2, entry=21.2, wall=21.2, probe_low=7.2, sweep_low=8.2)   # flat 브랜치 params (날끝 z)
+
+
+@pytest.mark.parametrize("key", ["prec_floor_z", "upper_prec_floor_z"])
+def test_heights_match_flat_branch(key):
+    """UT-PF-01: 바닥과 바닥에서 재는 높이가 flat 브랜치 날끝 값 − 4.70 (12-17 사용자: 2.62 는 버리고 판단대로)."""
+    P = PRECISE_PARAMS
+    fz = P[key]
+    c = fpr.fp.flat_config(fz, start_dz=P["prec_entry_dz"])
+    got = dict(floor=fz, probe=fz + P["prec_probe_dz"], entry=c["start_z"], wall=c["flat_wall_top_z"],
+               probe_low=fz + P["prec_floor_margin"], sweep_low=c["floor_z"] + c["floor_margin"])
+    for k, tip in BRANCH_TIP.items():
+        assert got[k] == pytest.approx(tip - TIP_D, abs=0.01), k
+
+
+Z = [26.0 - 0.01 * i for i in range(1001)]   # flat 브랜치 test_surface_rising 과 같은 입력 (26 → 16)
+
+
+def test_rising_drift_is_not_contact():
+    """UT-PF-02 (1/3): 6 mm 동안 1.2 N 까지 천천히 늘고 그대로 → 닿음 아님."""
+    f = [1.2 * min(1.0, i / 600) for i in range(1001)]
+    assert not fpr.rising(Z, f, 0.0, 1.0, 0.4)
+
+
+def test_rising_sudden_rise_is_contact():
+    """UT-PF-02 (2/3)."""
+    assert fpr.rising(Z, [0.0] * 1000 + [1.05], 0.0, 1.0, 0.4)
+
+
+def test_rising_large_force_always_contact():
+    """UT-PF-02 (3/3): 기준보다 2·stop_n 크면 천천히 늘었어도 닿음."""
+    assert fpr.rising(Z, [2.1 * i / 1000 for i in range(1001)], 0.0, 1.0, 5.0)
+
+
+def test_probe_ignores_slow_air_drift():
+    """UT-PF-03: 공중에서 힘이 0.12 N/mm 로 천천히 늘어도(12-16 184257 x 570 같은 경우) 모래 윗면 80 에서 멈춤.
+    고치기 전(공중 기준 + 1 N 만 봄)은 약 84.4 공중에서 멈췄다."""
+    r = FakeRobot(lambda x: 80.0, air=lambda z: 0.12 * max(0.0, 94.2 - z))
+    pt = make(r).probe_point(600.0, -117.7, 94.2, 75.2, [8.5, -179.0, 8.8])
+    assert pt["stop_reason"] == "stop_n" and abs(pt["z_contact"] - 80.0) < 0.3
+
+
+def test_sweep_drags_at_flat_branch_speed():
+    """UT-PF-04: 쓸기 이동은 flat 브랜치 drag_probe vel_drag 10 mm/s."""
+    r = FakeRobot(lambda x: 0.0, step=1.0)
+    api, vels = r.api(), []
+    am = api["amovel"]
+    api["amovel"] = lambda pos, **kw: (vels.append((list(pos), kw["vel"])), am(pos, **kw))
+    pr = Precise(dict(PRECISE_PARAMS, prec_tare_s=0.0), api, r.line, lambda: None, lambda **kw: None, r.stop, Log())
+    pr.sweep([dict(x0=654.0, x1=400.0, z=80.0, label="a")], -117.7, 74.2, [8.5, -179.0, 8.8], "아래", lambda k, d: None)
+    assert [v for pos, v in vels if pos[0] == 400.0] == [10.0]
+
+
+# flat 브랜치 12-17 21:36 실측 아래쪽 인도 (20261217_213604_s04_surf, 날끝 z, x 652 → 362). 450 은 빈 곳(바닥 + 1)
+BRANCH_2136 = {652: 16.66, 640: 14.76, 630: 11.30, 620: 9.79, 610: 9.69, 600: 14.23, 590: 15.20, 580: 18.28, 570: 16.92,
+               560: 12.52, 550: 11.34, 540: 8.48, 530: 10.61, 520: 12.14, 510: 14.94, 500: 16.80, 490: 18.01, 480: 16.16,
+               470: 13.31, 460: 9.51, 450: 6.70, 440: 8.90, 430: 13.85, 420: 18.01, 410: 16.63, 400: 15.10, 390: 14.57,
+               380: 10.13, 370: 10.79, 362: 13.82}
+
+
+def test_run_area_on_flat_branch_surface():
+    """ST-PF-01: 기본 설정(바닥 1.50)으로 flat 브랜치가 잰 모래(− 4.70)를 재고 → 계획 → 쓸고 → 다시 잼.
+    잰 높이는 브랜치 값 − 4.70 (±0.3), 450 은 빈 곳, 날 z 는 바닥 + 2 ~ 진입 − 1, 쓸기 속도 10."""
+    xs = sorted(BRANCH_2136)
+
+    def surface(x):   # 잰 점 사이 직선
+        for a, b in zip(xs, xs[1:]):
+            if a <= x <= b:
+                za, zb = BRANCH_2136[a] - TIP_D, BRANCH_2136[b] - TIP_D
+                return za + (zb - za) * (x - a) / (b - a)
+        return BRANCH_2136[xs[0] if x < xs[0] else xs[-1]] - TIP_D
+    r = FakeRobot(surface)   # 한 걸음 0.02 mm (0.05 면 되짚어 찾은 닿음이 0.3 mm 넘게 깊어짐)
+    api, vels = r.api(), []
+    am = api["amovel"]
+    api["amovel"] = lambda pos, **kw: (vels.append((list(pos), kw["vel"])), am(pos, **kw))
+    p = dict(PRECISE_PARAMS, prec_tare_s=0.0, prec_anneal_iters=20000)
+    pr = Precise(p, api, r.line, lambda: None, lambda **kw: None, r.stop, Log())
+    fz = p["prec_floor_z"]
+    res = pr.run_area(p["prec_start_y"], fz, ORI, "아래쪽 인도", lambda k, d: None)
+    got = {q["x"]: q for q in res["before_points"]}
+    assert len(got) == 30 and res["after"]["n"] == 30
+    for x, tip in BRANCH_2136.items():
+        if x == 450:
+            assert got[x]["stop_reason"] == "floor"
+        else:
+            assert got[x]["z_contact"] == pytest.approx(tip - TIP_D, abs=0.3), x
+    sw = res["plan"]["sweeps"]
+    assert sw and all(fz + 2.0 <= s["z"] <= fz + p["prec_entry_dz"] - 1.0 for s in sw)
+    drags = [v for pos, v in vels if any(abs(pos[0] - s["x1"]) < 1e-6 and abs(pos[2] - s["z"]) < 1e-6 for s in sw)]
+    assert drags and set(drags) == {10.0}

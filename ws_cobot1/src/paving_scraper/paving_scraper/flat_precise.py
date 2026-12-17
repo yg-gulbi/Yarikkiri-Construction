@@ -2,22 +2,26 @@
 
 원본은 feat/part1-flatten-v2-scraper-integration 의 surface_probe.py(재기)·drag_probe.py(쓸기)다.
 원본은 dsr_controller2 서비스를 하위 프로세스에서 직접 불렀는데, 여기서는 scraper_node 와 같은 DSR_ROBOT2 함수로 다시 짰다.
-판정 방식과 기본값(1 mm/s 하강, 1 N 연속 3번 멈춤, 30 N 힘 한계, 10 mm/s 쓸기)은 원본과 같다.
+판정 방식과 기본값(1 mm/s 하강, 1 N 연속 3번 멈춤 + 1~4 mm 위보다 0.4 N(rising), 30 N 힘 한계, 10 mm/s 쓸기)은
+12-17 에 flat 브랜치(feat/part1-flatten-v2-scraper-integration-anneal 2ce046e, 사용자가 실기에서 잘 된다고 한 판)와 같게 맞췄다.
+  근거·시험: docs/parts/flatten/정밀모드_flat맞춤_2026-12-17.md
 
-좌표는 원본과 같은 TCP F1_V5_TCP(스크래퍼 V5 날끝) 기준이다 (12-15 사용자: 스크래퍼 위치·바닥 6.2 모두 feat 값으로).
-  scraper_node 가 시작할 때 TCP 를 등록·선택하고 끝나면 GripperDA_v1 로 되돌린다.
-  바닥(스터드 윗면) z 는 인도마다 prec_floor_z 로 주고, 높이는 원본과 같은 차이(재기 시작 +20, 쓸기 진입 +15)로 만든다.
+좌표는 팀 고정 TCP GripperDA_v1 그대로다 (TCP 를 바꾸지 않음). flat 브랜치는 같은 TCP 로 받은 자세를 V5 날끝으로 환산해 썼다:
+  날끝 z = GripperDA_v1 z + 4.70 (tool_frame: 275.3 − 280 을 공구 축으로, 긁는 자세 B 179.02°).
+  바닥(스터드 윗면) z 는 인도마다 prec_floor_z 로 주고, 높이는 flat 브랜치와 같은 차이(재기 시작 +20, 쓸기 진입 +15)로 만든다.
 
 재기 (점마다, surface_probe 와 같음)
   1. 재기 시작 높이(z_top)에서 정지 기준 힘을 잡는다.
   2. probe_vel 로 바닥 하한(floor_z + floor_margin)까지 amovel 로 내려가며 힘과 z 를 계속 읽는다.
-  3. 출발 air_skip 뒤 air_mm 구간의 평균을 움직이는 중 기준으로 삼고, 그 아래에서 ΔFz ≥ stop_n 이 n_stop 번 연속이면 멈춘다.
+  3. 출발 air_skip 뒤 air_mm 구간의 평균을 움직이는 중 기준으로 삼고, 그 아래에서 닿음(rising)이 n_stop 번 연속이면 멈춘다.
+     닿음 = ΔFz ≥ stop_n 이고, ΔFz < 2·stop_n 이면 바로 위 1~4 mm 중앙값보다도 rise_n 이상 커야 함 (공중에서 천천히 변한 힘 제외).
   4. 멈춘 곳에서 위로 거슬러 닿은 높이를 찾는다 (find_contact_back). 하한까지 내려갔으면 빈 곳(floor).
   5. |ΔF| 가 force_max_n 을 넘으면 즉시 정지하고 오류.
 쓸기 (줄마다, drag_probe 와 같음)
   쓸기 진입 높이(z_entry)에서 출발 x 로 → 정지 기준 → 날 높이로 vel_z 하강 → vel_drag 로 끝 x 까지 → z_entry + lift 로 들기.
   움직이는 동안 |ΔF| > force_max_n 이면 즉시 정지·오류.
 """
+import statistics
 import time
 
 from paving_scraper import flat_plan as fp
@@ -36,10 +40,13 @@ PRECISE_PARAMS = {
     "prec_tcp": "GripperDA_v1",  # 평탄화도 팀 공용 TCP. 바꾸지 않고, 시작할 때 이것인지 확인만 (다르면 움직이지 않고 실패)
     "prec_start_y": -118.15,     # 아래쪽 인도 긁는 y. 12-15 실측 2번 -120.15 → 12-16 사용자 "+2mm만큼 이동"
     "upper_prec_start_y": 153.11,  # 위쪽 인도 y (12-15 실측 3번)
-    "prec_floor_z": 2.62,        # 아래쪽 인도 바닥 기준 z. 실측(날이 바닥에 막 닿을 때 손가락 z, 12-15 2번) 11.79 에서 6 mm 내림.
-                                 #   12-15 사용자: "5 mm 더 내려가서 측정·쓸기" → "10 mm" → 실기 뒤 "다시 5 mm" → "6 mm".
-                                 #   재기 하한(바닥 + 1) 6.79, 쓸기 하한(바닥 + 2) 7.79. 시작/진입 높이도 바닥 기준이라 같이 움직임
-    "upper_prec_floor_z": 2.62,  # 위쪽 인도 (실측 3번 11.79, 같은 이유로 −6)
+    "prec_floor_z": 1.50,        # 아래쪽 인도 바닥(스터드 윗면) z = flat 브랜치 날끝 6.2 − 4.70 (12-17, 2.62 → 1.50).
+                                 #   재기 시작 21.5 / 쓸기 진입 16.5 / 벽 윗면 16.5 / 재기 하한 2.5 / 쓸기 하한 3.5 = 브랜치 26.2 / 21.2 / 21.2 / 7.2 / 8.2 − 4.70.
+                                 #   확인: 12-17 main 아래쪽 모래 평균 8.1~8.3 vs 같은 날 브랜치 13.32 → 차이 약 5.0 ± 0.5 (2.62 면 3.58 이어야 함).
+                                 #   2.62(12-17)는 집기 z 차이 1.12 를 날 높이에 그대로 더한 값인데 V5 패드 홈 위·아래 여유가 0.6 이라 맞지 않고,
+                                 #   브랜치는 12-16~17 22점에서 TCP 2.34~2.42 까지 내려가도 아무것도 닿지 않음 (2.62 가 바닥이면 닿았어야 함).
+                                 #   그 전 11.79 − 6 = 5.79 는 재기 하한 6.79 에 낮은 점이 잘림 (run 86~105 중 잰 6개 실행에서 실행마다 6~23점). 실기 확인: AT-PF-01
+    "upper_prec_floor_z": 1.50,  # 위쪽 인도 (아래쪽과 같은 바닥판)
     "prec_probe_dz": 20.0,       # 재기 시작 높이 = 바닥 + 이 값 (원본 flat_probe_z 26.2 = 6.2 + 20)
     "prec_near_mm": 10.0,        # 둘째 점부터 앞 점 높이 + 이만큼에서 천천히 재기 시작 (0 = 매번 prec_probe_dz 부터). 12-16 파트1 최종안 6 (그 전: 바닥 + 15) → 12-17 사용자 "10mm로"
     "prec_near_vel": 20.0,       #   거기까지 내려가는 mm/s (힘 감시하며). 이미 닿아 있으면 원래 높이로 올라가 처음부터 다시 잼
@@ -50,11 +57,15 @@ PRECISE_PARAMS = {
     "prec_air_mm": 2.0,          # 움직이는 중 기준 구간 길이
     "prec_air_skip_mm": 0.5,     # 출발 직후 가속 구간은 기준에서 뺌
     "prec_stop_n": 1.0,          # 기준 대비 이만큼 힘이 늘면 닿음 (원본 1.0)
+    "prec_rise_n": 0.4,          # 그리고 (2·stop_n 미만이면) 바로 위 1~4 mm 중앙값보다 이만큼 커야 닿음 (flat 브랜치 rise_n, 12-16 d16a849)
     "prec_n_stop": 3,            # 연속 샘플 수
     "prec_force_max_n": 30.0,    # 재기·쓸기 중 힘 한계 (원본 30)
     "prec_point_vel": 100.0,     # 점 사이 공중 이동 mm/s (원본 40 → 12-16 사용자 "100으로")
     "prec_up_vel": 60.0,         # 점 끝나고 재기 시작 높이로 올라가는 mm/s (원본 20 → 12-16 사용자 "60으로")
-    "prec_drag_vel": 30.0,       # 쓸기 mm/s (원본 vel_drag 10 → 12-17 사용자 "30으로 해보자 10말고")
+    "prec_drag_vel": 10.0,       # 쓸기 mm/s = flat 브랜치 vel_drag 10 (12-17 밤 30 → 10: 계획 모델의 δ·η·더미 가정이 10 mm/s 쓸기 전후 실측(12-14)에
+                                 #   맞춘 값. 12-17 사용자 "30으로 해보자" 로 run 88~110 이 30 으로 돌았고 (DB 기준 10:42 부터, 커밋 fb5bfb9 는 15:46)
+                                 #   후 σ 0.72~1.86 — 바닥 차이도 같이 있어 속도만의 영향은 미확인.
+                                 #   30 으로 다시 보려면 -p prec_drag_vel:=30)
     "prec_z_vel": 2.0,           # 쓸기 전 날 높이까지 내려가는 mm/s (원본 vel_z 2)
     "prec_air_vel": 15.0,        # 쓸기 사이 들기·내리기 mm/s (원본 vel_air_z 15)
     "prec_shift_vel": 300.0,     # 쓸기 사이 공중 수평 이동 mm/s (50 → 12-16 최종안 120 → 12-17 사용자 "전부 300")
@@ -71,6 +82,17 @@ PRECISE_PARAMS = {
 
 class ForceLimit(RuntimeError):
     pass
+
+
+def rising(zs, fzs, ref, stop_n, rise):
+    """마지막 샘플이 닿음인가 (flat 브랜치 surface_probe.rising 그대로, 12-16 d16a849):
+    공중 기준보다 stop_n 이상 크고, 바로 위 1~4 mm 중앙값보다도 rise 이상 커야 함.
+    기준보다 2·stop_n 이상 크면 천천히 늘었어도 닿음. (12-16 184257 x 570: 공중에서 힘이 천천히 2 N 변해 모래 위에서 멈춤)"""
+    d = fzs[-1] - ref
+    if d < stop_n or d >= 2 * stop_n:
+        return d >= stop_n
+    above = [f for z, f in zip(zs, fzs) if zs[-1] + 1.0 <= z <= zs[-1] + 4.0]
+    return len(above) < 3 or fzs[-1] - statistics.median(above) >= rise
 
 
 class Precise:
@@ -171,7 +193,7 @@ class Precise:
                     air = [v for zz, v in zip(zs, fzs) if air_lo < zz <= air_hi]
                     if len(air) >= 3 and z <= air_lo:
                         ref = sum(air) / len(air)
-                        over = over + 1 if f[2] - ref >= p["prec_stop_n"] else 0
+                        over = over + 1 if rising(zs, fzs, ref, p["prec_stop_n"], p["prec_rise_n"]) else 0
                         if over >= int(p["prec_n_stop"]):
                             self.stop()
                             why = "stop_n"
