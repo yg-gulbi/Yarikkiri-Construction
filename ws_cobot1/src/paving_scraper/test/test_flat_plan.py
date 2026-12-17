@@ -73,7 +73,7 @@ def test_find_contact_back():
 
 def test_probe_xs_has_both_ends_far_first():
     xs = fp.probe_xs(fp.PLAN_DEFAULTS)
-    assert xs[0] == 652.0 and xs[-1] == 362.0 and len(xs) == 30 and xs == sorted(xs, reverse=True)
+    assert xs[0] == 656.0 and xs[-1] == 359.0 and len(xs) == 30 and xs == sorted(xs, reverse=True)
 
 
 def test_summarize_empty_and_failed_points():
@@ -92,7 +92,7 @@ def test_make_plan_robot_frame_limits():
     assert pl['sweeps'] and 0 <= pl['predict']['ens']['sd_mean'] <= pl['predict']['ens']['sd_worst']
     for s in pl['sweeps']:
         assert 74.2 + 2.0 <= s['z'] <= 74.2 + 15.0 - 1.0
-        assert 362.0 <= min(s['x0'], s['x1']) and max(s['x0'], s['x1']) <= 652.0
+        assert 359.0 <= min(s['x0'], s['x1']) and max(s['x0'], s['x1']) <= 656.0
     pl2 = fp.make_plan(pts, c)
     assert [(s['x0'], s['x1'], s['z']) for s in pl2['sweeps']] == [(s['x0'], s['x1'], s['z']) for s in pl['sweeps']]
     assert fp.make_plan(pts[:2], c) is None

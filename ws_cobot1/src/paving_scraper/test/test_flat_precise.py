@@ -3,6 +3,7 @@ import pytest
 
 from paving_scraper import flat_precise as fpr
 from paving_scraper.flat_precise import PRECISE_PARAMS, ForceLimit, Precise
+from paving_scraper.flat_plan import PLAN_DEFAULTS
 
 
 class FakeRobot:
@@ -208,15 +209,15 @@ def test_probe_ignores_slow_air_drift():
     assert pt["stop_reason"] == "stop_n" and abs(pt["z_contact"] - 80.0) < 0.3
 
 
-def test_sweep_drags_at_flat_branch_speed():
-    """UT-PF-04: 쓸기 이동은 flat 브랜치 drag_probe vel_drag 10 mm/s."""
+def test_sweep_drags_at_chosen_speed():
+    """UT-PF-04: 쓸기 이동은 30 mm/s (12-18 사용자 결정. 그 전에는 flat 브랜치 vel_drag 10)."""
     r = FakeRobot(lambda x: 0.0, step=1.0)
     api, vels = r.api(), []
     am = api["amovel"]
     api["amovel"] = lambda pos, **kw: (vels.append((list(pos), kw["vel"])), am(pos, **kw))
     pr = Precise(dict(PRECISE_PARAMS, prec_tare_s=0.0), api, r.line, lambda: None, lambda **kw: None, r.stop, Log())
     pr.sweep([dict(x0=654.0, x1=400.0, z=80.0, label="a")], -117.7, 74.2, [8.5, -179.0, 8.8], "아래", lambda k, d: None)
-    assert [v for pos, v in vels if pos[0] == 400.0] == [10.0]
+    assert [v for pos, v in vels if pos[0] == 400.0] == [30.0]
 
 
 # flat 브랜치 12-17 21:36 실측 아래쪽 인도 (20261217_213604_s04_surf, 날끝 z, x 652 → 362). 450 은 빈 곳(바닥 + 1)
@@ -228,7 +229,7 @@ BRANCH_2136 = {652: 16.66, 640: 14.76, 630: 11.30, 620: 9.79, 610: 9.69, 600: 14
 
 def test_run_area_on_flat_branch_surface():
     """ST-PF-01: 기본 설정(바닥 1.50)으로 flat 브랜치가 잰 모래(− 4.70)를 재고 → 계획 → 쓸고 → 다시 잼.
-    잰 높이는 브랜치 값 − 4.70 (±0.3), 450 은 빈 곳, 날 z 는 바닥 + 2 ~ 진입 − 1, 쓸기 속도 10."""
+    잰 높이는 브랜치 값 − 4.70 (±0.3), 450 은 빈 곳, 날 z 는 바닥 + 2 ~ 진입 − 1, 쓸기 속도 = prec_drag_vel (12-18 부터 30)."""
     xs = sorted(BRANCH_2136)
 
     def surface(x):   # 잰 점 사이 직선
@@ -247,12 +248,15 @@ def test_run_area_on_flat_branch_surface():
     res = pr.run_area(p["prec_start_y"], fz, ORI, "아래쪽 인도", lambda k, d: None)
     got = {q["x"]: q for q in res["before_points"]}
     assert len(got) == 30 and res["after"]["n"] == 30
+    ends = {652: PLAN_DEFAULTS["flat_far_x"], 362: PLAN_DEFAULTS["flat_end_x"]}   # 양 끝은 지금 끝 x 에서 잼 (그 밖은 끝 값 그대로)
     for x, tip in BRANCH_2136.items():
         if x == 450:
             assert got[x]["stop_reason"] == "floor"
         else:
-            assert got[x]["z_contact"] == pytest.approx(tip - TIP_D, abs=0.3), x
+            assert got[ends.get(x, x)]["z_contact"] == pytest.approx(tip - TIP_D, abs=0.3), x
     sw = res["plan"]["sweeps"]
     assert sw and all(fz + 2.0 <= s["z"] <= fz + p["prec_entry_dz"] - 1.0 for s in sw)
     drags = [v for pos, v in vels if any(abs(pos[0] - s["x1"]) < 1e-6 and abs(pos[2] - s["z"]) < 1e-6 for s in sw)]
-    assert drags and set(drags) == {10.0}
+    # 어떤 쓸기의 "날 높이로 내림"(prec_z_vel) 위치가 다른 쓸기 끝점과 같을 수 있어 그 속도는 빼고 센다 (12-18, 끝 656/359)
+    v = p["prec_drag_vel"]
+    assert drags and set(drags) <= {v, p["prec_z_vel"]} and drags.count(v) >= len(sw)

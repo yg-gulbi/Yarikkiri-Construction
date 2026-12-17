@@ -575,7 +575,9 @@ def make_plan(points, c):
 # z 값(floor_z·start_z·flat_wall_top_z)은 넣지 않는다: scraper_node 가 인도마다 로봇 z 로 채운다 (flat_config).
 PLAN_DEFAULTS = {
     "flat_xs": [640.0 - 10.0 * i for i in range(28)],   # 640 → 370, 10 mm 간격 28점 (+ 양 끝 = 30점)
-    "flat_far_x": 652.0, "flat_end_x": 362.0,   # 12-16 최종안: 654/361 은 벽에 너무 붙음 (틈 약 2.6~2.9)
+    "flat_far_x": 656.0, "flat_end_x": 359.0,   # 12-18 사용자 요청: 654/361 에서 양쪽 2 mm 더 → 656/359. 사용자 실물 확인 "벽에 안 닿음"
+                                                # (params 주석의 날 반두께 4.5~4.8 로 계산하면 벽 659.4/354.6 을 넘는 값이라, 닿으면 652/362 로 되돌린다)
+                                                # 12-16 에는 "벽에 너무 붙음"으로 652/362 (틈 약 2.6~2.9) 로 되돌렸었다. 벽에 닿으면 652/362 로 되돌린다
     "flat_mid_x": 507.0,
     "flat_planner": "robust", "flat_robust_search": "anneal",   # 담금질 (12-17, 파트1 final cea3825). gcc 가 없는 등 못 쓰면 local 로
     "flat_anneal_iters": 1200000, "flat_anneal_max_s": 60.0,
