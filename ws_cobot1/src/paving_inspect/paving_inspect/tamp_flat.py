@@ -294,6 +294,97 @@ def return_plate(robot, tm, travel_tcp, log=None):
     place_plate(robot, tm, high)
 
 
+def find_wall(robot, x, y, z, orient, wall_c, sgn, w, log=None):
+    """판을 홈 안(벽 윗면 아래, 자갈 위)에 띄운 채 X 로 천천히 가며 양 끝 벽을 느낀다 (12-17 사용자 "벽에 닿는다는걸 인지하고").
+    wall_c: 판이 벽에 딱 닿을 때의 판 가운데 X (설정 좌표), sgn: 벽 방향(-1 로봇 쪽, +1 먼 쪽).
+    반환 (벽에 닿은 판 가운데 X 또는 None, 이유). None 이면 설정 좌표 자리를 쓴다.
+      pile    : 예상보다 early_tol_mm 넘게 앞에서 닿음 → 쌓인 자갈로 보고 벽으로 안 침
+      no_wall : 예상보다 over_mm 더 가도 안 닿음"""
+    info = log.info if log else (lambda m: None)
+    over, tol = float(w.get('over_mm', 3.0)), float(w.get('early_tol_mm', 2.0))
+    force, vel = float(w.get('contact_n', 5.0)), float(w.get('vel', 5.0))
+    # 순응제어라 벽에 닿아도 명령 위치가 (힘 ÷ 강성)만큼 더 가야 힘이 오름 → 명령은 2 mm 더, 멈춤은 실제 위치로 판단
+    goal = [wall_c + sgn * (over + 2.0), y, z, *orient]
+    if robot.ws.check([x, y, z, *orient]) or robot.ws.check(goal):
+        return None, 'invalid_target'
+    dr = robot.dr
+    stop_requested = getattr(robot, 'stop_requested', lambda: False)
+    hit, why, moving = None, 'timeout', False
+    dr.set_ref_coord(dr.DR_BASE)
+    dr.task_compliance_ctrl(w.get('stiffness', [3000, 3000, 3000, 200, 200, 200]))
+    try:
+        time.sleep(w.get('settle_s', 0.3))
+        f0 = dr.get_tool_force(dr.DR_BASE)[0]
+        ret = dr.amovel(robot.posx(*goal), vel=vel, acc=w.get('acc', 20.0), ref=dr.DR_BASE, mod=dr.DR_MV_MOD_ABS)
+        if ret not in (0, None):
+            return None, f'move_fail({ret})'
+        moving = True
+        t_end = time.monotonic() + abs(goal[0] - x) / vel + 3.0
+        while time.monotonic() < t_end:
+            df = abs(dr.get_tool_force(dr.DR_BASE)[0] - f0)
+            cur = robot.current_pos()[0]
+            if df >= force:
+                robot._move_stop()
+                moving = False
+                time.sleep(w.get('settle_s', 0.3))
+                cur = robot.current_pos()[0]
+                early = (wall_c - cur) * sgn                 # + 면 예상 벽보다 앞
+                hit, why = (None, 'pile') if early > tol else (cur, 'contact')
+                info(f'  벽 감지: X {cur:.2f} 에서 {df:.1f} N (예상 {wall_c:.2f})')
+                break
+            if (cur - wall_c) * sgn >= over:
+                why = 'no_wall'
+                break
+            if stop_requested():
+                why = 'stop'
+                break
+            if dr.check_motion() == 0:
+                why = 'no_wall'
+                break
+            time.sleep(float(w.get('poll_s', 0.02)))
+    except Exception as e:
+        hit, why = None, f'error: {e}'
+    finally:
+        if moving:
+            try:
+                robot._move_stop()
+            except Exception:
+                pass
+        time.sleep(w.get('settle_s', 0.3))
+        dr.release_compliance_ctrl()
+    return hit, why
+
+
+def wall_spot(robot, x_cfg, y, orient, wall_c, sgn, cfg, z_start, z_limit, off, log=None):
+    """첫/끝 자리의 판 가운데 X 를 벽을 느껴서 정한다. 못 느끼면 설정 좌표(x_cfg).
+    벽에서 떨어진 곳에서 자갈 높이를 먼저 재고 → 그보다 조금 위에서 벽 쪽으로 → 벽에서 backoff 만큼 떨어져 수직으로 올라온다."""
+    w, pr = cfg['wall_sense'], cfg['probe']
+    info = log.info if log else (lambda m: None)
+    x0 = wall_c - sgn * float(w.get('start_gap_mm', 5.0))
+    r = robot.probe_z(x0, y, z_start, z_limit, orient, pr)
+    if not r.ok:
+        info(f'  벽 감지 안 함: 자갈 높이를 못 잼({r.reason}) → 설정 자리 X {x_cfg:.1f}')
+        return x_cfg
+    z = r.z + float(w.get('above_mm', 3.0))
+    top = float(w['wall_top_z']) + off
+    if z > top - float(w.get('min_overlap_mm', 3.0)):
+        info(f'  벽 감지 안 함: 자갈이 높아 판이 벽 윗면 아래로 못 들어감 (판 바닥 {z - off:.1f}) → 설정 자리 X {x_cfg:.1f}')
+        return x_cfg
+    v, a = pr.get('approach_vel', 30), pr.get('approach_acc', 30)
+    robot.movel([x0, y, z, *orient], v, a)
+    hit, why = find_wall(robot, x0, y, z, orient, wall_c, sgn, w, log)
+    cur = robot.current_pos()[0]
+    back = cur - sgn * float(w.get('backoff_mm', 0.5))
+    robot.movel([back, y, z, *orient], 5, 10)            # 벽에서 떨어진 뒤
+    robot.movel([back, y, z_start, *orient], v, a)       # 수직으로 올림 (벽·더미 옆을 비스듬히 지나지 않게)
+    if hit is None:
+        info(f'  벽 못 느낌({why}, X {cur:.2f}) → 설정 자리 X {x_cfg:.1f}')
+        return x_cfg
+    x = round(hit - sgn * float(w.get('backoff_mm', 0.5)), 2)
+    info(f'  벽에 맞춤: X {x_cfg:.1f} → {x:.2f}')
+    return x
+
+
 def run_tamp_flat(robot, cfg, areas, dry_run=False, log=None, rows=None):
     """다짐판 평탄화 한 번. rows(list)에 자리별 결과를 채운다 (중단돼도 그때까지).
     벽·물체에 걸림, 힘 한계(abort) 는 TampAbort 로 멈추고 판은 반납한다."""
@@ -332,6 +423,11 @@ def run_tamp_flat(robot, cfg, areas, dry_run=False, log=None, rows=None):
                     row['reason'] = 'dry_run'
                     time.sleep(cfg.get('dry_run_wait_s', 0.0))
                     continue
+                if cfg.get('wall_sense', {}).get('enable') and i in (1, len(xs)) and hasattr(robot, 'dr'):
+                    sgn = -1 if i == 1 else 1
+                    wall_c = cfg['wall_x'][0 if i == 1 else 1] - sgn * PLATE_HALF_X
+                    x = wall_spot(robot, x, y, orient, wall_c, sgn, cfg, z_start, z_limit, off, log)
+                    row['x'] = x
                 r = robot.probe_z(x, y, z_start, z_limit, orient, pr)
                 if not r.ok:
                     row['reason'] = f'no_contact:{r.reason}'

@@ -81,7 +81,8 @@ def test_dry_run_no_probe_no_tap_but_plate_returned():
 
 
 def test_contact_too_high_aborts_and_returns_plate():
-    xs = spot_xs([354.6, 659.4], 3.0, 57.0)
+    c = cfg()
+    xs = spot_xs(c['wall_x'], c['wall_margin_mm'], c['step_mm'])
     robot = FakeRobotIO(WS, bed(high=(xs[2], 0.0)))      # 3번 자리에서 판 바닥 0.0 (벽에 걸림 흉내)
     rows = []
     with pytest.raises(TampAbort):
