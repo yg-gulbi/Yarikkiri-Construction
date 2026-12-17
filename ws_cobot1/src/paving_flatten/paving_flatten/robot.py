@@ -232,5 +232,22 @@ class RealRobot:
         r = self._call('move_stop', MoveStop.Request(stop_mode=int(mode)), 1.0)
         return bool(r and r.success)
 
+    def wait_speed(self, sec=5.0):
+        """속도 명령(speedl_stream) 받는 쪽이 붙을 때까지. 안 붙으면 이름 목록 (roller_rt 전용, 실기 미확인)."""
+        from dsr_msgs2.msg import SpeedlStream
+        if not hasattr(self, 'speed_pub'):
+            self.speed_pub = self.node.create_publisher(SpeedlStream, self.cli['move_line'].srv_name.replace('/motion/move_line', '/speedl_stream'), 10)
+        t = time.monotonic()
+        while self.speed_pub.get_subscription_count() < 1:
+            if time.monotonic() - t > sec:
+                return [self.speed_pub.topic_name]
+            time.sleep(0.05)
+        return []
+
+    def speed_line(self, vx, vy, vz, acc):
+        """베이스 좌표 직선 속도 mm/s 를 보냄 (응답을 기다리지 않음). 멈추려면 0 을 보낸다."""
+        from dsr_msgs2.msg import SpeedlStream
+        self.speed_pub.publish(SpeedlStream(vel=[float(vx), float(vy), float(vz), 0.0, 0.0, 0.0], acc=[float(acc), 30.0], time=0.0))
+
     def close(self):
         self.node.destroy_node()

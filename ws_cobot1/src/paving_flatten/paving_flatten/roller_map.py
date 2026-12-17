@@ -11,6 +11,7 @@ mode
   hold (ROLL-1b) 지금 x·y 에서 내려가 닿은 뒤 힘제어를 hold_s 동안. 힘 방향 부호 확인 (들리면 lift 로 멈춤).
   roll (ROLL-2·3) 측정선(lanes: 시작 y 에 더하는 값)마다: 시작 x 에서 닿음 → 힘제어 → x_end 까지 굴림 → 해제 → 위로.
        repeat 2 면 같은 줄을 두 번 (밀린 양 비교, ROLL-3).
+  rt_air / rt (2026-12-17) 두산 힘제어 대신 앞·위아래 속도를 실시간으로 보냄 (roller_rt.py). rt 는 rt_air 공중 시험에 합격한 뒤에만.
 닿음 판정 (2026-12-15): 움직이기 시작하면 닿지 않아도 Fz 가 0~1.5 N 올라간다 → 내려가는 중 힘이 일정해지면(1~3 s) 그때를 0점으로 다시 잡고,
   거기서 stop_n 이상 n_stop 샘플 연속이면 닿음. 다시 잡기 전에는 정지 0점 대비 stop_n + PRE_ZERO_EXTRA_N 이상이면 닿음. 로그 dfz 는 정지 0점 대비 그대로.
 출발 대기 (roll): 힘제어를 켠 뒤 z 가 0.5 s 사이 settle_mm 안으로 멈추면 출발 (phase settle). settle_max_s 안에 안 멈추면 중단.
@@ -29,6 +30,7 @@ import time
 
 from paving_flatten import core
 from paving_flatten import roller_profile as rp
+from paving_flatten import roller_rt as rt
 
 WIN_S = 0.5              # 0점·출발 대기 판정 창
 ZERO_TOL_N = 0.1         # 내려가는 중 힘이 일정하다고 보는 차이
@@ -321,6 +323,10 @@ def run(r, log, c, mode, say=print):
         start = r.get_pose()
         log.set_info(start_pose=start)
         z_top, rot = start[2], start[3:]
+        if mode in ('rt', 'rt_air'):
+            rows = rt.run_lanes(s, say, lane_result)
+            result = 'ok'
+            return result, rows
         if mode == 'air':
             p0, _ = s.still('air_before', 1.0)
             s.lane, s.k = 0, 1
@@ -477,11 +483,14 @@ def main(args=None):
     if c['force_mode'] not in ('abs', 'rel'):
         print(f"[roll] force_mode 는 abs / rel: {c['force_mode']!r}")
         return 1
-    if mode not in ('air', 'hold', 'air_roll', 'roll'):
-        print(f'[roll] mode 는 air / hold / air_roll / roll: {mode!r}')
+    if mode not in ('air', 'hold', 'air_roll', 'roll', 'rt', 'rt_air'):
+        print(f'[roll] mode 는 air / hold / air_roll / roll / rt / rt_air: {mode!r}')
         return 1
+    if mode in ('rt', 'rt_air'):
+        c.update(rt_air=mode == 'rt_air', vel=float(p('rt_vel', 1.5)), press_n=c['press_n'] or 2.0,
+                 b_ns=float(p('b_ns', 4.0)), seg_mm=float(p('seg_mm', 30.0)))   # b_ns: 힘이 1 N 어긋날 때 위아래 1/b_ns mm/s
     log = RunLog(log_root, 's05', 'roll', tid, ' '.join(sys.argv), dict(c, mode=mode))
-    log.open_samples(COLS)
+    log.open_samples(COLS + (rt.EXTRA if mode in ('rt', 'rt_air') else []))
     print(f'[roll] 로그 폴더: {log.dir}  mode {mode}')
     from paving_flatten.robot import RealRobot
     r = tf.TipRobot(RealRobot(cfg['srv_prefix']), 'roller')   # 자세 = 바퀴 맨 아래 (GripperDA_v1 + 35.3)
