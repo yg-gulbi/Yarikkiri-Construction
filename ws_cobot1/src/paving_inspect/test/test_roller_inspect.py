@@ -147,7 +147,7 @@ def test_ctrl_c_in_launch_stops_without_driving(monkeypatch):
     assert s.goal is None and not (s.force or s.comp) and run.held and n == len(s.moves)
 
 
-def test_carry_speed_only_high_and_level(monkeypatch):
+def test_fast_only_high_or_straight_up_down(monkeypatch):
     s, run, m = make(monkeypatch)
     inspect(s, m)
     fast = 0
@@ -155,9 +155,58 @@ def test_carry_speed_only_high_and_level(monkeypatch):
         wa, wb = rt.tcp_to_wheel(a, s.d), rt.tcp_to_wheel(b, s.d)
         if v > 60:
             fast += 1
-            assert v == 200 and min(wa[2], wb[2]) >= 128.9
+            low = min(wa[2], wb[2])
+            straight = abs(wa[0] - wb[0]) < 0.5 and abs(wa[1] - wb[1]) < 0.5
+            # 12-17: 300. 높은 곳의 수평 이동, 또는 받침 30 mm 위(z 38)부터의 수직 이동만
+            #   + 줄 사이 이동 (line_vel 300): hover_z 45 에서 높이 그대로, 다음 줄 시작 x 625 까지
+            level = abs(wa[2] - wb[2]) < 0.5 and low >= 44.9 and max(wa[0], wb[0]) <= 625.5
+            assert v == 300 and (low >= 128.9 or (straight and low >= 37.9) or level)
     assert fast >= 3
+
+
+def test_line_move_is_fast(monkeypatch):
+    """줄 사이 (x 끝 -> 다음 줄 x 625) 는 hover_z 에서 line_vel 300 (12-17)."""
+    s, run, m = make(monkeypatch)
+    inspect(s, m)
+    n = 0
+    for (a, b), v in zip(s.moves, s.speeds):
+        wa, wb = rt.tcp_to_wheel(a, s.d), rt.tcp_to_wheel(b, s.d)
+        if abs(wa[2] - 45.0) < 0.5 and abs(wb[2] - 45.0) < 0.5 and abs(wb[0] - 625.0) < 0.5 and abs(wa[0] - wb[0]) > 100:
+            assert v == 300
+            n += 1
+    assert n >= 1
 
 
 def test_cell_stat_needs_samples():
     assert cell_stat([(1, 2)], 0, 5) == (None, None)
+
+
+def test_keep_roller_between_sidewalks(monkeypatch):
+    """12-17: 위쪽(keep) 은 반납 없이 이동 높이에서 끝나고, 아래쪽은 집지 않고 이어서 굴린 뒤 반납."""
+    s, run, m = make(monkeypatch)
+    m.keep = True
+    r, d = inspect(s, m)
+    assert all(q['status'] == 'PASS' for q in r) and run.held
+    assert grips(s) == ['open', 'close']                        # 집기만
+    assert rt.tcp_to_wheel(s.robot.pos, s.d)[2] >= rt_cfg()['path']['travel_z'] - 1.0
+    run2 = rt.RollerRun(s.robot, s.c, Log())
+    run2.held = True                                            # inspect_node 가 넘겨줌
+    m2 = RollerMeasure(run2, FRAME, 75.0, CFG['measure']['to_finger_mm'],
+                       CFG['judge']['target_z'] - CFG['probe']['search_depth'], Log())
+    r2, _ = inspect(s, m2)
+    assert all(q['status'] == 'PASS' for q in r2) and not run2.held
+    assert grips(s) == ['open', 'close', 'open', 'close']      # 두 번째는 반납만
+    check_safe(s)
+
+
+def test_keep_roller_still_returns_on_cancel(monkeypatch):
+    s, run, m = make(monkeypatch)
+    m.keep = True
+    n = [0]
+
+    def stop():
+        n[0] += 1
+        return n[0] > 40
+    r, _ = inspect(s, m, should_stop=stop)
+    assert r.stopped and not run.held and grips(s) == ['open', 'close', 'open', 'close']
+    check_safe(s)

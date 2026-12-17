@@ -39,6 +39,7 @@ class RollerMeasure:
     def __init__(self, run, frame, block_len, to_finger, z_missing, log):
         self.run, self.frame, self.L, self.off = run, frame, float(block_len), float(to_finger)
         self.z_missing, self.log = z_missing, log
+        self.keep = False                                    # True: 끝나도 롤러를 반납하지 않음 (다음 인도를 이어서 굴림)
 
     def __call__(self, cells, on_cell_start=None, on_measured=None, should_stop=lambda: False):
         """cells: 잴 칸(layout.Cell). 반환 ({칸 번호: (z 또는 None, 기울기 또는 None, 이유)}, 정지로 끊겼나)."""
@@ -63,7 +64,7 @@ class RollerMeasure:
                 while todo:
                     todo = self._segment(r, y, todo, put, on_cell_start)
         try:
-            self.run.session(rows[0][1], body)
+            self.run.session(rows[0][1], body, put=not self.keep)
         except RollCancel:
             return out, True
         return out, False

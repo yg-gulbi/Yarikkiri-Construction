@@ -640,19 +640,20 @@ class HmiLink:
         areas = area_list(self.plan["area"])
         out = []
         for k, area in enumerate(areas):
-            s = self._run_inspect_area(area, k * self.cells_per_area, len(areas) > 1)
+            s = self._run_inspect_area(area, k * self.cells_per_area, len(areas) > 1, keep=k < len(areas) - 1)
             if s:
                 out.append(f"{AREA_KO[area]}: {s}" if len(areas) > 1 else str(s))
         return " / ".join(out) if out else None
 
-    def _run_inspect_area(self, area, offset, prefix):
+    def _run_inspect_area(self, area, offset, prefix, keep=False):
         """한 인도 검사. 결과는 HMI 상태 inspect 의 offset 부터 (인도 하나 = cells_per_area 칸) 옮겨 담음."""
         tol = self.plan["tol"]
         old = (self.insp_msg or {}).get("seq", 0)
         if time.monotonic() - self.insp_time > LINK_WAIT:
             self.alarm("INSPECT_LINK", "단차 검사 노드 응답 없음 (ros2 run paving_inspect inspect_node 확인)")
             raise StopJob("단차 검사 노드 없음")
-        self._pub(self.insp_req_pub, {"tol": tol, "area": area, "no_offset": offset})    # 12-16: 양쪽이면 칸 번호 1~24 로 이어서
+        # 12-16: 양쪽이면 칸 번호 1~24 로 이어서. 12-17 keep_roller: 다음 인도가 있으면 롤러 반납·홈 없이 이어서 (검사 노드)
+        self._pub(self.insp_req_pub, {"tol": tol, "area": area, "no_offset": offset, "keep_roller": keep})
         self.log.info(f"[HMI] 단차 검사 요청 {AREA_KO[area]} (±{tol:.1f} mm)")
         n = self.cells_per_area
         t0, cancel_t = time.monotonic(), None

@@ -267,12 +267,32 @@ def main(args=None):
         cancel = []                               # 비어 있지 않으면 검사 멈춤
 
         offsets = cfg['area'].get('offset_y') or {'upper': 0.0}
+        # 12-17 사용자 "위쪽인도하고 초기상태로가고 다시 아래쪽인도로 가는 이게 너무 불필요한 행동":
+        #   요청에 keep_roller 가 있으면 끝나고 반납·홈 없이 롤러를 쥔 채 이동 높이에서 다음 인도 요청을 기다림
+        kept = {'rr': None, 't': 0.0, 'cancel': False}
+        keep_s = float((roller_cfg or {}).get('path', {}).get('keep_roller_s', 20.0))
 
-        def make_measure(c, samples):
-            """롤러로 재는 함수. 끝나면 홈으로 (정지·실패면 안 감)."""
+        def return_kept(why):
+            """쥐고 기다리던 롤러를 반납하고 홈으로."""
+            rr, kept['rr'], kept['cancel'] = kept['rr'], None, False
+            log.warn(f'다음 인도 검사 요청 없음 ({why}) → 롤러 반납 뒤 홈')
+            try:
+                rr.put_back()
+                go_home()
+            except Exception as e:  # noqa: BLE001
+                log.error(f'롤러 반납 실패: {e} → 롤러를 쥐고 있는지 확인, 펜던트로 Z 먼저 올린 뒤 받침에 반납')
+                state.s.update(msg=f'롤러 반납 실패: {e}', error=True)
+            state.s.setdefault('roller', {})['held'] = rr.held
+            publish_state()
+
+        def make_measure(c, samples, keep=False):
+            """롤러로 재는 함수. 끝나면 홈으로 (정지·실패면 안 감). keep: 반납·홈 없이 쥔 채 기다림."""
             require_stop(robot, node)
             rr = RollerRun(robot, roller_cfg, log, samples)
             rr.return_on_interrupt = False
+            if kept['rr'] is not None:                   # 앞 인도에서 쥔 채로 넘어옴 → 집기 건너뜀
+                rr.held, kept['rr'] = True, None
+                log.info('앞 인도에서 쥐고 있던 롤러로 이어서 굴림 (집기·홈 건너뜀)')
             sent = [0.0]
             # 12-16 HMI(찬형): 롤러를 쥐었는지를 상태에 실음 → HMI 3D 가 손/받침에 롤러를 그림. 검사 동작은 그대로
             #   12-16 사용자 "얘도 평탄화처럼": 굴린 높이 선(줄마다 바퀴 바닥 z, x 2 mm 칸 평균)과 지금 바퀴 위치도 실음 → HMI 2D 단면·3D
@@ -306,6 +326,7 @@ def main(args=None):
             frame = AreaFrame(tuple(c['area']['origin_xy']), tuple(c['area']['x_axis_point_xy']))
             m = RollerMeasure(rr, frame, c['layout']['block']['length'], c['measure']['to_finger_mm'],
                               c['judge']['target_z'] - c['probe']['search_depth'], log)
+            m.keep = keep
 
             def measure(*a):
                 try:
@@ -318,12 +339,15 @@ def main(args=None):
                     if samples:
                         base = write_result(samples, {'source': 'inspect_node', 'origin_xy': c['area']['origin_xy']}, roller_cfg['log_dir'])
                         log.info(f'롤러 샘플 기록 {base}.csv')
-                if not got[1]:
+                if rr.held:                              # keep: 반납 안 하고 기다림 (멈춤·실패면 session 이 이미 반납)
+                    kept.update(rr=rr, t=time.monotonic(), cancel=False)
+                    log.info(f'롤러를 쥔 채 다음 인도 요청을 기다림 ({keep_s:.0f} s 안 오면 반납)')
+                elif not got[1]:
                     go_home()
                 return got
             return measure
 
-        def run(ids, tol, area='upper', no_offset=0):
+        def run(ids, tol, area='upper', no_offset=0, keep=False):
             c = copy.deepcopy(cfg)
             if tol is not None:
                 c['judge']['tolerance'] = tol
@@ -338,13 +362,15 @@ def main(args=None):
             log.info(f"검사 시작: {area} 인도 (Y {dy:+.1f}, origin {c['area']['origin_xy']}), 칸 {ids or '전체'}, "
                      f"tolerance ±{c['judge']['tolerance']}, 설치 결과 {len(ist)}칸: {dict(sorted(ist.items()))}")
             cancel.clear()
-            if not once:
+            if kept['rr'] is not None and method != 'roller':
+                return_kept('손끝 검사')
+            if not once and kept['rr'] is None:
                 go_home()
             results = run_inspection(robot, c, ids, on_result=on_result,
                                      should_stop=lambda: not rclpy.ok() or bool(cancel),
                                      on_measured=measured, decider=decider, install_status=ist,
                                      on_cell_start=on_cell_start,
-                                     measure=make_measure(c, []) if method == 'roller' else None)
+                                     measure=make_measure(c, [], keep) if method == 'roller' else None)
             summary = summarize(results)
             path = write_csv(results, c['output']['csv_dir'])
             state.done(summary, path)
@@ -370,6 +396,8 @@ def main(args=None):
                     if state.s['state'] in ('measuring', 'deciding'):
                         cancel.append(True)
                         log.warn('검사 취소 요청: 지금 칸이 끝나면 멈춥니다')
+                    elif kept['rr'] is not None:
+                        kept['cancel'] = True             # 쥐고 기다리던 롤러는 반납 (콜백 밖에서)
                     return
             except (ValueError, AttributeError):
                 pass
@@ -383,7 +411,11 @@ def main(args=None):
             if area not in offsets:
                 log.warn(f'모르는 인도 {area} → upper')
                 area = 'upper'
-            pending.append((*parse_request(m.data), area, request_offset(m.data)))
+            try:
+                keep = bool(json.loads(m.data or '{}').get('keep_roller'))
+            except (ValueError, AttributeError):
+                keep = False
+            pending.append((*parse_request(m.data), area, request_offset(m.data), keep))
         node.create_subscription(String, INSPECT_REQ_TOPIC, on_req, 10)
         publish_state()
         log.info(f'단차 검사 요청 대기: {INSPECT_REQ_TOPIC} → 결과 {INSPECT_TOPIC}, 작업자 답 {INSPECT_DECISION_TOPIC}')
@@ -391,16 +423,18 @@ def main(args=None):
         while rclpy.ok():
             rclpy.spin_once(node, timeout_sec=0.1)
             if pending:
-                ids, tol, area, no_off = pending.pop(0)
+                ids, tol, area, no_off, keep = pending.pop(0)
                 pending.clear()
                 try:
                     robot.ensure_tcp(r.get('tcp_name', ''))   # 12-15: 평탄화가 TCP 를 못 되돌렸을 때 대비
-                    run(ids, tol, area, no_off)
+                    run(ids, tol, area, no_off, keep)
                 except Exception as e:  # 한 번 실패해도 다음 요청은 받는다
                     log.error(f'검사 중단: {e}')
                     state.s.update(state='done', current=-1, ask=None, msg=f'검사 중단: {e}', error=True)
                     publish_state()
                 log.info(f'단차 검사 요청 대기: {INSPECT_REQ_TOPIC}')
+            elif kept['rr'] is not None and (kept['cancel'] or time.monotonic() - kept['t'] > keep_s):
+                return_kept('정지 요청' if kept['cancel'] else f'{keep_s:.0f} s 초과')
             if time.monotonic() - last > 1.0:  # 관제가 살아 있음을 알 수 있게
                 publish_state()
                 last = time.monotonic()

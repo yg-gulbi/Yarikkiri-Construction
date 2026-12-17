@@ -160,13 +160,7 @@ class RollerRun:
         c = self.c['roller']
         x, y, z = c['pick']
         self.locked = True
-        self.raise_straight()
-        w = self.wheel()
-        if w[0] > self.p['high_x_max'] + 0.5 and w[2] < self.p['travel_z'] - 1.0:
-            self.go(self.p['high_x_max'], w[1], w[2], self.p['hover_vel'])
-            w = self.wheel()
-        if w[2] < self.p['travel_z'] - 1.0:
-            self.go(w[0], w[1], self.p['travel_z'])
+        self.up_to_travel()
         self.go(x, y, self.p['travel_z'])
         self.go(x, y, z + c['slow_dz'])
         self.go(x, y, z, c['slow_vel'])
@@ -175,6 +169,16 @@ class RollerRun:
         self.go(x, y, z + c['slow_dz'], c['slow_vel'])
         self.go(x, y, self.p['travel_z'])
         self.r.gripper_close(c['grip_wait_s'])
+
+    def up_to_travel(self):
+        """어디서든 이동 높이로: Z 먼저 → (먼 쪽이면 낮은 채로 x 590 까지) → 수직으로 travel_z."""
+        self.raise_straight()
+        w = self.wheel()
+        if w[0] > self.p['high_x_max'] + 0.5 and w[2] < self.p['travel_z'] - 1.0:
+            self.go(self.p['high_x_max'], w[1], w[2], self.p['hover_vel'])
+            w = self.wheel()
+        if w[2] < self.p['travel_z'] - 1.0:
+            self.go(w[0], w[1], self.p['travel_z'])
 
     def raise_straight(self):
         """지금 X·Y 그대로 hover_z 까지 (이미 높으면 안 움직임)."""
@@ -252,7 +256,7 @@ class RollerRun:
     def roll_once(self, row, k, y, x0=None, x1=None):
         c, ln = self.c['roll'], self.c['lane']
         x0, x1 = ln['x_start'] if x0 is None else x0, ln['x_end'] if x1 is None else x1
-        self.go(x0, y, self.p['hover_z'], self.p['hover_vel'])
+        self.go(x0, y, self.p['hover_z'], self.p.get('line_vel', self.p['hover_vel']))     # 줄 사이 (같은 높이로 수평 이동)
         z_c = self.touch(x0, y)
         self.log.info(f'{row}번 줄 {k}번째: x {x0:.0f} 닿은 높이 {z_c:.2f} → {c["force_n"]} N 으로 x {x1:.0f} 까지')
         self.go(x0, y, z_c + c['start_gap'], self.c['roller']['slow_vel'])
@@ -331,14 +335,21 @@ class RollerRun:
         self.session(ys[0], body)
         return passes
 
-    def session(self, y0, body):
-        """집기 → 인도 위(y0) 로 → body() → 반납. 어디서 멈춰도 정지 → 힘 제어 해제 → Z 먼저 → 반납한 뒤 예외를 올린다."""
+    def session(self, y0, body, put=True):
+        """집기 → 인도 위(y0) 로 → body() → 반납. 어디서 멈춰도 정지 → 힘 제어 해제 → Z 먼저 → 반납한 뒤 예외를 올린다.
+        이미 쥐고 있으면(앞 인도에서 이어서) 집지 않고 이동 높이로 올라가서 감. put False 면 끝나고 반납하지 않음 (12-17 양쪽 인도)."""
         try:
-            self.pick()
+            if self.held:
+                self.up_to_travel()
+            else:
+                self.pick()
             self.go(self.p['over_x'], y0, self.p['travel_z'])
             self.go(self.p['over_x'], y0, self.p['hover_z'], self.p['hover_vel'])
             body()
-            self.put_back()
+            if put:
+                self.put_back()
+            else:
+                self.up_to_travel()                      # 다음 인도로 가기 전까지 벽·블록 위 높이에서 기다림
         except BaseException as e:
             self.log.warn(f'중단 → Z 로 올린 뒤 롤러 반납: {e or type(e).__name__}')
             self.halt()                                  # 이동 중 Ctrl+C 면 로봇은 아직 가고 있음
