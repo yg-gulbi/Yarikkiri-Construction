@@ -306,8 +306,17 @@ class SandLogic:
         def flat(x, z, only_down=False):
             for i in range(max(0, int(math.ceil(x - hw)) - WALL_X[0]), min(n, int(math.floor(x + hw)) - WALL_X[0] + 1)):
                 g[i] = min(g[i], z) if only_down else z
-        for _, x, zb, za, _ in tamp_heights(st):
-            flat(x, za if za is not None else zb)
+        n_sp, mid = int(st.get("spots") or 0), (WALL_X[0] + WALL_X[1]) / 2
+        for sp, x, zb, za, _ in tamp_heights(st):
+            z = za if za is not None else zb
+            flat(x, z)
+            # 12-17 사용자 "하드웨어적으로 로봇 쪽 끝 부분을 안 두드리거든, 높이 표시할 때 같이 눌리게" (실물: 먼 쪽은 눌리는데 로봇 쪽은 안 눌림):
+            #   첫·끝 자리(1, spots)를 누르면 그 판 끝에서 가까운 벽까지 남은 모래도 같은 높이로 눌린 것으로 그림 (양쪽 끝 모두).
+            #   그림만 바꾸고 다지기 노드·잰 값은 그대로
+            if n_sp and sp in (1, n_sp):
+                lo, hi = (WALL_X[0], x) if x < mid else (x, WALL_X[1])
+                for i in range(max(0, int(math.floor(lo)) - WALL_X[0]), min(n, int(math.ceil(hi)) - WALL_X[0] + 1)):
+                    g[i] = z
         if st.get("phase") == "press" and st.get("holding") and tcp is not None \
                 and WALL_X[0] - hw <= tcp[0] <= WALL_X[1] + hw:
             flat(tcp[0], tcp[2], only_down=True)
