@@ -3,6 +3,7 @@
 출처: feat/part1-flatten-v2-scraper-integration (파트1, 2026-12-14) 의 paving_flatten 패키지
   sweep_model.py (grid, simulate, load_cap) · plan_sweep.py (build_sweeps, plan_robust 등)
   surface_report.trap_mean · surface_probe.find_contact_back · flatten_steps (요약·예상)
+계획 탐색(plan_robust)은 12-17 에 -integration-final (cea3825) 의 담금질로 바꿈 (anneal.py, anneal.c. 강화학습 rl 은 안 옮김).
 계산 내용은 바꾸지 않았다. 바꾼 것은 import 경로와, 결과를 파일(summary.json) 대신 점 목록으로 주고받는 입구(summarize, make_plan)뿐이다.
 
 좌표: z 는 어떤 기준이든 같은 기준이면 된다 (scraper_node 는 TCP GripperDA_v1 기준 로봇 z 로 넣는다).
@@ -46,12 +47,12 @@ def grid(xs, zs, walls=WALL_X):
     return out
 
 
-def simulate(g, sweeps, T, walls=WALL_X, upto=None, fill_eff=1.0):
+def simulate(g, sweeps, T, walls=WALL_X, upto=None, fill_eff=1.0, wall_top=None):
     """쓸기 예상 (시뮬레이션 페이지와 같은 모델). g: grid() 결과 (바뀜).
 
     날이 지나가면 cut 위는 실어 가고, T(또는 cut 중 낮은 쪽) 아래는 실은 것으로 채움. 끝에서 남은 양은 날 앞에 비탈 더미로 쏟고 (PILE_H, PILE_SLOPE),
     벽 밖으로 나가는 양은 잃음. upto=(k, x): k 번째 쓸기(0부터)는 x 까지만 진행하고 멈춤 (실시간 표시).
-    반환 잃은 양 (mm², 날 폭 1 mm 당).
+    반환 잃은 양 (mm², 날 폭 1 mm 당). wall_top 을 주면 쓸기 끝에 벽 윗면보다 높게 쏟은 양도 더한다 (옆 벽을 넘을 수 있는 양, 지도에서 빼지는 않음).
     """
     lost = 0.0
     for k, s in enumerate(sweeps):
@@ -99,6 +100,8 @@ def simulate(g, sweeps, T, walls=WALL_X, upto=None, fill_eff=1.0):
                 if g[i] >= lim:
                     break
                 f = min(carry, lim - g[i])
+                if wall_top is not None:
+                    lost += max(0.0, g[i] + f - max(g[i], wall_top))
                 g[i] += f
                 carry -= f
                 n += 1
@@ -336,9 +339,9 @@ def plan_ot(xs, zs, T, c, zt, cap, eps=2.0, min_load=15.0):
 
 # 강건 지역 탐색 (docs/parts/flatten/evidence/E20_계획_방법_비교.md, logs/flatten/20261213_method_cmp/robust.py local_r 와 같은 탐색)
 # 실제 δ(날이 더 들어가는 깊이)·η(구멍 채움 비율)를 모르므로 계획 하나를 12가지 가정에서 시뮬레이션한 평균 점수로 고른다.
-# (δ 날이 더 파고드는 깊이, η 구멍 채움, 더미 비탈 tan). 12-14 쓸기 전후 실측 4쌍에 맞춘 값(1, 1, 0.2)과 그 둘레 (12-16 파트1 최종안 03489dc)
+# (δ 날이 더 파고드는 깊이 mm, η 구멍 채움, 더미 각도 tan → 한 번 상한). 2026-12-14 쓸기 전후 실측 4쌍에 맞춘 값(δ 1, η 1, tan 0.2)과 그 둘레 (2026-12-16)
 ROBUST_ENS = [(d, e, t) for d in (0.5, 1.0, 1.5) for e in (1.0, 0.5) for t in (0.2, 0.35)]
-ROBUST_CUTS = (0.0, 1.0, 2.0, 3.0, 4.5)   # 깎는 높이 후보 = 평균 Tw + 이 값. 높은 더미는 높은 날로 먼저 나눠 깎음 (이전 0·1)
+ROBUST_CUTS = (0.0, 1.0, 2.0, 3.0, 4.5)   # 깎는 높이 후보 = 평균 Tw + 이 값. 높은 더미는 높은 날로 먼저 나눠 깎는다 (2026-12-16, 이전 0·1)
 ROBUST_EVAL = (365, 650)   # σ 를 보는 x 범위 (1 mm 칸)
 
 
@@ -351,15 +354,72 @@ def robust_score(g0, sw, T, c, ens=ROBUST_ENS):
         ct = dict(c, flat_repose_tan=tan)
         g = list(g0)
         real = [dict(s, cut=s["z"] - d, cap=load_cap(s["z"] - d, ct)) for s in sw]
-        lost = simulate(g, real, T, fill_eff=e)
+        lost = simulate(g, real, T, fill_eff=e, wall_top=c.get("flat_wall_top_z"))   # 벽보다 높게 쏟은 양도 벌점
         v = g[lo:hi + 1]
         m = sum(v) / len(v)
         tot += (sum((x - m) ** 2 for x in v) / len(v)) ** 0.5 + c.get("flat_robust_lost", 0.02) * lost + 0.0005 * t
     return tot / len(ens)
 
 
+def one_by_one(g0, Tw, c, pos, sweep, max_n):
+    """출발 계획: 가능한 쓸기(10 mm 격자 × ROBUST_CUTS)를 모두 해 보고 (σ + 벌점) 을 가장 많이 줄이는 것을 하나씩 붙인다.
+    가운데 가정 (δ 1, η 1, tan 0.2) 하나로만 본다. 높은 더미를 가장자리부터 조금씩 덜어 내는 순서가 나온다 (2026-12-16)."""
+    lo, hi = ROBUST_EVAL[0] - WALL_X[0], ROBUST_EVAL[1] - WALL_X[0]
+    ct = dict(c, flat_repose_tan=0.2)
+    pen, top = c.get("flat_robust_lost", 0.02), c.get("flat_wall_top_z")
+
+    def sd(g):
+        v = g[lo:hi + 1]
+        m = sum(v) / len(v)
+        return (sum((x - m) ** 2 for x in v) / len(v)) ** 0.5
+
+    cand = [sweep(a, b, Tw + k) for a in pos for b in pos if abs(a - b) >= 20 for k in ROBUST_CUTS]
+    out, g, now = [], list(g0), sd(g0)
+    while len(out) < max_n:
+        best = None
+        for s in cand:
+            h = list(g)
+            lost = simulate(h, [dict(s, cut=s["z"] - 1.0, cap=load_cap(s["z"] - 1.0, ct))], Tw, wall_top=top)
+            j = sd(h) + pen * lost + 0.0005 * (abs(s["x1"] - s["x0"]) / 10.0 + 20.0)
+            if best is None or j < best[0]:
+                best = (j, s, h)
+        if best[0] >= now - 1e-6:
+            break
+        out.append(dict(best[1]))
+        g, now = best[2], sd(best[2])
+    return out or [dict(cand[0])]
+
+
+SEARCH_NEXT = {"anneal": ("anneal", "local"), "local": ("local",)}   # 안 되면 다음 방법
+
+
+def _c_search(g0, Tw, c, start, sweep, max_n):
+    """담금질(anneal.py) 계획. 반환 (쓸기 목록, J, 본 계획 수). J 는 robust_score 로 다시 계산해 C 와 다르면 예외."""
+    from paving_scraper import anneal
+    hs = [sweep(0, 0, Tw + k) for k in ROBUST_CUTS]
+    num = {round(h["z"], 6): i for i, h in enumerate(hs)}
+    cuts = [[h["z"] - d for d, _, _ in ROBUST_ENS] for h in hs]
+    caps = [[load_cap(h["z"] - d, dict(c, flat_repose_tan=tan)) for d, _, tan in ROBUST_ENS] for h in hs]
+    conf = dict(wall0=WALL_X[0], ev0=ROBUST_EVAL[0] - WALL_X[0], ev1=ROBUST_EVAL[1] - WALL_X[0], max_n=max_n,
+                xn=int(round(c["flat_end_x"])), xf=int(round(c["flat_far_x"])), T=Tw, wall_top=c.get("flat_wall_top_z", 1e9),
+                pile_h=PILE_H, pile_slope=PILE_SLOPE, lost_w=c.get("flat_robust_lost", 0.02), time_w=0.0005)
+    effs, seed, max_s = [e for _, e, _ in ROBUST_ENS], int(c.get("flat_robust_seed", 0)), float(c.get("flat_anneal_max_s", 60.0))
+    p, j, done = anneal.search(g0, conf, cuts, caps, effs,
+                               [(int(round(s["x0"])), int(round(s["x1"])), num[round(s["z"], 6)]) for s in start],
+                               int(c.get("flat_anneal_iters", 1200000)), seed, max_s, c.get("flat_poll"))
+    sw = [dict(hs[h], x0=float(a), x1=float(b)) for a, b, h in p]
+    J = robust_score(g0, sw, Tw, c)
+    if abs(J - j) > 1e-3:
+        raise RuntimeError(f"C 와 Python 의 J 가 다름: {j:.4f} / {J:.4f}")
+    return sw, J, done
+
+
 def plan_robust(xs, zs, c):
-    """출발 계획(greedy, ot_점T, ot_벽T) 중 가장 좋은 것에서 1500번: 쓸기 하나를 무작위로 고쳐 robust_score 가 낮아지면 남긴다.
+    """출발 계획에서 쓸기 하나를 무작위로 고치며 robust_score 가 낮은 계획을 찾는다.
+
+    flat_robust_search anneal: "하나씩" 에서 출발해 담금질 (끝점 5 mm 간격).
+    안 되면 다음 방법(SEARCH_NEXT)으로 넘어가고 info 의 search_error 에 이유를 남김.
+    local: 출발 계획(greedy, ot_점T, ot_벽T, 하나씩) 중 가장 좋은 것에서, 낮아질 때만 남긴다.
 
     바꾸기: 끝점 ±5/10/20 mm (50%), 깎는 높이 Tw + ROBUST_CUTS (15%), 하나 빼기 (15%), 10 mm 격자의 새 쓸기 넣기 (20%, 최대 flat_robust_max 개).
     Tw = 잰 점을 이은 1 mm 지도의 벽~벽 평균. 날 높이 z = 깎는 높이 + flat_drag_mm. 마무리 왕복은 따로 붙이지 않는다 (탐색이 정함).
@@ -370,7 +430,7 @@ def plan_robust(xs, zs, c):
     drag = c["flat_drag_mm"]
     g0 = grid(xs, zs)
     Tw = sum(g0) / len(g0)
-    pos = [float(xn)] + [float(x) for x in range(360, 659, 10) if xn < x < xf] + [float(xf)]   # 양 끝 밖으로 안 나가게
+    pos = [float(xn)] + [float(x) for x in range(360, 659, 10) if xn < x < xf] + [float(xf)]   # 양 끝(flat_end_x~flat_far_x) 밖으로 나가지 않게
     max_n = int(c.get("flat_robust_max", 10))
 
     def sweep(x0, x1, cut):
@@ -382,42 +442,60 @@ def plan_robust(xs, zs, c):
         T_ = trap_mean(xs, zs) if T is None else T
         sw_, _ = build_sweeps(xs, zs, T_, dict(c, flat_planner=planner))
         seeds[name] = [dict(x0=s["x0"], x1=s["x1"], z=s["z"], cut=s["cut"], cap=s["cap"]) for s in sw_]
+    seeds["하나씩"] = one_by_one(g0, Tw, c, [x for x in pos if x % 10 == 0 or x in (xn, xf)], sweep, max_n)
     sj = {k: robust_score(g0, v, Tw, c) for k, v in seeds.items()}
-    start = min(sj, key=sj.get)
-    cur, cj = [dict(s) for s in seeds[start]], sj[start]
-    rnd = random.Random(int(c.get("flat_robust_seed", 0)))
-    n_ok = 0
-    for _ in range(int(c.get("flat_robust_iters", 1500))):
-        sw = [dict(s) for s in cur]
-        op = rnd.random()
-        if op < 0.5 and sw:
-            s = rnd.choice(sw)
-            key = rnd.choice(("x0", "x1"))
-            s[key] = float(min(max(s[key] + rnd.choice((-20, -10, -5, 5, 10, 20)), xn), xf))
-            if abs(s["x1"] - s["x0"]) < 20:
+    start, err, iters = min(sj, key=sj.get), [], int(c.get("flat_robust_iters", 1500))
+    for how in SEARCH_NEXT[c.get("flat_robust_search", "anneal")]:
+        if how == "local":   # 아래에서
+            break
+        try:
+            cur, cj, iters = _c_search(g0, Tw, c, seeds["하나씩"], sweep, max_n)
+            start, n_ok = "하나씩", None
+            break
+        except Exception as e:   # gcc 없음 등: 평탄화를 멈추지 않고 다음 방법으로
+            err.append(f"{how}: {type(e).__name__}: {e}")
+
+    def search(cur, cj, rnd, n):
+        n_ok = 0
+        for _ in range(n):
+            sw = [dict(s) for s in cur]
+            op = rnd.random()
+            if op < 0.5 and sw:
+                s = rnd.choice(sw)
+                key = rnd.choice(("x0", "x1"))
+                s[key] = float(min(max(s[key] + rnd.choice((-20, -10, -5, 5, 10, 20)), xn), xf))
+                if abs(s["x1"] - s["x0"]) < 20:
+                    continue
+            elif op < 0.65 and sw:
+                s = rnd.choice(sw)
+                s.update(sweep(s["x0"], s["x1"], Tw + rnd.choice(ROBUST_CUTS)))
+            elif op < 0.8 and len(sw) > 1:   # 마지막 하나는 남김
+                sw.pop(rnd.randrange(len(sw)))
+            elif len(sw) < max_n:
+                a, b = rnd.sample(pos, 2)
+                if abs(a - b) < 20:
+                    continue
+                sw.insert(rnd.randrange(len(sw) + 1), sweep(a, b, Tw + rnd.choice(ROBUST_CUTS)))
+            else:
                 continue
-        elif op < 0.65 and sw:
-            s = rnd.choice(sw)
-            s.update(sweep(s["x0"], s["x1"], Tw + rnd.choice(ROBUST_CUTS)))
-        elif op < 0.8 and len(sw) > 1:
-            sw.pop(rnd.randrange(len(sw)))
-        elif len(sw) < max_n:
-            a, b = rnd.sample(pos, 2)
-            if abs(a - b) < 20:
-                continue
-            sw.insert(rnd.randrange(len(sw) + 1), sweep(a, b, Tw + rnd.choice(ROBUST_CUTS)))
-        else:
-            continue
-        j = robust_score(g0, sw, Tw, c)
-        if j < cj:
-            cur, cj = sw, j
-            n_ok += 1
+            j = robust_score(g0, sw, Tw, c)
+            if j < cj:
+                cur, cj = sw, j
+                n_ok += 1
+        return cj, cur, rnd, n_ok
+
+    # 탐색 하나는 나쁜 계획에 갇힐 때가 있다 (같은 지도에서 σ 0.4 ~ 2.1) → 4번 따로 출발해 가장 좋은 것만 이어서 탐색 (2026-12-16)
+    if how == "local":
+        runs = [search(seeds[start], sj[start], random.Random(int(c.get("flat_robust_seed", 0)) * 100 + q), iters // 4) for q in range(4)]
+        cj, cur, rnd, n1 = min(runs, key=lambda v: v[0])
+        cj, cur, _, n_ok = search(cur, cj, rnd, iters * 2 // 3)
+        n_ok += n1
     for k, s in enumerate(cur, 1):
         s["label"] = f"r{k}_{s['x0']:.0f}to{s['x1']:.0f}_z{s['z']:g}"
     info = dict(strokes=[], e_after_plan=[], z_plan=None, z_finish=[], balance_far_near=[0.0, 0.0], finish_first_dir="",
                 end_margin=float(c["flat_end_margin"]), planner="robust", load_cap=round(load_cap(Tw, c), 1),
-                T_plan=round(Tw, 3), robust=dict(start=start, seed_J={k: round(v, 3) for k, v in sj.items()},
-                                                 J=round(cj, 3), accepted=n_ok, iters=int(c.get("flat_robust_iters", 1500))))
+                T_plan=round(Tw, 3), robust=dict(search=how, search_error="; ".join(err), start=start, seed_J={k: round(v, 3) for k, v in sj.items()},
+                                                 J=round(cj, 3), accepted=n_ok, iters=iters))
     return cur, info
 
 
@@ -489,7 +567,9 @@ PLAN_DEFAULTS = {
     "flat_xs": [640.0 - 10.0 * i for i in range(28)],   # 640 → 370, 10 mm 간격 28점 (+ 양 끝 = 30점)
     "flat_far_x": 652.0, "flat_end_x": 362.0,   # 12-16 최종안: 654/361 은 벽에 너무 붙음 (틈 약 2.6~2.9)
     "flat_mid_x": 507.0,
-    "flat_planner": "robust", "flat_robust_iters": 3000, "flat_robust_seed": 0, "flat_robust_max": 20, "flat_robust_lost": 0.02,
+    "flat_planner": "robust", "flat_robust_search": "anneal",   # 담금질 (12-17, 파트1 final cea3825). gcc 가 없는 등 못 쓰면 local 로
+    "flat_anneal_iters": 1200000, "flat_anneal_max_s": 60.0,
+    "flat_robust_iters": 3000, "flat_robust_seed": 0, "flat_robust_max": 20, "flat_robust_lost": 0.02,
     "flat_plan_max": 6, "flat_plan_dz": 0.0, "flat_finish_dz": 0.0, "flat_finish_up": 0.0, "flat_finish_n": 2,
     "flat_drag_mm": 0.0, "flat_end_margin": 10.0,
     "flat_wall_margin": 1.0, "flat_repose_tan": 0.2, "flat_max_load": 0.0,

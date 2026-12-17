@@ -56,6 +56,8 @@ class Log:
     def info(self, m):
         pass
 
+    warning = info
+
 
 def make(robot, **over):
     p = dict(PRECISE_PARAMS, prec_tare_s=0.0, **over)
@@ -86,7 +88,7 @@ def test_sweep_runs_and_checks_range():
     pr = make(r)
     pr.sweep([dict(x0=654.0, x1=400.0, z=80.0, label="a")], -117.7, 74.2, [8.5, -179.0, 8.8], "아래",
              lambda k, dur: done.append((k, dur)))
-    assert done[0][0] == 1 and done[0][1] == pytest.approx(25.4) and done[-1] == (1, None) and r.pos[0] == 400.0
+    assert done[0][0] == 1 and done[0][1] == pytest.approx(254.0 / PRECISE_PARAMS["prec_drag_vel"]) and done[-1] == (1, None) and r.pos[0] == 400.0
     with pytest.raises(RuntimeError):         # 진입 높이(89.2) 이상은 거부
         pr.sweep([dict(x0=654.0, x1=400.0, z=89.5, label="b")], -117.7, 74.2, [8.5, -179.0, 8.8], "아래", lambda k, d: None)
 
@@ -102,7 +104,7 @@ def test_sweep_force_limit_stops():
 def test_run_area_measures_plans_sweeps(monkeypatch):
     monkeypatch.setattr(fpr.fp, "PLAN_DEFAULTS", dict(fpr.fp.PLAN_DEFAULTS, flat_xs=[600.0, 500.0, 400.0]))
     r = FakeRobot(lambda x: 79.0 + (x - 361.0) / 100.0, step=0.05)
-    res = make(r, prec_robust_iters=50).run_area(-117.7, 74.2, [8.5, -179.0, 8.8], "아래쪽 인도", lambda k, d: None)
+    res = make(r, prec_anneal_iters=5000).run_area(-117.7, 74.2, [8.5, -179.0, 8.8], "아래쪽 인도", lambda k, d: None)
     assert res["before"]["n"] == 5 and res["plan"]["sweeps"] and res["after"]["n"] == 5
 
 
@@ -129,3 +131,28 @@ def test_probe_starts_inside_sand_remeasures():
     r = FakeRobot(lambda x: 17.0 if x < 565 else 10.0)
     pts = make(r).measure([570, 560], 153.0, 5.79, [8.5, -179.0, 8.8], "measure", "위쪽")
     assert abs(pts[1]["z_contact"] - 17.0) < 0.3
+
+
+def test_cancel_while_planning_does_not_sweep(monkeypatch):
+    """계획 계산 중 취소: 60 초를 다 기다리지 않고 그만두고, 한 번도 쓸지 않는다."""
+    import time
+    monkeypatch.setattr(fpr.fp, "PLAN_DEFAULTS", dict(fpr.fp.PLAN_DEFAULTS, flat_xs=[600.0, 500.0, 400.0]))
+    r = FakeRobot(lambda x: 79.0 + (x - 361.0) / 100.0, step=0.05)
+    pr, st, swept = make(r, prec_anneal_iters=10**9), {"cancel": False}, []
+
+    class Cancelled(Exception):
+        pass
+
+    def gate():
+        if st["cancel"]:
+            raise Cancelled()
+
+    def poll():
+        st["cancel"] = True
+        return True
+    pr.gate, pr.poll = gate, poll
+    pr.sweep = lambda *a: swept.append(1)
+    t = time.monotonic()
+    with pytest.raises(Cancelled):
+        pr.run_area(-117.7, 74.2, [8.5, -179.0, 8.8], "아래쪽 인도", lambda k, d: None)
+    assert not swept and time.monotonic() - t < 30

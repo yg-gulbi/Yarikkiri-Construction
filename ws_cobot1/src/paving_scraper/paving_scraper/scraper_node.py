@@ -70,15 +70,17 @@ PARAMS.update(PRECISE_PARAMS)
 #   12-15 사용자: "다 내려, 빠른 모드에서도 내리고" → "10 mm" → "다시 5 mm" → "6 mm" → 바닥 기준과 함께 (5.79 + 6.4 = 12.19)
 PARAMS["fast_work_z"] = 12.19       # 아래쪽 인도 TCP(GripperDA_v1) z
 PARAMS["upper_fast_work_z"] = 12.19  # 위쪽 인도
-PARAMS["fast_stroke_vel"] = 10.0    # 긁기 mm/s (feat 쓸기 vel_drag 10. 예전 스크래퍼는 3)
+PARAMS["fast_stroke_vel"] = 30.0    # 긁기 mm/s (12-17 사용자 "빠른모드도 긁기 30으로", 전 10. feat 쓸기 vel_drag 10. 예전 스크래퍼는 3)
 PARAMS["place_dz"] = 5.0           # (12-16 사용자 "5mm로 줄여", 전 10) 스크래퍼 반납: 집은 높이(pick_z 3.92)보다 이만큼 위에서 놓음. 12-15 실기: pick_z 그대로 내려가다
                                     #   받침에 먼저 닿아 관절 2 외력 30.6 Nm > 20 Nm 로 안전 정지 (집을 땐 괜찮음 → 긁는 동안
                                     #   스크래퍼가 손가락 안에서 밀려 내려간 것으로 봄). 사용자: "어느 지정까지만 내리고 놔야 할 듯"
-PARAMS["pick_travel_vel"] = 200.0  # 스크래퍼 집으러 가는 이동 mm/s (빈손이라 블록 설치 이동 VEL 150 과 같게, 2026-12-15 사용자 요청.
-                                    # 집는 위치 70 mm 위까지. 집으러 내려가기·반납 내려놓기는 그대로 move_vel 60 / down_vel)
-PARAMS["carry_vel"] = 200.0        # 스크래퍼를 들고 높은 곳에서 수평 이동 mm/s (12-16 사용자 "나르는 속도 전부 150" → "200으로 해보자"). 수직 이동은 move_vel 그대로
-PARAMS["carry_acc"] = 200.0        # 들고 갈 때 가속도 (12-16: 120 → 200, 짧은 거리에서도 실제로 빨라지게)
-PARAMS["dock_slow_dz"] = 30.0       # 받침에서 이 높이까지만 down_vel 10, 그 위는 move_vel 60 (12-16 파트1 최종안. 그 전: 70 mm 모두 10)
+PARAMS["pick_travel_vel"] = 300.0  # (12-17 200 → 300) 스크래퍼 집으러 가는 이동 mm/s (빈손이라 블록 설치 이동 VEL 150 과 같게, 2026-12-15 사용자 요청.
+                                    # 집는 위치 70 mm 위까지. 받침에 물리는 마지막 30 mm 는 그대로 down_vel)
+PARAMS["carry_vel"] = 300.0        # 스크래퍼를 들고 높은 곳에서 수평 이동 mm/s (12-17 사용자 "전부 300으로 바꿔보고", 전 200. 12-16 사용자 "나르는 속도 전부 150" → "200으로 해보자")
+PARAMS["carry_acc"] = 300.0        # 들고 갈 때 가속도 (12-16: 120 → 200, 12-17: → 300, 짧은 거리에서도 실제로 빨라지게). 다른 이동의 가속도 상한이기도 함
+PARAMS["far_x"], PARAMS["far_acc"] = 600.0, 200.0   # 출발·도착 x 가 이보다 멀면 (팔이 거의 펴짐) 가속도를 낮게 (12-17, 블록 설치 FAR_X 와 같게)
+PARAMS["move_vel"] = 300.0         # 공중 수직 이동 mm/s (12-17 사용자 "스크래퍼로 내려가든 ... 300으로", 전 60). 재기·쓸기 시작 높이 15 mm 위까지
+PARAMS["dock_slow_dz"] = 30.0       # 받침에서 이 높이까지만 down_vel 10, 그 위는 move_vel (12-16 파트1 최종안. 그 전: 70 mm 모두 10)
 PARAMS["log_dir"] = "~/c1_logs/flatten"   # 정밀 모드 결과 JSON
 AREA_KO = {"upper": "위쪽 인도", "lower": "아래쪽 인도"}
 MODES = ("fast", "precise")
@@ -177,23 +179,24 @@ def main(args=None):
     def line(pos, vel, what, allow_cancel=True, acc=None):
         gate(allow_cancel)
         log.info(f"{what} → X {pos[0]:.1f} Y {pos[1]:.1f} Z {pos[2]:.1f} ({vel:.0f} mm/s)")
-        if movel(posx(list(pos)), vel=vel, acc=acc or vel * 2, ref=DR_BASE, mod=DR_MV_MOD_ABS) != 0:
+        if movel(posx(list(pos)), vel=vel, acc=acc or min(vel * 2, p["carry_acc"]), ref=DR_BASE, mod=DR_MV_MOD_ABS) != 0:
             raise RuntimeError(f"직선 이동 거부·중단: {[round(v, 1) for v in pos]}")
 
     def go_u(target, what, allow_cancel=True, vel=None):
-        hv, ha = (vel, None) if vel else (p["carry_vel"], p["carry_acc"])     # 수평 (vel 을 안 주면 = 들고 이동)
-        vel = vel or p["move_vel"]                                            # 수직
+        hv = vel or p["carry_vel"]          # 수평 (vel 을 안 주면 = 들고 이동)
+        vel = vel or p["move_vel"]          # 수직
         c = list(get_current_posx(DR_BASE)[0])
         t = list(target)
+        ha = p["far_acc"] if max(c[0], t[0]) > p["far_x"] else p["carry_acc"]
         zt = max(c[2], t[2], g["travel_z"])
         if zt - c[2] > 1.0:
-            line([c[0], c[1], zt, c[3], c[4], c[5]], vel, f"{what}: 수직으로 올림", allow_cancel)
+            line([c[0], c[1], zt, c[3], c[4], c[5]], vel, f"{what}: 수직으로 올림", allow_cancel, ha)
         if abs(t[1] - c[1]) > 1.0:
             line([c[0], t[1], zt, *t[3:]], hv, f"{what}: 수평 Y 이동", allow_cancel, ha)
         if abs(t[0] - c[0]) > 1.0 or any(abs(a - b) > 0.5 for a, b in zip(c[3:], t[3:])):
             line([t[0], t[1], zt, *t[3:]], hv, f"{what}: 수평 X 이동", allow_cancel, ha)
         if zt - t[2] > 1.0:
-            line(t, vel, f"{what}: 수직으로 내림", allow_cancel)
+            line(t, vel, f"{what}: 수직으로 내림", allow_cancel, ha)
 
     stop_cli = node.create_client(MoveStop, "dsr_controller2/motion/move_stop")
 
@@ -210,10 +213,15 @@ def main(args=None):
         else:
             stroke.update(t0=time.monotonic(), dur=dur)
 
+    def poll():
+        """정밀 계획 계산 중(로봇 정지): 상태를 계속 보내고 명령을 받는다. 취소면 True."""
+        rclpy.spin_once(node, timeout_sec=0.0)
+        return ctl["cancel"]
+
     precise = Precise(
         p, {"amovel": amovel, "check_motion": check_motion, "get_tool_force": get_tool_force,
             "get_current_posx": get_current_posx, "posx": posx, "DR_BASE": DR_BASE, "DR_MV_MOD_ABS": DR_MV_MOD_ABS},
-        line, gate, set_state, stop_motion, log)
+        line, gate, set_state, stop_motion, log, poll)
 
     def area_pose(area):
         """인도의 (긁는 y, 바닥 z) — GripperDA_v1 기준."""

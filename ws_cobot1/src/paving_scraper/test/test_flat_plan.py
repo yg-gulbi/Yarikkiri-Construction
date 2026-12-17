@@ -1,4 +1,6 @@
 """정밀 모드 계산 (flat_plan) — 원본 paving_flatten 테스트(test_plan_sweep, test_flatten_steps, test_core 일부)를 옮김."""
+import pytest
+
 from paving_scraper import flat_plan as fp
 from paving_scraper.flat_plan import WALL_X, build_sweeps, grid, simulate
 
@@ -24,14 +26,41 @@ def test_simulate_keeps_volume():
     assert len(g) == WALL_X[1] - WALL_X[0] + 1
 
 
-def test_plan_robust_improves_and_stays_inside():
-    c = dict(C, flat_planner='robust', flat_robust_iters=200, flat_robust_seed=0)
+@pytest.mark.parametrize('search', ['anneal', 'local'])
+def test_plan_robust_improves_and_stays_inside(search):
+    c = dict(C, flat_planner='robust', flat_robust_search=search, flat_anneal_iters=20000, flat_robust_iters=200, flat_robust_seed=0)
     sw, info = build_sweeps(XS, ZS, 11.0, c)
     rb = info['robust']
     assert rb['J'] <= min(rb['seed_J'].values()) + 1e-9
+    assert rb['search'] == search and not rb['search_error'] and 1 <= len(sw) <= 10
     for s in sw:
-        assert 360.0 <= min(s['x0'], s['x1']) and max(s['x0'], s['x1']) <= 658.0
+        assert 360.0 <= min(s['x0'], s['x1']) and max(s['x0'], s['x1']) <= 658.0 and abs(s['x1'] - s['x0']) >= 20
         assert C['floor_z'] + C['floor_margin'] <= s['z'] <= C['start_z'] - 1.0
+    assert abs(fp.robust_score(grid(XS, ZS), sw, info['T_plan'], c) - rb['J']) < 1e-3
+    sw2, _ = fp.plan_robust(XS, ZS, c)   # 같은 seed → 같은 계획
+    assert [(s['x0'], s['x1'], s['z']) for s in sw2] == [(s['x0'], s['x1'], s['z']) for s in sw]
+
+
+def test_anneal_falls_back_to_local(monkeypatch):
+    """gcc 가 없어도 계획은 나오고, 이유가 남는다."""
+    from paving_scraper import anneal
+
+    def no_gcc():
+        raise FileNotFoundError('gcc')
+    monkeypatch.setattr(anneal, 'load_lib', no_gcc)
+    sw, info = build_sweeps(XS, ZS, 11.0, dict(C, flat_planner='robust', flat_robust_iters=60))
+    assert sw and info['robust']['search'] == 'local' and 'gcc' in info['robust']['search_error']
+
+
+def test_anneal_stops_at_time_limit():
+    sw, info = build_sweeps(XS, ZS, 11.0, dict(C, flat_planner='robust', flat_anneal_iters=10**9, flat_anneal_max_s=1.0))
+    assert sw and info['robust']['search'] == 'anneal' and info['robust']['iters'] < 10**9
+
+
+def test_pile_above_wall_is_penalised():
+    g = grid(XS, ZS)
+    s = [dict(x0=640.0, x1=500.0, z=11.0, cut=11.0)]
+    assert simulate(list(g), [dict(s[0])], 11.0, wall_top=11.5) > simulate(list(g), [dict(s[0])], 11.0)
 
 
 def test_find_contact_back():
@@ -56,7 +85,7 @@ def test_summarize_empty_and_failed_points():
 
 def test_make_plan_robot_frame_limits():
     """로봇 z(바닥 74.2)로 넣어도 날 높이는 바닥 + 2 ~ 진입 높이 − 1 안, 같은 seed 면 같은 계획."""
-    c = fp.flat_config(74.2, flat_robust_iters=150)   # 계산은 z 기준과 무관 (로봇 z 로 넣어도 됨)
+    c = fp.flat_config(74.2, flat_anneal_iters=20000)   # 계산은 z 기준과 무관 (로봇 z 로 넣어도 됨)
     xs = fp.probe_xs(c)
     pts = [dict(x=x, z_contact=74.2 + (8.0 if 560 <= x <= 620 else 3.0 if 420 <= x <= 480 else 5.0)) for x in xs]
     pl = fp.make_plan(pts, c)

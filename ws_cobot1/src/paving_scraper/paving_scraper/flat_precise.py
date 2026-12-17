@@ -54,15 +54,18 @@ PRECISE_PARAMS = {
     "prec_force_max_n": 30.0,    # 재기·쓸기 중 힘 한계 (원본 30)
     "prec_point_vel": 100.0,     # 점 사이 공중 이동 mm/s (원본 40 → 12-16 사용자 "100으로")
     "prec_up_vel": 60.0,         # 점 끝나고 재기 시작 높이로 올라가는 mm/s (원본 20 → 12-16 사용자 "60으로")
-    "prec_drag_vel": 10.0,       # 쓸기 mm/s (원본 vel_drag 10)
+    "prec_drag_vel": 30.0,       # 쓸기 mm/s (원본 vel_drag 10 → 12-17 사용자 "30으로 해보자 10말고")
     "prec_z_vel": 2.0,           # 쓸기 전 날 높이까지 내려가는 mm/s (원본 vel_z 2)
     "prec_air_vel": 15.0,        # 쓸기 사이 들기·내리기 mm/s (원본 vel_air_z 15)
-    "prec_shift_vel": 120.0,     # 쓸기 사이 공중 수평 이동 mm/s (50 → 12-16 최종안 120)
+    "prec_shift_vel": 300.0,     # 쓸기 사이 공중 수평 이동 mm/s (50 → 12-16 최종안 120 → 12-17 사용자 "전부 300")
     "prec_lift_mm": 10.0,        # 쓸기 끝에서 진입 높이 위로 드는 높이 (원본 lift_mm 10)
     "prec_tare_s": 0.5,          # 정지 기준 힘을 모으는 시간
     "prec_remeasure": True,      # 쓸고 나서 다시 재서 전후 σ 를 남김 (False 면 시간 절반 가까이 줄음)
     "prec_planner": "robust",    # robust (원본 기본) | ot | greedy
-    "prec_robust_iters": 3000,   # 1500 → 3000 (12-16 최종안, 쓸기 수가 늘어서)
+    "prec_search": "anneal",     # robust 탐색 방법: anneal = 담금질 (12-17 파트1 final), local = 그 전 방식. 담금질을 못 쓰면 자동으로 local
+    "prec_anneal_iters": 1200000,  # 담금질 횟수
+    "prec_anneal_max_s": 60.0,   # 담금질 최대 시간 s. 넘으면 그때까지 가장 좋은 계획
+    "prec_robust_iters": 3000,   # local 탐색 횟수 (1500 → 3000, 12-16 최종안, 쓸기 수가 늘어서)
 }
 
 
@@ -72,10 +75,12 @@ class ForceLimit(RuntimeError):
 
 class Precise:
     """인도 하나 정밀 평탄화. dr: DSR_ROBOT2 함수 묶음, line(pos, vel, what): 기다리는 직선 이동,
-    gate(): 일시정지·취소 확인 (취소면 예외), status(**kw): 상태 발행, stop(): 움직임 정지 (QSTOP), log: 로거."""
+    gate(): 일시정지·취소 확인 (취소면 예외), status(**kw): 상태 발행, stop(): 움직임 정지 (QSTOP), log: 로거.
+    poll(): 계획 계산 중 약 0.1 초마다 부름, True 면 계산을 그만함 (취소)."""
 
-    def __init__(self, p, dr, line, gate, status, stop, log):
+    def __init__(self, p, dr, line, gate, status, stop, log, poll=None):
         self.p, self.dr, self.line, self.gate, self.status, self.stop, self.log = p, dr, line, gate, status, stop, log
+        self.poll = poll
 
     # ----- 읽기 -----
     def force(self):
@@ -264,7 +269,8 @@ class Precise:
         """재기 → 계획 → 쓸기 → (다시 재기). 반환 결과 dict. 지금 위치는 이 인도 위 공중이라고 본다."""
         p = self.p
         c = fp.flat_config(floor_z, start_dz=p["prec_entry_dz"], flat_planner=p["prec_planner"],
-                           flat_robust_iters=int(p["prec_robust_iters"]))
+                           flat_robust_iters=int(p["prec_robust_iters"]), flat_robust_search=p["prec_search"],
+                           flat_anneal_iters=int(p["prec_anneal_iters"]), flat_anneal_max_s=float(p["prec_anneal_max_s"]), flat_poll=self.poll)
         xs = fp.probe_xs(c)
         res = {"area": area_ko, "floor_z": floor_z, "xs": xs}
         before_pts = self.measure(xs, y, floor_z, ori, "measure", area_ko)
@@ -274,11 +280,15 @@ class Precise:
             raise RuntimeError(f"{area_ko}: 잴 수 있는 점이 {before['n']}개라 계획을 못 세움")
         self.status(phase="plan", msg=f"{area_ko} 쓸기 계획 계산 중 (σ {before['sd']:.2f} mm, {before['n']}점)", before_sd=round(before["sd"], 2))
         pl = fp.make_plan(before_pts, c)
+        self.gate()     # 계산 중에 온 일시정지·취소
+        rb = pl["info"].get("robust", {})
+        if rb.get("search_error"):
+            self.log.warning(f"{area_ko} 담금질을 못 써서 {rb['search']} 로 계획함: {rb['search_error']}")
         sw = pl["sweeps"]
         res["plan"] = {"planner": pl["info"]["planner"], "T": round(pl["T_plan"], 3),
                        "sweeps": [{k: s[k] for k in ("x0", "x1", "z", "label")} for s in sw],
-                       "predict_sd": pl["predict"]["sd"], "predict_ens": pl["predict"]["ens"]}
-        self.log.info(f"{area_ko} 계획 {pl['info']['planner']}: 쓸기 {len(sw)}번, 목표 높이 {pl['T_plan']:.2f}, "
+                       "predict_sd": pl["predict"]["sd"], "predict_ens": pl["predict"]["ens"], "robust": rb}
+        self.log.info(f"{area_ko} 계획 {pl['info']['planner']} {rb.get('search', '')}: 쓸기 {len(sw)}번, 목표 높이 {pl['T_plan']:.2f}, "
                       f"예상 σ {before['sd']:.2f} → {pl['predict']['sd']:.2f} (12가지 가정 평균 {pl['predict']['ens']['sd_mean']}, "
                       f"가장 나쁜 {pl['predict']['ens']['sd_worst']})")
         for k, s in enumerate(sw, 1):
