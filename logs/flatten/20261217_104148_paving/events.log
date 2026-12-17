@@ -1,0 +1,36 @@
+2026-12-17T10:41:48.257+09:00 INFO [run] 시공 #87 시작
+2026-12-17T10:41:48.264+09:00 INFO [state] 상태: 자동 시공 중
+2026-12-17T10:41:48.264+09:00 INFO [stage] 단계 시작: 적재대 확인
+2026-12-17T10:41:48.264+09:00 INFO [action] 적재대 1번 기둥 높이 측정
+2026-12-17T10:41:48.303+09:00 INFO [hmi] [admin] 상태: 자동 시공 중
+2026-12-17T10:41:48.305+09:00 INFO [hmi] [admin] 적재대 1번 기둥 높이 측정
+2026-12-17T10:41:48.311+09:00 INFO [hmi] [admin] 단계 시작: 적재대 확인
+2026-12-17T10:41:48.313+09:00 INFO [hmi] [admin] 힘 측정 켬 (작업 중)
+2026-12-17T10:41:48.904+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T10:41:49.353+09:00 WARN [hmi] [admin] [감시] force 답 없음 1번째 → 다시 요청
+2026-12-17T10:41:49.354+09:00 WARN [hmi] [admin] [감시] torque 답 없음 1번째 → 다시 요청
+2026-12-17T10:41:49.356+09:00 WARN [hmi] [admin] [감시] state 답 없음 1번째 → 다시 요청
+2026-12-17T10:41:50.068+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (280.01, 152.38, 180.99, RZ -138.3)
+2026-12-17T10:41:50.203+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T10:41:50.703+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3206: Change singularity region status(Inside -> Outside), Singularity handling mode(1)
+2026-12-17T10:41:51.566+09:00 INFO [hmi] [admin] [사용자] 정지
+2026-12-17T10:41:51.566+09:00 WARN [command] [작업자 admin] stop
+2026-12-17T10:41:51.566+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: stop 
+2026-12-17T10:41:51.657+09:00 INFO [state] 상태: 정지됨
+2026-12-17T10:41:51.657+09:00 INFO [action] HMI [정지] -> 작업을 끝냅니다
+2026-12-17T10:41:51.703+09:00 INFO [hmi] [admin] 상태: 정지됨
+2026-12-17T10:41:51.705+09:00 INFO [hmi] [admin] HMI [정지] -> 작업을 끝냅니다
+2026-12-17T10:41:51.707+09:00 INFO [hmi] [admin] 힘 측정 끔 (작업 중 아님, 0 N 표시)
+2026-12-17T10:41:52.453+09:00 INFO [hmi] [admin] [사용자] 계획 적용: 위쪽 인도 4x3 (12칸) 일자 (격자), 평탄화 정밀 + 다지기, 단차 ±1.5mm
+2026-12-17T10:41:52.454+09:00 INFO [command] [작업자 admin] 계획 적용: {"area": "upper", "rows": 4, "cols": 3, "pattern": "grid", "passes": 4, "flat_force": 20.0, "tol": 1.5, "flat_mode": "precise", "user": "admin"}
+2026-12-17T10:41:52.454+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: plan 
+2026-12-17T10:41:52.457+09:00 INFO [action] 계획 적용 (처음부터 다시: 진행 상황 초기화)
+2026-12-17T10:41:52.503+09:00 INFO [hmi] [admin] 계획 적용: 위쪽 인도 12개, 평탄화 정밀 모드 + 다지기, 단차 ±1.5 mm (처음부터 다시: 진행 상황 초기화)
+2026-12-17T10:41:52.505+09:00 INFO [hmi] [admin] 계획 적용 (처음부터 다시: 진행 상황 초기화)
+2026-12-17T10:41:53.264+09:00 INFO [node] [dsr01.block_place_stock] 오므리기 (DO1)
+2026-12-17T10:41:54.267+09:00 WARN [node] [dsr01.block_place_stock] 작업 멈춤: HMI [정지] (0 / 12개 놓음)
+2026-12-17T10:41:54.268+09:00 INFO [node] [dsr01.block_place_stock] HMI [시작]을 누르면 이어서 합니다 (끝내려면 Ctrl+C)
+2026-12-17T10:41:54.357+09:00 INFO [action] HMI [정지]: 0 / 12개 놓고 멈춤. [시작]을 누르면 이어서 합니다
+2026-12-17T10:41:54.403+09:00 INFO [hmi] [admin] HMI [정지]: 0 / 12개 놓고 멈춤. [시작]을 누르면 이어서 합니다
+2026-12-17T10:41:54.468+09:00 INFO [node] [dsr01.block_place_stock] HMI [계획 적용]: 진행 상황 초기화, 처음부터 (위쪽 인도 12개)
+2026-12-17T10:41:54.557+09:00 INFO [run] 시공 #87 종료: 중단 (새 계획) (완료 0, 건너뜀 0)

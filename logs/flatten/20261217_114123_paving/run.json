@@ -1,0 +1,172 @@
+{
+  "run_id": "20261217_114123_paving",
+  "db_run_id": 91,
+  "source": "~/ws_cobot_pjt/paving_logs/paving.db",
+  "start": "2026-12-17T11:41:23.408+09:00",
+  "end": null,
+  "result": null,
+  "ok": null,
+  "fail": null,
+  "skip": null,
+  "duration_s": null,
+  "plan": {
+    "area": "upper",
+    "rows": 4,
+    "cols": 3,
+    "pattern": "grid",
+    "passes": 4,
+    "flat_force": 20.0,
+    "tol": 1.5,
+    "flat_mode": "fast"
+  },
+  "calib": "{\"floor_z\": -45.42, \"block_t\": 15.0}",
+  "alarms": [],
+  "block_results": [
+    {
+      "run_id": 91,
+      "cell": 0,
+      "install_no": 3,
+      "state": "완료",
+      "dz_mm": null,
+      "judge": "",
+      "updated_at": "2026-12-17T11:45:46.508"
+    },
+    {
+      "run_id": 91,
+      "cell": 1,
+      "install_no": 2,
+      "state": "완료",
+      "dz_mm": null,
+      "judge": "",
+      "updated_at": "2026-12-17T11:44:39.108"
+    },
+    {
+      "run_id": 91,
+      "cell": 2,
+      "install_no": 1,
+      "state": "완료",
+      "dz_mm": null,
+      "judge": "",
+      "updated_at": "2026-12-17T11:43:41.508"
+    },
+    {
+      "run_id": 91,
+      "cell": 3,
+      "install_no": 6,
+      "state": "완료",
+      "dz_mm": null,
+      "judge": "",
+      "updated_at": "2026-12-17T11:48:45.008"
+    },
+    {
+      "run_id": 91,
+      "cell": 4,
+      "install_no": 5,
+      "state": "완료",
+      "dz_mm": null,
+      "judge": "",
+      "updated_at": "2026-12-17T11:47:45.208"
+    },
+    {
+      "run_id": 91,
+      "cell": 5,
+      "install_no": 4,
+      "state": "완료",
+      "dz_mm": null,
+      "judge": "",
+      "updated_at": "2026-12-17T11:46:45.708"
+    },
+    {
+      "run_id": 91,
+      "cell": 8,
+      "install_no": 7,
+      "state": "작업 중",
+      "dz_mm": null,
+      "judge": "",
+      "updated_at": "2026-12-17T11:48:45.008"
+    }
+  ],
+  "cycle_times": [
+    {
+      "id": 411,
+      "run_id": 91,
+      "kind": "stage",
+      "name": "적재대 확인",
+      "started_at": "2026-12-17T11:41:23.415",
+      "ended_at": "2026-12-17T11:42:28.908",
+      "duration_s": 65.49
+    },
+    {
+      "id": 412,
+      "run_id": 91,
+      "kind": "stage",
+      "name": "블록 설치",
+      "started_at": "2026-12-17T11:42:28.908",
+      "ended_at": null,
+      "duration_s": null
+    },
+    {
+      "id": 413,
+      "run_id": 91,
+      "kind": "cell",
+      "name": "1번 칸",
+      "started_at": "2026-12-17T11:42:28.908",
+      "ended_at": "2026-12-17T11:43:41.508",
+      "duration_s": 72.6
+    },
+    {
+      "id": 414,
+      "run_id": 91,
+      "kind": "cell",
+      "name": "2번 칸",
+      "started_at": "2026-12-17T11:43:41.508",
+      "ended_at": "2026-12-17T11:44:39.108",
+      "duration_s": 57.6
+    },
+    {
+      "id": 415,
+      "run_id": 91,
+      "kind": "cell",
+      "name": "3번 칸",
+      "started_at": "2026-12-17T11:44:39.108",
+      "ended_at": "2026-12-17T11:45:46.508",
+      "duration_s": 67.4
+    },
+    {
+      "id": 416,
+      "run_id": 91,
+      "kind": "cell",
+      "name": "4번 칸",
+      "started_at": "2026-12-17T11:45:46.508",
+      "ended_at": "2026-12-17T11:46:45.708",
+      "duration_s": 59.2
+    },
+    {
+      "id": 417,
+      "run_id": 91,
+      "kind": "cell",
+      "name": "5번 칸",
+      "started_at": "2026-12-17T11:46:45.708",
+      "ended_at": "2026-12-17T11:47:45.208",
+      "duration_s": 59.5
+    },
+    {
+      "id": 418,
+      "run_id": 91,
+      "kind": "cell",
+      "name": "6번 칸",
+      "started_at": "2026-12-17T11:47:45.208",
+      "ended_at": "2026-12-17T11:48:45.008",
+      "duration_s": 59.8
+    },
+    {
+      "id": 419,
+      "run_id": 91,
+      "kind": "cell",
+      "name": "7번 칸",
+      "started_at": "2026-12-17T11:48:45.008",
+      "ended_at": null,
+      "duration_s": null
+    }
+  ]
+}

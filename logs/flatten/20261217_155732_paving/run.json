@@ -1,0 +1,45 @@
+{
+  "run_id": "20261217_155732_paving",
+  "db_run_id": 105,
+  "source": "~/ws_cobot_pjt/paving_logs/paving.db",
+  "start": "2026-12-17T15:57:32.019+09:00",
+  "end": null,
+  "result": null,
+  "ok": null,
+  "fail": null,
+  "skip": null,
+  "duration_s": null,
+  "plan": {
+    "area": "both",
+    "rows": 4,
+    "cols": 3,
+    "pattern": "grid",
+    "passes": 4,
+    "flat_force": 20.0,
+    "tol": 1.5,
+    "flat_mode": "precise"
+  },
+  "calib": "{\"floor_z\": -45.42, \"block_t\": 15.0}",
+  "alarms": [],
+  "block_results": [],
+  "cycle_times": [
+    {
+      "id": 533,
+      "run_id": 105,
+      "kind": "stage",
+      "name": "적재대 확인",
+      "started_at": "2026-12-17T15:57:32.028",
+      "ended_at": "2026-12-17T15:58:18.822",
+      "duration_s": 46.79
+    },
+    {
+      "id": 534,
+      "run_id": 105,
+      "kind": "stage",
+      "name": "바닥 평탄화",
+      "started_at": "2026-12-17T15:58:18.822",
+      "ended_at": null,
+      "duration_s": null
+    }
+  ]
+}

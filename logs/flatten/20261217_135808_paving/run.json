@@ -1,0 +1,496 @@
+{
+  "run_id": "20261217_135808_paving",
+  "db_run_id": 103,
+  "source": "~/ws_cobot_pjt/paving_logs/paving.db",
+  "start": "2026-12-17T13:58:08.527+09:00",
+  "end": "2026-12-17T15:15:50.328+09:00",
+  "result": "완료",
+  "ok": 24,
+  "fail": 0,
+  "skip": 0,
+  "duration_s": 4661.8,
+  "plan": {
+    "area": "both",
+    "rows": 4,
+    "cols": 3,
+    "pattern": "grid",
+    "passes": 4,
+    "flat_force": 20.0,
+    "tol": 1.5,
+    "flat_mode": "precise"
+  },
+  "calib": "{\"floor_z\": -45.42, \"block_t\": 15.0}",
+  "alarms": [],
+  "block_results": [
+    {
+      "run_id": 103,
+      "cell": 0,
+      "install_no": 3,
+      "state": "완료",
+      "dz_mm": 0.565,
+      "judge": "합격",
+      "updated_at": "2026-12-17T15:11:33.128"
+    },
+    {
+      "run_id": 103,
+      "cell": 1,
+      "install_no": 2,
+      "state": "완료",
+      "dz_mm": 0.024,
+      "judge": "합격",
+      "updated_at": "2026-12-17T15:11:33.128"
+    },
+    {
+      "run_id": 103,
+      "cell": 2,
+      "install_no": 1,
+      "state": "완료",
+      "dz_mm": 0.589,
+      "judge": "합격",
+      "updated_at": "2026-12-17T15:11:33.128"
+    },
+    {
+      "run_id": 103,
+      "cell": 3,
+      "install_no": 6,
+      "state": "완료",
+      "dz_mm": 0.073,
+      "judge": "합격",
+      "updated_at": "2026-12-17T15:11:33.128"
+    },
+    {
+      "run_id": 103,
+      "cell": 4,
+      "install_no": 5,
+      "state": "완료",
+      "dz_mm": 0.243,
+      "judge": "합격",
+      "updated_at": "2026-12-17T15:11:33.128"
+    },
+    {
+      "run_id": 103,
+      "cell": 5,
+      "install_no": 4,
+      "state": "완료",
+      "dz_mm": 0.225,
+      "judge": "합격",
+      "updated_at": "2026-12-17T15:11:33.128"
+    },
+    {
+      "run_id": 103,
+      "cell": 6,
+      "install_no": 9,
+      "state": "완료",
+      "dz_mm": 0.0,
+      "judge": "합격",
+      "updated_at": "2026-12-17T15:11:33.128"
+    },
+    {
+      "run_id": 103,
+      "cell": 7,
+      "install_no": 8,
+      "state": "완료",
+      "dz_mm": -0.413,
+      "judge": "합격",
+      "updated_at": "2026-12-17T15:11:33.128"
+    },
+    {
+      "run_id": 103,
+      "cell": 8,
+      "install_no": 7,
+      "state": "완료",
+      "dz_mm": -0.357,
+      "judge": "합격",
+      "updated_at": "2026-12-17T15:11:33.128"
+    },
+    {
+      "run_id": 103,
+      "cell": 9,
+      "install_no": 12,
+      "state": "완료",
+      "dz_mm": -0.308,
+      "judge": "합격",
+      "updated_at": "2026-12-17T15:11:33.128"
+    },
+    {
+      "run_id": 103,
+      "cell": 10,
+      "install_no": 11,
+      "state": "완료",
+      "dz_mm": -0.493,
+      "judge": "합격",
+      "updated_at": "2026-12-17T15:11:33.128"
+    },
+    {
+      "run_id": 103,
+      "cell": 11,
+      "install_no": 10,
+      "state": "완료",
+      "dz_mm": -0.148,
+      "judge": "합격",
+      "updated_at": "2026-12-17T15:11:33.128"
+    },
+    {
+      "run_id": 103,
+      "cell": 12,
+      "install_no": 15,
+      "state": "완료",
+      "dz_mm": -0.29,
+      "judge": "합격",
+      "updated_at": "2026-12-17T15:15:48.535"
+    },
+    {
+      "run_id": 103,
+      "cell": 13,
+      "install_no": 14,
+      "state": "완료",
+      "dz_mm": -0.905,
+      "judge": "합격",
+      "updated_at": "2026-12-17T15:15:48.536"
+    },
+    {
+      "run_id": 103,
+      "cell": 14,
+      "install_no": 13,
+      "state": "완료",
+      "dz_mm": 0.092,
+      "judge": "합격",
+      "updated_at": "2026-12-17T15:15:48.536"
+    },
+    {
+      "run_id": 103,
+      "cell": 15,
+      "install_no": 18,
+      "state": "완료",
+      "dz_mm": -0.829,
+      "judge": "합격",
+      "updated_at": "2026-12-17T15:15:48.536"
+    },
+    {
+      "run_id": 103,
+      "cell": 16,
+      "install_no": 17,
+      "state": "완료",
+      "dz_mm": -0.548,
+      "judge": "합격",
+      "updated_at": "2026-12-17T15:15:48.536"
+    },
+    {
+      "run_id": 103,
+      "cell": 17,
+      "install_no": 16,
+      "state": "완료",
+      "dz_mm": -0.657,
+      "judge": "합격",
+      "updated_at": "2026-12-17T15:15:48.536"
+    },
+    {
+      "run_id": 103,
+      "cell": 18,
+      "install_no": 21,
+      "state": "완료",
+      "dz_mm": 1.158,
+      "judge": "합격",
+      "updated_at": "2026-12-17T15:15:48.536"
+    },
+    {
+      "run_id": 103,
+      "cell": 19,
+      "install_no": 20,
+      "state": "완료",
+      "dz_mm": 1.17,
+      "judge": "합격",
+      "updated_at": "2026-12-17T15:15:48.536"
+    },
+    {
+      "run_id": 103,
+      "cell": 20,
+      "install_no": 19,
+      "state": "완료",
+      "dz_mm": 0.189,
+      "judge": "합격",
+      "updated_at": "2026-12-17T15:15:48.536"
+    },
+    {
+      "run_id": 103,
+      "cell": 21,
+      "install_no": 24,
+      "state": "완료",
+      "dz_mm": 0.802,
+      "judge": "합격",
+      "updated_at": "2026-12-17T15:15:48.536"
+    },
+    {
+      "run_id": 103,
+      "cell": 22,
+      "install_no": 23,
+      "state": "완료",
+      "dz_mm": 0.004,
+      "judge": "합격",
+      "updated_at": "2026-12-17T15:15:48.536"
+    },
+    {
+      "run_id": 103,
+      "cell": 23,
+      "install_no": 22,
+      "state": "완료",
+      "dz_mm": -0.184,
+      "judge": "합격",
+      "updated_at": "2026-12-17T15:15:48.628"
+    }
+  ],
+  "cycle_times": [
+    {
+      "id": 503,
+      "run_id": 103,
+      "kind": "stage",
+      "name": "적재대 확인",
+      "started_at": "2026-12-17T13:58:08.533",
+      "ended_at": "2026-12-17T13:58:55.727",
+      "duration_s": 47.19
+    },
+    {
+      "id": 504,
+      "run_id": 103,
+      "kind": "stage",
+      "name": "바닥 평탄화",
+      "started_at": "2026-12-17T13:58:55.727",
+      "ended_at": "2026-12-17T14:33:54.428",
+      "duration_s": 2098.7
+    },
+    {
+      "id": 505,
+      "run_id": 103,
+      "kind": "stage",
+      "name": "블록 설치",
+      "started_at": "2026-12-17T14:33:54.428",
+      "ended_at": "2026-12-17T15:07:14.128",
+      "duration_s": 1999.7
+    },
+    {
+      "id": 506,
+      "run_id": 103,
+      "kind": "cell",
+      "name": "1번 칸",
+      "started_at": "2026-12-17T14:33:54.428",
+      "ended_at": "2026-12-17T14:35:07.128",
+      "duration_s": 72.7
+    },
+    {
+      "id": 507,
+      "run_id": 103,
+      "kind": "cell",
+      "name": "2번 칸",
+      "started_at": "2026-12-17T14:35:07.128",
+      "ended_at": "2026-12-17T14:36:22.830",
+      "duration_s": 75.7
+    },
+    {
+      "id": 508,
+      "run_id": 103,
+      "kind": "cell",
+      "name": "3번 칸",
+      "started_at": "2026-12-17T14:36:22.830",
+      "ended_at": "2026-12-17T14:37:43.830",
+      "duration_s": 81.0
+    },
+    {
+      "id": 509,
+      "run_id": 103,
+      "kind": "cell",
+      "name": "4번 칸",
+      "started_at": "2026-12-17T14:37:43.830",
+      "ended_at": "2026-12-17T14:39:05.431",
+      "duration_s": 81.6
+    },
+    {
+      "id": 510,
+      "run_id": 103,
+      "kind": "cell",
+      "name": "5번 칸",
+      "started_at": "2026-12-17T14:39:05.431",
+      "ended_at": "2026-12-17T14:40:27.028",
+      "duration_s": 81.6
+    },
+    {
+      "id": 511,
+      "run_id": 103,
+      "kind": "cell",
+      "name": "6번 칸",
+      "started_at": "2026-12-17T14:40:27.028",
+      "ended_at": "2026-12-17T14:41:48.428",
+      "duration_s": 81.4
+    },
+    {
+      "id": 512,
+      "run_id": 103,
+      "kind": "cell",
+      "name": "7번 칸",
+      "started_at": "2026-12-17T14:41:48.428",
+      "ended_at": "2026-12-17T14:43:03.428",
+      "duration_s": 75.0
+    },
+    {
+      "id": 513,
+      "run_id": 103,
+      "kind": "cell",
+      "name": "8번 칸",
+      "started_at": "2026-12-17T14:43:03.428",
+      "ended_at": "2026-12-17T14:44:36.728",
+      "duration_s": 93.3
+    },
+    {
+      "id": 514,
+      "run_id": 103,
+      "kind": "cell",
+      "name": "9번 칸",
+      "started_at": "2026-12-17T14:44:36.728",
+      "ended_at": "2026-12-17T14:46:08.631",
+      "duration_s": 91.9
+    },
+    {
+      "id": 515,
+      "run_id": 103,
+      "kind": "cell",
+      "name": "10번 칸",
+      "started_at": "2026-12-17T14:46:08.631",
+      "ended_at": "2026-12-17T14:47:32.541",
+      "duration_s": 83.91
+    },
+    {
+      "id": 516,
+      "run_id": 103,
+      "kind": "cell",
+      "name": "11번 칸",
+      "started_at": "2026-12-17T14:47:32.542",
+      "ended_at": "2026-12-17T14:48:53.329",
+      "duration_s": 80.79
+    },
+    {
+      "id": 517,
+      "run_id": 103,
+      "kind": "cell",
+      "name": "12번 칸",
+      "started_at": "2026-12-17T14:48:53.329",
+      "ended_at": "2026-12-17T14:50:22.035",
+      "duration_s": 88.71
+    },
+    {
+      "id": 518,
+      "run_id": 103,
+      "kind": "cell",
+      "name": "13번 칸",
+      "started_at": "2026-12-17T14:50:22.035",
+      "ended_at": "2026-12-17T14:51:36.929",
+      "duration_s": 74.89
+    },
+    {
+      "id": 519,
+      "run_id": 103,
+      "kind": "cell",
+      "name": "14번 칸",
+      "started_at": "2026-12-17T14:51:36.929",
+      "ended_at": "2026-12-17T14:52:50.627",
+      "duration_s": 73.7
+    },
+    {
+      "id": 520,
+      "run_id": 103,
+      "kind": "cell",
+      "name": "15번 칸",
+      "started_at": "2026-12-17T14:52:50.627",
+      "ended_at": "2026-12-17T14:54:14.228",
+      "duration_s": 83.6
+    },
+    {
+      "id": 521,
+      "run_id": 103,
+      "kind": "cell",
+      "name": "16번 칸",
+      "started_at": "2026-12-17T14:54:14.228",
+      "ended_at": "2026-12-17T14:55:36.627",
+      "duration_s": 82.4
+    },
+    {
+      "id": 522,
+      "run_id": 103,
+      "kind": "cell",
+      "name": "17번 칸",
+      "started_at": "2026-12-17T14:55:36.627",
+      "ended_at": "2026-12-17T14:57:00.931",
+      "duration_s": 84.3
+    },
+    {
+      "id": 523,
+      "run_id": 103,
+      "kind": "cell",
+      "name": "18번 칸",
+      "started_at": "2026-12-17T14:57:00.931",
+      "ended_at": "2026-12-17T14:58:26.230",
+      "duration_s": 85.3
+    },
+    {
+      "id": 524,
+      "run_id": 103,
+      "kind": "cell",
+      "name": "19번 칸",
+      "started_at": "2026-12-17T14:58:26.230",
+      "ended_at": "2026-12-17T14:59:51.531",
+      "duration_s": 85.3
+    },
+    {
+      "id": 525,
+      "run_id": 103,
+      "kind": "cell",
+      "name": "20번 칸",
+      "started_at": "2026-12-17T14:59:51.535",
+      "ended_at": "2026-12-17T15:01:16.428",
+      "duration_s": 84.89
+    },
+    {
+      "id": 526,
+      "run_id": 103,
+      "kind": "cell",
+      "name": "21번 칸",
+      "started_at": "2026-12-17T15:01:16.428",
+      "ended_at": "2026-12-17T15:02:51.028",
+      "duration_s": 94.6
+    },
+    {
+      "id": 527,
+      "run_id": 103,
+      "kind": "cell",
+      "name": "22번 칸",
+      "started_at": "2026-12-17T15:02:51.128",
+      "ended_at": "2026-12-17T15:04:36.928",
+      "duration_s": 105.8
+    },
+    {
+      "id": 528,
+      "run_id": 103,
+      "kind": "cell",
+      "name": "23번 칸",
+      "started_at": "2026-12-17T15:04:36.928",
+      "ended_at": "2026-12-17T15:06:01.428",
+      "duration_s": 84.5
+    },
+    {
+      "id": 529,
+      "run_id": 103,
+      "kind": "cell",
+      "name": "24번 칸",
+      "started_at": "2026-12-17T15:06:01.428",
+      "ended_at": "2026-12-17T15:07:11.529",
+      "duration_s": 70.1
+    },
+    {
+      "id": 530,
+      "run_id": 103,
+      "kind": "stage",
+      "name": "단차 검사",
+      "started_at": "2026-12-17T15:07:14.128",
+      "ended_at": "2026-12-17T15:15:50.328",
+      "duration_s": 516.2
+    }
+  ]
+}

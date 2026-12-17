@@ -1,0 +1,100 @@
+{
+  "run_id": "20261217_122627_paving",
+  "db_run_id": 99,
+  "source": "~/ws_cobot_pjt/paving_logs/paving.db",
+  "start": "2026-12-17T12:26:27.723+09:00",
+  "end": null,
+  "result": null,
+  "ok": null,
+  "fail": null,
+  "skip": null,
+  "duration_s": null,
+  "plan": {
+    "area": "upper",
+    "rows": 4,
+    "cols": 3,
+    "pattern": "grid",
+    "passes": 4,
+    "flat_force": 20.0,
+    "tol": 1.5,
+    "flat_mode": "fast"
+  },
+  "calib": "{\"floor_z\": -45.42, \"block_t\": 15.0}",
+  "alarms": [],
+  "block_results": [
+    {
+      "run_id": 99,
+      "cell": 0,
+      "install_no": 3,
+      "state": "작업 중",
+      "dz_mm": null,
+      "judge": "",
+      "updated_at": "2026-12-17T12:30:20.023"
+    },
+    {
+      "run_id": 99,
+      "cell": 1,
+      "install_no": 2,
+      "state": "완료",
+      "dz_mm": null,
+      "judge": "",
+      "updated_at": "2026-12-17T12:30:20.023"
+    },
+    {
+      "run_id": 99,
+      "cell": 2,
+      "install_no": 1,
+      "state": "완료",
+      "dz_mm": null,
+      "judge": "",
+      "updated_at": "2026-12-17T12:28:47.723"
+    }
+  ],
+  "cycle_times": [
+    {
+      "id": 446,
+      "run_id": 99,
+      "kind": "stage",
+      "name": "적재대 확인",
+      "started_at": "2026-12-17T12:26:27.729",
+      "ended_at": "2026-12-17T12:27:26.223",
+      "duration_s": 58.49
+    },
+    {
+      "id": 447,
+      "run_id": 99,
+      "kind": "stage",
+      "name": "블록 설치",
+      "started_at": "2026-12-17T12:27:26.223",
+      "ended_at": null,
+      "duration_s": null
+    },
+    {
+      "id": 448,
+      "run_id": 99,
+      "kind": "cell",
+      "name": "1번 칸",
+      "started_at": "2026-12-17T12:27:26.223",
+      "ended_at": "2026-12-17T12:28:47.723",
+      "duration_s": 81.5
+    },
+    {
+      "id": 449,
+      "run_id": 99,
+      "kind": "cell",
+      "name": "2번 칸",
+      "started_at": "2026-12-17T12:28:47.723",
+      "ended_at": "2026-12-17T12:30:20.023",
+      "duration_s": 92.3
+    },
+    {
+      "id": 450,
+      "run_id": 99,
+      "kind": "cell",
+      "name": "3번 칸",
+      "started_at": "2026-12-17T12:30:20.023",
+      "ended_at": null,
+      "duration_s": null
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "run_id": "20261217_152112_paving",
+  "db_run_id": 104,
+  "source": "~/ws_cobot_pjt/paving_logs/paving.db",
+  "start": "2026-12-17T15:21:12.095+09:00",
+  "end": null,
+  "result": null,
+  "ok": null,
+  "fail": null,
+  "skip": null,
+  "duration_s": null,
+  "plan": {
+    "area": "both",
+    "rows": 4,
+    "cols": 3,
+    "pattern": "grid",
+    "passes": 4,
+    "flat_force": 20.0,
+    "tol": 1.5,
+    "flat_mode": "precise"
+  },
+  "calib": "{\"floor_z\": -45.42, \"block_t\": 15.0}",
+  "alarms": [
+    {
+      "id": 109,
+      "run_id": 104,
+      "raised_at": "2026-12-17T15:46:05.000",
+      "cleared_at": "2026-12-17T15:46:08.594",
+      "code": "E-STOP",
+      "message": "비상정지 버튼이 눌렸습니다. 주변을 확인하고 TP 비상정지를 푼 뒤 작업 노드를 다시 실행",
+      "action": "비상정지 해제",
+      "stage": "바닥 평탄화"
+    }
+  ],
+  "block_results": [],
+  "cycle_times": [
+    {
+      "id": 531,
+      "run_id": 104,
+      "kind": "stage",
+      "name": "적재대 확인",
+      "started_at": "2026-12-17T15:21:12.103",
+      "ended_at": "2026-12-17T15:21:57.694",
+      "duration_s": 45.59
+    },
+    {
+      "id": 532,
+      "run_id": 104,
+      "kind": "stage",
+      "name": "바닥 평탄화",
+      "started_at": "2026-12-17T15:21:57.694",
+      "ended_at": null,
+      "duration_s": null
+    }
+  ]
+}

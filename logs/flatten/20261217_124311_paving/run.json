@@ -1,0 +1,282 @@
+{
+  "run_id": "20261217_124311_paving",
+  "db_run_id": 101,
+  "source": "~/ws_cobot_pjt/paving_logs/paving.db",
+  "start": "2026-12-17T12:43:11.515+09:00",
+  "end": null,
+  "result": null,
+  "ok": null,
+  "fail": null,
+  "skip": null,
+  "duration_s": null,
+  "plan": {
+    "area": "upper",
+    "rows": 4,
+    "cols": 3,
+    "pattern": "grid",
+    "passes": 4,
+    "flat_force": 20.0,
+    "tol": 1.5,
+    "flat_mode": "fast"
+  },
+  "calib": "{\"floor_z\": -45.42, \"block_t\": 15.0}",
+  "alarms": [
+    {
+      "id": 106,
+      "run_id": 101,
+      "raised_at": "2026-12-17T13:01:20.015",
+      "cleared_at": null,
+      "code": "E-STOP",
+      "message": "비상정지 버튼이 눌렸습니다. 주변을 확인하고 TP 비상정지를 푼 뒤 작업 노드를 다시 실행",
+      "action": null,
+      "stage": "단차 검사"
+    }
+  ],
+  "block_results": [
+    {
+      "run_id": 101,
+      "cell": 0,
+      "install_no": 3,
+      "state": "완료",
+      "dz_mm": null,
+      "judge": "",
+      "updated_at": "2026-12-17T12:47:56.315"
+    },
+    {
+      "run_id": 101,
+      "cell": 1,
+      "install_no": 2,
+      "state": "완료",
+      "dz_mm": null,
+      "judge": "",
+      "updated_at": "2026-12-17T12:46:34.515"
+    },
+    {
+      "run_id": 101,
+      "cell": 2,
+      "install_no": 1,
+      "state": "완료",
+      "dz_mm": null,
+      "judge": "",
+      "updated_at": "2026-12-17T12:45:22.415"
+    },
+    {
+      "run_id": 101,
+      "cell": 3,
+      "install_no": 6,
+      "state": "완료",
+      "dz_mm": null,
+      "judge": "",
+      "updated_at": "2026-12-17T12:52:14.515"
+    },
+    {
+      "run_id": 101,
+      "cell": 4,
+      "install_no": 5,
+      "state": "완료",
+      "dz_mm": null,
+      "judge": "",
+      "updated_at": "2026-12-17T12:50:41.915"
+    },
+    {
+      "run_id": 101,
+      "cell": 5,
+      "install_no": 4,
+      "state": "완료",
+      "dz_mm": null,
+      "judge": "",
+      "updated_at": "2026-12-17T12:49:19.415"
+    },
+    {
+      "run_id": 101,
+      "cell": 6,
+      "install_no": 9,
+      "state": "완료",
+      "dz_mm": null,
+      "judge": "",
+      "updated_at": "2026-12-17T12:56:30.715"
+    },
+    {
+      "run_id": 101,
+      "cell": 7,
+      "install_no": 8,
+      "state": "완료",
+      "dz_mm": null,
+      "judge": "",
+      "updated_at": "2026-12-17T12:55:02.715"
+    },
+    {
+      "run_id": 101,
+      "cell": 8,
+      "install_no": 7,
+      "state": "완료",
+      "dz_mm": null,
+      "judge": "",
+      "updated_at": "2026-12-17T12:53:29.415"
+    },
+    {
+      "run_id": 101,
+      "cell": 9,
+      "install_no": 12,
+      "state": "완료",
+      "dz_mm": null,
+      "judge": "",
+      "updated_at": "2026-12-17T13:00:59.715"
+    },
+    {
+      "run_id": 101,
+      "cell": 10,
+      "install_no": 11,
+      "state": "완료",
+      "dz_mm": null,
+      "judge": "",
+      "updated_at": "2026-12-17T12:59:30.815"
+    },
+    {
+      "run_id": 101,
+      "cell": 11,
+      "install_no": 10,
+      "state": "완료",
+      "dz_mm": null,
+      "judge": "",
+      "updated_at": "2026-12-17T12:58:02.115"
+    }
+  ],
+  "cycle_times": [
+    {
+      "id": 460,
+      "run_id": 101,
+      "kind": "stage",
+      "name": "적재대 확인",
+      "started_at": "2026-12-17T12:43:11.521",
+      "ended_at": "2026-12-17T12:44:12.215",
+      "duration_s": 60.69
+    },
+    {
+      "id": 461,
+      "run_id": 101,
+      "kind": "stage",
+      "name": "블록 설치",
+      "started_at": "2026-12-17T12:44:12.215",
+      "ended_at": "2026-12-17T13:01:02.215",
+      "duration_s": 1010.0
+    },
+    {
+      "id": 462,
+      "run_id": 101,
+      "kind": "cell",
+      "name": "1번 칸",
+      "started_at": "2026-12-17T12:44:12.215",
+      "ended_at": "2026-12-17T12:45:22.415",
+      "duration_s": 70.2
+    },
+    {
+      "id": 463,
+      "run_id": 101,
+      "kind": "cell",
+      "name": "2번 칸",
+      "started_at": "2026-12-17T12:45:22.415",
+      "ended_at": "2026-12-17T12:46:34.515",
+      "duration_s": 72.1
+    },
+    {
+      "id": 464,
+      "run_id": 101,
+      "kind": "cell",
+      "name": "3번 칸",
+      "started_at": "2026-12-17T12:46:34.515",
+      "ended_at": "2026-12-17T12:47:56.315",
+      "duration_s": 81.8
+    },
+    {
+      "id": 465,
+      "run_id": 101,
+      "kind": "cell",
+      "name": "4번 칸",
+      "started_at": "2026-12-17T12:47:56.315",
+      "ended_at": "2026-12-17T12:49:19.415",
+      "duration_s": 83.1
+    },
+    {
+      "id": 466,
+      "run_id": 101,
+      "kind": "cell",
+      "name": "5번 칸",
+      "started_at": "2026-12-17T12:49:19.415",
+      "ended_at": "2026-12-17T12:50:41.915",
+      "duration_s": 82.5
+    },
+    {
+      "id": 467,
+      "run_id": 101,
+      "kind": "cell",
+      "name": "6번 칸",
+      "started_at": "2026-12-17T12:50:41.915",
+      "ended_at": "2026-12-17T12:52:14.515",
+      "duration_s": 92.6
+    },
+    {
+      "id": 468,
+      "run_id": 101,
+      "kind": "cell",
+      "name": "7번 칸",
+      "started_at": "2026-12-17T12:52:14.515",
+      "ended_at": "2026-12-17T12:53:29.415",
+      "duration_s": 74.9
+    },
+    {
+      "id": 469,
+      "run_id": 101,
+      "kind": "cell",
+      "name": "8번 칸",
+      "started_at": "2026-12-17T12:53:29.415",
+      "ended_at": "2026-12-17T12:55:02.715",
+      "duration_s": 93.3
+    },
+    {
+      "id": 470,
+      "run_id": 101,
+      "kind": "cell",
+      "name": "9번 칸",
+      "started_at": "2026-12-17T12:55:02.715",
+      "ended_at": "2026-12-17T12:56:30.715",
+      "duration_s": 88.0
+    },
+    {
+      "id": 471,
+      "run_id": 101,
+      "kind": "cell",
+      "name": "10번 칸",
+      "started_at": "2026-12-17T12:56:30.715",
+      "ended_at": "2026-12-17T12:58:02.115",
+      "duration_s": 91.4
+    },
+    {
+      "id": 472,
+      "run_id": 101,
+      "kind": "cell",
+      "name": "11번 칸",
+      "started_at": "2026-12-17T12:58:02.115",
+      "ended_at": "2026-12-17T12:59:30.815",
+      "duration_s": 88.7
+    },
+    {
+      "id": 473,
+      "run_id": 101,
+      "kind": "cell",
+      "name": "12번 칸",
+      "started_at": "2026-12-17T12:59:30.815",
+      "ended_at": "2026-12-17T13:00:59.715",
+      "duration_s": 88.9
+    },
+    {
+      "id": 474,
+      "run_id": 101,
+      "kind": "stage",
+      "name": "단차 검사",
+      "started_at": "2026-12-17T13:01:02.215",
+      "ended_at": null,
+      "duration_s": null
+    }
+  ]
+}

@@ -1,0 +1,1487 @@
+2026-12-17T09:52:05.004+09:00 INFO [run] 시공 #85 시작
+2026-12-17T09:52:05.009+09:00 INFO [state] 상태: 자동 시공 중
+2026-12-17T09:52:05.009+09:00 INFO [stage] 단계 시작: 적재대 확인
+2026-12-17T09:52:05.009+09:00 INFO [action] 적재대 1번 기둥 높이 측정
+2026-12-17T09:52:05.052+09:00 INFO [hmi] [admin] 힘 측정 켬 (작업 중)
+2026-12-17T09:52:05.104+09:00 INFO [hmi] [admin] 상태: 자동 시공 중
+2026-12-17T09:52:05.105+09:00 INFO [hmi] [admin] 적재대 1번 기둥 높이 측정
+2026-12-17T09:52:05.106+09:00 INFO [hmi] [admin] 단계 시작: 적재대 확인
+2026-12-17T09:52:05.804+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T09:52:06.053+09:00 WARN [hmi] [admin] [감시] state 답 없음 1번째 → 다시 요청
+2026-12-17T09:52:06.105+09:00 WARN [hmi] [admin] [감시] force 답 없음 1번째 → 다시 요청
+2026-12-17T09:52:06.106+09:00 WARN [hmi] [admin] [감시] torque 답 없음 1번째 → 다시 요청
+2026-12-17T09:52:07.015+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (280.01, 152.38, 180.99, RZ -138.3)
+2026-12-17T09:52:07.104+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T09:52:07.804+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3206: Change singularity region status(Inside -> Outside), Singularity handling mode(1)
+2026-12-17T09:52:10.509+09:00 INFO [node] [dsr01.block_place_stock] 오므리기 (DO1)
+2026-12-17T09:52:10.909+09:00 INFO [hmi] [admin] 힘 기준값 잡음 (쥔 것 바뀜: 스크래퍼 보관, 그리퍼 닫힘): Fx +3.0 Fy +0.5 Fz +0.1 N
+2026-12-17T09:52:11.515+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (280.01, 152.38, 81.61, RZ -138.3)
+2026-12-17T09:52:11.952+09:00 WARN [hmi] [admin] 힘/외력 값이 늦게 들어옵니다 (동기 이동 중?). 이동 중 힘 감시가 안 됩니다 (1분에 한 번만 알림)
+2026-12-17T09:52:18.254+09:00 WARN [hmi] [admin] [감시] force 답 없음 10번째 → 다시 요청
+2026-12-17T09:52:22.780+09:00 INFO [node] [dsr01.block_place_stock]   윗면 닿음: 반력 4.62 N (3번 연속), Z 22.78 (시작에서 58.83 mm 내려감)
+2026-12-17T09:52:22.983+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (280.01, 152.38, 81.61, RZ -138.3)
+2026-12-17T09:52:25.004+09:00 WARN [hmi] [admin] [감시] torque 답 없음 10번째 → 다시 요청
+2026-12-17T09:52:25.153+09:00 WARN [hmi] [admin] [감시] state 답 없음 10번째 → 다시 요청
+2026-12-17T09:52:25.908+09:00 INFO [node] [dsr01.block_place_stock] [재고] 적재대 1번 칸: 눌러보니 4개 있습니다 (4층, 윗면 Z 22.78, 계산 4.08층, 예상 6개)
+2026-12-17T09:52:25.909+09:00 WARN [node] [dsr01.block_place_stock] 1번 칸: 잰 개수 4.1개가 예상 6개와 다름 -> 잰 값으로 진행
+2026-12-17T09:52:25.909+09:00 INFO [node] [dsr01.block_place_stock] --- 적재대 2번 칸 (280.01, 40.01) 윗면 측정, 예상 6개 ---
+2026-12-17T09:52:25.916+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (280.04, 152.40, 180.99, RZ -156.6)
+2026-12-17T09:52:26.003+09:00 INFO [action] 적재대 2번 기둥 높이 측정
+2026-12-17T09:52:26.103+09:00 INFO [hmi] [admin] 적재대 2번 기둥 높이 측정
+2026-12-17T09:52:27.516+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (280.01, 40.01, 180.99, RZ -138.3)
+2026-12-17T09:52:29.408+09:00 INFO [node] [dsr01.block_place_stock] 오므리기 (DO1)
+2026-12-17T09:52:30.412+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (280.01, 40.01, 81.61, RZ -138.3)
+2026-12-17T09:52:41.774+09:00 INFO [node] [dsr01.block_place_stock]   윗면 닿음: 반력 15.06 N (3번 연속), Z 22.83 (시작에서 58.78 mm 내려감)
+2026-12-17T09:52:41.976+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (280.01, 40.01, 81.61, RZ -138.3)
+2026-12-17T09:52:44.909+09:00 INFO [node] [dsr01.block_place_stock] [재고] 적재대 2번 칸: 눌러보니 4개 있습니다 (4층, 윗면 Z 22.83, 계산 4.08층, 예상 6개)
+2026-12-17T09:52:44.909+09:00 WARN [node] [dsr01.block_place_stock] 2번 칸: 잰 개수 4.1개가 예상 6개와 다름 -> 잰 값으로 진행
+2026-12-17T09:52:44.909+09:00 INFO [node] [dsr01.block_place_stock] --- 적재대 3번 칸 (229.01, 152.38) 윗면 측정, 예상 6개 ---
+2026-12-17T09:52:44.916+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (280.02, 40.01, 180.99, RZ -145.3)
+2026-12-17T09:52:45.004+09:00 INFO [action] 적재대 3번 기둥 높이 측정
+2026-12-17T09:52:45.103+09:00 INFO [hmi] [admin] 적재대 3번 기둥 높이 측정
+2026-12-17T09:52:46.515+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (229.01, 152.38, 180.99, RZ -138.3)
+2026-12-17T09:52:48.509+09:00 INFO [node] [dsr01.block_place_stock] 오므리기 (DO1)
+2026-12-17T09:52:49.512+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (229.01, 152.38, 81.61, RZ -138.3)
+2026-12-17T09:53:00.963+09:00 INFO [node] [dsr01.block_place_stock]   윗면 닿음: 반력 11.85 N (3번 연속), Z 21.64 (시작에서 59.97 mm 내려감)
+2026-12-17T09:53:01.166+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (229.01, 152.38, 81.61, RZ -138.3)
+2026-12-17T09:53:04.208+09:00 INFO [node] [dsr01.block_place_stock] [재고] 적재대 3번 칸: 눌러보니 4개 있습니다 (4층, 윗면 Z 21.64, 계산 4.00층, 예상 6개)
+2026-12-17T09:53:04.209+09:00 WARN [node] [dsr01.block_place_stock] 3번 칸: 잰 개수 4.0개가 예상 6개와 다름 -> 잰 값으로 진행
+2026-12-17T09:53:04.210+09:00 INFO [node] [dsr01.block_place_stock] --- 적재대 4번 칸 (229.01, 40.01) 윗면 측정, 예상 6개 ---
+2026-12-17T09:53:04.218+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (229.07, 152.43, 180.99, RZ -164.1)
+2026-12-17T09:53:04.303+09:00 INFO [action] 적재대 4번 기둥 높이 측정
+2026-12-17T09:53:04.403+09:00 INFO [hmi] [admin] 적재대 4번 기둥 높이 측정
+2026-12-17T09:53:05.814+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (229.01, 40.01, 180.99, RZ -138.3)
+2026-12-17T09:53:07.709+09:00 INFO [node] [dsr01.block_place_stock] 오므리기 (DO1)
+2026-12-17T09:53:08.712+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (229.01, 40.01, 81.61, RZ -138.3)
+2026-12-17T09:53:13.505+09:00 WARN [hmi] [admin] 힘/외력 값이 늦게 들어옵니다 (동기 이동 중?). 이동 중 힘 감시가 안 됩니다 (1분에 한 번만 알림)
+2026-12-17T09:53:17.076+09:00 INFO [node] [dsr01.block_place_stock]   윗면 닿음: 반력 14.40 N (3번 연속), Z 51.96 (시작에서 29.65 mm 내려감)
+2026-12-17T09:53:17.279+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (229.01, 40.01, 81.61, RZ -138.3)
+2026-12-17T09:53:19.408+09:00 INFO [node] [dsr01.block_place_stock] [재고] 적재대 4번 칸: 눌러보니 6개 있습니다 (6층, 윗면 Z 51.96, 계산 6.02층, 예상 6개)
+2026-12-17T09:53:19.418+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (229.05, 40.02, 180.99, RZ -153.4)
+2026-12-17T09:53:21.013+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (229.05, 40.02, 180.99, RZ -138.3)
+2026-12-17T09:53:21.618+09:00 INFO [node] [dsr01.block_place_stock] [재고] 측정 끝: 칸마다 [4, 4, 4, 6]개, 합계 18개
+2026-12-17T09:53:21.625+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (229.12, 40.04, 180.99, RZ 131.7)
+2026-12-17T09:53:21.704+09:00 INFO [action] 적재대 확인 완료: 18개 (필요 12개)
+2026-12-17T09:53:21.803+09:00 INFO [hmi] [admin] 적재대 확인 완료: 18개 (필요 12개)
+2026-12-17T09:53:23.409+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 평탄화 요청 위쪽 인도 정밀 모드 (id 1)
+2026-12-17T09:53:23.409+09:00 INFO [flat] 평탄화 running · 0/0회 · 스크래퍼 집는 중 · 스크래퍼 집기
+2026-12-17T09:53:23.410+09:00 INFO [node] [dsr01.paving_flat] 평탄화(정밀 모드): 위쪽 인도
+2026-12-17T09:53:23.412+09:00 INFO [node] [dsr01.paving_flat] TCP 확인: GripperDA_v1
+2026-12-17T09:53:23.414+09:00 INFO [node] [dsr01.paving_flat] 1. 집는 위치 위로: 수평 Y 이동 → X 229.1 Y -222.8 Z 181.0 (200 mm/s)
+2026-12-17T09:53:23.503+09:00 INFO [stage] 단계 시작: 바닥 평탄화
+2026-12-17T09:53:23.503+09:00 INFO [action] ② 바닥 평탄화
+2026-12-17T09:53:23.603+09:00 INFO [hmi] [admin] ② 바닥 평탄화
+2026-12-17T09:53:23.603+09:00 INFO [action] ② 스크래퍼 집기
+2026-12-17T09:53:23.610+09:00 INFO [hmi] [admin] 단계 시작: 바닥 평탄화
+2026-12-17T09:53:23.704+09:00 INFO [hmi] [admin] ② 스크래퍼 집기
+2026-12-17T09:53:25.708+09:00 INFO [node] [dsr01.paving_flat] 1. 집는 위치 위로: 수평 X 이동 → X 573.9 Y -222.8 Z 181.0 (200 mm/s)
+2026-12-17T09:53:27.553+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T09:53:28.408+09:00 INFO [node] [dsr01.paving_flat] 1. 집는 위치 위로: 수직으로 내림 → X 573.9 Y -222.8 Z 73.9 (200 mm/s)
+2026-12-17T09:53:28.504+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T09:53:29.053+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3206: Change singularity region status(Inside -> Outside), Singularity handling mode(1)
+2026-12-17T09:53:30.009+09:00 INFO [node] [dsr01.paving_flat] 그리퍼 벌림 (DO3)
+2026-12-17T09:53:30.654+09:00 INFO [hmi] [admin] 힘 기준값 잡음 (쥔 것 바뀜: 스크래퍼 집는 중, 그리퍼 닫힘): Fx -0.3 Fy -1.1 Fz -0.3 N
+2026-12-17T09:53:31.513+09:00 INFO [node] [dsr01.paving_flat] 1. 집는 위치 가까이 → X 573.9 Y -222.8 Z 33.9 (60 mm/s)
+2026-12-17T09:53:32.808+09:00 INFO [node] [dsr01.paving_flat] 1. 집으러 내려감 → X 573.9 Y -222.8 Z 3.9 (10 mm/s)
+2026-12-17T09:53:33.319+09:00 WARN [hmi] [admin] 안전 감시 끔
+2026-12-17T09:53:36.509+09:00 INFO [node] [dsr01.paving_flat] 그리퍼 다묾 (DO1)
+2026-12-17T09:53:37.504+09:00 WARN [hmi] [admin] 힘 경고: 15.2 N (경고선 8.0 N, 위험선 9.0 N)
+2026-12-17T09:53:38.015+09:00 INFO [node] [dsr01.paving_flat] 1. 집고 들어 올림 → X 573.9 Y -222.8 Z 33.9 (10 mm/s)
+2026-12-17T09:53:41.709+09:00 INFO [node] [dsr01.paving_flat] 1. 집고 들어 올림 → X 573.9 Y -222.8 Z 73.9 (60 mm/s)
+2026-12-17T09:53:43.008+09:00 INFO [flat] 평탄화 running · 0/0회 · 스크래퍼 집음 · 위쪽 인도 재기 시작점으로
+2026-12-17T09:53:43.016+09:00 INFO [node] [dsr01.paving_flat] 2. 위쪽 인도 재기 시작점 위로: 수직으로 올림 → X 574.0 Y -222.9 Z 130.0 (60 mm/s)
+2026-12-17T09:53:43.103+09:00 INFO [action] ② 위쪽 인도 재기 시작점으로
+2026-12-17T09:53:43.203+09:00 INFO [hmi] [admin] ② 위쪽 인도 재기 시작점으로
+2026-12-17T09:53:44.105+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T09:53:44.610+09:00 INFO [node] [dsr01.paving_flat] 2. 위쪽 인도 재기 시작점 위로: 수평 Y 이동 → X 574.0 Y 153.1 Z 130.0 (200 mm/s)
+2026-12-17T09:53:44.704+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T09:53:45.203+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3206: Change singularity region status(Inside -> Outside), Singularity handling mode(1)
+2026-12-17T09:53:47.609+09:00 INFO [node] [dsr01.paving_flat] 2. 위쪽 인도 재기 시작점 위로: 수평 X 이동 → X 652.0 Y 153.1 Z 130.0 (200 mm/s)
+2026-12-17T09:53:47.704+09:00 WARN [hmi] [admin] [E08 두산 WARN] 모션 코드 1206: [ERR] Pose(652.00mm[25.6693in], 153.11mm[6.0280in], 130.00mm[5.1181in], 171.80deg, 179.02deg, 82.32deg) is NOT REACHABLE
+2026-12-17T09:53:47.722+09:00 INFO [node] [dsr01.paving_flat] 2. 위쪽 인도 재기 시작점 위로: 수직으로 내림 → X 652.0 Y 153.1 Z 40.8 (60 mm/s)
+2026-12-17T09:53:49.304+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T09:53:50.408+09:00 INFO [node] [dsr01.paving_flat] 2. 위쪽 인도 재기 시작 높이로 천천히 내림 → X 652.0 Y 153.1 Z 25.8 (10 mm/s)
+2026-12-17T09:53:50.504+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T09:53:52.608+09:00 INFO [node] [dsr01.paving_flat] 재기 x 652: 시작 높이로 → X 652.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T09:53:52.703+09:00 INFO [action] ② 위쪽 인도 높이 재기 1/30 (x 652)
+2026-12-17T09:53:52.803+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 1/30 (x 652)
+2026-12-17T09:53:53.353+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T09:54:06.953+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3206: Change singularity region status(Inside -> Outside), Singularity handling mode(1)
+2026-12-17T09:54:11.240+09:00 INFO [node] [dsr01.paving_flat] 재기 x 652: 닿은 z 8.39 (멈춘 이유 stop_n, 최저 z 8.266, 샘플 6549개)
+2026-12-17T09:54:11.240+09:00 INFO [node] [dsr01.paving_flat] 재기 x 652: 위로 → X 652.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T09:54:11.604+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T09:54:12.208+09:00 INFO [node] [dsr01.paving_flat] 재기 x 640: 시작 높이로 → X 640.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T09:54:12.303+09:00 INFO [action] ② 위쪽 인도 높이 재기 2/30 (x 640)
+2026-12-17T09:54:12.353+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T09:54:12.403+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 2/30 (x 640)
+2026-12-17T09:54:12.504+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3206: Change singularity region status(Inside -> Outside), Singularity handling mode(1)
+2026-12-17T09:54:15.405+09:00 WARN [hmi] [admin] [감시] force 답 없음 100번째 → 다시 요청
+2026-12-17T09:54:21.338+09:00 INFO [node] [dsr01.paving_flat] 재기 x 640: 닿은 z 8.46 (멈춘 이유 stop_n, 최저 z 8.093, 샘플 2453개)
+2026-12-17T09:54:21.339+09:00 INFO [node] [dsr01.paving_flat] 재기 x 640: 위로 → X 640.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T09:54:22.309+09:00 INFO [node] [dsr01.paving_flat] 재기 x 630: 시작 높이로 → X 630.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T09:54:22.403+09:00 INFO [action] ② 위쪽 인도 높이 재기 3/30 (x 630)
+2026-12-17T09:54:22.503+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 3/30 (x 630)
+2026-12-17T09:54:26.805+09:00 INFO [hmi] [admin] 힘 기준값 잡음 (쥔 것 바뀜: 스크래퍼 집음, 그리퍼 닫힘): Fx -0.3 Fy -0.5 Fz -0.1 N
+2026-12-17T09:54:27.104+09:00 WARN [hmi] [admin] 힘/외력 값이 늦게 들어옵니다 (동기 이동 중?). 이동 중 힘 감시가 안 됩니다 (1분에 한 번만 알림)
+2026-12-17T09:54:31.227+09:00 INFO [node] [dsr01.paving_flat] 재기 x 630: 닿은 z 8.52 (멈춘 이유 stop_n, 최저 z 8.306, 샘플 2403개)
+2026-12-17T09:54:31.228+09:00 INFO [node] [dsr01.paving_flat] 재기 x 630: 위로 → X 630.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T09:54:32.209+09:00 INFO [node] [dsr01.paving_flat] 재기 x 620: 시작 높이로 → X 620.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T09:54:32.303+09:00 INFO [action] ② 위쪽 인도 높이 재기 4/30 (x 620)
+2026-12-17T09:54:32.404+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 4/30 (x 620)
+2026-12-17T09:54:41.438+09:00 INFO [node] [dsr01.paving_flat] 재기 x 620: 닿은 z 8.40 (멈춘 이유 stop_n, 최저 z 8.11, 샘플 2532개)
+2026-12-17T09:54:41.438+09:00 INFO [node] [dsr01.paving_flat] 재기 x 620: 위로 → X 620.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T09:54:42.409+09:00 INFO [node] [dsr01.paving_flat] 재기 x 610: 시작 높이로 → X 610.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T09:54:42.503+09:00 INFO [action] ② 위쪽 인도 높이 재기 5/30 (x 610)
+2026-12-17T09:54:42.604+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 5/30 (x 610)
+2026-12-17T09:54:51.437+09:00 INFO [node] [dsr01.paving_flat] 재기 x 610: 닿은 z 8.53 (멈춘 이유 stop_n, 최저 z 8.116, 샘플 2450개)
+2026-12-17T09:54:51.437+09:00 INFO [node] [dsr01.paving_flat] 재기 x 610: 위로 → X 610.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T09:54:52.410+09:00 INFO [node] [dsr01.paving_flat] 재기 x 600: 시작 높이로 → X 600.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T09:54:52.503+09:00 INFO [action] ② 위쪽 인도 높이 재기 6/30 (x 600)
+2026-12-17T09:54:52.603+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 6/30 (x 600)
+2026-12-17T09:54:58.319+09:00 INFO [node] [dsr01.paving_flat] 재기 x 600: 닿은 z 11.29 (멈춘 이유 stop_n, 최저 z 11.286, 샘플 1244개)
+2026-12-17T09:54:58.320+09:00 INFO [node] [dsr01.paving_flat] 재기 x 600: 위로 → X 600.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T09:54:59.208+09:00 INFO [node] [dsr01.paving_flat] 재기 x 590: 시작 높이로 → X 590.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T09:54:59.303+09:00 INFO [action] ② 위쪽 인도 높이 재기 7/30 (x 590)
+2026-12-17T09:54:59.403+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 7/30 (x 590)
+2026-12-17T09:55:11.923+09:00 INFO [node] [dsr01.paving_flat] 재기 x 590: 닿은 z 7.11 (멈춘 이유 stop_n, 최저 z 7.104, 샘플 3893개)
+2026-12-17T09:55:11.923+09:00 INFO [node] [dsr01.paving_flat] 재기 x 590: 위로 → X 590.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T09:55:12.911+09:00 INFO [node] [dsr01.paving_flat] 재기 x 580: 시작 높이로 → X 580.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T09:55:13.003+09:00 INFO [action] ② 위쪽 인도 높이 재기 8/30 (x 580)
+2026-12-17T09:55:13.103+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 8/30 (x 580)
+2026-12-17T09:55:20.734+09:00 INFO [node] [dsr01.paving_flat] 재기 x 580: 닿은 z 8.54 (멈춘 이유 stop_n, 최저 z 8.115, 샘플 2004개)
+2026-12-17T09:55:20.734+09:00 INFO [node] [dsr01.paving_flat] 재기 x 580: 위로 → X 580.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T09:55:21.709+09:00 INFO [node] [dsr01.paving_flat] 재기 x 570: 시작 높이로 → X 570.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T09:55:21.803+09:00 INFO [action] ② 위쪽 인도 높이 재기 9/30 (x 570)
+2026-12-17T09:55:21.904+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 9/30 (x 570)
+2026-12-17T09:55:30.531+09:00 INFO [node] [dsr01.paving_flat] 재기 x 570: 닿은 z 8.69 (멈춘 이유 stop_n, 최저 z 8.442, 샘플 2346개)
+2026-12-17T09:55:30.531+09:00 INFO [node] [dsr01.paving_flat] 재기 x 570: 위로 → X 570.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T09:55:31.509+09:00 INFO [node] [dsr01.paving_flat] 재기 x 560: 시작 높이로 → X 560.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T09:55:31.604+09:00 INFO [action] ② 위쪽 인도 높이 재기 10/30 (x 560)
+2026-12-17T09:55:31.704+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 10/30 (x 560)
+2026-12-17T09:55:41.239+09:00 INFO [node] [dsr01.paving_flat] 재기 x 560: 닿은 z 8.00 (멈춘 이유 stop_n, 최저 z 7.697, 샘플 2751개)
+2026-12-17T09:55:41.239+09:00 INFO [node] [dsr01.paving_flat] 재기 x 560: 위로 → X 560.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T09:55:42.209+09:00 INFO [node] [dsr01.paving_flat] 재기 x 550: 시작 높이로 → X 550.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T09:55:42.303+09:00 INFO [action] ② 위쪽 인도 높이 재기 11/30 (x 550)
+2026-12-17T09:55:42.403+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 11/30 (x 550)
+2026-12-17T09:55:44.005+09:00 WARN [hmi] [admin] 힘/외력 값이 늦게 들어옵니다 (동기 이동 중?). 이동 중 힘 감시가 안 됩니다 (1분에 한 번만 알림)
+2026-12-17T09:55:51.134+09:00 INFO [node] [dsr01.paving_flat] 재기 x 550: 닿은 z 8.09 (멈춘 이유 stop_n, 최저 z 7.844, 샘플 2319개)
+2026-12-17T09:55:51.134+09:00 INFO [node] [dsr01.paving_flat] 재기 x 550: 위로 → X 550.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T09:55:52.109+09:00 INFO [node] [dsr01.paving_flat] 재기 x 540: 시작 높이로 → X 540.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T09:55:52.203+09:00 INFO [action] ② 위쪽 인도 높이 재기 12/30 (x 540)
+2026-12-17T09:55:52.304+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 12/30 (x 540)
+2026-12-17T09:56:01.336+09:00 INFO [node] [dsr01.paving_flat] 재기 x 540: 닿은 z 8.01 (멈춘 이유 stop_n, 최저 z 7.627, 샘플 2446개)
+2026-12-17T09:56:01.337+09:00 INFO [node] [dsr01.paving_flat] 재기 x 540: 위로 → X 540.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T09:56:02.309+09:00 INFO [node] [dsr01.paving_flat] 재기 x 530: 시작 높이로 → X 530.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T09:56:02.404+09:00 INFO [action] ② 위쪽 인도 높이 재기 13/30 (x 530)
+2026-12-17T09:56:02.504+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 13/30 (x 530)
+2026-12-17T09:56:11.634+09:00 INFO [node] [dsr01.paving_flat] 재기 x 530: 닿은 z 7.70 (멈춘 이유 stop_n, 최저 z 7.47, 샘플 2503개)
+2026-12-17T09:56:11.634+09:00 INFO [node] [dsr01.paving_flat] 재기 x 530: 위로 → X 530.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T09:56:12.609+09:00 INFO [node] [dsr01.paving_flat] 재기 x 520: 시작 높이로 → X 520.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T09:56:12.703+09:00 INFO [action] ② 위쪽 인도 높이 재기 14/30 (x 520)
+2026-12-17T09:56:12.804+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 14/30 (x 520)
+2026-12-17T09:56:21.431+09:00 INFO [node] [dsr01.paving_flat] 재기 x 520: 닿은 z 7.92 (멈춘 이유 stop_n, 최저 z 7.592, 샘플 2360개)
+2026-12-17T09:56:21.431+09:00 INFO [node] [dsr01.paving_flat] 재기 x 520: 위로 → X 520.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T09:56:22.409+09:00 INFO [node] [dsr01.paving_flat] 재기 x 510: 시작 높이로 → X 510.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T09:56:22.503+09:00 INFO [action] ② 위쪽 인도 높이 재기 15/30 (x 510)
+2026-12-17T09:56:22.603+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 15/30 (x 510)
+2026-12-17T09:56:31.642+09:00 INFO [node] [dsr01.paving_flat] 재기 x 510: 닿은 z 7.87 (멈춘 이유 stop_n, 최저 z 7.456, 샘플 2308개)
+2026-12-17T09:56:31.642+09:00 INFO [node] [dsr01.paving_flat] 재기 x 510: 위로 → X 510.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T09:56:32.609+09:00 INFO [node] [dsr01.paving_flat] 재기 x 500: 시작 높이로 → X 500.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T09:56:32.703+09:00 INFO [action] ② 위쪽 인도 높이 재기 16/30 (x 500)
+2026-12-17T09:56:32.804+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 16/30 (x 500)
+2026-12-17T09:56:41.734+09:00 INFO [node] [dsr01.paving_flat] 재기 x 500: 닿은 z 7.78 (멈춘 이유 stop_n, 최저 z 7.533, 샘플 2460개)
+2026-12-17T09:56:41.734+09:00 INFO [node] [dsr01.paving_flat] 재기 x 500: 위로 → X 500.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T09:56:42.709+09:00 INFO [node] [dsr01.paving_flat] 재기 x 490: 시작 높이로 → X 490.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T09:56:42.803+09:00 INFO [action] ② 위쪽 인도 높이 재기 17/30 (x 490)
+2026-12-17T09:56:42.904+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 17/30 (x 490)
+2026-12-17T09:56:51.837+09:00 INFO [node] [dsr01.paving_flat] 재기 x 490: 닿은 z 7.69 (멈춘 이유 stop_n, 최저 z 7.413, 샘플 2436개)
+2026-12-17T09:56:51.838+09:00 INFO [node] [dsr01.paving_flat] 재기 x 490: 위로 → X 490.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T09:56:52.809+09:00 INFO [node] [dsr01.paving_flat] 재기 x 480: 시작 높이로 → X 480.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T09:56:52.904+09:00 INFO [action] ② 위쪽 인도 높이 재기 18/30 (x 480)
+2026-12-17T09:56:53.003+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 18/30 (x 480)
+2026-12-17T09:57:01.638+09:00 INFO [node] [dsr01.paving_flat] 재기 x 480: 닿은 z 8.00 (멈춘 이유 stop_n, 최저 z 7.629, 샘플 2399개)
+2026-12-17T09:57:01.639+09:00 INFO [node] [dsr01.paving_flat] 재기 x 480: 위로 → X 480.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T09:57:02.609+09:00 INFO [node] [dsr01.paving_flat] 재기 x 470: 시작 높이로 → X 470.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T09:57:02.703+09:00 INFO [action] ② 위쪽 인도 높이 재기 19/30 (x 470)
+2026-12-17T09:57:02.803+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 19/30 (x 470)
+2026-12-17T09:57:05.653+09:00 WARN [hmi] [admin] 힘/외력 값이 늦게 들어옵니다 (동기 이동 중?). 이동 중 힘 감시가 안 됩니다 (1분에 한 번만 알림)
+2026-12-17T09:57:12.246+09:00 INFO [node] [dsr01.paving_flat] 재기 x 470: 닿은 z 7.64 (멈춘 이유 stop_n, 최저 z 7.136, 샘플 2659개)
+2026-12-17T09:57:12.246+09:00 INFO [node] [dsr01.paving_flat] 재기 x 470: 위로 → X 470.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T09:57:13.209+09:00 INFO [node] [dsr01.paving_flat] 재기 x 460: 시작 높이로 → X 460.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T09:57:13.303+09:00 INFO [action] ② 위쪽 인도 높이 재기 20/30 (x 460)
+2026-12-17T09:57:13.404+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 20/30 (x 460)
+2026-12-17T09:57:22.025+09:00 INFO [node] [dsr01.paving_flat] 재기 x 460: 닿은 z 7.75 (멈춘 이유 stop_n, 최저 z 7.57, 샘플 2380개)
+2026-12-17T09:57:22.026+09:00 INFO [node] [dsr01.paving_flat] 재기 x 460: 위로 → X 460.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T09:57:23.009+09:00 INFO [node] [dsr01.paving_flat] 재기 x 450: 시작 높이로 → X 450.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T09:57:23.103+09:00 INFO [action] ② 위쪽 인도 높이 재기 21/30 (x 450)
+2026-12-17T09:57:23.204+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 21/30 (x 450)
+2026-12-17T09:57:32.235+09:00 INFO [node] [dsr01.paving_flat] 재기 x 450: 닿은 z 7.53 (멈춘 이유 stop_n, 최저 z 7.293, 샘플 2543개)
+2026-12-17T09:57:32.236+09:00 INFO [node] [dsr01.paving_flat] 재기 x 450: 위로 → X 450.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T09:57:33.209+09:00 INFO [node] [dsr01.paving_flat] 재기 x 440: 시작 높이로 → X 440.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T09:57:33.303+09:00 INFO [action] ② 위쪽 인도 높이 재기 22/30 (x 440)
+2026-12-17T09:57:33.403+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 22/30 (x 440)
+2026-12-17T09:57:42.530+09:00 INFO [node] [dsr01.paving_flat] 재기 x 440: 닿은 z 7.15 (멈춘 이유 stop_n, 최저 z 6.938, 샘플 2524개)
+2026-12-17T09:57:42.531+09:00 INFO [node] [dsr01.paving_flat] 재기 x 440: 위로 → X 440.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T09:57:43.511+09:00 INFO [node] [dsr01.paving_flat] 재기 x 430: 시작 높이로 → X 430.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T09:57:43.604+09:00 INFO [action] ② 위쪽 인도 높이 재기 23/30 (x 430)
+2026-12-17T09:57:43.703+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 23/30 (x 430)
+2026-12-17T09:57:52.628+09:00 INFO [node] [dsr01.paving_flat] 재기 x 430: 닿은 z 6.85 (멈춘 이유 stop_n, 최저 z 6.766, 샘플 2399개)
+2026-12-17T09:57:52.628+09:00 INFO [node] [dsr01.paving_flat] 재기 x 430: 위로 → X 430.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T09:57:53.609+09:00 INFO [node] [dsr01.paving_flat] 재기 x 420: 시작 높이로 → X 420.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T09:57:53.704+09:00 INFO [action] ② 위쪽 인도 높이 재기 24/30 (x 420)
+2026-12-17T09:57:53.803+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 24/30 (x 420)
+2026-12-17T09:58:02.232+09:00 INFO [node] [dsr01.paving_flat] 재기 x 420: 닿은 z 7.27 (멈춘 이유 stop_n, 최저 z 7.01, 샘플 2246개)
+2026-12-17T09:58:02.233+09:00 INFO [node] [dsr01.paving_flat] 재기 x 420: 위로 → X 420.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T09:58:03.210+09:00 INFO [node] [dsr01.paving_flat] 재기 x 410: 시작 높이로 → X 410.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T09:58:03.303+09:00 INFO [action] ② 위쪽 인도 높이 재기 25/30 (x 410)
+2026-12-17T09:58:03.403+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 25/30 (x 410)
+2026-12-17T09:58:11.924+09:00 INFO [node] [dsr01.paving_flat] 재기 x 410: 닿은 z 7.41 (멈춘 이유 stop_n, 최저 z 7.314, 샘플 2345개)
+2026-12-17T09:58:11.925+09:00 INFO [node] [dsr01.paving_flat] 재기 x 410: 위로 → X 410.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T09:58:12.911+09:00 INFO [node] [dsr01.paving_flat] 재기 x 400: 시작 높이로 → X 400.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T09:58:13.004+09:00 INFO [action] ② 위쪽 인도 높이 재기 26/30 (x 400)
+2026-12-17T09:58:13.104+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 26/30 (x 400)
+2026-12-17T09:58:21.430+09:00 INFO [node] [dsr01.paving_flat] 재기 x 400: 닿은 z 7.82 (멈춘 이유 stop_n, 최저 z 7.668, 샘플 2297개)
+2026-12-17T09:58:21.430+09:00 INFO [node] [dsr01.paving_flat] 재기 x 400: 위로 → X 400.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T09:58:22.409+09:00 INFO [node] [dsr01.paving_flat] 재기 x 390: 시작 높이로 → X 390.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T09:58:22.503+09:00 INFO [action] ② 위쪽 인도 높이 재기 27/30 (x 390)
+2026-12-17T09:58:22.603+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 27/30 (x 390)
+2026-12-17T09:58:31.124+09:00 INFO [node] [dsr01.paving_flat] 재기 x 390: 닿은 z 7.99 (멈춘 이유 stop_n, 최저 z 7.906, 샘플 2319개)
+2026-12-17T09:58:31.124+09:00 INFO [node] [dsr01.paving_flat] 재기 x 390: 위로 → X 390.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T09:58:32.110+09:00 INFO [node] [dsr01.paving_flat] 재기 x 380: 시작 높이로 → X 380.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T09:58:32.203+09:00 INFO [action] ② 위쪽 인도 높이 재기 28/30 (x 380)
+2026-12-17T09:58:32.303+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 28/30 (x 380)
+2026-12-17T09:58:36.754+09:00 WARN [hmi] [admin] 힘/외력 값이 늦게 들어옵니다 (동기 이동 중?). 이동 중 힘 감시가 안 됩니다 (1분에 한 번만 알림)
+2026-12-17T09:58:40.332+09:00 INFO [node] [dsr01.paving_flat] 재기 x 380: 닿은 z 8.81 (멈춘 이유 stop_n, 최저 z 8.474, 샘플 2165개)
+2026-12-17T09:58:40.332+09:00 INFO [node] [dsr01.paving_flat] 재기 x 380: 위로 → X 380.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T09:58:41.309+09:00 INFO [node] [dsr01.paving_flat] 재기 x 370: 시작 높이로 → X 370.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T09:58:41.403+09:00 INFO [action] ② 위쪽 인도 높이 재기 29/30 (x 370)
+2026-12-17T09:58:41.503+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 29/30 (x 370)
+2026-12-17T09:58:50.738+09:00 INFO [node] [dsr01.paving_flat] 재기 x 370: 닿은 z 8.47 (멈춘 이유 stop_n, 최저 z 8.103, 샘플 2649개)
+2026-12-17T09:58:50.738+09:00 INFO [node] [dsr01.paving_flat] 재기 x 370: 위로 → X 370.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T09:58:51.710+09:00 INFO [node] [dsr01.paving_flat] 재기 x 362: 시작 높이로 → X 362.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T09:58:51.903+09:00 INFO [action] ② 위쪽 인도 높이 재기 30/30 (x 362)
+2026-12-17T09:58:52.003+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 30/30 (x 362)
+2026-12-17T09:58:59.831+09:00 INFO [node] [dsr01.paving_flat] 재기 x 362: 닿은 z 9.37 (멈춘 이유 stop_n, 최저 z 9.074, 샘플 2164개)
+2026-12-17T09:58:59.831+09:00 INFO [node] [dsr01.paving_flat] 재기 x 362: 위로 → X 362.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T09:59:00.803+09:00 INFO [action] ② 위쪽 인도 쓸기 계획 계산 중 (σ 0.81 mm, 30점)
+2026-12-17T09:59:00.904+09:00 INFO [hmi] [admin] ② 위쪽 인도 쓸기 계획 계산 중 (σ 0.81 mm, 30점)
+2026-12-17T09:59:18.275+09:00 INFO [node] [dsr01.paving_flat] 위쪽 인도 계획 robust anneal: 쓸기 5번, 목표 높이 8.11, 예상 σ 0.81 → 0.43 (12가지 가정 평균 0.26, 가장 나쁜 0.35)
+2026-12-17T09:59:18.275+09:00 INFO [node] [dsr01.paving_flat]   쓸기 1: x 362 → 437, 날 z 8.11
+2026-12-17T09:59:18.276+09:00 INFO [node] [dsr01.paving_flat]   쓸기 2: x 652 → 402, 날 z 9.11
+2026-12-17T09:59:18.276+09:00 INFO [node] [dsr01.paving_flat]   쓸기 3: x 382 → 652, 날 z 12.61
+2026-12-17T09:59:18.277+09:00 INFO [node] [dsr01.paving_flat]   쓸기 4: x 402 → 372, 날 z 9.11
+2026-12-17T09:59:18.277+09:00 INFO [node] [dsr01.paving_flat]   쓸기 5: x 362 → 652, 날 z 10.11
+2026-12-17T09:59:18.280+09:00 INFO [node] [dsr01.paving_flat] 쓸기 1: 진입 높이로 → X 362.0 Y 153.1 Z 20.8 (15 mm/s)
+2026-12-17T09:59:18.404+09:00 INFO [action] ② 위쪽 인도 쓸기 1/5 (x 362 → 437, 날 z 8.11)
+2026-12-17T09:59:18.503+09:00 INFO [hmi] [admin] ② 위쪽 인도 쓸기 1/5 (x 362 → 437, 날 z 8.11)
+2026-12-17T09:59:19.810+09:00 INFO [node] [dsr01.paving_flat] 쓸기 1: 날 높이로 내림 → X 362.0 Y 153.1 Z 8.11 (2 mm/s, 힘 감시 30 N)
+2026-12-17T09:59:26.462+09:00 INFO [node] [dsr01.paving_flat] 쓸기 1/5 → X 437.0 Y 153.1 Z 8.11 (10 mm/s, 힘 감시 30 N)
+2026-12-17T09:59:34.586+09:00 INFO [flat] 평탄화 running · 1/5회 · 스크래퍼 집음 · 위쪽 인도 쓸기 1/5 (x 362 → 437, 날 z 8.11)
+2026-12-17T09:59:34.587+09:00 INFO [node] [dsr01.paving_flat] 쓸기 1: 들기 → X 437.0 Y 153.1 Z 30.8 (15 mm/s)
+2026-12-17T09:59:36.815+09:00 INFO [node] [dsr01.paving_flat] 쓸기 2: 출발 x 위로 → X 652.0 Y 153.1 Z 30.8 (120 mm/s)
+2026-12-17T09:59:36.903+09:00 INFO [action] ② 위쪽 인도 쓸기 2/5 (x 652 → 402, 날 z 9.11)
+2026-12-17T09:59:37.003+09:00 INFO [hmi] [admin] ② 위쪽 인도 쓸기 2/5 (x 652 → 402, 날 z 9.11)
+2026-12-17T09:59:38.904+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T09:59:39.710+09:00 INFO [node] [dsr01.paving_flat] 쓸기 2: 진입 높이로 → X 652.0 Y 153.1 Z 20.8 (15 mm/s)
+2026-12-17T09:59:39.804+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T09:59:41.510+09:00 INFO [node] [dsr01.paving_flat] 쓸기 2: 날 높이로 내림 → X 652.0 Y 153.1 Z 9.11 (2 mm/s, 힘 감시 30 N)
+2026-12-17T09:59:41.606+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T09:59:46.004+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3206: Change singularity region status(Inside -> Outside), Singularity handling mode(1)
+2026-12-17T09:59:47.674+09:00 INFO [node] [dsr01.paving_flat] 쓸기 2/5 → X 402.0 Y 153.1 Z 9.11 (10 mm/s, 힘 감시 30 N)
+2026-12-17T10:00:13.300+09:00 INFO [flat] 평탄화 running · 2/5회 · 스크래퍼 집음 · 위쪽 인도 쓸기 2/5 (x 652 → 402, 날 z 9.11)
+2026-12-17T10:00:13.300+09:00 INFO [node] [dsr01.paving_flat] 쓸기 2: 들기 → X 402.0 Y 153.1 Z 30.8 (15 mm/s)
+2026-12-17T10:00:15.417+09:00 INFO [node] [dsr01.paving_flat] 쓸기 3: 출발 x 위로 → X 382.0 Y 153.1 Z 30.8 (120 mm/s)
+2026-12-17T10:00:15.503+09:00 INFO [action] ② 위쪽 인도 쓸기 3/5 (x 382 → 652, 날 z 12.61)
+2026-12-17T10:00:15.603+09:00 INFO [hmi] [admin] ② 위쪽 인도 쓸기 3/5 (x 382 → 652, 날 z 12.61)
+2026-12-17T10:00:16.210+09:00 INFO [node] [dsr01.paving_flat] 쓸기 3: 진입 높이로 → X 382.0 Y 153.1 Z 20.8 (15 mm/s)
+2026-12-17T10:00:18.010+09:00 INFO [node] [dsr01.paving_flat] 쓸기 3: 날 높이로 내림 → X 382.0 Y 153.1 Z 12.61 (2 mm/s, 힘 감시 30 N)
+2026-12-17T10:00:22.423+09:00 INFO [node] [dsr01.paving_flat] 쓸기 3/5 → X 652.0 Y 153.1 Z 12.61 (10 mm/s, 힘 감시 30 N)
+2026-12-17T10:00:49.855+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T10:00:50.046+09:00 INFO [flat] 평탄화 running · 3/5회 · 스크래퍼 집음 · 위쪽 인도 쓸기 3/5 (x 382 → 652, 날 z 12.61)
+2026-12-17T10:00:50.047+09:00 INFO [node] [dsr01.paving_flat] 쓸기 3: 들기 → X 652.0 Y 153.1 Z 30.8 (15 mm/s)
+2026-12-17T10:00:50.204+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T10:00:51.916+09:00 INFO [node] [dsr01.paving_flat] 쓸기 4: 출발 x 위로 → X 402.0 Y 153.1 Z 30.8 (120 mm/s)
+2026-12-17T10:00:52.003+09:00 INFO [action] ② 위쪽 인도 쓸기 4/5 (x 402 → 372, 날 z 9.11)
+2026-12-17T10:00:52.053+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T10:00:52.103+09:00 INFO [hmi] [admin] ② 위쪽 인도 쓸기 4/5 (x 402 → 372, 날 z 9.11)
+2026-12-17T10:00:52.304+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3206: Change singularity region status(Inside -> Outside), Singularity handling mode(1)
+2026-12-17T10:00:54.710+09:00 INFO [node] [dsr01.paving_flat] 쓸기 4: 진입 높이로 → X 402.0 Y 153.1 Z 20.8 (15 mm/s)
+2026-12-17T10:00:56.510+09:00 INFO [node] [dsr01.paving_flat] 쓸기 4: 날 높이로 내림 → X 402.0 Y 153.1 Z 9.11 (2 mm/s, 힘 감시 30 N)
+2026-12-17T10:01:02.673+09:00 INFO [node] [dsr01.paving_flat] 쓸기 4/5 → X 372.0 Y 153.1 Z 9.11 (10 mm/s, 힘 감시 30 N)
+2026-12-17T10:01:06.298+09:00 INFO [flat] 평탄화 running · 4/5회 · 스크래퍼 집음 · 위쪽 인도 쓸기 4/5 (x 402 → 372, 날 z 9.11)
+2026-12-17T10:01:06.298+09:00 INFO [node] [dsr01.paving_flat] 쓸기 4: 들기 → X 372.0 Y 153.1 Z 30.8 (15 mm/s)
+2026-12-17T10:01:08.416+09:00 INFO [node] [dsr01.paving_flat] 쓸기 5: 출발 x 위로 → X 362.0 Y 153.1 Z 30.8 (120 mm/s)
+2026-12-17T10:01:08.503+09:00 INFO [action] ② 위쪽 인도 쓸기 5/5 (x 362 → 652, 날 z 10.11)
+2026-12-17T10:01:08.604+09:00 INFO [hmi] [admin] ② 위쪽 인도 쓸기 5/5 (x 362 → 652, 날 z 10.11)
+2026-12-17T10:01:09.010+09:00 INFO [node] [dsr01.paving_flat] 쓸기 5: 진입 높이로 → X 362.0 Y 153.1 Z 20.8 (15 mm/s)
+2026-12-17T10:01:10.810+09:00 INFO [node] [dsr01.paving_flat] 쓸기 5: 날 높이로 내림 → X 362.0 Y 153.1 Z 10.11 (2 mm/s, 힘 감시 30 N)
+2026-12-17T10:01:14.104+09:00 WARN [hmi] [admin] 힘/외력 값이 늦게 들어옵니다 (동기 이동 중?). 이동 중 힘 감시가 안 됩니다 (1분에 한 번만 알림)
+2026-12-17T10:01:16.473+09:00 INFO [node] [dsr01.paving_flat] 쓸기 5/5 → X 652.0 Y 153.1 Z 10.11 (10 mm/s, 힘 감시 30 N)
+2026-12-17T10:01:46.097+09:00 INFO [flat] 평탄화 running · 5/5회 · 스크래퍼 집음 · 위쪽 인도 쓸기 5/5 (x 362 → 652, 날 z 10.11)
+2026-12-17T10:01:46.097+09:00 INFO [node] [dsr01.paving_flat] 쓸기 5: 들기 → X 652.0 Y 153.1 Z 30.8 (15 mm/s)
+2026-12-17T10:01:46.604+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T10:01:48.111+09:00 INFO [node] [dsr01.paving_flat] 재기 x 652: 시작 높이로 → X 652.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T10:01:48.203+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T10:01:48.203+09:00 INFO [action] ② 위쪽 인도 높이 재기 1/30 (x 652)
+2026-12-17T10:01:48.303+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 1/30 (x 652)
+2026-12-17T10:01:49.204+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T10:02:02.804+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3206: Change singularity region status(Inside -> Outside), Singularity handling mode(1)
+2026-12-17T10:02:07.134+09:00 INFO [node] [dsr01.paving_flat] 재기 x 652: 닿은 z 8.29 (멈춘 이유 stop_n, 최저 z 8.169, 샘플 6770개)
+2026-12-17T10:02:07.135+09:00 INFO [node] [dsr01.paving_flat] 재기 x 652: 위로 → X 652.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T10:02:07.504+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T10:02:08.110+09:00 INFO [node] [dsr01.paving_flat] 재기 x 640: 시작 높이로 → X 640.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T10:02:08.203+09:00 INFO [action] ② 위쪽 인도 높이 재기 2/30 (x 640)
+2026-12-17T10:02:08.253+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T10:02:08.303+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 2/30 (x 640)
+2026-12-17T10:02:08.404+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3206: Change singularity region status(Inside -> Outside), Singularity handling mode(1)
+2026-12-17T10:02:17.232+09:00 INFO [node] [dsr01.paving_flat] 재기 x 640: 닿은 z 8.22 (멈춘 이유 stop_n, 최저 z 7.989, 샘플 2448개)
+2026-12-17T10:02:17.232+09:00 INFO [node] [dsr01.paving_flat] 재기 x 640: 위로 → X 640.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T10:02:18.211+09:00 INFO [node] [dsr01.paving_flat] 재기 x 630: 시작 높이로 → X 630.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T10:02:18.303+09:00 INFO [action] ② 위쪽 인도 높이 재기 3/30 (x 630)
+2026-12-17T10:02:18.403+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 3/30 (x 630)
+2026-12-17T10:02:26.837+09:00 INFO [node] [dsr01.paving_flat] 재기 x 630: 닿은 z 8.72 (멈춘 이유 stop_n, 최저 z 8.348, 샘플 2314개)
+2026-12-17T10:02:26.837+09:00 INFO [node] [dsr01.paving_flat] 재기 x 630: 위로 → X 630.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T10:02:27.811+09:00 INFO [node] [dsr01.paving_flat] 재기 x 620: 시작 높이로 → X 620.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T10:02:28.003+09:00 INFO [action] ② 위쪽 인도 높이 재기 4/30 (x 620)
+2026-12-17T10:02:28.103+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 4/30 (x 620)
+2026-12-17T10:02:36.932+09:00 INFO [node] [dsr01.paving_flat] 재기 x 620: 닿은 z 8.43 (멈춘 이유 stop_n, 최저 z 8.31, 샘플 2506개)
+2026-12-17T10:02:36.932+09:00 INFO [node] [dsr01.paving_flat] 재기 x 620: 위로 → X 620.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T10:02:37.910+09:00 INFO [node] [dsr01.paving_flat] 재기 x 610: 시작 높이로 → X 610.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T10:02:38.003+09:00 INFO [action] ② 위쪽 인도 높이 재기 5/30 (x 610)
+2026-12-17T10:02:38.103+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 5/30 (x 610)
+2026-12-17T10:02:46.654+09:00 WARN [hmi] [admin] 힘/외력 값이 늦게 들어옵니다 (동기 이동 중?). 이동 중 힘 감시가 안 됩니다 (1분에 한 번만 알림)
+2026-12-17T10:02:47.027+09:00 INFO [node] [dsr01.paving_flat] 재기 x 610: 닿은 z 8.08 (멈춘 이유 stop_n, 최저 z 8.007, 샘플 2520개)
+2026-12-17T10:02:47.027+09:00 INFO [node] [dsr01.paving_flat] 재기 x 610: 위로 → X 610.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T10:02:48.011+09:00 INFO [node] [dsr01.paving_flat] 재기 x 600: 시작 높이로 → X 600.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T10:02:48.103+09:00 INFO [action] ② 위쪽 인도 높이 재기 6/30 (x 600)
+2026-12-17T10:02:48.203+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 6/30 (x 600)
+2026-12-17T10:02:53.522+09:00 INFO [node] [dsr01.paving_flat] 재기 x 600: 닿은 z 11.34 (멈춘 이유 stop_n, 최저 z 11.251, 샘플 1088개)
+2026-12-17T10:02:53.523+09:00 INFO [node] [dsr01.paving_flat] 재기 x 600: 위로 → X 600.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T10:02:54.411+09:00 INFO [node] [dsr01.paving_flat] 재기 x 590: 시작 높이로 → X 590.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T10:02:54.503+09:00 INFO [action] ② 위쪽 인도 높이 재기 7/30 (x 590)
+2026-12-17T10:02:54.604+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 7/30 (x 590)
+2026-12-17T10:03:07.139+09:00 INFO [node] [dsr01.paving_flat] 재기 x 590: 닿은 z 7.48 (멈춘 이유 stop_n, 최저 z 7.159, 샘플 4079개)
+2026-12-17T10:03:07.140+09:00 INFO [node] [dsr01.paving_flat] 재기 x 590: 위로 → X 590.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T10:03:08.111+09:00 INFO [node] [dsr01.paving_flat] 재기 x 580: 시작 높이로 → X 580.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T10:03:08.203+09:00 INFO [action] ② 위쪽 인도 높이 재기 8/30 (x 580)
+2026-12-17T10:03:08.303+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 8/30 (x 580)
+2026-12-17T10:03:16.240+09:00 INFO [node] [dsr01.paving_flat] 재기 x 580: 닿은 z 8.43 (멈춘 이유 stop_n, 최저 z 8.196, 샘플 2107개)
+2026-12-17T10:03:16.241+09:00 INFO [node] [dsr01.paving_flat] 재기 x 580: 위로 → X 580.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T10:03:17.210+09:00 INFO [node] [dsr01.paving_flat] 재기 x 570: 시작 높이로 → X 570.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T10:03:17.303+09:00 INFO [action] ② 위쪽 인도 높이 재기 9/30 (x 570)
+2026-12-17T10:03:17.403+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 9/30 (x 570)
+2026-12-17T10:03:26.333+09:00 INFO [node] [dsr01.paving_flat] 재기 x 570: 닿은 z 8.30 (멈춘 이유 stop_n, 최저 z 8.044, 샘플 2525개)
+2026-12-17T10:03:26.334+09:00 INFO [node] [dsr01.paving_flat] 재기 x 570: 위로 → X 570.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T10:03:27.311+09:00 INFO [node] [dsr01.paving_flat] 재기 x 560: 시작 높이로 → X 560.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T10:03:27.404+09:00 INFO [action] ② 위쪽 인도 높이 재기 10/30 (x 560)
+2026-12-17T10:03:27.503+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 10/30 (x 560)
+2026-12-17T10:03:36.741+09:00 INFO [node] [dsr01.paving_flat] 재기 x 560: 닿은 z 7.96 (멈춘 이유 stop_n, 최저 z 7.646, 샘플 2604개)
+2026-12-17T10:03:36.742+09:00 INFO [node] [dsr01.paving_flat] 재기 x 560: 위로 → X 560.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T10:03:37.711+09:00 INFO [node] [dsr01.paving_flat] 재기 x 550: 시작 높이로 → X 550.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T10:03:37.803+09:00 INFO [action] ② 위쪽 인도 높이 재기 11/30 (x 550)
+2026-12-17T10:03:37.903+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 11/30 (x 550)
+2026-12-17T10:03:46.633+09:00 INFO [node] [dsr01.paving_flat] 재기 x 550: 닿은 z 8.04 (멈춘 이유 stop_n, 최저 z 7.808, 샘플 2379개)
+2026-12-17T10:03:46.634+09:00 INFO [node] [dsr01.paving_flat] 재기 x 550: 위로 → X 550.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T10:03:47.611+09:00 INFO [node] [dsr01.paving_flat] 재기 x 540: 시작 높이로 → X 540.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T10:03:47.703+09:00 INFO [action] ② 위쪽 인도 높이 재기 12/30 (x 540)
+2026-12-17T10:03:47.803+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 12/30 (x 540)
+2026-12-17T10:03:56.840+09:00 INFO [node] [dsr01.paving_flat] 재기 x 540: 닿은 z 7.88 (멈춘 이유 stop_n, 최저 z 7.57, 샘플 2533개)
+2026-12-17T10:03:56.840+09:00 INFO [node] [dsr01.paving_flat] 재기 x 540: 위로 → X 540.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T10:03:57.811+09:00 INFO [node] [dsr01.paving_flat] 재기 x 530: 시작 높이로 → X 530.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T10:03:57.903+09:00 INFO [action] ② 위쪽 인도 높이 재기 13/30 (x 530)
+2026-12-17T10:03:58.003+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 13/30 (x 530)
+2026-12-17T10:04:07.043+09:00 INFO [node] [dsr01.paving_flat] 재기 x 530: 닿은 z 7.87 (멈춘 이유 stop_n, 최저 z 7.446, 샘플 2544개)
+2026-12-17T10:04:07.043+09:00 INFO [node] [dsr01.paving_flat] 재기 x 530: 위로 → X 530.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T10:04:08.011+09:00 INFO [node] [dsr01.paving_flat] 재기 x 520: 시작 높이로 → X 520.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T10:04:08.104+09:00 INFO [action] ② 위쪽 인도 높이 재기 14/30 (x 520)
+2026-12-17T10:04:08.204+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 14/30 (x 520)
+2026-12-17T10:04:16.943+09:00 INFO [node] [dsr01.paving_flat] 재기 x 520: 닿은 z 8.25 (멈춘 이유 stop_n, 최저 z 7.635, 샘플 2430개)
+2026-12-17T10:04:16.944+09:00 INFO [node] [dsr01.paving_flat] 재기 x 520: 위로 → X 520.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T10:04:17.911+09:00 INFO [node] [dsr01.paving_flat] 재기 x 510: 시작 높이로 → X 510.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T10:04:18.004+09:00 WARN [hmi] [admin] [감시] state 답 없음 100번째 → 다시 요청
+2026-12-17T10:04:18.103+09:00 INFO [action] ② 위쪽 인도 높이 재기 15/30 (x 510)
+2026-12-17T10:04:18.203+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 15/30 (x 510)
+2026-12-17T10:04:24.605+09:00 WARN [hmi] [admin] 힘/외력 값이 늦게 들어옵니다 (동기 이동 중?). 이동 중 힘 감시가 안 됩니다 (1분에 한 번만 알림)
+2026-12-17T10:04:27.526+09:00 INFO [node] [dsr01.paving_flat] 재기 x 510: 닿은 z 7.48 (멈춘 이유 stop_n, 최저 z 7.381, 샘플 2704개)
+2026-12-17T10:04:27.526+09:00 INFO [node] [dsr01.paving_flat] 재기 x 510: 위로 → X 510.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T10:04:28.511+09:00 INFO [node] [dsr01.paving_flat] 재기 x 500: 시작 높이로 → X 500.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T10:04:28.603+09:00 INFO [action] ② 위쪽 인도 높이 재기 16/30 (x 500)
+2026-12-17T10:04:28.703+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 16/30 (x 500)
+2026-12-17T10:04:37.048+09:00 INFO [node] [dsr01.paving_flat] 재기 x 500: 닿은 z 8.50 (멈춘 이유 stop_n, 최저 z 7.722, 샘플 2244개)
+2026-12-17T10:04:37.048+09:00 INFO [node] [dsr01.paving_flat] 재기 x 500: 위로 → X 500.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T10:04:38.011+09:00 INFO [node] [dsr01.paving_flat] 재기 x 490: 시작 높이로 → X 490.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T10:04:38.103+09:00 INFO [action] ② 위쪽 인도 높이 재기 17/30 (x 490)
+2026-12-17T10:04:38.203+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 17/30 (x 490)
+2026-12-17T10:04:47.934+09:00 INFO [node] [dsr01.paving_flat] 재기 x 490: 닿은 z 7.49 (멈춘 이유 stop_n, 최저 z 7.266, 샘플 2864개)
+2026-12-17T10:04:47.934+09:00 INFO [node] [dsr01.paving_flat] 재기 x 490: 위로 → X 490.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T10:04:48.912+09:00 INFO [node] [dsr01.paving_flat] 재기 x 480: 시작 높이로 → X 480.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T10:04:49.003+09:00 INFO [action] ② 위쪽 인도 높이 재기 18/30 (x 480)
+2026-12-17T10:04:49.103+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 18/30 (x 480)
+2026-12-17T10:04:57.434+09:00 INFO [node] [dsr01.paving_flat] 재기 x 480: 닿은 z 8.02 (멈춘 이유 stop_n, 최저 z 7.751, 샘플 2281개)
+2026-12-17T10:04:57.434+09:00 INFO [node] [dsr01.paving_flat] 재기 x 480: 위로 → X 480.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T10:04:58.413+09:00 INFO [node] [dsr01.paving_flat] 재기 x 470: 시작 높이로 → X 470.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T10:04:58.503+09:00 INFO [action] ② 위쪽 인도 높이 재기 19/30 (x 470)
+2026-12-17T10:04:58.604+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 19/30 (x 470)
+2026-12-17T10:05:07.742+09:00 INFO [node] [dsr01.paving_flat] 재기 x 470: 닿은 z 7.90 (멈춘 이유 stop_n, 최저 z 7.406, 샘플 2599개)
+2026-12-17T10:05:07.742+09:00 INFO [node] [dsr01.paving_flat] 재기 x 470: 위로 → X 470.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T10:05:08.712+09:00 INFO [node] [dsr01.paving_flat] 재기 x 460: 시작 높이로 → X 460.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T10:05:08.803+09:00 INFO [action] ② 위쪽 인도 높이 재기 20/30 (x 460)
+2026-12-17T10:05:08.903+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 20/30 (x 460)
+2026-12-17T10:05:18.549+09:00 INFO [node] [dsr01.paving_flat] 재기 x 460: 닿은 z 7.47 (멈춘 이유 stop_n, 최저 z 6.848, 샘플 2785개)
+2026-12-17T10:05:18.550+09:00 INFO [node] [dsr01.paving_flat] 재기 x 460: 위로 → X 460.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T10:05:19.511+09:00 INFO [node] [dsr01.paving_flat] 재기 x 450: 시작 높이로 → X 450.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T10:05:19.604+09:00 INFO [action] ② 위쪽 인도 높이 재기 21/30 (x 450)
+2026-12-17T10:05:19.704+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 21/30 (x 450)
+2026-12-17T10:05:28.134+09:00 INFO [node] [dsr01.paving_flat] 재기 x 450: 닿은 z 7.89 (멈춘 이유 stop_n, 최저 z 7.581, 샘플 2314개)
+2026-12-17T10:05:28.134+09:00 INFO [node] [dsr01.paving_flat] 재기 x 450: 위로 → X 450.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T10:05:29.112+09:00 INFO [node] [dsr01.paving_flat] 재기 x 440: 시작 높이로 → X 440.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T10:05:29.203+09:00 INFO [action] ② 위쪽 인도 높이 재기 22/30 (x 440)
+2026-12-17T10:05:29.303+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 22/30 (x 440)
+2026-12-17T10:05:36.804+09:00 WARN [hmi] [admin] 힘/외력 값이 늦게 들어옵니다 (동기 이동 중?). 이동 중 힘 감시가 안 됩니다 (1분에 한 번만 알림)
+2026-12-17T10:05:37.129+09:00 INFO [node] [dsr01.paving_flat] 재기 x 440: 닿은 z 8.77 (멈춘 이유 stop_n, 최저 z 8.618, 샘플 2075개)
+2026-12-17T10:05:37.130+09:00 INFO [node] [dsr01.paving_flat] 재기 x 440: 위로 → X 440.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T10:05:38.011+09:00 INFO [node] [dsr01.paving_flat] 재기 x 430: 시작 높이로 → X 430.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T10:05:38.103+09:00 INFO [action] ② 위쪽 인도 높이 재기 23/30 (x 430)
+2026-12-17T10:05:38.203+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 23/30 (x 430)
+2026-12-17T10:05:48.654+09:00 INFO [node] [dsr01.paving_flat] 재기 x 430: 닿은 z 7.33 (멈춘 이유 stop_n, 최저 z 6.814, 샘플 3069개)
+2026-12-17T10:05:48.655+09:00 INFO [node] [dsr01.paving_flat] 재기 x 430: 위로 → X 430.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T10:05:49.613+09:00 INFO [node] [dsr01.paving_flat] 재기 x 420: 시작 높이로 → X 420.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T10:05:49.703+09:00 INFO [action] ② 위쪽 인도 높이 재기 24/30 (x 420)
+2026-12-17T10:05:49.705+09:00 WARN [hmi] [admin] [감시] torque 답 없음 100번째 → 다시 요청
+2026-12-17T10:05:49.803+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 24/30 (x 420)
+2026-12-17T10:05:57.738+09:00 INFO [node] [dsr01.paving_flat] 재기 x 420: 닿은 z 8.53 (멈춘 이유 stop_n, 최저 z 7.934, 샘플 2096개)
+2026-12-17T10:05:57.739+09:00 INFO [node] [dsr01.paving_flat] 재기 x 420: 위로 → X 420.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T10:05:58.711+09:00 INFO [node] [dsr01.paving_flat] 재기 x 410: 시작 높이로 → X 410.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T10:05:58.803+09:00 INFO [action] ② 위쪽 인도 높이 재기 25/30 (x 410)
+2026-12-17T10:05:58.903+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 25/30 (x 410)
+2026-12-17T10:06:06.736+09:00 INFO [node] [dsr01.paving_flat] 재기 x 410: 닿은 z 9.63 (멈춘 이유 stop_n, 최저 z 9.17, 샘플 2048개)
+2026-12-17T10:06:06.737+09:00 INFO [node] [dsr01.paving_flat] 재기 x 410: 위로 → X 410.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T10:06:07.611+09:00 INFO [node] [dsr01.paving_flat] 재기 x 400: 시작 높이로 → X 400.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T10:06:07.804+09:00 INFO [action] ② 위쪽 인도 높이 재기 26/30 (x 400)
+2026-12-17T10:06:07.903+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 26/30 (x 400)
+2026-12-17T10:06:17.976+09:00 INFO [node] [dsr01.paving_flat] 재기 x 400: 닿은 z 9.28 (멈춘 이유 stop_n, 최저 z 7.919, 샘플 3018개)
+2026-12-17T10:06:17.976+09:00 INFO [node] [dsr01.paving_flat] 재기 x 400: 위로 → X 400.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T10:06:18.912+09:00 INFO [node] [dsr01.paving_flat] 재기 x 390: 시작 높이로 → X 390.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T10:06:19.003+09:00 INFO [action] ② 위쪽 인도 높이 재기 27/30 (x 390)
+2026-12-17T10:06:19.103+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 27/30 (x 390)
+2026-12-17T10:06:29.246+09:00 INFO [node] [dsr01.paving_flat] 재기 x 390: 닿은 z 8.12 (멈춘 이유 stop_n, 최저 z 7.648, 샘플 2994개)
+2026-12-17T10:06:29.247+09:00 INFO [node] [dsr01.paving_flat] 재기 x 390: 위로 → X 390.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T10:06:30.212+09:00 INFO [node] [dsr01.paving_flat] 재기 x 380: 시작 높이로 → X 380.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T10:06:30.303+09:00 INFO [action] ② 위쪽 인도 높이 재기 28/30 (x 380)
+2026-12-17T10:06:30.404+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 28/30 (x 380)
+2026-12-17T10:06:37.731+09:00 INFO [node] [dsr01.paving_flat] 재기 x 380: 닿은 z 9.74 (멈춘 이유 stop_n, 최저 z 9.331, 샘플 1920개)
+2026-12-17T10:06:37.732+09:00 INFO [node] [dsr01.paving_flat] 재기 x 380: 위로 → X 380.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T10:06:38.612+09:00 INFO [node] [dsr01.paving_flat] 재기 x 370: 시작 높이로 → X 370.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T10:06:38.703+09:00 INFO [action] ② 위쪽 인도 높이 재기 29/30 (x 370)
+2026-12-17T10:06:38.804+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 29/30 (x 370)
+2026-12-17T10:06:48.545+09:00 INFO [node] [dsr01.paving_flat] 재기 x 370: 닿은 z 8.93 (멈춘 이유 stop_n, 최저 z 8.456, 샘플 2842개)
+2026-12-17T10:06:48.546+09:00 INFO [node] [dsr01.paving_flat] 재기 x 370: 위로 → X 370.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T10:06:49.512+09:00 INFO [node] [dsr01.paving_flat] 재기 x 362: 시작 높이로 → X 362.0 Y 153.1 Z 25.8 (100 mm/s)
+2026-12-17T10:06:49.603+09:00 INFO [action] ② 위쪽 인도 높이 재기 30/30 (x 362)
+2026-12-17T10:06:49.703+09:00 INFO [hmi] [admin] ② 위쪽 인도 높이 재기 30/30 (x 362)
+2026-12-17T10:06:57.629+09:00 INFO [node] [dsr01.paving_flat] 재기 x 362: 닿은 z 9.68 (멈춘 이유 stop_n, 최저 z 9.518, 샘플 2122개)
+2026-12-17T10:06:57.630+09:00 INFO [node] [dsr01.paving_flat] 재기 x 362: 위로 → X 362.0 Y 153.1 Z 25.8 (60 mm/s)
+2026-12-17T10:06:58.512+09:00 INFO [node] [dsr01.paving_flat] 위쪽 인도 평탄화 전 σ 0.81 → 후 σ 0.84 mm (30점)
+2026-12-17T10:06:58.513+09:00 INFO [flat] 평탄화 running · 5/5회 · 스크래퍼 반납 중 · 스크래퍼 반납
+2026-12-17T10:06:58.517+09:00 INFO [node] [dsr01.paving_flat] 집는 위치 위로: 수직으로 올림 → X 362.0 Y 153.1 Z 130.0 (60 mm/s)
+2026-12-17T10:06:58.603+09:00 INFO [action] ② 스크래퍼 반납
+2026-12-17T10:06:58.704+09:00 INFO [hmi] [admin] ② 스크래퍼 반납
+2026-12-17T10:07:00.912+09:00 INFO [node] [dsr01.paving_flat] 집는 위치 위로: 수평 Y 이동 → X 362.0 Y -222.8 Z 130.0 (200 mm/s)
+2026-12-17T10:07:04.012+09:00 INFO [node] [dsr01.paving_flat] 집는 위치 위로: 수평 X 이동 → X 573.9 Y -222.8 Z 130.0 (200 mm/s)
+2026-12-17T10:07:05.804+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T10:07:06.612+09:00 INFO [node] [dsr01.paving_flat] 집는 위치 위로: 수직으로 내림 → X 573.9 Y -222.8 Z 73.9 (60 mm/s)
+2026-12-17T10:07:06.704+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T10:07:07.104+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3206: Change singularity region status(Inside -> Outside), Singularity handling mode(1)
+2026-12-17T10:07:08.212+09:00 INFO [node] [dsr01.paving_flat] 집는 위치 가까이 → X 573.9 Y -222.8 Z 33.9 (60 mm/s)
+2026-12-17T10:07:09.512+09:00 INFO [node] [dsr01.paving_flat] 내려놓음 → X 573.9 Y -222.8 Z 8.9 (10 mm/s)
+2026-12-17T10:07:12.712+09:00 INFO [node] [dsr01.paving_flat] 그리퍼 벌림 (DO3)
+2026-12-17T10:07:13.704+09:00 INFO [hmi] [admin] 힘 기준값 잡음 (쥔 것 바뀜: 스크래퍼 반납 중, 그리퍼 닫힘): Fx +2.6 Fy -1.9 Fz +1.1 N
+2026-12-17T10:07:14.219+09:00 INFO [node] [dsr01.paving_flat] 벌린 채 올림 → X 573.9 Y -222.8 Z 33.9 (10 mm/s)
+2026-12-17T10:07:14.605+09:00 WARN [hmi] [admin] 힘/외력 값이 늦게 들어옵니다 (동기 이동 중?). 이동 중 힘 감시가 안 됩니다 (1분에 한 번만 알림)
+2026-12-17T10:07:17.412+09:00 INFO [node] [dsr01.paving_flat] 벌린 채 올림 → X 573.9 Y -222.8 Z 73.9 (60 mm/s)
+2026-12-17T10:07:18.711+09:00 INFO [flat] 평탄화 done · 5/5회 · 스크래퍼 보관 · 정밀 평탄화 완료 (위쪽 인도 σ 0.81 → 0.84 mm)
+2026-12-17T10:07:18.712+09:00 INFO [node] [dsr01.paving_flat] 결과: 정밀 평탄화 완료 (위쪽 인도 σ 0.81 → 0.84 mm)
+2026-12-17T10:07:18.713+09:00 INFO [node] [dsr01.paving_flat] 정밀 모드 기록: /home/ms-01/c1_logs/flatten/20261217_100718_precise.json
+2026-12-17T10:07:18.714+09:00 INFO [node] [dsr01.paving_flat] 평탄화 요청 대기: /paving/flat_request
+2026-12-17T10:07:18.776+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 다지기 요청 위쪽 인도 (id 2)
+2026-12-17T10:07:18.776+09:00 INFO [node] [dsr01.tamp_flat] movej → 0.0, 0.0, 90.0, 0.0, 90.0, 0.0
+2026-12-17T10:07:18.803+09:00 INFO [action] ② 다지기: 다짐판 집으러 감
+2026-12-17T10:07:18.904+09:00 INFO [hmi] [admin] ② 다지기: 다짐판 집으러 감
+2026-12-17T10:07:21.819+09:00 INFO [node] [dsr01.tamp_flat] 준비 자세 도착 x=367.3 y=3.2 z=143.4 rx=102.8 ry=180.0 rz=103.3
+2026-12-17T10:07:21.819+09:00 INFO [node] [dsr01.tamp_flat] 다짐판 평탄화: 인도 ['upper'], 자리 X [392.6, 438.36, 484.12, 529.88, 575.64, 621.4], 판 바닥 측정 -0.5→-35.5, 두드리기(tap)
+2026-12-17T10:07:21.820+09:00 INFO [node] [dsr01.tamp_flat] 그리퍼 열기 (DO1=0, DO3=1)
+2026-12-17T10:07:22.305+09:00 INFO [hmi] [admin] 힘 기준값 잡음 (쥔 것 바뀜: 스크래퍼 보관, 그리퍼 닫힘): Fx +2.1 Fy -0.6 Fz +1.7 N
+2026-12-17T10:07:22.823+09:00 INFO [node] [dsr01.tamp_flat] movel → x=288.2 y=-214.7 z=91.2 rx=6.9 ry=-179.1 rz=8.2
+2026-12-17T10:07:25.217+09:00 INFO [node] [dsr01.tamp_flat] movel → x=288.2 y=-214.7 z=49.3 rx=6.9 ry=-179.1 rz=8.2
+2026-12-17T10:07:27.117+09:00 INFO [node] [dsr01.tamp_flat] movel → x=288.2 y=-214.7 z=-10.7 rx=6.9 ry=-179.1 rz=8.2
+2026-12-17T10:07:31.319+09:00 INFO [node] [dsr01.tamp_flat] 그리퍼 닫기 (DO1=1, DO3=0)
+2026-12-17T10:07:32.320+09:00 INFO [node] [dsr01.tamp_flat] movel → x=288.2 y=-214.7 z=49.3 rx=6.9 ry=-179.1 rz=8.2
+2026-12-17T10:07:36.521+09:00 INFO [node] [dsr01.tamp_flat] movel → x=288.2 y=-214.7 z=91.2 rx=6.9 ry=-179.1 rz=8.2
+2026-12-17T10:07:38.417+09:00 INFO [node] [dsr01.tamp_flat] movel → x=392.6 y=153.1 z=91.2 rx=0.0 ry=180.0 rz=0.0
+2026-12-17T10:07:38.503+09:00 INFO [action] ② 다지기: 위쪽 인도 1/6 자리
+2026-12-17T10:07:38.703+09:00 INFO [hmi] [admin] ② 다지기: 위쪽 인도 1/6 자리
+2026-12-17T10:07:41.518+09:00 INFO [node] [dsr01.tamp_flat] 접촉 측정 시작 (392.6, 153.1) z 30.7→최저 -4.3, 10.0 mm/s
+2026-12-17T10:07:41.519+09:00 INFO [node] [dsr01.tamp_flat] movel → x=392.6 y=153.1 z=30.7 rx=0.0 ry=180.0 rz=0.0
+2026-12-17T10:07:48.710+09:00 INFO [node] [dsr01.tamp_flat] 감지 순간 z_contact=5.551, 멈춘 뒤 z=5.543, sink=+0.008 mm (z_contact 조회 2 ms)
+2026-12-17T10:07:49.012+09:00 INFO [node] [dsr01.tamp_flat] 접촉 측정 결과: ProbeResult(ok=True, z=5.543402194976807, reason='contact', peak_force=8.560276037082076, z_contact=5.551053047180176)
+2026-12-17T10:07:49.012+09:00 INFO [node] [dsr01.tamp_flat] movel → x=392.6 y=153.1 z=30.7 rx=0.0 ry=180.0 rz=0.0
+2026-12-17T10:07:51.017+09:00 INFO [node] [dsr01.tamp_flat] 두드리기 시작 (392.6, 153.1) z 15.54↔2.54, 5회, 50.0 mm/s, 상한 45.0 N(정지 명령 없음) / 전체 중단 60.0 N, 확인 간격 20 ms
+2026-12-17T10:07:51.017+09:00 INFO [node] [dsr01.tamp_flat] movel → x=392.6 y=153.1 z=15.5 rx=0.0 ry=180.0 rz=0.0
+2026-12-17T10:07:51.105+09:00 INFO [hmi] [admin] 다짐판 누르기: 힘 정지 기준 60 N
+2026-12-17T10:07:54.012+09:00 INFO [node] [dsr01.tamp_flat]   타격 1/5: 1.09 s, 최대 48.5 N 상한 초과
+2026-12-17T10:07:55.012+09:00 INFO [node] [dsr01.tamp_flat]   타격 2/5: 1.00 s, 최대 31.2 N
+2026-12-17T10:07:56.012+09:00 INFO [node] [dsr01.tamp_flat]   타격 3/5: 1.00 s, 최대 29.2 N
+2026-12-17T10:07:57.012+09:00 INFO [node] [dsr01.tamp_flat]   타격 4/5: 1.00 s, 최대 27.9 N
+2026-12-17T10:07:58.012+09:00 INFO [node] [dsr01.tamp_flat]   타격 5/5: 1.00 s, 최대 27.1 N
+2026-12-17T10:07:58.313+09:00 INFO [node] [dsr01.tamp_flat] 두드리기 결과: TapResult(ok=True, taps=5, peak_force=48.4961569160223, reason='done', over_force=1)
+2026-12-17T10:07:58.314+09:00 INFO [node] [dsr01.tamp_flat] movel → x=392.6 y=153.1 z=15.5 rx=0.0 ry=180.0 rz=0.0
+2026-12-17T10:07:58.716+09:00 INFO [node] [dsr01.tamp_flat] 접촉 측정 시작 (392.6, 153.1) z 30.7→최저 -4.3, 10.0 mm/s
+2026-12-17T10:07:58.717+09:00 INFO [node] [dsr01.tamp_flat] movel → x=392.6 y=153.1 z=30.7 rx=0.0 ry=180.0 rz=0.0
+2026-12-17T10:07:58.753+09:00 INFO [hmi] [admin] 힘 정지 기준 40 N
+2026-12-17T10:08:02.625+09:00 INFO [node] [dsr01.tamp_flat] 감지 순간 z_contact=20.126, 멈춘 뒤 z=19.955, sink=+0.171 mm (z_contact 조회 2 ms)
+2026-12-17T10:08:02.926+09:00 INFO [node] [dsr01.tamp_flat] 접촉 측정 결과: ProbeResult(ok=True, z=19.95509910583496, reason='contact', peak_force=3.077228546142578, z_contact=20.126300811767578)
+2026-12-17T10:08:02.927+09:00 INFO [node] [dsr01.tamp_flat] movel → x=392.6 y=153.1 z=30.7 rx=0.0 ry=180.0 rz=0.0
+2026-12-17T10:08:04.318+09:00 INFO [node] [dsr01.tamp_flat] upper 1번 자리: 판 바닥 -25.66 → -11.245, tap 5번, 최대 48.5 N, 상한 초과 1번
+2026-12-17T10:08:04.318+09:00 INFO [node] [dsr01.tamp_flat] movel → x=392.6 y=153.1 z=91.2 rx=0.0 ry=180.0 rz=0.0
+2026-12-17T10:08:04.404+09:00 INFO [action] ② 다지기: 위쪽 인도 1/6 자리 다짐 -14.41 mm
+2026-12-17T10:08:04.604+09:00 INFO [hmi] [admin] ② 다지기: 위쪽 인도 1/6 자리 다짐 -14.41 mm
+2026-12-17T10:08:07.519+09:00 INFO [node] [dsr01.tamp_flat] movel → x=438.4 y=153.1 z=91.2 rx=0.0 ry=180.0 rz=0.0
+2026-12-17T10:08:07.604+09:00 INFO [action] ② 다지기: 위쪽 인도 2/6 자리
+2026-12-17T10:08:07.703+09:00 INFO [hmi] [admin] ② 다지기: 위쪽 인도 2/6 자리
+2026-12-17T10:08:08.617+09:00 INFO [node] [dsr01.tamp_flat] 접촉 측정 시작 (438.4, 153.1) z 30.7→최저 -4.3, 10.0 mm/s
+2026-12-17T10:08:08.618+09:00 INFO [node] [dsr01.tamp_flat] movel → x=438.4 y=153.1 z=30.7 rx=0.0 ry=180.0 rz=0.0
+2026-12-17T10:08:15.923+09:00 INFO [node] [dsr01.tamp_flat] 감지 순간 z_contact=3.764, 멈춘 뒤 z=4.096, sink=-0.332 mm (z_contact 조회 2 ms)
+2026-12-17T10:08:16.225+09:00 INFO [node] [dsr01.tamp_flat] 접촉 측정 결과: ProbeResult(ok=True, z=4.0959038734436035, reason='contact', peak_force=9.424483788199723, z_contact=3.76425838470459)
+2026-12-17T10:08:16.225+09:00 INFO [node] [dsr01.tamp_flat] movel → x=438.4 y=153.1 z=30.7 rx=0.0 ry=180.0 rz=0.0
+2026-12-17T10:08:18.317+09:00 INFO [node] [dsr01.tamp_flat] 두드리기 시작 (438.4, 153.1) z 14.10↔1.10, 5회, 50.0 mm/s, 상한 45.0 N(정지 명령 없음) / 전체 중단 60.0 N, 확인 간격 20 ms
+2026-12-17T10:08:18.318+09:00 INFO [node] [dsr01.tamp_flat] movel → x=438.4 y=153.1 z=14.1 rx=0.0 ry=180.0 rz=0.0
+2026-12-17T10:08:18.353+09:00 INFO [hmi] [admin] 다짐판 누르기: 힘 정지 기준 60 N
+2026-12-17T10:08:18.853+09:00 WARN [hmi] [admin] 힘/외력 값이 늦게 들어옵니다 (동기 이동 중?). 이동 중 힘 감시가 안 됩니다 (1분에 한 번만 알림)
+2026-12-17T10:08:21.413+09:00 INFO [node] [dsr01.tamp_flat]   타격 1/5: 1.09 s, 최대 55.1 N 상한 초과
+2026-12-17T10:08:22.512+09:00 INFO [node] [dsr01.tamp_flat]   타격 2/5: 1.10 s, 최대 35.8 N
+2026-12-17T10:08:23.612+09:00 INFO [node] [dsr01.tamp_flat]   타격 3/5: 1.10 s, 최대 35.1 N
+2026-12-17T10:08:24.712+09:00 INFO [node] [dsr01.tamp_flat]   타격 4/5: 1.10 s, 최대 32.5 N
+2026-12-17T10:08:25.812+09:00 INFO [node] [dsr01.tamp_flat]   타격 5/5: 1.10 s, 최대 31.7 N
+2026-12-17T10:08:26.114+09:00 INFO [node] [dsr01.tamp_flat] 두드리기 결과: TapResult(ok=True, taps=5, peak_force=55.088787883520126, reason='done', over_force=1)
+2026-12-17T10:08:26.114+09:00 INFO [node] [dsr01.tamp_flat] movel → x=438.4 y=153.1 z=14.1 rx=0.0 ry=180.0 rz=0.0
+2026-12-17T10:08:26.515+09:00 INFO [node] [dsr01.tamp_flat] 접촉 측정 시작 (438.4, 153.1) z 30.7→최저 -4.3, 10.0 mm/s
+2026-12-17T10:08:26.516+09:00 INFO [node] [dsr01.tamp_flat] movel → x=438.4 y=153.1 z=30.7 rx=0.0 ry=180.0 rz=0.0
+2026-12-17T10:08:26.653+09:00 INFO [hmi] [admin] 힘 정지 기준 40 N
+2026-12-17T10:08:32.321+09:00 INFO [node] [dsr01.tamp_flat] 감지 순간 z_contact=3.141, 멈춘 뒤 z=3.409, sink=-0.268 mm (z_contact 조회 2 ms)
+2026-12-17T10:08:32.623+09:00 INFO [node] [dsr01.tamp_flat] 접촉 측정 결과: ProbeResult(ok=True, z=3.4088244438171387, reason='contact', peak_force=3.7348614931106567, z_contact=3.140683174133301)
+2026-12-17T10:08:32.623+09:00 INFO [node] [dsr01.tamp_flat] movel → x=438.4 y=153.1 z=30.7 rx=0.0 ry=180.0 rz=0.0
+2026-12-17T10:08:34.718+09:00 INFO [node] [dsr01.tamp_flat] upper 2번 자리: 판 바닥 -27.10 → -27.791, tap 5번, 최대 55.1 N, 상한 초과 1번
+2026-12-17T10:08:34.718+09:00 INFO [node] [dsr01.tamp_flat] movel → x=438.4 y=153.1 z=91.2 rx=0.0 ry=180.0 rz=0.0
+2026-12-17T10:08:34.803+09:00 INFO [action] ② 다지기: 위쪽 인도 2/6 자리 다짐 +0.69 mm
+2026-12-17T10:08:34.904+09:00 INFO [hmi] [admin] ② 다지기: 위쪽 인도 2/6 자리 다짐 +0.69 mm
+2026-12-17T10:08:37.918+09:00 INFO [node] [dsr01.tamp_flat] movel → x=484.1 y=153.1 z=91.2 rx=0.0 ry=180.0 rz=0.0
+2026-12-17T10:08:38.003+09:00 INFO [action] ② 다지기: 위쪽 인도 3/6 자리
+2026-12-17T10:08:38.104+09:00 INFO [hmi] [admin] ② 다지기: 위쪽 인도 3/6 자리
+2026-12-17T10:08:39.015+09:00 INFO [node] [dsr01.tamp_flat] 접촉 측정 시작 (484.1, 153.1) z 30.7→최저 -4.3, 10.0 mm/s
+2026-12-17T10:08:39.016+09:00 INFO [node] [dsr01.tamp_flat] movel → x=484.1 y=153.1 z=30.7 rx=0.0 ry=180.0 rz=0.0
+2026-12-17T10:08:46.327+09:00 INFO [node] [dsr01.tamp_flat] 감지 순간 z_contact=3.409, 멈춘 뒤 z=3.664, sink=-0.255 mm (z_contact 조회 2 ms)
+2026-12-17T10:08:46.628+09:00 INFO [node] [dsr01.tamp_flat] 접촉 측정 결과: ProbeResult(ok=True, z=3.6635689735412598, reason='contact', peak_force=6.06464558839798, z_contact=3.4090652465820312)
+2026-12-17T10:08:46.628+09:00 INFO [node] [dsr01.tamp_flat] movel → x=484.1 y=153.1 z=30.7 rx=0.0 ry=180.0 rz=0.0
+2026-12-17T10:08:48.717+09:00 INFO [node] [dsr01.tamp_flat] 두드리기 시작 (484.1, 153.1) z 13.66↔0.66, 5회, 50.0 mm/s, 상한 45.0 N(정지 명령 없음) / 전체 중단 60.0 N, 확인 간격 20 ms
+2026-12-17T10:08:48.718+09:00 INFO [node] [dsr01.tamp_flat] movel → x=484.1 y=153.1 z=13.7 rx=0.0 ry=180.0 rz=0.0
+2026-12-17T10:08:48.752+09:00 INFO [hmi] [admin] 다짐판 누르기: 힘 정지 기준 60 N
+2026-12-17T10:08:51.813+09:00 INFO [node] [dsr01.tamp_flat]   타격 1/5: 1.09 s, 최대 51.9 N 상한 초과
+2026-12-17T10:08:52.913+09:00 INFO [node] [dsr01.tamp_flat]   타격 2/5: 1.10 s, 최대 35.7 N
+2026-12-17T10:08:54.012+09:00 INFO [node] [dsr01.tamp_flat]   타격 3/5: 1.10 s, 최대 35.1 N
+2026-12-17T10:08:55.113+09:00 INFO [node] [dsr01.tamp_flat]   타격 4/5: 1.10 s, 최대 36.2 N
+2026-12-17T10:08:56.212+09:00 INFO [node] [dsr01.tamp_flat]   타격 5/5: 1.10 s, 최대 35.6 N
+2026-12-17T10:08:56.513+09:00 INFO [node] [dsr01.tamp_flat] 두드리기 결과: TapResult(ok=True, taps=5, peak_force=51.90979275852442, reason='done', over_force=1)
+2026-12-17T10:08:56.514+09:00 INFO [node] [dsr01.tamp_flat] movel → x=484.1 y=153.1 z=13.7 rx=0.0 ry=180.0 rz=0.0
+2026-12-17T10:08:56.917+09:00 INFO [node] [dsr01.tamp_flat] 접촉 측정 시작 (484.1, 153.1) z 30.7→최저 -4.3, 10.0 mm/s
+2026-12-17T10:08:56.917+09:00 INFO [node] [dsr01.tamp_flat] movel → x=484.1 y=153.1 z=30.7 rx=0.0 ry=180.0 rz=0.0
+2026-12-17T10:08:56.952+09:00 INFO [hmi] [admin] 힘 정지 기준 40 N
+2026-12-17T10:09:02.830+09:00 INFO [node] [dsr01.tamp_flat] 감지 순간 z_contact=2.693, 멈춘 뒤 z=3.242, sink=-0.549 mm (z_contact 조회 2 ms)
+2026-12-17T10:09:03.132+09:00 INFO [node] [dsr01.tamp_flat] 접촉 측정 결과: ProbeResult(ok=True, z=3.2424254417419434, reason='contact', peak_force=10.327180027961731, z_contact=2.693053722381592)
+2026-12-17T10:09:03.132+09:00 INFO [node] [dsr01.tamp_flat] movel → x=484.1 y=153.1 z=30.7 rx=0.0 ry=180.0 rz=0.0
+2026-12-17T10:09:05.218+09:00 INFO [node] [dsr01.tamp_flat] upper 3번 자리: 판 바닥 -27.54 → -27.958, tap 5번, 최대 51.9 N, 상한 초과 1번
+2026-12-17T10:09:05.218+09:00 INFO [node] [dsr01.tamp_flat] movel → x=484.1 y=153.1 z=91.2 rx=0.0 ry=180.0 rz=0.0
+2026-12-17T10:09:05.303+09:00 INFO [action] ② 다지기: 위쪽 인도 3/6 자리 다짐 +0.42 mm
+2026-12-17T10:09:05.403+09:00 INFO [hmi] [admin] ② 다지기: 위쪽 인도 3/6 자리 다짐 +0.42 mm
+2026-12-17T10:09:08.418+09:00 INFO [node] [dsr01.tamp_flat] movel → x=529.9 y=153.1 z=91.2 rx=0.0 ry=180.0 rz=0.0
+2026-12-17T10:09:08.503+09:00 INFO [action] ② 다지기: 위쪽 인도 4/6 자리
+2026-12-17T10:09:08.603+09:00 INFO [hmi] [admin] ② 다지기: 위쪽 인도 4/6 자리
+2026-12-17T10:09:09.517+09:00 INFO [node] [dsr01.tamp_flat] 접촉 측정 시작 (529.9, 153.1) z 30.7→최저 -4.3, 10.0 mm/s
+2026-12-17T10:09:09.517+09:00 INFO [node] [dsr01.tamp_flat] movel → x=529.9 y=153.1 z=30.7 rx=0.0 ry=180.0 rz=0.0
+2026-12-17T10:09:16.821+09:00 INFO [node] [dsr01.tamp_flat] 감지 순간 z_contact=3.790, 멈춘 뒤 z=3.929, sink=-0.139 mm (z_contact 조회 2 ms)
+2026-12-17T10:09:17.122+09:00 INFO [node] [dsr01.tamp_flat] 접촉 측정 결과: ProbeResult(ok=True, z=3.928919553756714, reason='contact', peak_force=5.654168739914894, z_contact=3.7899508476257324)
+2026-12-17T10:09:17.123+09:00 INFO [node] [dsr01.tamp_flat] movel → x=529.9 y=153.1 z=30.7 rx=0.0 ry=180.0 rz=0.0
+2026-12-17T10:09:19.218+09:00 INFO [node] [dsr01.tamp_flat] 두드리기 시작 (529.9, 153.1) z 13.93↔0.93, 5회, 50.0 mm/s, 상한 45.0 N(정지 명령 없음) / 전체 중단 60.0 N, 확인 간격 20 ms
+2026-12-17T10:09:19.219+09:00 INFO [node] [dsr01.tamp_flat] movel → x=529.9 y=153.1 z=13.9 rx=0.0 ry=180.0 rz=0.0
+2026-12-17T10:09:19.253+09:00 INFO [hmi] [admin] 다짐판 누르기: 힘 정지 기준 60 N
+2026-12-17T10:09:21.804+09:00 WARN [hmi] [admin] 힘/외력 값이 늦게 들어옵니다 (동기 이동 중?). 이동 중 힘 감시가 안 됩니다 (1분에 한 번만 알림)
+2026-12-17T10:09:22.312+09:00 INFO [node] [dsr01.tamp_flat]   타격 1/5: 1.09 s, 최대 45.9 N 상한 초과
+2026-12-17T10:09:23.412+09:00 INFO [node] [dsr01.tamp_flat]   타격 2/5: 1.10 s, 최대 31.2 N
+2026-12-17T10:09:24.513+09:00 INFO [node] [dsr01.tamp_flat]   타격 3/5: 1.10 s, 최대 31.4 N
+2026-12-17T10:09:25.613+09:00 INFO [node] [dsr01.tamp_flat]   타격 4/5: 1.10 s, 최대 30.6 N
+2026-12-17T10:09:26.713+09:00 INFO [node] [dsr01.tamp_flat]   타격 5/5: 1.10 s, 최대 29.5 N
+2026-12-17T10:09:27.015+09:00 INFO [node] [dsr01.tamp_flat] 두드리기 결과: TapResult(ok=True, taps=5, peak_force=45.94509920477867, reason='done', over_force=1)
+2026-12-17T10:09:27.016+09:00 INFO [node] [dsr01.tamp_flat] movel → x=529.9 y=153.1 z=13.9 rx=0.0 ry=180.0 rz=0.0
+2026-12-17T10:09:27.417+09:00 INFO [node] [dsr01.tamp_flat] 접촉 측정 시작 (529.9, 153.1) z 30.7→최저 -4.3, 10.0 mm/s
+2026-12-17T10:09:27.418+09:00 INFO [node] [dsr01.tamp_flat] movel → x=529.9 y=153.1 z=30.7 rx=0.0 ry=180.0 rz=0.0
+2026-12-17T10:09:27.453+09:00 INFO [hmi] [admin] 힘 정지 기준 40 N
+2026-12-17T10:09:33.326+09:00 INFO [node] [dsr01.tamp_flat] 감지 순간 z_contact=2.727, 멈춘 뒤 z=3.415, sink=-0.688 mm (z_contact 조회 2 ms)
+2026-12-17T10:09:33.628+09:00 INFO [node] [dsr01.tamp_flat] 접촉 측정 결과: ProbeResult(ok=True, z=3.414750337600708, reason='contact', peak_force=12.424919545650482, z_contact=2.7266626358032227)
+2026-12-17T10:09:33.628+09:00 INFO [node] [dsr01.tamp_flat] movel → x=529.9 y=153.1 z=30.7 rx=0.0 ry=180.0 rz=0.0
+2026-12-17T10:09:35.719+09:00 INFO [node] [dsr01.tamp_flat] upper 4번 자리: 판 바닥 -27.27 → -27.785, tap 5번, 최대 45.9 N, 상한 초과 1번
+2026-12-17T10:09:35.719+09:00 INFO [node] [dsr01.tamp_flat] movel → x=529.9 y=153.1 z=91.2 rx=0.0 ry=180.0 rz=0.0
+2026-12-17T10:09:35.904+09:00 INFO [action] ② 다지기: 위쪽 인도 4/6 자리 다짐 +0.51 mm
+2026-12-17T10:09:36.004+09:00 INFO [hmi] [admin] ② 다지기: 위쪽 인도 4/6 자리 다짐 +0.51 mm
+2026-12-17T10:09:38.921+09:00 INFO [node] [dsr01.tamp_flat] movel → x=575.6 y=153.1 z=91.2 rx=0.0 ry=180.0 rz=0.0
+2026-12-17T10:09:39.104+09:00 INFO [action] ② 다지기: 위쪽 인도 5/6 자리
+2026-12-17T10:09:39.203+09:00 INFO [hmi] [admin] ② 다지기: 위쪽 인도 5/6 자리
+2026-12-17T10:09:40.017+09:00 INFO [node] [dsr01.tamp_flat] 접촉 측정 시작 (575.6, 153.1) z 30.7→최저 -4.3, 10.0 mm/s
+2026-12-17T10:09:40.017+09:00 INFO [node] [dsr01.tamp_flat] movel → x=575.6 y=153.1 z=30.7 rx=0.0 ry=180.0 rz=0.0
+2026-12-17T10:09:47.324+09:00 INFO [node] [dsr01.tamp_flat] 감지 순간 z_contact=3.808, 멈춘 뒤 z=4.310, sink=-0.502 mm (z_contact 조회 2 ms)
+2026-12-17T10:09:47.626+09:00 INFO [node] [dsr01.tamp_flat] 접촉 측정 결과: ProbeResult(ok=True, z=4.309717655181885, reason='contact', peak_force=8.13984028995037, z_contact=3.8077030181884766)
+2026-12-17T10:09:47.627+09:00 INFO [node] [dsr01.tamp_flat] movel → x=575.6 y=153.1 z=30.7 rx=0.0 ry=180.0 rz=0.0
+2026-12-17T10:09:49.628+09:00 INFO [node] [dsr01.tamp_flat] 두드리기 시작 (575.6, 153.1) z 14.31↔1.31, 5회, 50.0 mm/s, 상한 45.0 N(정지 명령 없음) / 전체 중단 60.0 N, 확인 간격 20 ms
+2026-12-17T10:09:49.628+09:00 INFO [node] [dsr01.tamp_flat] movel → x=575.6 y=153.1 z=14.3 rx=0.0 ry=180.0 rz=0.0
+2026-12-17T10:09:49.703+09:00 INFO [hmi] [admin] 다짐판 누르기: 힘 정지 기준 60 N
+2026-12-17T10:09:52.713+09:00 INFO [node] [dsr01.tamp_flat]   타격 1/5: 1.09 s, 최대 41.9 N
+2026-12-17T10:09:53.813+09:00 INFO [node] [dsr01.tamp_flat]   타격 2/5: 1.10 s, 최대 29.5 N
+2026-12-17T10:09:54.813+09:00 INFO [node] [dsr01.tamp_flat]   타격 3/5: 1.00 s, 최대 28.6 N
+2026-12-17T10:09:55.813+09:00 INFO [node] [dsr01.tamp_flat]   타격 4/5: 1.00 s, 최대 27.5 N
+2026-12-17T10:09:56.813+09:00 INFO [node] [dsr01.tamp_flat]   타격 5/5: 1.00 s, 최대 27.2 N
+2026-12-17T10:09:57.115+09:00 INFO [node] [dsr01.tamp_flat] 두드리기 결과: TapResult(ok=True, taps=5, peak_force=41.85811631381512, reason='done', over_force=0)
+2026-12-17T10:09:57.116+09:00 INFO [node] [dsr01.tamp_flat] movel → x=575.6 y=153.1 z=14.3 rx=0.0 ry=180.0 rz=0.0
+2026-12-17T10:09:57.517+09:00 INFO [node] [dsr01.tamp_flat] 접촉 측정 시작 (575.6, 153.1) z 30.7→최저 -4.3, 10.0 mm/s
+2026-12-17T10:09:57.517+09:00 INFO [node] [dsr01.tamp_flat] movel → x=575.6 y=153.1 z=30.7 rx=0.0 ry=180.0 rz=0.0
+2026-12-17T10:09:57.604+09:00 INFO [hmi] [admin] 힘 정지 기준 40 N
+2026-12-17T10:10:03.421+09:00 INFO [node] [dsr01.tamp_flat] 감지 순간 z_contact=3.059, 멈춘 뒤 z=3.768, sink=-0.710 mm (z_contact 조회 2 ms)
+2026-12-17T10:10:03.723+09:00 INFO [node] [dsr01.tamp_flat] 접촉 측정 결과: ProbeResult(ok=True, z=3.768383502960205, reason='contact', peak_force=14.794113755226135, z_contact=3.058807611465454)
+2026-12-17T10:10:03.723+09:00 INFO [node] [dsr01.tamp_flat] movel → x=575.6 y=153.1 z=30.7 rx=0.0 ry=180.0 rz=0.0
+2026-12-17T10:10:05.818+09:00 INFO [node] [dsr01.tamp_flat] upper 5번 자리: 판 바닥 -26.89 → -27.432, tap 5번, 최대 41.9 N, 상한 초과 0번
+2026-12-17T10:10:05.818+09:00 INFO [node] [dsr01.tamp_flat] movel → x=575.6 y=153.1 z=91.2 rx=0.0 ry=180.0 rz=0.0
+2026-12-17T10:10:05.904+09:00 INFO [action] ② 다지기: 위쪽 인도 5/6 자리 다짐 +0.54 mm
+2026-12-17T10:10:06.004+09:00 INFO [hmi] [admin] ② 다지기: 위쪽 인도 5/6 자리 다짐 +0.54 mm
+2026-12-17T10:10:09.020+09:00 INFO [node] [dsr01.tamp_flat] movel → x=621.4 y=153.1 z=91.2 rx=0.0 ry=180.0 rz=0.0
+2026-12-17T10:10:09.104+09:00 INFO [action] ② 다지기: 위쪽 인도 6/6 자리
+2026-12-17T10:10:09.203+09:00 INFO [hmi] [admin] ② 다지기: 위쪽 인도 6/6 자리
+2026-12-17T10:10:09.903+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T10:10:10.116+09:00 INFO [node] [dsr01.tamp_flat] 접촉 측정 시작 (621.4, 153.1) z 30.7→최저 -4.3, 10.0 mm/s
+2026-12-17T10:10:10.117+09:00 INFO [node] [dsr01.tamp_flat] movel → x=621.4 y=153.1 z=30.7 rx=0.0 ry=180.0 rz=0.0
+2026-12-17T10:10:10.252+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T10:10:10.703+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3206: Change singularity region status(Inside -> Outside), Singularity handling mode(1)
+2026-12-17T10:10:17.521+09:00 INFO [node] [dsr01.tamp_flat] 감지 순간 z_contact=3.518, 멈춘 뒤 z=4.210, sink=-0.692 mm (z_contact 조회 2 ms)
+2026-12-17T10:10:17.823+09:00 INFO [node] [dsr01.tamp_flat] 접촉 측정 결과: ProbeResult(ok=True, z=4.210226535797119, reason='contact', peak_force=11.152403056621552, z_contact=3.5177626609802246)
+2026-12-17T10:10:17.823+09:00 INFO [node] [dsr01.tamp_flat] movel → x=621.4 y=153.1 z=30.7 rx=0.0 ry=180.0 rz=0.0
+2026-12-17T10:10:19.919+09:00 INFO [node] [dsr01.tamp_flat] 두드리기 시작 (621.4, 153.1) z 14.21↔1.21, 5회, 50.0 mm/s, 상한 45.0 N(정지 명령 없음) / 전체 중단 60.0 N, 확인 간격 20 ms
+2026-12-17T10:10:19.920+09:00 INFO [node] [dsr01.tamp_flat] movel → x=621.4 y=153.1 z=14.2 rx=0.0 ry=180.0 rz=0.0
+2026-12-17T10:10:20.003+09:00 INFO [hmi] [admin] 다짐판 누르기: 힘 정지 기준 60 N
+2026-12-17T10:10:22.304+09:00 WARN [hmi] [admin] 힘/외력 값이 늦게 들어옵니다 (동기 이동 중?). 이동 중 힘 감시가 안 됩니다 (1분에 한 번만 알림)
+2026-12-17T10:10:23.013+09:00 INFO [node] [dsr01.tamp_flat]   타격 1/5: 1.09 s, 최대 38.7 N
+2026-12-17T10:10:24.113+09:00 INFO [node] [dsr01.tamp_flat]   타격 2/5: 1.10 s, 최대 26.3 N
+2026-12-17T10:10:25.113+09:00 INFO [node] [dsr01.tamp_flat]   타격 3/5: 1.00 s, 최대 28.4 N
+2026-12-17T10:10:26.113+09:00 INFO [node] [dsr01.tamp_flat]   타격 4/5: 1.00 s, 최대 26.6 N
+2026-12-17T10:10:27.213+09:00 INFO [node] [dsr01.tamp_flat]   타격 5/5: 1.10 s, 최대 25.7 N
+2026-12-17T10:10:27.515+09:00 INFO [node] [dsr01.tamp_flat] 두드리기 결과: TapResult(ok=True, taps=5, peak_force=38.670261830091476, reason='done', over_force=0)
+2026-12-17T10:10:27.515+09:00 INFO [node] [dsr01.tamp_flat] movel → x=621.4 y=153.1 z=14.2 rx=0.0 ry=180.0 rz=0.0
+2026-12-17T10:10:27.917+09:00 INFO [node] [dsr01.tamp_flat] 접촉 측정 시작 (621.4, 153.1) z 30.7→최저 -4.3, 10.0 mm/s
+2026-12-17T10:10:27.917+09:00 INFO [node] [dsr01.tamp_flat] movel → x=621.4 y=153.1 z=30.7 rx=0.0 ry=180.0 rz=0.0
+2026-12-17T10:10:27.952+09:00 INFO [hmi] [admin] 힘 정지 기준 40 N
+2026-12-17T10:10:33.828+09:00 INFO [node] [dsr01.tamp_flat] 감지 순간 z_contact=3.184, 멈춘 뒤 z=3.811, sink=-0.627 mm (z_contact 조회 2 ms)
+2026-12-17T10:10:34.130+09:00 INFO [node] [dsr01.tamp_flat] 접촉 측정 결과: ProbeResult(ok=True, z=3.811049461364746, reason='contact', peak_force=7.948520600795746, z_contact=3.183946132659912)
+2026-12-17T10:10:34.130+09:00 INFO [node] [dsr01.tamp_flat] movel → x=621.4 y=153.1 z=30.7 rx=0.0 ry=180.0 rz=0.0
+2026-12-17T10:10:36.218+09:00 INFO [node] [dsr01.tamp_flat] upper 6번 자리: 판 바닥 -26.99 → -27.389, tap 5번, 최대 38.7 N, 상한 초과 0번
+2026-12-17T10:10:36.219+09:00 INFO [node] [dsr01.tamp_flat] movel → x=621.4 y=153.1 z=91.2 rx=0.0 ry=180.0 rz=0.0
+2026-12-17T10:10:36.304+09:00 INFO [action] ② 다지기: 위쪽 인도 6/6 자리 다짐 +0.40 mm
+2026-12-17T10:10:36.403+09:00 INFO [hmi] [admin] ② 다지기: 위쪽 인도 6/6 자리 다짐 +0.40 mm
+2026-12-17T10:10:38.853+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T10:10:39.423+09:00 INFO [node] [dsr01.tamp_flat] movel → x=621.4 y=153.1 z=161.2 rx=16.1 ry=180.0 rz=16.1
+2026-12-17T10:10:39.553+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T10:10:41.819+09:00 INFO [node] [dsr01.tamp_flat] movel → x=288.2 y=-214.7 z=161.2 rx=6.9 ry=-179.1 rz=8.2
+2026-12-17T10:10:41.953+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T10:10:42.704+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3206: Change singularity region status(Inside -> Outside), Singularity handling mode(1)
+2026-12-17T10:10:45.522+09:00 INFO [node] [dsr01.tamp_flat] movel → x=288.2 y=-214.7 z=49.3 rx=6.9 ry=-179.1 rz=8.2
+2026-12-17T10:10:48.518+09:00 INFO [node] [dsr01.tamp_flat] movel → x=288.2 y=-214.7 z=-10.2 rx=6.9 ry=-179.1 rz=8.2
+2026-12-17T10:10:52.722+09:00 INFO [node] [dsr01.tamp_flat] 그리퍼 열기 (DO1=0, DO3=1)
+2026-12-17T10:10:53.723+09:00 INFO [node] [dsr01.tamp_flat] movel → x=288.2 y=-214.7 z=49.3 rx=6.9 ry=-179.1 rz=8.2
+2026-12-17T10:10:57.831+09:00 INFO [node] [dsr01.tamp_flat] 그리퍼 닫기 (DO1=1, DO3=0)
+2026-12-17T10:10:58.833+09:00 INFO [node] [dsr01.tamp_flat] movej → 0.0, 0.0, 90.0, 0.0, 90.0, 0.0
+2026-12-17T10:11:00.819+09:00 INFO [node] [dsr01.tamp_flat] 준비 자세 도착 x=367.7 y=3.3 z=143.7 rx=29.5 ry=180.0 rz=30.0
+2026-12-17T10:11:00.822+09:00 INFO [node] [dsr01.tamp_flat] 결과 기록 /home/ms-01/c1_logs/tamp_flat/tamp_flat_20261217_101100.csv
+2026-12-17T10:11:00.823+09:00 INFO [node] [dsr01.tamp_flat] 다지기 요청 대기: /paving/tamp_request
+2026-12-17T10:11:00.896+09:00 INFO [node] [dsr01.block_place_stock] ===== 1줄 1번: 놓는 위치 (415.00, 175.14) =====
+2026-12-17T10:11:00.897+09:00 INFO [node] [dsr01.block_place_stock] --- 적재대 1번 칸에서 잡기: 4층, 윗면 Z 22.78 -> 잡는 Z -5.49 ---
+2026-12-17T10:11:00.902+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (367.70, 3.22, 180.99, RZ 29.4)
+2026-12-17T10:11:00.903+09:00 INFO [stage] 단계 시작: 블록 설치
+2026-12-17T10:11:00.904+09:00 INFO [action] 1번 칸 (1줄 1번): 적재대에서 집기
+2026-12-17T10:11:01.004+09:00 INFO [hmi] [admin] 1번 칸 (1줄 1번): 적재대에서 집기
+2026-12-17T10:11:01.017+09:00 INFO [hmi] [admin] 단계 시작: 블록 설치
+2026-12-17T10:11:02.819+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (280.01, 152.38, 180.99, RZ -138.3)
+2026-12-17T10:11:05.813+09:00 INFO [node] [dsr01.block_place_stock] 벌리기 (DO3), 2.5s 대기
+2026-12-17T10:11:06.204+09:00 INFO [hmi] [admin] 힘 기준값 잡음 (쥔 것 바뀜: 스크래퍼 보관, 그리퍼 열림): Fx +2.4 Fy +1.2 Fz -0.3 N
+2026-12-17T10:11:08.316+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (280.01, 152.38, 37.78, RZ -138.3)
+2026-12-17T10:11:17.097+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (280.01, 152.38, -5.49, RZ -138.3)
+2026-12-17T10:11:17.714+09:00 INFO [node] [dsr01.block_place_stock] 오므리기 (DO1)
+2026-12-17T10:11:17.953+09:00 INFO [hmi] [admin] 힘 기준값 잡음 (쥔 것 바뀜: 스크래퍼 보관, 그리퍼 닫힘): Fx +2.2 Fy +2.6 Fz +0.4 N
+2026-12-17T10:11:18.716+09:00 INFO [node] [dsr01.block_place_stock] [재고] 1번 칸에서 잡았습니다 -> 이 칸 3개 남음 / 전체 남은 개수 [3, 4, 4, 6] (합계 17개)
+2026-12-17T10:11:18.716+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (280.01, 152.38, 180.99, RZ -138.3)
+2026-12-17T10:11:23.953+09:00 WARN [hmi] [admin] [감시] force 답 없음 1000번째 → 다시 요청
+2026-12-17T10:11:24.313+09:00 INFO [node] [dsr01.block_place_stock] 1줄 1번: 적재대 1번 칸에서 잡음
+2026-12-17T10:11:24.325+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (415.00, 175.14, 180.99, RZ 131.7)
+2026-12-17T10:11:24.404+09:00 INFO [action] 1번 칸 (1줄 1번): 놓는 위치로 이동
+2026-12-17T10:11:24.504+09:00 INFO [hmi] [admin] 1번 칸 (1줄 1번): 놓는 위치로 이동
+2026-12-17T10:11:26.318+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (415.00, 175.14, -7.92, RZ 131.7)
+2026-12-17T10:11:28.413+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (415.00, 175.14, -17.92, RZ 131.7)
+2026-12-17T10:11:29.714+09:00 INFO [node] [dsr01.block_place_stock] 놓기 누름 하강 -> Z -17.92 에서 최대 -60.42 까지 (기준 Z -45.42)
+2026-12-17T10:11:30.154+09:00 WARN [hmi] [admin] 힘 경고: 14.1 N (경고선 8.0 N, 위험선 9.0 N)
+2026-12-17T10:11:31.004+09:00 WARN [hmi] [admin] 힘/외력 값이 늦게 들어옵니다 (동기 이동 중?). 이동 중 힘 감시가 안 됩니다 (1분에 한 번만 알림)
+2026-12-17T10:11:31.273+09:00 INFO [node] [dsr01.block_place_stock]   바닥 닿음: 반력 0.31 N (3번 연속), Z -22.25 (시작에서 4.33 mm 내려감), 경계석 높이에서 닿음 (옆 힘 2.45 N)
+2026-12-17T10:11:31.475+09:00 INFO [node] [dsr01.block_place_stock]   바닥: 경계석 높이 구간 옆 힘 최대 2.45 N (Fx +1.50, Fy -1.94, Z -21.28)
+2026-12-17T10:11:31.475+09:00 INFO [node] [dsr01.block_place_stock]   놓는 Z -22.25 (기준 대비 +23.17)
+2026-12-17T10:11:31.476+09:00 WARN [node] [dsr01.block_place_stock]   놓기: 기준보다 23.17 mm 높게 닿음 (> 9.0) -> 경계석에 걸친 것으로 보고 들어 올려 5 mm 옮겨 다시 (1/2)
+2026-12-17T10:11:31.476+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (415.00, 175.14, 27.75, RZ 131.7)
+2026-12-17T10:11:31.503+09:00 INFO [action] 놓기: 경계석에 걸침 의심 (+23.2 mm) -> 옮겨서 다시 내림 (1/2)
+2026-12-17T10:11:31.603+09:00 INFO [hmi] [admin] 놓기: 경계석에 걸침 의심 (+23.2 mm) -> 옮겨서 다시 내림 (1/2)
+2026-12-17T10:11:34.214+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (420.00, 170.14, 4.58, RZ 131.7)
+2026-12-17T10:11:36.213+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (420.00, 170.14, -17.92, RZ 131.7)
+2026-12-17T10:11:38.114+09:00 INFO [node] [dsr01.block_place_stock] 놓기 누름 하강 -> Z -17.92 에서 최대 -60.42 까지 (기준 Z -45.42)
+2026-12-17T10:11:39.880+09:00 INFO [node] [dsr01.block_place_stock]   바닥 닿음: 반력 0.59 N (3번 연속), Z -26.89 (시작에서 8.97 mm 내려감), 경계석 높이에서 닿음 (옆 힘 3.84 N)
+2026-12-17T10:11:40.083+09:00 INFO [node] [dsr01.block_place_stock]   바닥: 경계석 높이 구간 옆 힘 최대 3.84 N (Fx +0.10, Fy -3.84, Z -25.77)
+2026-12-17T10:11:40.083+09:00 INFO [node] [dsr01.block_place_stock]   놓는 Z -26.89 (기준 대비 +18.53)
+2026-12-17T10:11:40.083+09:00 WARN [node] [dsr01.block_place_stock]   놓기: 기준보다 18.53 mm 높게 닿음 (> 9.0) -> 경계석에 걸친 것으로 보고 들어 올려 5 mm 옮겨 다시 (2/2)
+2026-12-17T10:11:40.084+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (420.00, 170.14, 23.11, RZ 131.7)
+2026-12-17T10:11:40.103+09:00 INFO [action] 놓기: 경계석에 걸침 의심 (+18.5 mm) -> 옮겨서 다시 내림 (2/2)
+2026-12-17T10:11:40.204+09:00 INFO [hmi] [admin] 놓기: 경계석에 걸침 의심 (+18.5 mm) -> 옮겨서 다시 내림 (2/2)
+2026-12-17T10:11:42.813+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (425.00, 165.14, 4.58, RZ 131.7)
+2026-12-17T10:11:44.614+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (425.00, 165.14, -17.92, RZ 131.7)
+2026-12-17T10:11:46.514+09:00 INFO [node] [dsr01.block_place_stock] 놓기 누름 하강 -> Z -17.92 에서 최대 -60.42 까지 (기준 Z -45.42)
+2026-12-17T10:11:49.377+09:00 INFO [node] [dsr01.block_place_stock]   바닥 닿음: 반력 5.11 N (3번 연속), Z -42.17 (시작에서 24.25 mm 내려감)
+2026-12-17T10:11:49.580+09:00 INFO [node] [dsr01.block_place_stock]   놓는 Z -42.17 (기준 대비 +3.25)
+2026-12-17T10:11:49.580+09:00 INFO [node] [dsr01.block_place_stock]   다시 놓기 2번째에 정상 높이 (기준 대비 +3.25), 놓는 위치 X +10.0, Y -10.0 mm 옮김
+2026-12-17T10:11:49.886+09:00 INFO [node] [dsr01.block_place_stock] 1번 +Y (쥔 채) 밀기 시작 (Y=164.97, 기준 F=0.64 N)
+2026-12-17T10:11:52.304+09:00 WARN [hmi] [admin] 힘 경고: 15.9 N (경고선 8.0 N, 위험선 9.0 N)
+2026-12-17T10:11:52.321+09:00 INFO [node] [dsr01.block_place_stock] 벽 접촉 감지: dF=-15.18 N (기준 15.0 N), Y=169.97, 민 거리 5.0 mm
+2026-12-17T10:11:52.626+09:00 INFO [node] [dsr01.block_place_stock]   1번: 쥔 채 +Y 로 +4.5 mm 밂 (Y 165.14 -> 169.60, 평소 자리 181.64)
+2026-12-17T10:11:52.626+09:00 INFO [node] [dsr01.block_place_stock] 벌리기 (DO3), 1.0s 대기
+2026-12-17T10:11:53.254+09:00 INFO [hmi] [admin] 힘 기준값 잡음 (쥔 것 바뀜: 스크래퍼 보관, 그리퍼 열림): Fx +1.9 Fy +0.8 Fz -1.2 N
+2026-12-17T10:11:53.628+09:00 INFO [node] [dsr01.block_place_stock] 1줄 1번: 이 줄은 밀기 접촉 힘 6.0 N (기본 4 N)
+2026-12-17T10:11:53.628+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (425.00, 169.60, 7.83, RZ 131.7)
+2026-12-17T10:11:53.704+09:00 INFO [action] 1번 칸 (1줄 1번): 밀기
+2026-12-17T10:11:53.804+09:00 INFO [hmi] [admin] 1번 칸 (1줄 1번): 밀기
+2026-12-17T10:11:56.414+09:00 INFO [node] [dsr01.block_place_stock] 오므리기 (DO1)
+2026-12-17T10:11:56.753+09:00 INFO [hmi] [admin] 힘 기준값 잡음 (쥔 것 바뀜: 스크래퍼 보관, 그리퍼 닫힘): Fx +0.2 Fy +1.2 Fz -1.9 N
+2026-12-17T10:11:57.420+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (485.00, 169.60, 7.83, RZ 131.7)
+2026-12-17T10:11:58.714+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (485.00, 169.60, -10.17, RZ 131.7)
+2026-12-17T10:12:00.414+09:00 INFO [node] [dsr01.block_place_stock] 순응 하강 -> (485.00, 169.60, -22.17)
+2026-12-17T10:12:00.750+09:00 INFO [node] [dsr01.block_place_stock] 하강 결과: 목표 Z=-22.17, 실제 Z=-10.31 (차이 +11.85), Fz=0.20 N
+2026-12-17T10:12:00.750+09:00 INFO [node] [dsr01.block_place_stock] 접촉 없음 -> 위치제어로 목표 Z까지 보정
+2026-12-17T10:12:00.751+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (485.00, 169.60, -22.17, RZ 131.7)
+2026-12-17T10:12:02.521+09:00 INFO [node] [dsr01.block_place_stock] -X 밀기 시작 (X=484.91, 기준 F=1.57 N)
+2026-12-17T10:12:13.220+09:00 INFO [node] [dsr01.block_place_stock] 벽 접촉 감지: dF=6.03 N (기준 6.0 N), X=441.90, 민 거리 43.0 mm
+2026-12-17T10:12:13.525+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (445.22, 169.67, -21.82, RZ 131.7)
+2026-12-17T10:12:14.314+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (445.22, 169.67, 7.83, RZ 131.7)
+2026-12-17T10:12:16.521+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (413.90, 169.60, 7.95, RZ 131.7)
+2026-12-17T10:12:17.514+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (413.90, 169.60, -2.17, RZ 131.7)
+2026-12-17T10:12:21.475+09:00 INFO [node] [dsr01.block_place_stock]   1줄 1번 뒤쪽 누르기 닿음: 반력 34.87 N (3번 연속), Z -13.23 (시작에서 11.06 mm 내려감)
+2026-12-17T10:12:21.678+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (413.90, 169.60, -2.17, RZ 131.7)
+2026-12-17T10:12:23.020+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (391.90, 169.60, -2.17, RZ 131.7)
+2026-12-17T10:12:26.375+09:00 INFO [node] [dsr01.block_place_stock]   1줄 1번 가운데 누르기 닿음: 반력 36.79 N (3번 연속), Z -12.02 (시작에서 9.86 mm 내려감)
+2026-12-17T10:12:26.577+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (391.90, 169.60, -2.17, RZ 131.7)
+2026-12-17T10:12:27.914+09:00 INFO [node] [dsr01.block_place_stock] ===== 1줄 2번: 놓는 위치 (415.00, 150.46) =====
+2026-12-17T10:12:27.915+09:00 INFO [node] [dsr01.block_place_stock] --- 적재대 2번 칸에서 잡기: 4층, 윗면 Z 22.83 -> 잡는 Z -5.44 ---
+2026-12-17T10:12:27.921+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (391.94, 169.60, 180.99, RZ 113.9)
+2026-12-17T10:12:28.003+09:00 INFO [action] 2번 칸 (1줄 2번): 적재대에서 집기
+2026-12-17T10:12:28.204+09:00 INFO [hmi] [admin] 2번 칸 (1줄 2번): 적재대에서 집기
+2026-12-17T10:12:30.019+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (280.01, 40.01, 180.99, RZ -138.3)
+2026-12-17T10:12:32.314+09:00 INFO [node] [dsr01.block_place_stock] 벌리기 (DO3), 2.5s 대기
+2026-12-17T10:12:32.653+09:00 INFO [hmi] [admin] 힘 기준값 잡음 (쥔 것 바뀜: 스크래퍼 보관, 그리퍼 열림): Fx +3.2 Fy -0.3 Fz +0.2 N
+2026-12-17T10:12:34.816+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (280.01, 40.01, 37.83, RZ -138.3)
+2026-12-17T10:12:35.154+09:00 WARN [hmi] [admin] 힘/외력 값이 늦게 들어옵니다 (동기 이동 중?). 이동 중 힘 감시가 안 됩니다 (1분에 한 번만 알림)
+2026-12-17T10:12:43.606+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (280.01, 40.01, -5.44, RZ -138.3)
+2026-12-17T10:12:44.214+09:00 INFO [node] [dsr01.block_place_stock] 오므리기 (DO1)
+2026-12-17T10:12:44.453+09:00 INFO [hmi] [admin] 힘 기준값 잡음 (쥔 것 바뀜: 스크래퍼 보관, 그리퍼 닫힘): Fx +3.3 Fy +0.4 Fz +0.5 N
+2026-12-17T10:12:45.216+09:00 INFO [node] [dsr01.block_place_stock] [재고] 2번 칸에서 잡았습니다 -> 이 칸 3개 남음 / 전체 남은 개수 [3, 3, 4, 6] (합계 16개)
+2026-12-17T10:12:45.217+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (280.01, 40.01, 180.99, RZ -138.3)
+2026-12-17T10:12:50.815+09:00 INFO [node] [dsr01.block_place_stock] 1줄 2번: 적재대 2번 칸에서 잡음
+2026-12-17T10:12:50.826+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (415.00, 150.46, 180.99, RZ 131.7)
+2026-12-17T10:12:50.904+09:00 INFO [action] 2번 칸 (1줄 2번): 놓는 위치로 이동
+2026-12-17T10:12:51.004+09:00 INFO [hmi] [admin] 2번 칸 (1줄 2번): 놓는 위치로 이동
+2026-12-17T10:12:53.020+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (415.00, 150.46, -7.92, RZ 131.7)
+2026-12-17T10:12:55.115+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (415.00, 150.46, -17.92, RZ 131.7)
+2026-12-17T10:12:56.415+09:00 INFO [node] [dsr01.block_place_stock] 놓기 누름 하강 -> Z -17.92 에서 최대 -60.42 까지 (기준 Z -45.42)
+2026-12-17T10:12:58.282+09:00 INFO [node] [dsr01.block_place_stock]   바닥 닿음: 반력 5.57 N (3번 연속), Z -27.83 (시작에서 9.91 mm 내려감), 경계석 높이에서 닿음 (옆 힘 2.54 N)
+2026-12-17T10:12:58.484+09:00 INFO [node] [dsr01.block_place_stock]   바닥: 경계석 높이 구간 옆 힘 최대 2.54 N (Fx -0.08, Fy -2.54, Z -27.03)
+2026-12-17T10:12:58.485+09:00 INFO [node] [dsr01.block_place_stock]   놓는 Z -27.83 (기준 대비 +17.59)
+2026-12-17T10:12:58.485+09:00 WARN [node] [dsr01.block_place_stock]   놓기: 기준보다 17.59 mm 높게 닿음 (> 9.0) -> 경계석에 걸친 것으로 보고 들어 올려 5 mm 옮겨 다시 (1/2)
+2026-12-17T10:12:58.485+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (415.00, 150.46, 22.17, RZ 131.7)
+2026-12-17T10:12:58.504+09:00 INFO [action] 놓기: 경계석에 걸침 의심 (+17.6 mm) -> 옮겨서 다시 내림 (1/2)
+2026-12-17T10:12:58.603+09:00 INFO [hmi] [admin] 놓기: 경계석에 걸침 의심 (+17.6 mm) -> 옮겨서 다시 내림 (1/2)
+2026-12-17T10:13:01.214+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (420.00, 145.46, 4.58, RZ 131.7)
+2026-12-17T10:13:03.014+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (420.00, 145.46, -17.92, RZ 131.7)
+2026-12-17T10:13:04.914+09:00 INFO [node] [dsr01.block_place_stock] 놓기 누름 하강 -> Z -17.92 에서 최대 -60.42 까지 (기준 Z -45.42)
+2026-12-17T10:13:07.687+09:00 INFO [node] [dsr01.block_place_stock]   바닥 닿음: 반력 5.49 N (3번 연속), Z -40.20 (시작에서 22.28 mm 내려감)
+2026-12-17T10:13:07.890+09:00 INFO [node] [dsr01.block_place_stock]   바닥: 경계석 높이 구간 옆 힘 최대 0.28 N (Fx -0.12, Fy -0.25, Z -33.25)
+2026-12-17T10:13:07.891+09:00 INFO [node] [dsr01.block_place_stock]   놓는 Z -40.20 (기준 대비 +5.22)
+2026-12-17T10:13:07.891+09:00 INFO [node] [dsr01.block_place_stock]   다시 놓기 1번째에 정상 높이 (기준 대비 +5.22), 놓는 위치 X +5.0, Y -5.0 mm 옮김
+2026-12-17T10:13:08.195+09:00 INFO [node] [dsr01.block_place_stock] 2번 +Y (쥔 채) 밀기 시작 (Y=145.39, 기준 F=0.35 N)
+2026-12-17T10:13:10.654+09:00 WARN [hmi] [admin] 힘 경고: 12.4 N (경고선 8.0 N, 위험선 9.0 N)
+2026-12-17T10:13:11.030+09:00 INFO [node] [dsr01.block_place_stock] 벽 접촉 감지: dF=-15.16 N (기준 15.0 N), Y=151.98, 민 거리 6.6 mm
+2026-12-17T10:13:11.335+09:00 INFO [node] [dsr01.block_place_stock]   2번: 쥔 채 +Y 로 +6.2 mm 밂 (Y 145.46 -> 151.65, 평소 자리 156.94)
+2026-12-17T10:13:11.335+09:00 INFO [node] [dsr01.block_place_stock] 벌리기 (DO3), 1.0s 대기
+2026-12-17T10:13:11.853+09:00 INFO [hmi] [admin] 힘 기준값 잡음 (쥔 것 바뀜: 스크래퍼 보관, 그리퍼 열림): Fx +2.5 Fy -2.4 Fz -0.8 N
+2026-12-17T10:13:12.337+09:00 INFO [node] [dsr01.block_place_stock] 1줄 2번: 이 줄은 밀기 접촉 힘 6.0 N (기본 4 N)
+2026-12-17T10:13:12.337+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (420.00, 151.65, 9.80, RZ 131.7)
+2026-12-17T10:13:12.404+09:00 INFO [action] 2번 칸 (1줄 2번): 밀기
+2026-12-17T10:13:12.504+09:00 INFO [hmi] [admin] 2번 칸 (1줄 2번): 밀기
+2026-12-17T10:13:15.115+09:00 INFO [node] [dsr01.block_place_stock] 오므리기 (DO1)
+2026-12-17T10:13:15.453+09:00 INFO [hmi] [admin] 힘 기준값 잡음 (쥔 것 바뀜: 스크래퍼 보관, 그리퍼 닫힘): Fx +0.6 Fy +1.3 Fz -1.8 N
+2026-12-17T10:13:16.120+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (480.00, 151.65, 9.80, RZ 131.7)
+2026-12-17T10:13:17.414+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (480.00, 151.65, -8.20, RZ 131.7)
+2026-12-17T10:13:19.117+09:00 INFO [node] [dsr01.block_place_stock] 순응 하강 -> (480.00, 151.65, -20.20)
+2026-12-17T10:13:19.447+09:00 INFO [node] [dsr01.block_place_stock] 하강 결과: 목표 Z=-20.20, 실제 Z=-8.43 (차이 +11.78), Fz=0.04 N
+2026-12-17T10:13:19.447+09:00 INFO [node] [dsr01.block_place_stock] 접촉 없음 -> 위치제어로 목표 Z까지 보정
+2026-12-17T10:13:19.447+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (480.00, 151.65, -20.20, RZ 131.7)
+2026-12-17T10:13:21.222+09:00 INFO [node] [dsr01.block_place_stock] -X 밀기 시작 (X=479.95, 기준 F=1.49 N)
+2026-12-17T10:13:28.931+09:00 INFO [node] [dsr01.block_place_stock] 벽 접촉 감지: dF=6.06 N (기준 6.0 N), X=450.12, 민 거리 29.8 mm
+2026-12-17T10:13:29.236+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (453.42, 151.72, -19.81, RZ 131.7)
+2026-12-17T10:13:30.014+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (453.42, 151.72, 9.80, RZ 131.7)
+2026-12-17T10:13:32.222+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (422.12, 151.65, 9.91, RZ 131.7)
+2026-12-17T10:13:33.215+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (422.12, 151.65, -0.20, RZ 131.7)
+2026-12-17T10:13:35.456+09:00 WARN [hmi] [admin] 힘/외력 값이 늦게 들어옵니다 (동기 이동 중?). 이동 중 힘 감시가 안 됩니다 (1분에 한 번만 알림)
+2026-12-17T10:13:37.287+09:00 INFO [node] [dsr01.block_place_stock]   1줄 2번 뒤쪽 누르기 닿음: 반력 36.01 N (3번 연속), Z -12.22 (시작에서 12.02 mm 내려감)
+2026-12-17T10:13:37.489+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (422.12, 151.65, -0.20, RZ 131.7)
+2026-12-17T10:13:38.918+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (400.12, 151.65, -0.20, RZ 131.7)
+2026-12-17T10:13:42.371+09:00 INFO [node] [dsr01.block_place_stock]   1줄 2번 가운데 누르기 닿음: 반력 30.28 N (3번 연속), Z -11.91 (시작에서 11.71 mm 내려감)
+2026-12-17T10:13:42.573+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (400.12, 151.65, -0.20, RZ 131.7)
+2026-12-17T10:13:44.015+09:00 INFO [node] [dsr01.block_place_stock] ===== 1줄 3번: 놓는 위치 (415.00, 124.32) =====
+2026-12-17T10:13:44.017+09:00 INFO [node] [dsr01.block_place_stock] --- 적재대 3번 칸에서 잡기: 4층, 윗면 Z 21.64 -> 잡는 Z -6.63 ---
+2026-12-17T10:13:44.022+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (400.18, 151.69, 180.99, RZ 111.6)
+2026-12-17T10:13:44.104+09:00 INFO [action] 3번 칸 (1줄 3번): 적재대에서 집기
+2026-12-17T10:13:44.204+09:00 INFO [hmi] [admin] 3번 칸 (1줄 3번): 적재대에서 집기
+2026-12-17T10:13:49.426+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (229.01, 152.38, 180.99, RZ -138.3)
+2026-12-17T10:13:51.715+09:00 INFO [node] [dsr01.block_place_stock] 벌리기 (DO3), 2.5s 대기
+2026-12-17T10:13:52.004+09:00 INFO [hmi] [admin] 힘 기준값 잡음 (쥔 것 바뀜: 스크래퍼 보관, 그리퍼 열림): Fx +3.7 Fy -0.4 Fz +0.2 N
+2026-12-17T10:13:54.218+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (229.01, 152.38, 36.64, RZ -138.3)
+2026-12-17T10:14:03.006+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (229.01, 152.38, -6.63, RZ -138.3)
+2026-12-17T10:14:03.615+09:00 INFO [node] [dsr01.block_place_stock] 오므리기 (DO1)
+2026-12-17T10:14:03.905+09:00 INFO [hmi] [admin] 힘 기준값 잡음 (쥔 것 바뀜: 스크래퍼 보관, 그리퍼 닫힘): Fx +3.5 Fy +0.2 Fz +0.8 N
+2026-12-17T10:14:04.618+09:00 INFO [node] [dsr01.block_place_stock] [재고] 3번 칸에서 잡았습니다 -> 이 칸 3개 남음 / 전체 남은 개수 [3, 3, 3, 6] (합계 15개)
+2026-12-17T10:14:04.618+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (229.01, 152.38, 180.99, RZ -138.3)
+2026-12-17T10:14:10.215+09:00 INFO [node] [dsr01.block_place_stock] 1줄 3번: 적재대 3번 칸에서 잡음
+2026-12-17T10:14:10.225+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (415.00, 124.32, 180.99, RZ 131.7)
+2026-12-17T10:14:10.303+09:00 INFO [action] 3번 칸 (1줄 3번): 놓는 위치로 이동
+2026-12-17T10:14:10.404+09:00 INFO [hmi] [admin] 3번 칸 (1줄 3번): 놓는 위치로 이동
+2026-12-17T10:14:12.418+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (415.00, 124.32, -7.92, RZ 131.7)
+2026-12-17T10:14:14.515+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (415.00, 124.32, -17.92, RZ 131.7)
+2026-12-17T10:14:15.815+09:00 INFO [node] [dsr01.block_place_stock] 놓기 누름 하강 -> Z -17.92 에서 최대 -60.42 까지 (기준 Z -45.42)
+2026-12-17T10:14:18.584+09:00 INFO [node] [dsr01.block_place_stock]   바닥 닿음: 반력 17.61 N (3번 연속), Z -39.17 (시작에서 21.25 mm 내려감)
+2026-12-17T10:14:18.787+09:00 INFO [node] [dsr01.block_place_stock]   바닥: 경계석 높이 구간 옆 힘 최대 0.45 N (Fx -0.06, Fy -0.45, Z -31.93)
+2026-12-17T10:14:18.787+09:00 INFO [node] [dsr01.block_place_stock]   놓는 Z -39.17 (기준 대비 +6.25)
+2026-12-17T10:14:19.092+09:00 INFO [node] [dsr01.block_place_stock] 3번 +Y (쥔 채) 밀기 시작 (Y=124.50, 기준 F=0.05 N)
+2026-12-17T10:14:21.828+09:00 INFO [node] [dsr01.block_place_stock] 벽 접촉 감지: dF=-15.09 N (기준 15.0 N), Y=130.10, 민 거리 5.6 mm
+2026-12-17T10:14:22.133+09:00 INFO [node] [dsr01.block_place_stock]   3번: 쥔 채 +Y 로 +5.4 mm 밂 (Y 124.32 -> 129.76, 평소 자리 132.24)
+2026-12-17T10:14:22.133+09:00 INFO [node] [dsr01.block_place_stock] 벌리기 (DO3), 1.0s 대기
+2026-12-17T10:14:22.854+09:00 INFO [hmi] [admin] 힘 기준값 잡음 (쥔 것 바뀜: 스크래퍼 보관, 그리퍼 열림): Fx +2.0 Fy +1.0 Fz -1.0 N
+2026-12-17T10:14:23.135+09:00 INFO [node] [dsr01.block_place_stock] 1줄 3번: 이 줄은 밀기 접촉 힘 6.0 N (기본 4 N)
+2026-12-17T10:14:23.135+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (415.00, 129.76, 10.83, RZ 131.7)
+2026-12-17T10:14:23.204+09:00 INFO [action] 3번 칸 (1줄 3번): 밀기
+2026-12-17T10:14:23.304+09:00 INFO [hmi] [admin] 3번 칸 (1줄 3번): 밀기
+2026-12-17T10:14:25.915+09:00 INFO [node] [dsr01.block_place_stock] 오므리기 (DO1)
+2026-12-17T10:14:26.254+09:00 INFO [hmi] [admin] 힘 기준값 잡음 (쥔 것 바뀜: 스크래퍼 보관, 그리퍼 닫힘): Fx +0.7 Fy +1.3 Fz -1.7 N
+2026-12-17T10:14:26.921+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (475.00, 129.76, 10.83, RZ 131.7)
+2026-12-17T10:14:28.216+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (475.00, 129.76, -7.17, RZ 131.7)
+2026-12-17T10:14:29.915+09:00 INFO [node] [dsr01.block_place_stock] 순응 하강 -> (475.00, 129.76, -19.17)
+2026-12-17T10:14:30.251+09:00 INFO [node] [dsr01.block_place_stock] 하강 결과: 목표 Z=-19.17, 실제 Z=-7.30 (차이 +11.87), Fz=0.21 N
+2026-12-17T10:14:30.252+09:00 INFO [node] [dsr01.block_place_stock] 접촉 없음 -> 위치제어로 목표 Z까지 보정
+2026-12-17T10:14:30.252+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (475.00, 129.76, -19.17, RZ 131.7)
+2026-12-17T10:14:32.023+09:00 INFO [node] [dsr01.block_place_stock] -X 밀기 시작 (X=474.91, 기준 F=1.37 N)
+2026-12-17T10:14:40.322+09:00 INFO [node] [dsr01.block_place_stock] 벽 접촉 감지: dF=7.62 N (기준 6.0 N), X=442.25, 민 거리 32.7 mm
+2026-12-17T10:14:40.626+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (445.66, 129.77, -18.82, RZ 131.7)
+2026-12-17T10:14:41.415+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (445.66, 129.77, 10.83, RZ 131.7)
+2026-12-17T10:14:43.623+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (414.25, 129.76, 10.97, RZ 131.7)
+2026-12-17T10:14:44.153+09:00 WARN [hmi] [admin] 힘/외력 값이 늦게 들어옵니다 (동기 이동 중?). 이동 중 힘 감시가 안 됩니다 (1분에 한 번만 알림)
+2026-12-17T10:14:44.615+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (414.25, 129.76, 0.83, RZ 131.7)
+2026-12-17T10:14:48.775+09:00 INFO [node] [dsr01.block_place_stock]   1줄 3번 뒤쪽 누르기 닿음: 반력 36.51 N (3번 연속), Z -11.76 (시작에서 12.59 mm 내려감)
+2026-12-17T10:14:48.977+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (414.25, 129.76, 0.83, RZ 131.7)
+2026-12-17T10:14:50.420+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (392.25, 129.76, 0.83, RZ 131.7)
+2026-12-17T10:14:53.980+09:00 INFO [node] [dsr01.block_place_stock]   1줄 3번 가운데 누르기 닿음: 반력 35.81 N (3번 연속), Z -11.13 (시작에서 11.96 mm 내려감)
+2026-12-17T10:14:54.182+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (392.25, 129.76, 0.83, RZ 131.7)
+2026-12-17T10:14:55.615+09:00 INFO [node] [dsr01.block_place_stock] ===== 2줄 1번: 놓는 위치 (495.00, 175.14) =====
+2026-12-17T10:14:55.616+09:00 INFO [node] [dsr01.block_place_stock] --- 적재대 4번 칸에서 잡기: 6층, 윗면 Z 51.96 -> 잡는 Z 23.69 ---
+2026-12-17T10:14:55.622+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (392.32, 129.83, 180.99, RZ 105.9)
+2026-12-17T10:14:55.704+09:00 INFO [action] 4번 칸 (2줄 1번): 적재대에서 집기
+2026-12-17T10:14:55.903+09:00 INFO [hmi] [admin] 4번 칸 (2줄 1번): 적재대에서 집기
+2026-12-17T10:14:57.720+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (229.01, 40.01, 180.99, RZ -138.3)
+2026-12-17T10:15:00.116+09:00 INFO [node] [dsr01.block_place_stock] 벌리기 (DO3), 2.5s 대기
+2026-12-17T10:15:00.453+09:00 INFO [hmi] [admin] 힘 기준값 잡음 (쥔 것 바뀜: 스크래퍼 보관, 그리퍼 열림): Fx +3.2 Fy -0.6 Fz +0.8 N
+2026-12-17T10:15:02.618+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (229.01, 40.01, 66.96, RZ -138.3)
+2026-12-17T10:15:10.806+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (229.01, 40.01, 23.69, RZ -138.3)
+2026-12-17T10:15:11.517+09:00 INFO [node] [dsr01.block_place_stock] 오므리기 (DO1)
+2026-12-17T10:15:11.753+09:00 INFO [hmi] [admin] 힘 기준값 잡음 (쥔 것 바뀜: 스크래퍼 보관, 그리퍼 닫힘): Fx +3.9 Fy -1.5 Fz +1.3 N
+2026-12-17T10:15:12.054+09:00 WARN [hmi] [admin] 힘 경고: 8.4 N (경고선 8.0 N, 위험선 9.0 N)
+2026-12-17T10:15:12.518+09:00 INFO [node] [dsr01.block_place_stock] [재고] 4번 칸에서 잡았습니다 -> 이 칸 5개 남음 / 전체 남은 개수 [3, 3, 3, 5] (합계 14개)
+2026-12-17T10:15:12.518+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (229.01, 40.01, 180.99, RZ -138.3)
+2026-12-17T10:15:17.515+09:00 INFO [node] [dsr01.block_place_stock] 2줄 1번: 적재대 4번 칸에서 잡음
+2026-12-17T10:15:17.528+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (495.00, 175.14, 180.99, RZ 131.7)
+2026-12-17T10:15:17.603+09:00 INFO [action] 4번 칸 (2줄 1번): 놓는 위치로 이동
+2026-12-17T10:15:17.703+09:00 INFO [hmi] [admin] 4번 칸 (2줄 1번): 놓는 위치로 이동
+2026-12-17T10:15:20.221+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (495.00, 175.14, -7.92, RZ 131.7)
+2026-12-17T10:15:22.315+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (495.00, 175.14, -17.92, RZ 131.7)
+2026-12-17T10:15:23.615+09:00 INFO [node] [dsr01.block_place_stock] 놓기 누름 하강 -> Z -17.92 에서 최대 -60.42 까지 (기준 Z -45.42)
+2026-12-17T10:15:26.399+09:00 INFO [node] [dsr01.block_place_stock]   바닥 닿음: 반력 6.98 N (3번 연속), Z -39.76 (시작에서 21.84 mm 내려감)
+2026-12-17T10:15:26.602+09:00 INFO [node] [dsr01.block_place_stock]   바닥: 경계석 높이 구간 옆 힘 최대 0.72 N (Fx +0.72, Fy +0.07, Z -28.96)
+2026-12-17T10:15:26.602+09:00 INFO [node] [dsr01.block_place_stock]   놓는 Z -39.76 (기준 대비 +5.66)
+2026-12-17T10:15:26.912+09:00 INFO [node] [dsr01.block_place_stock] 1번 +Y (쥔 채) 밀기 시작 (Y=175.01, 기준 F=0.21 N)
+2026-12-17T10:15:30.130+09:00 INFO [node] [dsr01.block_place_stock] 벽 접촉 감지: dF=-15.34 N (기준 15.0 N), Y=183.16, 민 거리 8.2 mm
+2026-12-17T10:15:30.436+09:00 INFO [node] [dsr01.block_place_stock]   1번: 쥔 채 +Y 로 +7.7 mm 밂 (Y 175.14 -> 182.82, 평소 자리 181.64)
+2026-12-17T10:15:30.436+09:00 INFO [node] [dsr01.block_place_stock] 벌리기 (DO3), 1.0s 대기
+2026-12-17T10:15:31.053+09:00 INFO [hmi] [admin] 힘 기준값 잡음 (쥔 것 바뀜: 스크래퍼 보관, 그리퍼 열림): Fx +1.9 Fy -2.0 Fz -2.2 N
+2026-12-17T10:15:31.438+09:00 INFO [node] [dsr01.block_place_stock] 2줄 1번: 이 줄은 밀기 접촉 힘 6.0 N (기본 4 N)
+2026-12-17T10:15:31.438+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (495.00, 182.82, 10.24, RZ 131.7)
+2026-12-17T10:15:31.504+09:00 INFO [action] 4번 칸 (2줄 1번): 밀기
+2026-12-17T10:15:31.604+09:00 INFO [hmi] [admin] 4번 칸 (2줄 1번): 밀기
+2026-12-17T10:15:34.216+09:00 INFO [node] [dsr01.block_place_stock] 오므리기 (DO1)
+2026-12-17T10:15:34.553+09:00 INFO [hmi] [admin] 힘 기준값 잡음 (쥔 것 바뀜: 스크래퍼 보관, 그리퍼 닫힘): Fx +0.5 Fy +0.9 Fz -1.3 N
+2026-12-17T10:15:35.221+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (555.00, 182.82, 10.24, RZ 131.7)
+2026-12-17T10:15:36.516+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (555.00, 182.82, -7.76, RZ 131.7)
+2026-12-17T10:15:38.216+09:00 INFO [node] [dsr01.block_place_stock] 순응 하강 -> (555.00, 182.82, -19.76)
+2026-12-17T10:15:38.550+09:00 INFO [node] [dsr01.block_place_stock] 하강 결과: 목표 Z=-19.76, 실제 Z=-8.05 (차이 +11.71), Fz=0.10 N
+2026-12-17T10:15:38.550+09:00 INFO [node] [dsr01.block_place_stock] 접촉 없음 -> 위치제어로 목표 Z까지 보정
+2026-12-17T10:15:38.551+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (555.00, 182.82, -19.76, RZ 131.7)
+2026-12-17T10:15:40.323+09:00 INFO [node] [dsr01.block_place_stock] -X 밀기 시작 (X=554.93, 기준 F=1.69 N)
+2026-12-17T10:15:49.722+09:00 INFO [node] [dsr01.block_place_stock] 벽 접촉 감지: dF=7.67 N (기준 6.0 N), X=517.63, 민 거리 37.3 mm
+2026-12-17T10:15:50.026+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (520.99, 182.75, -19.55, RZ 131.7)
+2026-12-17T10:15:50.815+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (520.99, 182.75, 10.24, RZ 131.7)
+2026-12-17T10:15:53.023+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (489.63, 182.82, 10.34, RZ 131.7)
+2026-12-17T10:15:54.015+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (489.63, 182.82, 0.24, RZ 131.7)
+2026-12-17T10:15:56.254+09:00 WARN [hmi] [admin] 힘/외력 값이 늦게 들어옵니다 (동기 이동 중?). 이동 중 힘 감시가 안 됩니다 (1분에 한 번만 알림)
+2026-12-17T10:15:58.183+09:00 INFO [node] [dsr01.block_place_stock]   2줄 1번 뒤쪽 누르기 닿음: 반력 34.77 N (3번 연속), Z -12.07 (시작에서 12.30 mm 내려감)
+2026-12-17T10:15:58.385+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (489.63, 182.82, 0.24, RZ 131.7)
+2026-12-17T10:15:59.821+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (467.63, 182.82, 0.24, RZ 131.7)
+2026-12-17T10:16:03.388+09:00 INFO [node] [dsr01.block_place_stock]   2줄 1번 가운데 누르기 닿음: 반력 30.31 N (3번 연속), Z -11.72 (시작에서 11.95 mm 내려감)
+2026-12-17T10:16:03.591+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (467.63, 182.82, 0.24, RZ 131.7)
+2026-12-17T10:16:05.016+09:00 INFO [node] [dsr01.block_place_stock] ===== 2줄 2번: 놓는 위치 (495.00, 150.46) =====
+2026-12-17T10:16:05.017+09:00 INFO [node] [dsr01.block_place_stock] --- 적재대 1번 칸에서 잡기: 3층, 윗면 Z 7.78 -> 잡는 Z -20.49 ---
+2026-12-17T10:16:05.024+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (467.68, 182.85, 180.99, RZ 110.0)
+2026-12-17T10:16:05.104+09:00 INFO [action] 5번 칸 (2줄 2번): 적재대에서 집기
+2026-12-17T10:16:05.203+09:00 INFO [hmi] [admin] 5번 칸 (2줄 2번): 적재대에서 집기
+2026-12-17T10:16:07.122+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (280.01, 152.38, 180.99, RZ -138.3)
+2026-12-17T10:16:09.516+09:00 INFO [node] [dsr01.block_place_stock] 벌리기 (DO3), 2.5s 대기
+2026-12-17T10:16:09.853+09:00 INFO [hmi] [admin] 힘 기준값 잡음 (쥔 것 바뀜: 스크래퍼 보관, 그리퍼 열림): Fx +2.4 Fy +0.4 Fz +0.0 N
+2026-12-17T10:16:12.019+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (280.01, 152.38, 22.78, RZ -138.3)
+2026-12-17T10:16:21.100+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (280.01, 152.38, -20.49, RZ -138.3)
+2026-12-17T10:16:21.717+09:00 INFO [node] [dsr01.block_place_stock] 오므리기 (DO1)
+2026-12-17T10:16:21.954+09:00 INFO [hmi] [admin] 힘 기준값 잡음 (쥔 것 바뀜: 스크래퍼 보관, 그리퍼 닫힘): Fx +2.5 Fy +1.8 Fz +0.3 N
+2026-12-17T10:16:22.720+09:00 INFO [node] [dsr01.block_place_stock] [재고] 1번 칸에서 잡았습니다 -> 이 칸 2개 남음 / 전체 남은 개수 [2, 3, 3, 5] (합계 13개)
+2026-12-17T10:16:22.720+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (280.01, 152.38, 180.99, RZ -138.3)
+2026-12-17T10:16:28.618+09:00 INFO [node] [dsr01.block_place_stock] 2줄 2번: 적재대 1번 칸에서 잡음
+2026-12-17T10:16:28.628+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (495.00, 150.46, 180.99, RZ 131.7)
+2026-12-17T10:16:28.703+09:00 INFO [action] 5번 칸 (2줄 2번): 놓는 위치로 이동
+2026-12-17T10:16:28.803+09:00 INFO [hmi] [admin] 5번 칸 (2줄 2번): 놓는 위치로 이동
+2026-12-17T10:16:30.923+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (495.00, 150.46, -7.92, RZ 131.7)
+2026-12-17T10:16:33.018+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (495.00, 150.46, -17.92, RZ 131.7)
+2026-12-17T10:16:34.318+09:00 INFO [node] [dsr01.block_place_stock] 놓기 누름 하강 -> Z -17.92 에서 최대 -60.42 까지 (기준 Z -45.42)
+2026-12-17T10:16:37.089+09:00 INFO [node] [dsr01.block_place_stock]   바닥 닿음: 반력 6.54 N (3번 연속), Z -40.12 (시작에서 22.20 mm 내려감)
+2026-12-17T10:16:37.291+09:00 INFO [node] [dsr01.block_place_stock]   바닥: 경계석 높이 구간 옆 힘 최대 0.34 N (Fx -0.34, Fy -0.03, Z -34.82)
+2026-12-17T10:16:37.292+09:00 INFO [node] [dsr01.block_place_stock]   놓는 Z -40.12 (기준 대비 +5.30)
+2026-12-17T10:16:37.596+09:00 INFO [node] [dsr01.block_place_stock] 2번 +Y (쥔 채) 밀기 시작 (Y=150.41, 기준 F=0.28 N)
+2026-12-17T10:16:39.731+09:00 INFO [node] [dsr01.block_place_stock] 벽 접촉 감지: dF=-15.02 N (기준 15.0 N), Y=153.20, 민 거리 2.8 mm
+2026-12-17T10:16:40.035+09:00 INFO [node] [dsr01.block_place_stock]   2번: 쥔 채 +Y 로 +2.4 mm 밂 (Y 150.46 -> 152.84, 평소 자리 156.94)
+2026-12-17T10:16:40.035+09:00 INFO [node] [dsr01.block_place_stock] 벌리기 (DO3), 1.0s 대기
+2026-12-17T10:16:40.553+09:00 INFO [hmi] [admin] 힘 기준값 잡음 (쥔 것 바뀜: 스크래퍼 보관, 그리퍼 열림): Fx +2.4 Fy -2.2 Fz -1.1 N
+2026-12-17T10:16:41.037+09:00 INFO [node] [dsr01.block_place_stock] 2줄 2번: 이 줄은 밀기 접촉 힘 6.0 N (기본 4 N)
+2026-12-17T10:16:41.037+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (495.00, 152.84, 9.88, RZ 131.7)
+2026-12-17T10:16:41.103+09:00 INFO [action] 5번 칸 (2줄 2번): 밀기
+2026-12-17T10:16:41.203+09:00 INFO [hmi] [admin] 5번 칸 (2줄 2번): 밀기
+2026-12-17T10:16:43.818+09:00 INFO [node] [dsr01.block_place_stock] 오므리기 (DO1)
+2026-12-17T10:16:44.153+09:00 INFO [hmi] [admin] 힘 기준값 잡음 (쥔 것 바뀜: 스크래퍼 보관, 그리퍼 닫힘): Fx +0.3 Fy +1.0 Fz -1.4 N
+2026-12-17T10:16:44.825+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (555.00, 152.84, 9.88, RZ 131.7)
+2026-12-17T10:16:46.119+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (555.00, 152.84, -8.12, RZ 131.7)
+2026-12-17T10:16:47.819+09:00 INFO [node] [dsr01.block_place_stock] 순응 하강 -> (555.00, 152.84, -20.12)
+2026-12-17T10:16:48.156+09:00 INFO [node] [dsr01.block_place_stock] 하강 결과: 목표 Z=-20.12, 실제 Z=-8.32 (차이 +11.80), Fz=0.15 N
+2026-12-17T10:16:48.156+09:00 INFO [node] [dsr01.block_place_stock] 접촉 없음 -> 위치제어로 목표 Z까지 보정
+2026-12-17T10:16:48.156+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (555.00, 152.84, -20.12, RZ 131.7)
+2026-12-17T10:16:49.928+09:00 INFO [node] [dsr01.block_place_stock] -X 밀기 시작 (X=554.96, 기준 F=0.93 N)
+2026-12-17T10:16:56.926+09:00 INFO [node] [dsr01.block_place_stock] 벽 접촉 감지: dF=6.79 N (기준 6.0 N), X=527.59, 민 거리 27.4 mm
+2026-12-17T10:16:57.230+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (530.92, 152.77, -19.75, RZ 131.7)
+2026-12-17T10:16:58.020+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (530.92, 152.77, 9.88, RZ 131.7)
+2026-12-17T10:17:00.228+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (499.59, 152.84, 9.90, RZ 131.7)
+2026-12-17T10:17:01.220+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (499.59, 152.84, -0.12, RZ 131.7)
+2026-12-17T10:17:03.953+09:00 WARN [hmi] [admin] 힘/외력 값이 늦게 들어옵니다 (동기 이동 중?). 이동 중 힘 감시가 안 됩니다 (1분에 한 번만 알림)
+2026-12-17T10:17:05.277+09:00 INFO [node] [dsr01.block_place_stock]   2줄 2번 뒤쪽 누르기 닿음: 반력 32.06 N (3번 연속), Z -12.10 (시작에서 11.98 mm 내려감)
+2026-12-17T10:17:05.480+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (499.59, 152.84, -0.12, RZ 131.7)
+2026-12-17T10:17:06.926+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (477.59, 152.84, -0.12, RZ 131.7)
+2026-12-17T10:17:10.487+09:00 INFO [node] [dsr01.block_place_stock]   2줄 2번 가운데 누르기 닿음: 반력 34.13 N (3번 연속), Z -12.01 (시작에서 11.89 mm 내려감)
+2026-12-17T10:17:10.689+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (477.59, 152.84, -0.12, RZ 131.7)
+2026-12-17T10:17:12.120+09:00 INFO [node] [dsr01.block_place_stock] ===== 2줄 3번: 놓는 위치 (495.00, 124.32) =====
+2026-12-17T10:17:12.121+09:00 INFO [node] [dsr01.block_place_stock] --- 적재대 2번 칸에서 잡기: 3층, 윗면 Z 7.83 -> 잡는 Z -20.44 ---
+2026-12-17T10:17:12.127+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (477.65, 152.82, 180.99, RZ 110.0)
+2026-12-17T10:17:12.204+09:00 INFO [action] 6번 칸 (2줄 3번): 적재대에서 집기
+2026-12-17T10:17:12.303+09:00 INFO [hmi] [admin] 6번 칸 (2줄 3번): 적재대에서 집기
+2026-12-17T10:17:14.225+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (280.01, 40.01, 180.99, RZ -138.3)
+2026-12-17T10:17:16.720+09:00 INFO [node] [dsr01.block_place_stock] 벌리기 (DO3), 2.5s 대기
+2026-12-17T10:17:17.104+09:00 INFO [hmi] [admin] 힘 기준값 잡음 (쥔 것 바뀜: 스크래퍼 보관, 그리퍼 열림): Fx +2.7 Fy -0.1 Fz +0.1 N
+2026-12-17T10:17:19.223+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (280.01, 40.01, 22.83, RZ -138.3)
+2026-12-17T10:17:28.298+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (280.01, 40.01, -20.44, RZ -138.3)
+2026-12-17T10:17:28.821+09:00 INFO [node] [dsr01.block_place_stock] 오므리기 (DO1)
+2026-12-17T10:17:29.053+09:00 INFO [hmi] [admin] 힘 기준값 잡음 (쥔 것 바뀜: 스크래퍼 보관, 그리퍼 닫힘): Fx +3.5 Fy +0.8 Fz +0.2 N
+2026-12-17T10:17:29.823+09:00 INFO [node] [dsr01.block_place_stock] [재고] 2번 칸에서 잡았습니다 -> 이 칸 2개 남음 / 전체 남은 개수 [2, 2, 3, 5] (합계 12개)
+2026-12-17T10:17:29.824+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (280.01, 40.01, 180.99, RZ -138.3)
+2026-12-17T10:17:35.722+09:00 INFO [node] [dsr01.block_place_stock] 2줄 3번: 적재대 2번 칸에서 잡음
+2026-12-17T10:17:35.735+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (495.00, 124.32, 180.99, RZ 131.7)
+2026-12-17T10:17:35.804+09:00 INFO [action] 6번 칸 (2줄 3번): 놓는 위치로 이동
+2026-12-17T10:17:35.903+09:00 INFO [hmi] [admin] 6번 칸 (2줄 3번): 놓는 위치로 이동
+2026-12-17T10:17:38.127+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (495.00, 124.32, -7.92, RZ 131.7)
+2026-12-17T10:17:40.222+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (495.00, 124.32, -17.92, RZ 131.7)
+2026-12-17T10:17:41.522+09:00 INFO [node] [dsr01.block_place_stock] 놓기 누름 하강 -> Z -17.92 에서 최대 -60.42 까지 (기준 Z -45.42)
+2026-12-17T10:17:44.301+09:00 INFO [node] [dsr01.block_place_stock]   바닥 닿음: 반력 9.74 N (3번 연속), Z -39.78 (시작에서 21.86 mm 내려감)
+2026-12-17T10:17:44.502+09:00 INFO [node] [dsr01.block_place_stock]   바닥: 경계석 높이 구간 옆 힘 최대 0.82 N (Fx +0.81, Fy +0.17, Z -34.77)
+2026-12-17T10:17:44.503+09:00 INFO [node] [dsr01.block_place_stock]   놓는 Z -39.78 (기준 대비 +5.64)
+2026-12-17T10:17:44.809+09:00 INFO [node] [dsr01.block_place_stock] 3번 +Y (쥔 채) 밀기 시작 (Y=124.17, 기준 F=-0.07 N)
+2026-12-17T10:17:47.329+09:00 INFO [node] [dsr01.block_place_stock] 벽 접촉 감지: dF=-15.13 N (기준 15.0 N), Y=128.53, 민 거리 4.4 mm
+2026-12-17T10:17:47.633+09:00 INFO [node] [dsr01.block_place_stock]   3번: 쥔 채 +Y 로 +3.9 mm 밂 (Y 124.32 -> 128.17, 평소 자리 132.24)
+2026-12-17T10:17:47.633+09:00 INFO [node] [dsr01.block_place_stock] 벌리기 (DO3), 1.0s 대기
+2026-12-17T10:17:48.105+09:00 INFO [hmi] [admin] 힘 기준값 잡음 (쥔 것 바뀜: 스크래퍼 보관, 그리퍼 열림): Fx +0.2 Fy -4.5 Fz -0.4 N
+2026-12-17T10:17:48.634+09:00 INFO [node] [dsr01.block_place_stock] 2줄 3번: 이 줄은 밀기 접촉 힘 6.0 N (기본 4 N)
+2026-12-17T10:17:48.634+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (495.00, 128.17, 10.22, RZ 131.7)
+2026-12-17T10:17:48.704+09:00 INFO [action] 6번 칸 (2줄 3번): 밀기
+2026-12-17T10:17:48.803+09:00 INFO [hmi] [admin] 6번 칸 (2줄 3번): 밀기
+2026-12-17T10:17:51.423+09:00 INFO [node] [dsr01.block_place_stock] 오므리기 (DO1)
+2026-12-17T10:17:51.753+09:00 INFO [hmi] [admin] 힘 기준값 잡음 (쥔 것 바뀜: 스크래퍼 보관, 그리퍼 닫힘): Fx +0.9 Fy +0.9 Fz -1.4 N
+2026-12-17T10:17:52.428+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (555.00, 128.17, 10.22, RZ 131.7)
+2026-12-17T10:17:53.723+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (555.00, 128.17, -7.78, RZ 131.7)
+2026-12-17T10:17:55.423+09:00 INFO [node] [dsr01.block_place_stock] 순응 하강 -> (555.00, 128.17, -19.78)
+2026-12-17T10:17:55.759+09:00 INFO [node] [dsr01.block_place_stock] 하강 결과: 목표 Z=-19.78, 실제 Z=-8.02 (차이 +11.76), Fz=0.25 N
+2026-12-17T10:17:55.759+09:00 INFO [node] [dsr01.block_place_stock] 접촉 없음 -> 위치제어로 목표 Z까지 보정
+2026-12-17T10:17:55.760+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (555.00, 128.17, -19.78, RZ 131.7)
+2026-12-17T10:17:57.532+09:00 INFO [node] [dsr01.block_place_stock] -X 밀기 시작 (X=554.91, 기준 F=1.93 N)
+2026-12-17T10:18:04.653+09:00 WARN [hmi] [admin] 힘/외력 값이 늦게 들어옵니다 (동기 이동 중?). 이동 중 힘 감시가 안 됩니다 (1분에 한 번만 알림)
+2026-12-17T10:18:06.132+09:00 INFO [node] [dsr01.block_place_stock] 벽 접촉 감지: dF=6.67 N (기준 6.0 N), X=520.91, 민 거리 34.0 mm
+2026-12-17T10:18:06.437+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (524.33, 127.93, -19.64, RZ 131.7)
+2026-12-17T10:18:07.224+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (524.33, 127.93, 10.22, RZ 131.7)
+2026-12-17T10:18:09.430+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (492.91, 128.17, 10.31, RZ 131.7)
+2026-12-17T10:18:10.424+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (492.91, 128.17, 0.22, RZ 131.7)
+2026-12-17T10:18:14.488+09:00 INFO [node] [dsr01.block_place_stock]   2줄 3번 뒤쪽 누르기 닿음: 반력 33.84 N (3번 연속), Z -11.66 (시작에서 11.88 mm 내려감)
+2026-12-17T10:18:14.690+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (492.91, 128.17, 0.22, RZ 131.7)
+2026-12-17T10:18:16.129+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (470.91, 128.17, 0.22, RZ 131.7)
+2026-12-17T10:18:19.698+09:00 INFO [node] [dsr01.block_place_stock]   2줄 3번 가운데 누르기 닿음: 반력 34.56 N (3번 연속), Z -11.60 (시작에서 11.82 mm 내려감)
+2026-12-17T10:18:19.900+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (470.91, 128.17, 0.22, RZ 131.7)
+2026-12-17T10:18:21.324+09:00 INFO [node] [dsr01.block_place_stock] ===== 3줄 1번: 놓는 위치 (575.00, 175.14) =====
+2026-12-17T10:18:21.325+09:00 INFO [node] [dsr01.block_place_stock] --- 적재대 3번 칸에서 잡기: 3층, 윗면 Z 6.64 -> 잡는 Z -21.63 ---
+2026-12-17T10:18:21.330+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (470.95, 128.20, 180.99, RZ 123.4)
+2026-12-17T10:18:21.404+09:00 INFO [action] 7번 칸 (3줄 1번): 적재대에서 집기
+2026-12-17T10:18:21.504+09:00 INFO [hmi] [admin] 7번 칸 (3줄 1번): 적재대에서 집기
+2026-12-17T10:18:23.428+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (229.01, 152.38, 180.99, RZ -138.3)
+2026-12-17T10:18:25.925+09:00 INFO [node] [dsr01.block_place_stock] 벌리기 (DO3), 2.5s 대기
+2026-12-17T10:18:26.253+09:00 INFO [hmi] [admin] 힘 기준값 잡음 (쥔 것 바뀜: 스크래퍼 보관, 그리퍼 열림): Fx +2.7 Fy +0.2 Fz +0.3 N
+2026-12-17T10:18:28.428+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (229.01, 152.38, 21.64, RZ -138.3)
+2026-12-17T10:18:37.513+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (229.01, 152.38, -21.63, RZ -138.3)
+2026-12-17T10:18:38.125+09:00 INFO [node] [dsr01.block_place_stock] 오므리기 (DO1)
+2026-12-17T10:18:38.353+09:00 INFO [hmi] [admin] 힘 기준값 잡음 (쥔 것 바뀜: 스크래퍼 보관, 그리퍼 닫힘): Fx +3.5 Fy +0.5 Fz +0.2 N
+2026-12-17T10:18:39.128+09:00 INFO [node] [dsr01.block_place_stock] [재고] 3번 칸에서 잡았습니다 -> 이 칸 2개 남음 / 전체 남은 개수 [2, 2, 2, 5] (합계 11개)
+2026-12-17T10:18:39.129+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (229.01, 152.38, 180.99, RZ -138.3)
+2026-12-17T10:18:45.026+09:00 INFO [node] [dsr01.block_place_stock] 3줄 1번: 적재대 3번 칸에서 잡음
+2026-12-17T10:18:45.038+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (575.00, 175.14, 180.99, RZ 131.7)
+2026-12-17T10:18:45.104+09:00 INFO [action] 7번 칸 (3줄 1번): 놓는 위치로 이동
+2026-12-17T10:18:45.204+09:00 INFO [hmi] [admin] 7번 칸 (3줄 1번): 놓는 위치로 이동
+2026-12-17T10:18:47.353+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T10:18:48.331+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (575.00, 175.14, -7.92, RZ 131.7)
+2026-12-17T10:18:48.453+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T10:18:49.004+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3206: Change singularity region status(Inside -> Outside), Singularity handling mode(1)
+2026-12-17T10:18:50.426+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (575.00, 175.14, -17.92, RZ 131.7)
+2026-12-17T10:18:51.726+09:00 INFO [node] [dsr01.block_place_stock] 놓기 누름 하강 -> Z -17.92 에서 최대 -60.42 까지 (기준 Z -45.42)
+2026-12-17T10:18:54.511+09:00 INFO [node] [dsr01.block_place_stock]   바닥 닿음: 반력 3.59 N (3번 연속), Z -40.10 (시작에서 22.18 mm 내려감)
+2026-12-17T10:18:54.714+09:00 INFO [node] [dsr01.block_place_stock]   바닥: 경계석 높이 구간 옆 힘 최대 0.65 N (Fx +0.62, Fy +0.17, Z -23.02)
+2026-12-17T10:18:54.715+09:00 INFO [node] [dsr01.block_place_stock]   놓는 Z -40.10 (기준 대비 +5.32)
+2026-12-17T10:18:55.021+09:00 INFO [node] [dsr01.block_place_stock] 1번 +Y (쥔 채) 밀기 시작 (Y=175.02, 기준 F=0.56 N)
+2026-12-17T10:18:57.642+09:00 INFO [node] [dsr01.block_place_stock] 벽 접촉 감지: dF=-15.30 N (기준 15.0 N), Y=180.27, 민 거리 5.3 mm
+2026-12-17T10:18:57.947+09:00 INFO [node] [dsr01.block_place_stock]   1번: 쥔 채 +Y 로 +4.7 mm 밂 (Y 175.14 -> 179.89, 평소 자리 181.64)
+2026-12-17T10:18:57.947+09:00 INFO [node] [dsr01.block_place_stock] 벌리기 (DO3), 1.0s 대기
+2026-12-17T10:18:58.404+09:00 INFO [hmi] [admin] 힘 기준값 잡음 (쥔 것 바뀜: 스크래퍼 보관, 그리퍼 열림): Fx +2.5 Fy -2.8 Fz +0.2 N
+2026-12-17T10:18:58.948+09:00 INFO [node] [dsr01.block_place_stock] 3줄 1번: 이 줄은 밀기 접촉 힘 6.0 N (기본 4 N)
+2026-12-17T10:18:58.949+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (575.00, 179.89, 9.90, RZ 131.7)
+2026-12-17T10:18:59.003+09:00 INFO [action] 7번 칸 (3줄 1번): 밀기
+2026-12-17T10:18:59.103+09:00 INFO [hmi] [admin] 7번 칸 (3줄 1번): 밀기
+2026-12-17T10:19:01.726+09:00 INFO [node] [dsr01.block_place_stock] 오므리기 (DO1)
+2026-12-17T10:19:02.053+09:00 INFO [hmi] [admin] 힘 기준값 잡음 (쥔 것 바뀜: 스크래퍼 보관, 그리퍼 닫힘): Fx +0.5 Fy +0.8 Fz -1.1 N
+2026-12-17T10:19:02.730+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (635.00, 179.89, 9.90, RZ 131.7)
+2026-12-17T10:19:04.427+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (635.00, 179.89, -8.10, RZ 131.7)
+2026-12-17T10:19:06.129+09:00 INFO [node] [dsr01.block_place_stock] 순응 하강 -> (635.00, 179.89, -20.10)
+2026-12-17T10:19:06.461+09:00 INFO [node] [dsr01.block_place_stock] 하강 결과: 목표 Z=-20.10, 실제 Z=-8.35 (차이 +11.76), Fz=-0.47 N
+2026-12-17T10:19:06.461+09:00 INFO [node] [dsr01.block_place_stock] 접촉 없음 -> 위치제어로 목표 Z까지 보정
+2026-12-17T10:19:06.461+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (635.00, 179.89, -20.10, RZ 131.7)
+2026-12-17T10:19:06.804+09:00 WARN [hmi] [admin] 힘/외력 값이 늦게 들어옵니다 (동기 이동 중?). 이동 중 힘 감시가 안 됩니다 (1분에 한 번만 알림)
+2026-12-17T10:19:08.234+09:00 INFO [node] [dsr01.block_place_stock] -X 밀기 시작 (X=634.91, 기준 F=0.12 N)
+2026-12-17T10:19:17.938+09:00 INFO [node] [dsr01.block_place_stock] 벽 접촉 감지: dF=7.64 N (기준 6.0 N), X=596.31, 민 거리 38.6 mm
+2026-12-17T10:19:18.243+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (599.64, 179.92, -19.89, RZ 131.7)
+2026-12-17T10:19:19.027+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (599.64, 179.92, 9.90, RZ 131.7)
+2026-12-17T10:19:21.233+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (568.31, 179.89, 9.90, RZ 131.7)
+2026-12-17T10:19:22.227+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (568.31, 179.89, -0.10, RZ 131.7)
+2026-12-17T10:19:26.281+09:00 INFO [node] [dsr01.block_place_stock]   3줄 1번 뒤쪽 누르기 닿음: 반력 31.37 N (3번 연속), Z -11.92 (시작에서 11.82 mm 내려감)
+2026-12-17T10:19:26.484+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (568.31, 179.89, -0.10, RZ 131.7)
+2026-12-17T10:19:27.932+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (546.31, 179.89, -0.10, RZ 131.7)
+2026-12-17T10:19:31.492+09:00 INFO [node] [dsr01.block_place_stock]   3줄 1번 가운데 누르기 닿음: 반력 30.63 N (3번 연속), Z -11.94 (시작에서 11.83 mm 내려감)
+2026-12-17T10:19:31.694+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (546.31, 179.89, -0.10, RZ 131.7)
+2026-12-17T10:19:33.128+09:00 INFO [node] [dsr01.block_place_stock] ===== 3줄 2번: 놓는 위치 (575.00, 150.46) =====
+2026-12-17T10:19:33.128+09:00 INFO [node] [dsr01.block_place_stock] --- 적재대 4번 칸에서 잡기: 5층, 윗면 Z 36.96 -> 잡는 Z 8.69 ---
+2026-12-17T10:19:33.135+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (546.36, 179.87, 180.99, RZ 109.5)
+2026-12-17T10:19:33.204+09:00 INFO [action] 8번 칸 (3줄 2번): 적재대에서 집기
+2026-12-17T10:19:33.303+09:00 INFO [hmi] [admin] 8번 칸 (3줄 2번): 적재대에서 집기
+2026-12-17T10:19:35.233+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (229.01, 40.01, 180.99, RZ -138.3)
+2026-12-17T10:19:38.128+09:00 INFO [node] [dsr01.block_place_stock] 벌리기 (DO3), 2.5s 대기
+2026-12-17T10:19:38.453+09:00 INFO [hmi] [admin] 힘 기준값 잡음 (쥔 것 바뀜: 스크래퍼 보관, 그리퍼 열림): Fx +3.2 Fy -1.0 Fz +0.2 N
+2026-12-17T10:19:40.632+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (229.01, 40.01, 51.96, RZ -138.3)
+2026-12-17T10:19:49.114+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (229.01, 40.01, 8.69, RZ -138.3)
+2026-12-17T10:19:49.729+09:00 INFO [node] [dsr01.block_place_stock] 오므리기 (DO1)
+2026-12-17T10:19:49.953+09:00 INFO [hmi] [admin] 힘 기준값 잡음 (쥔 것 바뀜: 스크래퍼 보관, 그리퍼 닫힘): Fx +3.9 Fy -1.4 Fz +0.8 N
+2026-12-17T10:19:50.731+09:00 INFO [node] [dsr01.block_place_stock] [재고] 4번 칸에서 잡았습니다 -> 이 칸 4개 남음 / 전체 남은 개수 [2, 2, 2, 4] (합계 10개)
+2026-12-17T10:19:50.731+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (229.01, 40.01, 180.99, RZ -138.3)
+2026-12-17T10:19:56.030+09:00 INFO [node] [dsr01.block_place_stock] 3줄 2번: 적재대 4번 칸에서 잡음
+2026-12-17T10:19:56.041+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (575.00, 150.46, 180.99, RZ 131.7)
+2026-12-17T10:19:56.104+09:00 INFO [action] 8번 칸 (3줄 2번): 놓는 위치로 이동
+2026-12-17T10:19:56.203+09:00 INFO [hmi] [admin] 8번 칸 (3줄 2번): 놓는 위치로 이동
+2026-12-17T10:19:58.504+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T10:19:59.431+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (575.00, 150.46, -7.92, RZ 131.7)
+2026-12-17T10:19:59.553+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T10:20:00.004+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3206: Change singularity region status(Inside -> Outside), Singularity handling mode(1)
+2026-12-17T10:20:01.529+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (575.00, 150.46, -17.92, RZ 131.7)
+2026-12-17T10:20:02.830+09:00 INFO [node] [dsr01.block_place_stock] 놓기 누름 하강 -> Z -17.92 에서 최대 -60.42 까지 (기준 Z -45.42)
+2026-12-17T10:20:05.601+09:00 INFO [node] [dsr01.block_place_stock]   바닥 닿음: 반력 7.62 N (3번 연속), Z -39.65 (시작에서 21.73 mm 내려감)
+2026-12-17T10:20:05.804+09:00 INFO [node] [dsr01.block_place_stock]   바닥: 경계석 높이 구간 옆 힘 최대 0.61 N (Fx -0.58, Fy -0.17, Z -27.37)
+2026-12-17T10:20:05.805+09:00 INFO [node] [dsr01.block_place_stock]   놓는 Z -39.65 (기준 대비 +5.77)
+2026-12-17T10:20:06.111+09:00 INFO [node] [dsr01.block_place_stock] 2번 +Y (쥔 채) 밀기 시작 (Y=150.28, 기준 F=0.27 N)
+2026-12-17T10:20:09.037+09:00 INFO [node] [dsr01.block_place_stock] 벽 접촉 감지: dF=-15.46 N (기준 15.0 N), Y=156.12, 민 거리 5.8 mm
+2026-12-17T10:20:09.341+09:00 INFO [node] [dsr01.block_place_stock]   2번: 쥔 채 +Y 로 +5.3 mm 밂 (Y 150.46 -> 155.77, 평소 자리 156.94)
+2026-12-17T10:20:09.341+09:00 INFO [node] [dsr01.block_place_stock] 벌리기 (DO3), 1.0s 대기
+2026-12-17T10:20:10.004+09:00 INFO [hmi] [admin] 힘 기준값 잡음 (쥔 것 바뀜: 스크래퍼 보관, 그리퍼 열림): Fx +3.0 Fy -1.4 Fz +0.1 N
+2026-12-17T10:20:10.342+09:00 INFO [node] [dsr01.block_place_stock] 3줄 2번: 이 줄은 밀기 접촉 힘 6.0 N (기본 4 N)
+2026-12-17T10:20:10.343+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (575.00, 155.77, 10.35, RZ 131.7)
+2026-12-17T10:20:10.404+09:00 INFO [action] 8번 칸 (3줄 2번): 밀기
+2026-12-17T10:20:10.503+09:00 INFO [hmi] [admin] 8번 칸 (3줄 2번): 밀기
+2026-12-17T10:20:10.704+09:00 WARN [hmi] [admin] 힘/외력 값이 늦게 들어옵니다 (동기 이동 중?). 이동 중 힘 감시가 안 됩니다 (1분에 한 번만 알림)
+2026-12-17T10:20:13.130+09:00 INFO [node] [dsr01.block_place_stock] 오므리기 (DO1)
+2026-12-17T10:20:13.453+09:00 INFO [hmi] [admin] 힘 기준값 잡음 (쥔 것 바뀜: 스크래퍼 보관, 그리퍼 닫힘): Fx +0.5 Fy +0.6 Fz -1.3 N
+2026-12-17T10:20:14.135+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (635.00, 155.77, 10.35, RZ 131.7)
+2026-12-17T10:20:15.830+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (635.00, 155.77, -7.65, RZ 131.7)
+2026-12-17T10:20:17.530+09:00 INFO [node] [dsr01.block_place_stock] 순응 하강 -> (635.00, 155.77, -19.65)
+2026-12-17T10:20:17.866+09:00 INFO [node] [dsr01.block_place_stock] 하강 결과: 목표 Z=-19.65, 실제 Z=-7.85 (차이 +11.81), Fz=-0.28 N
+2026-12-17T10:20:17.866+09:00 INFO [node] [dsr01.block_place_stock] 접촉 없음 -> 위치제어로 목표 Z까지 보정
+2026-12-17T10:20:17.867+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (635.00, 155.77, -19.65, RZ 131.7)
+2026-12-17T10:20:19.638+09:00 INFO [node] [dsr01.block_place_stock] -X 밀기 시작 (X=634.93, 기준 F=0.14 N)
+2026-12-17T10:20:29.242+09:00 INFO [node] [dsr01.block_place_stock] 벽 접촉 감지: dF=8.26 N (기준 6.0 N), X=596.42, 민 거리 38.5 mm
+2026-12-17T10:20:29.546+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (599.72, 155.69, -19.39, RZ 131.7)
+2026-12-17T10:20:30.330+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (599.72, 155.69, 10.35, RZ 131.7)
+2026-12-17T10:20:32.539+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (568.42, 155.77, 10.45, RZ 131.7)
+2026-12-17T10:20:33.531+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (568.42, 155.77, 0.35, RZ 131.7)
+2026-12-17T10:20:37.705+09:00 INFO [node] [dsr01.block_place_stock]   3줄 2번 뒤쪽 누르기 닿음: 반력 33.56 N (3번 연속), Z -11.67 (시작에서 12.02 mm 내려감)
+2026-12-17T10:20:37.908+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (568.42, 155.77, 0.35, RZ 131.7)
+2026-12-17T10:20:39.335+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (546.42, 155.77, 0.35, RZ 131.7)
+2026-12-17T10:20:42.884+09:00 INFO [node] [dsr01.block_place_stock]   3줄 2번 가운데 누르기 닿음: 반력 30.57 N (3번 연속), Z -11.51 (시작에서 11.86 mm 내려감)
+2026-12-17T10:20:43.086+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (546.42, 155.77, 0.35, RZ 131.7)
+2026-12-17T10:20:44.531+09:00 INFO [node] [dsr01.block_place_stock] ===== 3줄 3번: 놓는 위치 (575.00, 124.32) =====
+2026-12-17T10:20:44.532+09:00 INFO [node] [dsr01.block_place_stock] --- 적재대 1번 칸에서 잡기: 2층, 윗면 Z -7.22 -> 잡는 Z -35.49 ---
+2026-12-17T10:20:44.539+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (546.50, 155.86, 180.99, RZ 92.6)
+2026-12-17T10:20:44.604+09:00 INFO [action] 9번 칸 (3줄 3번): 적재대에서 집기
+2026-12-17T10:20:44.704+09:00 INFO [hmi] [admin] 9번 칸 (3줄 3번): 적재대에서 집기
+2026-12-17T10:20:46.937+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (280.01, 152.38, 180.99, RZ -138.3)
+2026-12-17T10:20:49.731+09:00 INFO [node] [dsr01.block_place_stock] 벌리기 (DO3), 2.5s 대기
+2026-12-17T10:20:50.053+09:00 INFO [hmi] [admin] 힘 기준값 잡음 (쥔 것 바뀜: 스크래퍼 보관, 그리퍼 열림): Fx +2.4 Fy +0.1 Fz -0.0 N
+2026-12-17T10:20:52.234+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (280.01, 152.38, 7.78, RZ -138.3)
+2026-12-17T10:21:01.621+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (280.01, 152.38, -35.49, RZ -138.3)
+2026-12-17T10:21:02.132+09:00 INFO [node] [dsr01.block_place_stock] 오므리기 (DO1)
+2026-12-17T10:21:02.353+09:00 INFO [hmi] [admin] 힘 기준값 잡음 (쥔 것 바뀜: 스크래퍼 보관, 그리퍼 닫힘): Fx +2.3 Fy +2.2 Fz -0.0 N
+2026-12-17T10:21:03.134+09:00 INFO [node] [dsr01.block_place_stock] [재고] 1번 칸에서 잡았습니다 -> 이 칸 1개 남음 / 전체 남은 개수 [1, 2, 2, 4] (합계 9개)
+2026-12-17T10:21:03.134+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (280.01, 152.38, 180.99, RZ -138.3)
+2026-12-17T10:21:09.332+09:00 INFO [node] [dsr01.block_place_stock] 3줄 3번: 적재대 1번 칸에서 잡음
+2026-12-17T10:21:09.344+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (575.00, 124.32, 180.99, RZ 131.7)
+2026-12-17T10:21:09.404+09:00 INFO [action] 9번 칸 (3줄 3번): 놓는 위치로 이동
+2026-12-17T10:21:09.503+09:00 INFO [hmi] [admin] 9번 칸 (3줄 3번): 놓는 위치로 이동
+2026-12-17T10:21:11.604+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T10:21:12.339+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (575.00, 124.32, -7.92, RZ 131.7)
+2026-12-17T10:21:12.404+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T10:21:12.804+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3206: Change singularity region status(Inside -> Outside), Singularity handling mode(1)
+2026-12-17T10:21:14.432+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (575.00, 124.32, -17.92, RZ 131.7)
+2026-12-17T10:21:15.732+09:00 INFO [node] [dsr01.block_place_stock] 놓기 누름 하강 -> Z -17.92 에서 최대 -60.42 까지 (기준 Z -45.42)
+2026-12-17T10:21:17.153+09:00 WARN [hmi] [admin] 힘/외력 값이 늦게 들어옵니다 (동기 이동 중?). 이동 중 힘 감시가 안 됩니다 (1분에 한 번만 알림)
+2026-12-17T10:21:18.502+09:00 INFO [node] [dsr01.block_place_stock]   바닥 닿음: 반력 5.56 N (3번 연속), Z -39.78 (시작에서 21.86 mm 내려감)
+2026-12-17T10:21:18.705+09:00 INFO [node] [dsr01.block_place_stock]   바닥: 경계석 높이 구간 옆 힘 최대 0.73 N (Fx +0.69, Fy +0.23, Z -27.49)
+2026-12-17T10:21:18.705+09:00 INFO [node] [dsr01.block_place_stock]   놓는 Z -39.78 (기준 대비 +5.64)
+2026-12-17T10:21:19.011+09:00 INFO [node] [dsr01.block_place_stock] 3번 +Y (쥔 채) 밀기 시작 (Y=124.76, 기준 F=0.88 N)
+2026-12-17T10:21:21.449+09:00 INFO [node] [dsr01.block_place_stock] 벽 접촉 감지: dF=-15.20 N (기준 15.0 N), Y=129.18, 민 거리 4.4 mm
+2026-12-17T10:21:21.754+09:00 INFO [node] [dsr01.block_place_stock]   3번: 쥔 채 +Y 로 +4.4 mm 밂 (Y 124.32 -> 128.77, 평소 자리 132.24)
+2026-12-17T10:21:21.754+09:00 INFO [node] [dsr01.block_place_stock] 벌리기 (DO3), 1.0s 대기
+2026-12-17T10:21:22.453+09:00 INFO [hmi] [admin] 힘 기준값 잡음 (쥔 것 바뀜: 스크래퍼 보관, 그리퍼 열림): Fx +2.3 Fy +0.1 Fz -0.5 N
+2026-12-17T10:21:22.756+09:00 INFO [node] [dsr01.block_place_stock] 3줄 3번: 이 줄은 밀기 접촉 힘 6.0 N (기본 4 N)
+2026-12-17T10:21:22.756+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (575.00, 128.77, 10.22, RZ 131.7)
+2026-12-17T10:21:22.804+09:00 INFO [action] 9번 칸 (3줄 3번): 밀기
+2026-12-17T10:21:23.003+09:00 INFO [hmi] [admin] 9번 칸 (3줄 3번): 밀기
+2026-12-17T10:21:25.533+09:00 INFO [node] [dsr01.block_place_stock] 오므리기 (DO1)
+2026-12-17T10:21:25.853+09:00 INFO [hmi] [admin] 힘 기준값 잡음 (쥔 것 바뀜: 스크래퍼 보관, 그리퍼 닫힘): Fx +0.8 Fy +0.6 Fz -1.1 N
+2026-12-17T10:21:26.538+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (635.00, 128.77, 10.22, RZ 131.7)
+2026-12-17T10:21:28.233+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (635.00, 128.77, -7.78, RZ 131.7)
+2026-12-17T10:21:29.933+09:00 INFO [node] [dsr01.block_place_stock] 순응 하강 -> (635.00, 128.77, -19.78)
+2026-12-17T10:21:30.269+09:00 INFO [node] [dsr01.block_place_stock] 하강 결과: 목표 Z=-19.78, 실제 Z=-7.94 (차이 +11.84), Fz=-0.13 N
+2026-12-17T10:21:30.270+09:00 INFO [node] [dsr01.block_place_stock] 접촉 없음 -> 위치제어로 목표 Z까지 보정
+2026-12-17T10:21:30.270+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (635.00, 128.77, -19.78, RZ 131.7)
+2026-12-17T10:21:32.041+09:00 INFO [node] [dsr01.block_place_stock] -X 밀기 시작 (X=634.95, 기준 F=0.36 N)
+2026-12-17T10:21:41.845+09:00 INFO [node] [dsr01.block_place_stock] 벽 접촉 감지: dF=6.02 N (기준 6.0 N), X=595.78, 민 거리 39.2 mm
+2026-12-17T10:21:42.149+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (599.15, 128.63, -19.36, RZ 131.7)
+2026-12-17T10:21:42.934+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (599.15, 128.63, 10.22, RZ 131.7)
+2026-12-17T10:21:45.142+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (567.78, 128.77, 10.25, RZ 131.7)
+2026-12-17T10:21:46.134+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (567.78, 128.77, 0.22, RZ 131.7)
+2026-12-17T10:21:50.197+09:00 INFO [node] [dsr01.block_place_stock]   3줄 3번 뒤쪽 누르기 닿음: 반력 30.73 N (3번 연속), Z -11.45 (시작에서 11.67 mm 내려감)
+2026-12-17T10:21:50.399+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (567.78, 128.77, 0.22, RZ 131.7)
+2026-12-17T10:21:51.840+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (545.78, 128.77, 0.22, RZ 131.7)
+2026-12-17T10:21:55.105+09:00 WARN [hmi] [admin] 힘 경고: 18.4 N (경고선 8.0 N, 위험선 9.0 N)
+2026-12-17T10:21:55.407+09:00 INFO [node] [dsr01.block_place_stock]   3줄 3번 가운데 누르기 닿음: 반력 31.52 N (3번 연속), Z -11.53 (시작에서 11.75 mm 내려감)
+2026-12-17T10:21:55.608+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (545.78, 128.77, 0.22, RZ 131.7)
+2026-12-17T10:21:57.034+09:00 INFO [node] [dsr01.block_place_stock] ===== 4줄 1번: 놓는 위치 (628.40, 178.90) =====
+2026-12-17T10:21:57.035+09:00 INFO [node] [dsr01.block_place_stock] --- 적재대 2번 칸에서 잡기: 2층, 윗면 Z -7.17 -> 잡는 Z -35.44 ---
+2026-12-17T10:21:57.042+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (545.81, 128.84, 180.99, RZ 126.4)
+2026-12-17T10:21:57.104+09:00 INFO [action] 10번 칸 (4줄 1번): 적재대에서 집기
+2026-12-17T10:21:57.203+09:00 INFO [hmi] [admin] 10번 칸 (4줄 1번): 적재대에서 집기
+2026-12-17T10:21:59.139+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (280.01, 40.01, 180.99, RZ -138.3)
+2026-12-17T10:22:01.735+09:00 INFO [node] [dsr01.block_place_stock] 벌리기 (DO3), 2.5s 대기
+2026-12-17T10:22:02.054+09:00 INFO [hmi] [admin] 힘 기준값 잡음 (쥔 것 바뀜: 스크래퍼 보관, 그리퍼 열림): Fx +2.7 Fy -0.1 Fz +0.3 N
+2026-12-17T10:22:04.238+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (280.01, 40.01, 7.83, RZ -138.3)
+2026-12-17T10:22:13.622+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (280.01, 40.01, -35.44, RZ -138.3)
+2026-12-17T10:22:14.135+09:00 INFO [node] [dsr01.block_place_stock] 오므리기 (DO1)
+2026-12-17T10:22:14.353+09:00 INFO [hmi] [admin] 힘 기준값 잡음 (쥔 것 바뀜: 스크래퍼 보관, 그리퍼 닫힘): Fx +3.5 Fy +0.6 Fz -0.0 N
+2026-12-17T10:22:15.138+09:00 INFO [node] [dsr01.block_place_stock] [재고] 2번 칸에서 잡았습니다 -> 이 칸 1개 남음 / 전체 남은 개수 [1, 1, 2, 4] (합계 8개)
+2026-12-17T10:22:15.138+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (280.01, 40.01, 180.99, RZ -138.3)
+2026-12-17T10:22:21.336+09:00 INFO [node] [dsr01.block_place_stock] 4줄 1번: 적재대 2번 칸에서 잡음
+2026-12-17T10:22:21.348+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (628.40, 178.90, 180.99, RZ 131.7)
+2026-12-17T10:22:21.403+09:00 INFO [action] 10번 칸 (4줄 1번): 놓는 위치로 이동
+2026-12-17T10:22:21.453+09:00 WARN [hmi] [admin] [E08 두산 WARN] 모션 코드 1206: [ERR] Pose(628.40mm[24.7402in], 178.90mm[7.0433in], 180.99mm[7.1256in], 131.15deg, 179.97deg, 131.66deg) is NOT REACHABLE
+2026-12-17T10:22:21.476+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (628.40, 178.90, 8.54, RZ 131.7)
+2026-12-17T10:22:21.504+09:00 INFO [hmi] [admin] 10번 칸 (4줄 1번): 놓는 위치로 이동
+2026-12-17T10:22:25.936+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (628.40, 178.90, -1.46, RZ 131.7)
+2026-12-17T10:22:27.235+09:00 INFO [node] [dsr01.block_place_stock] 놓기 누름 하강 -> Z -1.46 에서 최대 -43.96 까지 (기준 Z -28.96)
+2026-12-17T10:22:28.153+09:00 WARN [hmi] [admin] 힘/외력 값이 늦게 들어옵니다 (동기 이동 중?). 이동 중 힘 감시가 안 됩니다 (1분에 한 번만 알림)
+2026-12-17T10:22:30.417+09:00 INFO [node] [dsr01.block_place_stock]   바닥 닿음: 반력 4.95 N (3번 연속), Z -29.37 (시작에서 27.91 mm 내려감)
+2026-12-17T10:22:30.620+09:00 INFO [node] [dsr01.block_place_stock]   바닥: 경계석 높이 구간 옆 힘 최대 0.11 N (Fx -0.06, Fy -0.09, Z -16.71)
+2026-12-17T10:22:30.621+09:00 INFO [node] [dsr01.block_place_stock]   놓는 Z -29.37 (기준 대비 -0.41)
+2026-12-17T10:22:30.927+09:00 INFO [node] [dsr01.block_place_stock] 4줄 1번 +Y (쥔 채) 밀기 시작 (Y=178.79, 기준 F=-0.18 N)
+2026-12-17T10:22:33.553+09:00 INFO [node] [dsr01.block_place_stock] 벽 접촉 감지: dF=-15.16 N (기준 15.0 N), Y=180.71, 민 거리 1.9 mm
+2026-12-17T10:22:33.857+09:00 INFO [node] [dsr01.block_place_stock]   4줄 1번: 쥔 채 +Y 로 +1.4 mm 밂 (Y 178.90 -> 180.26, 평소 자리 181.64)
+2026-12-17T10:22:33.858+09:00 INFO [node] [dsr01.block_place_stock] 벌리기 (DO3), 1.0s 대기
+2026-12-17T10:22:34.453+09:00 INFO [hmi] [admin] 힘 기준값 잡음 (쥔 것 바뀜: 스크래퍼 보관, 그리퍼 열림): Fx +2.0 Fy -6.2 Fz +0.0 N
+2026-12-17T10:22:34.859+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (628.40, 180.26, 20.63, RZ 131.7)
+2026-12-17T10:22:37.636+09:00 INFO [node] [dsr01.block_place_stock] 오므리기 (DO1)
+2026-12-17T10:22:37.704+09:00 INFO [action] 10번 칸 (4줄 1번): 밀기
+2026-12-17T10:22:37.804+09:00 INFO [hmi] [admin] 10번 칸 (4줄 1번): 밀기
+2026-12-17T10:22:38.004+09:00 INFO [hmi] [admin] 힘 기준값 잡음 (쥔 것 바뀜: 스크래퍼 보관, 그리퍼 닫힘): Fx +0.8 Fy +0.2 Fz -1.0 N
+2026-12-17T10:22:38.641+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (701.53, 175.04, 40.81, RZ 131.7)
+2026-12-17T10:22:38.753+09:00 WARN [hmi] [admin] [E08 두산 WARN] 모션 코드 1206: [ERR] Pose(701.53mm[27.6193in], 175.04mm[6.8911in], 40.81mm[1.6067in], 131.15deg, 179.97deg, 131.66deg) is NOT REACHABLE
+2026-12-17T10:22:38.765+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (701.53, 175.04, -9.19, RZ 131.7)
+2026-12-17T10:22:40.153+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T10:22:42.253+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T10:22:42.451+09:00 INFO [node] [dsr01.block_place_stock] 4줄 -X 밀기 시작 (X=701.51, 기준 F=0.29 N)
+2026-12-17T10:22:52.152+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3206: Change singularity region status(Inside -> Outside), Singularity handling mode(1)
+2026-12-17T10:22:52.768+09:00 WARN [node] [dsr01.block_place_stock] 4줄 -X 밀기: 45 mm 가도록 블록이 안 느껴짐 (|dF| < 1.5 N) -> 이미 들어간 것으로 보고 멈춤 (X=656.29)
+2026-12-17T10:22:52.804+09:00 INFO [action] 4줄 -X 밀기: 블록이 안 느껴져 멈춤 (이미 들어간 것으로 봄)
+2026-12-17T10:22:52.904+09:00 INFO [hmi] [admin] 4줄 -X 밀기: 블록이 안 느껴져 멈춤 (이미 들어간 것으로 봄)
+2026-12-17T10:22:53.073+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (659.15, 174.94, -8.55, RZ 131.7)
+2026-12-17T10:22:53.836+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (659.15, 174.94, 40.81, RZ 131.7)
+2026-12-17T10:22:54.604+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T10:22:56.543+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (618.00, 140.26, 40.81, RZ 131.7)
+2026-12-17T10:22:56.653+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T10:22:57.304+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3206: Change singularity region status(Inside -> Outside), Singularity handling mode(1)
+2026-12-17T10:22:58.137+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (618.00, 140.26, 7.00, RZ 131.7)
+2026-12-17T10:23:03.603+09:00 INFO [node] [dsr01.block_place_stock] 4줄 1번 +Y 밀기 시작 (Y=140.20, 기준 F=0.46 N)
+2026-12-17T10:23:09.705+09:00 WARN [hmi] [admin] 힘 경고: 14.3 N (경고선 8.0 N, 위험선 9.0 N)
+2026-12-17T10:23:09.944+09:00 INFO [node] [dsr01.block_place_stock] 벽 접촉 감지: dF=-15.37 N (기준 15.0 N), Y=160.86, 민 거리 20.7 mm
+2026-12-17T10:23:10.250+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (618.22, 157.42, -17.67, RZ 131.7)
+2026-12-17T10:23:11.041+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (618.20, 157.39, 40.81, RZ 131.7)
+2026-12-17T10:23:14.043+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (640.00, 183.36, 40.87, RZ 131.7)
+2026-12-17T10:23:15.004+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T10:23:15.337+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (640.00, 183.36, 10.63, RZ 131.7)
+2026-12-17T10:23:15.453+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T10:23:16.004+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3206: Change singularity region status(Inside -> Outside), Singularity handling mode(1)
+2026-12-17T10:23:21.389+09:00 INFO [node] [dsr01.block_place_stock]   4줄 1번 뒤쪽 누르기 닿음: 반력 30.15 N (3번 연속), Z -10.93 (시작에서 21.56 mm 내려감)
+2026-12-17T10:23:21.591+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (640.00, 183.36, 10.63, RZ 131.7)
+2026-12-17T10:23:23.443+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (618.00, 183.36, 10.63, RZ 131.7)
+2026-12-17T10:23:28.392+09:00 INFO [node] [dsr01.block_place_stock]   4줄 1번 가운데 누르기 닿음: 반력 31.90 N (3번 연속), Z -10.99 (시작에서 21.62 mm 내려감)
+2026-12-17T10:23:28.594+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (618.00, 183.36, 10.63, RZ 131.7)
+2026-12-17T10:23:30.438+09:00 ERROR [node] [dsr01.block_place_stock] 4줄 1번: 벽/블록에 닿지 않은 밀기가 있음 (위 로그 확인)
+2026-12-17T10:23:30.439+09:00 INFO [node] [dsr01.block_place_stock] ===== 4줄 2번: 놓는 위치 (628.40, 150.46) =====
+2026-12-17T10:23:30.439+09:00 INFO [node] [dsr01.block_place_stock] --- 적재대 3번 칸에서 잡기: 2층, 윗면 Z -8.36 -> 잡는 Z -36.63 ---
+2026-12-17T10:23:30.444+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (617.99, 183.41, 180.99, RZ 137.5)
+2026-12-17T10:23:30.503+09:00 INFO [action] 11번 칸 (4줄 2번): 적재대에서 집기
+2026-12-17T10:23:30.570+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (229.01, 152.38, 180.99, RZ -138.3)
+2026-12-17T10:23:30.604+09:00 INFO [hmi] [admin] 11번 칸 (4줄 2번): 적재대에서 집기
+2026-12-17T10:23:30.626+09:00 WARN [hmi] [admin] [E08 두산 WARN] 모션 코드 1206: [ERR] Pose(617.99mm[24.3302in], 183.41mm[7.2210in], 180.99mm[7.1256in], 131.15deg, 179.97deg, 137.45deg) is NOT REACHABLE
+2026-12-17T10:23:35.038+09:00 INFO [node] [dsr01.block_place_stock] 벌리기 (DO3), 2.5s 대기
+2026-12-17T10:23:35.453+09:00 INFO [hmi] [admin] 힘 기준값 잡음 (쥔 것 바뀜: 스크래퍼 보관, 그리퍼 열림): Fx +3.6 Fy -0.5 Fz +0.2 N
+2026-12-17T10:23:37.541+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (229.01, 152.38, 6.64, RZ -138.3)
+2026-12-17T10:23:37.853+09:00 WARN [hmi] [admin] 힘/외력 값이 늦게 들어옵니다 (동기 이동 중?). 이동 중 힘 감시가 안 됩니다 (1분에 한 번만 알림)
+2026-12-17T10:23:46.913+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (229.01, 152.38, -36.63, RZ -138.3)
+2026-12-17T10:23:47.439+09:00 INFO [node] [dsr01.block_place_stock] 오므리기 (DO1)
+2026-12-17T10:23:47.653+09:00 INFO [hmi] [admin] 힘 기준값 잡음 (쥔 것 바뀜: 스크래퍼 보관, 그리퍼 닫힘): Fx +3.6 Fy +0.7 Fz -0.4 N
+2026-12-17T10:23:48.104+09:00 WARN [hmi] [admin] 힘 경고: 8.1 N (경고선 8.0 N, 위험선 9.0 N)
+2026-12-17T10:23:48.442+09:00 INFO [node] [dsr01.block_place_stock] [재고] 3번 칸에서 잡았습니다 -> 이 칸 1개 남음 / 전체 남은 개수 [1, 1, 1, 4] (합계 7개)
+2026-12-17T10:23:48.442+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (229.01, 152.38, 180.99, RZ -138.3)
+2026-12-17T10:23:54.639+09:00 INFO [node] [dsr01.block_place_stock] 4줄 2번: 적재대 3번 칸에서 잡음
+2026-12-17T10:23:54.652+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (628.40, 150.46, 180.99, RZ 131.7)
+2026-12-17T10:23:54.704+09:00 INFO [action] 11번 칸 (4줄 2번): 놓는 위치로 이동
+2026-12-17T10:23:54.753+09:00 WARN [hmi] [admin] [E08 두산 WARN] 모션 코드 1206: [ERR] Pose(628.40mm[24.7402in], 150.46mm[5.9236in], 180.99mm[7.1256in], 131.15deg, 179.97deg, 131.66deg) is NOT REACHABLE
+2026-12-17T10:23:54.779+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (628.40, 150.46, 8.54, RZ 131.7)
+2026-12-17T10:23:54.804+09:00 INFO [hmi] [admin] 11번 칸 (4줄 2번): 놓는 위치로 이동
+2026-12-17T10:23:59.339+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (628.40, 150.46, -1.46, RZ 131.7)
+2026-12-17T10:24:00.640+09:00 INFO [node] [dsr01.block_place_stock] 놓기 누름 하강 -> Z -1.46 에서 최대 -43.96 까지 (기준 Z -28.96)
+2026-12-17T10:24:03.920+09:00 INFO [node] [dsr01.block_place_stock]   바닥 닿음: 반력 6.54 N (3번 연속), Z -30.04 (시작에서 28.58 mm 내려감)
+2026-12-17T10:24:04.123+09:00 INFO [node] [dsr01.block_place_stock]   바닥: 경계석 높이 구간 옆 힘 최대 0.17 N (Fx +0.16, Fy -0.05, Z -16.78)
+2026-12-17T10:24:04.123+09:00 INFO [node] [dsr01.block_place_stock]   놓는 Z -30.04 (기준 대비 -1.08)
+2026-12-17T10:24:04.428+09:00 INFO [node] [dsr01.block_place_stock] 4줄 2번 +Y (쥔 채) 밀기 시작 (Y=150.40, 기준 F=0.05 N)
+2026-12-17T10:24:07.805+09:00 WARN [hmi] [admin] 힘 경고: 15.7 N (경고선 8.0 N, 위험선 9.0 N)
+2026-12-17T10:24:07.951+09:00 INFO [node] [dsr01.block_place_stock] 벽 접촉 감지: dF=-15.41 N (기준 15.0 N), Y=156.67, 민 거리 6.3 mm
+2026-12-17T10:24:08.256+09:00 INFO [node] [dsr01.block_place_stock]   4줄 2번: 쥔 채 +Y 로 +5.8 mm 밂 (Y 150.46 -> 156.26, 평소 자리 156.94)
+2026-12-17T10:24:08.256+09:00 INFO [node] [dsr01.block_place_stock] 벌리기 (DO3), 1.0s 대기
+2026-12-17T10:24:08.953+09:00 INFO [hmi] [admin] 힘 기준값 잡음 (쥔 것 바뀜: 스크래퍼 보관, 그리퍼 열림): Fx +1.1 Fy -1.2 Fz -1.1 N
+2026-12-17T10:24:09.258+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (628.40, 156.26, 19.96, RZ 131.7)
+2026-12-17T10:24:12.040+09:00 INFO [node] [dsr01.block_place_stock] 오므리기 (DO1)
+2026-12-17T10:24:12.104+09:00 INFO [action] 11번 칸 (4줄 2번): 밀기
+2026-12-17T10:24:12.204+09:00 INFO [hmi] [admin] 11번 칸 (4줄 2번): 밀기
+2026-12-17T10:24:12.404+09:00 INFO [hmi] [admin] 힘 기준값 잡음 (쥔 것 바뀜: 스크래퍼 보관, 그리퍼 닫힘): Fx +0.7 Fy -0.0 Fz -0.8 N
+2026-12-17T10:24:13.045+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (701.53, 151.04, 40.81, RZ 131.7)
+2026-12-17T10:24:13.168+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (701.53, 151.04, -9.19, RZ 131.7)
+2026-12-17T10:24:13.204+09:00 WARN [hmi] [admin] [E08 두산 WARN] 모션 코드 1206: [ERR] Pose(701.53mm[27.6193in], 151.04mm[5.9465in], 40.81mm[1.6067in], 131.15deg, 179.97deg, 131.66deg) is NOT REACHABLE
+2026-12-17T10:24:14.753+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T10:24:16.653+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T10:24:16.851+09:00 INFO [node] [dsr01.block_place_stock] 4줄 -X 밀기 시작 (X=701.59, 기준 F=0.19 N)
+2026-12-17T10:24:25.904+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3206: Change singularity region status(Inside -> Outside), Singularity handling mode(1)
+2026-12-17T10:24:27.033+09:00 INFO [node] [dsr01.block_place_stock] 벽 접촉 감지: dF=25.13 N (기준 25.0 N), X=669.23, 민 거리 32.4 mm
+2026-12-17T10:24:27.337+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (672.28, 150.60, -8.15, RZ 131.7)
+2026-12-17T10:24:27.653+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T10:24:28.140+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (672.28, 150.60, 40.81, RZ 131.7)
+2026-12-17T10:24:28.304+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T10:24:30.847+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (618.00, 128.26, 40.81, RZ 131.7)
+2026-12-17T10:24:30.953+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T10:24:31.605+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3206: Change singularity region status(Inside -> Outside), Singularity handling mode(1)
+2026-12-17T10:24:32.540+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (618.00, 128.26, 7.00, RZ 131.7)
+2026-12-17T10:24:37.999+09:00 INFO [node] [dsr01.block_place_stock] 4줄 2번 +Y 밀기 시작 (Y=128.21, 기준 F=0.46 N)
+2026-12-17T10:24:41.245+09:00 INFO [node] [dsr01.block_place_stock] 벽 접촉 감지: dF=-15.06 N (기준 15.0 N), Y=135.59, 민 거리 7.4 mm
+2026-12-17T10:24:41.549+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (618.41, 132.15, -17.85, RZ 131.7)
+2026-12-17T10:24:42.344+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (618.39, 132.09, 40.81, RZ 131.7)
+2026-12-17T10:24:45.350+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (640.00, 158.09, 40.85, RZ 131.7)
+2026-12-17T10:24:46.641+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (640.00, 158.09, 9.96, RZ 131.7)
+2026-12-17T10:24:49.904+09:00 WARN [hmi] [admin] 힘/외력 값이 늦게 들어옵니다 (동기 이동 중?). 이동 중 힘 감시가 안 됩니다 (1분에 한 번만 알림)
+2026-12-17T10:24:51.906+09:00 WARN [hmi] [admin] 힘 경고: 15.4 N (경고선 8.0 N, 위험선 9.0 N)
+2026-12-17T10:24:52.317+09:00 INFO [node] [dsr01.block_place_stock]   4줄 2번 뒤쪽 누르기 닿음: 반력 30.69 N (3번 연속), Z -7.93 (시작에서 17.88 mm 내려감)
+2026-12-17T10:24:52.519+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (640.00, 158.09, 9.96, RZ 131.7)
+2026-12-17T10:24:54.247+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (618.00, 158.09, 9.96, RZ 131.7)
+2026-12-17T10:24:58.998+09:00 INFO [node] [dsr01.block_place_stock]   4줄 2번 가운데 누르기 닿음: 반력 30.73 N (3번 연속), Z -10.52 (시작에서 20.47 mm 내려감)
+2026-12-17T10:24:59.201+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (618.00, 158.09, 9.96, RZ 131.7)
+2026-12-17T10:25:01.042+09:00 INFO [node] [dsr01.block_place_stock] ===== 4줄 3번: 놓는 위치 (628.40, 124.32) =====
+2026-12-17T10:25:01.043+09:00 INFO [node] [dsr01.block_place_stock] --- 적재대 4번 칸에서 잡기: 4층, 윗면 Z 21.96 -> 잡는 Z -6.31 ---
+2026-12-17T10:25:01.048+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (618.02, 158.13, 180.99, RZ 129.3)
+2026-12-17T10:25:01.104+09:00 INFO [action] 12번 칸 (4줄 3번): 적재대에서 집기
+2026-12-17T10:25:01.203+09:00 INFO [hmi] [admin] 12번 칸 (4줄 3번): 적재대에서 집기
+2026-12-17T10:25:02.403+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T10:25:03.847+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (229.01, 40.01, 180.99, RZ -138.3)
+2026-12-17T10:25:03.953+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T10:25:04.953+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3206: Change singularity region status(Inside -> Outside), Singularity handling mode(1)
+2026-12-17T10:25:08.241+09:00 INFO [node] [dsr01.block_place_stock] 벌리기 (DO3), 2.5s 대기
+2026-12-17T10:25:08.754+09:00 INFO [hmi] [admin] 힘 기준값 잡음 (쥔 것 바뀜: 스크래퍼 보관, 그리퍼 열림): Fx +3.1 Fy -1.0 Fz +0.6 N
+2026-12-17T10:25:10.744+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (229.01, 40.01, 36.96, RZ -138.3)
+2026-12-17T10:25:19.527+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (229.01, 40.01, -6.31, RZ -138.3)
+2026-12-17T10:25:20.142+09:00 INFO [node] [dsr01.block_place_stock] 오므리기 (DO1)
+2026-12-17T10:25:20.404+09:00 INFO [hmi] [admin] 힘 기준값 잡음 (쥔 것 바뀜: 스크래퍼 보관, 그리퍼 닫힘): Fx +3.8 Fy -1.2 Fz +0.2 N
+2026-12-17T10:25:20.653+09:00 WARN [hmi] [admin] 힘 경고: 10.1 N (경고선 8.0 N, 위험선 9.0 N)
+2026-12-17T10:25:21.144+09:00 INFO [node] [dsr01.block_place_stock] [재고] 4번 칸에서 잡았습니다 -> 이 칸 3개 남음 / 전체 남은 개수 [1, 1, 1, 3] (합계 6개)
+2026-12-17T10:25:21.145+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (229.01, 40.01, 180.99, RZ -138.3)
+2026-12-17T10:25:26.742+09:00 INFO [node] [dsr01.block_place_stock] 4줄 3번: 적재대 4번 칸에서 잡음
+2026-12-17T10:25:26.753+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (628.40, 124.32, 180.99, RZ 131.7)
+2026-12-17T10:25:26.804+09:00 INFO [action] 12번 칸 (4줄 3번): 놓는 위치로 이동
+2026-12-17T10:25:26.853+09:00 WARN [hmi] [admin] [E08 두산 WARN] 모션 코드 1206: [ERR] Pose(628.40mm[24.7402in], 124.32mm[4.8945in], 180.99mm[7.1256in], 131.15deg, 179.97deg, 131.66deg) is NOT REACHABLE
+2026-12-17T10:25:26.881+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (628.40, 124.32, 8.54, RZ 131.7)
+2026-12-17T10:25:26.903+09:00 INFO [hmi] [admin] 12번 칸 (4줄 3번): 놓는 위치로 이동
+2026-12-17T10:25:31.542+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (628.40, 124.32, -1.46, RZ 131.7)
+2026-12-17T10:25:32.842+09:00 INFO [node] [dsr01.block_place_stock] 놓기 누름 하강 -> Z -1.46 에서 최대 -43.96 까지 (기준 Z -28.96)
+2026-12-17T10:25:36.012+09:00 INFO [node] [dsr01.block_place_stock]   바닥 닿음: 반력 16.93 N (3번 연속), Z -28.00 (시작에서 26.54 mm 내려감)
+2026-12-17T10:25:36.214+09:00 INFO [node] [dsr01.block_place_stock]   바닥: 경계석 높이 구간 옆 힘 최대 0.22 N (Fx +0.21, Fy +0.08, Z -18.32)
+2026-12-17T10:25:36.214+09:00 INFO [node] [dsr01.block_place_stock]   놓는 Z -28.00 (기준 대비 +0.96)
+2026-12-17T10:25:36.520+09:00 INFO [node] [dsr01.block_place_stock] 4줄 3번 +Y (쥔 채) 밀기 시작 (Y=124.05, 기준 F=-0.37 N)
+2026-12-17T10:25:40.458+09:00 INFO [node] [dsr01.block_place_stock] 벽 접촉 감지: dF=-15.10 N (기준 15.0 N), Y=131.26, 민 거리 7.2 mm
+2026-12-17T10:25:40.762+09:00 INFO [node] [dsr01.block_place_stock]   4줄 3번: 쥔 채 +Y 로 +6.6 mm 밂 (Y 124.32 -> 130.88, 평소 자리 132.24)
+2026-12-17T10:25:40.763+09:00 INFO [node] [dsr01.block_place_stock] 벌리기 (DO3), 1.0s 대기
+2026-12-17T10:25:41.454+09:00 INFO [hmi] [admin] 힘 기준값 잡음 (쥔 것 바뀜: 스크래퍼 보관, 그리퍼 열림): Fx +1.0 Fy -1.2 Fz -1.0 N
+2026-12-17T10:25:41.764+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (628.40, 130.88, 22.00, RZ 131.7)
+2026-12-17T10:25:44.542+09:00 INFO [node] [dsr01.block_place_stock] 오므리기 (DO1)
+2026-12-17T10:25:44.603+09:00 INFO [action] 12번 칸 (4줄 3번): 밀기
+2026-12-17T10:25:44.704+09:00 INFO [hmi] [admin] 12번 칸 (4줄 3번): 밀기
+2026-12-17T10:25:44.953+09:00 INFO [hmi] [admin] 힘 기준값 잡음 (쥔 것 바뀜: 스크래퍼 보관, 그리퍼 닫힘): Fx +0.8 Fy -0.1 Fz -1.1 N
+2026-12-17T10:25:45.548+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (701.53, 125.66, 40.81, RZ 131.7)
+2026-12-17T10:25:46.404+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T10:25:47.442+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (701.53, 125.66, -9.19, RZ 131.7)
+2026-12-17T10:25:47.552+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T10:25:50.252+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T10:25:50.453+09:00 INFO [node] [dsr01.block_place_stock] 4줄 -X 밀기 시작 (X=701.51, 기준 F=0.39 N)
+2026-12-17T10:25:57.805+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3206: Change singularity region status(Inside -> Outside), Singularity handling mode(1)
+2026-12-17T10:25:59.053+09:00 WARN [hmi] [admin] 힘 경고: 15.3 N (경고선 8.0 N, 위험선 9.0 N)
+2026-12-17T10:25:59.353+09:00 WARN [hmi] [admin] 힘/외력 값이 늦게 들어옵니다 (동기 이동 중?). 이동 중 힘 감시가 안 됩니다 (1분에 한 번만 알림)
+2026-12-17T10:26:00.759+09:00 INFO [node] [dsr01.block_place_stock] 벽 접촉 감지: dF=25.49 N (기준 25.0 N), X=668.92, 민 거리 32.6 mm
+2026-12-17T10:26:01.064+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (671.91, 124.68, -8.25, RZ 131.7)
+2026-12-17T10:26:01.844+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (671.91, 124.68, 40.81, RZ 131.7)
+2026-12-17T10:26:02.305+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T10:26:04.550+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (618.00, 102.88, 40.81, RZ 131.7)
+2026-12-17T10:26:04.653+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T10:26:05.304+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3206: Change singularity region status(Inside -> Outside), Singularity handling mode(1)
+2026-12-17T10:26:06.243+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (618.00, 102.88, 10.50, RZ 131.7)
+2026-12-17T10:26:11.294+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (618.00, 102.88, -14.50, RZ 131.7)
+2026-12-17T10:26:11.951+09:00 INFO [node] [dsr01.block_place_stock] 4줄 3번 +Y 밀기 시작 (Y=102.88, 기준 F=0.30 N)
+2026-12-17T10:26:15.753+09:00 INFO [node] [dsr01.block_place_stock] 벽 접촉 감지: dF=-15.05 N (기준 15.0 N), Y=112.34, 민 거리 9.5 mm
+2026-12-17T10:26:16.057+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (618.43, 108.93, -14.32, RZ 131.7)
+2026-12-17T10:26:16.847+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (618.50, 108.84, 40.81, RZ 131.7)
+2026-12-17T10:26:19.752+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (640.00, 134.84, 40.94, RZ 131.7)
+2026-12-17T10:26:21.044+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (640.00, 134.84, 12.00, RZ 131.7)
+2026-12-17T10:26:26.712+09:00 INFO [node] [dsr01.block_place_stock]   4줄 3번 뒤쪽 누르기 닿음: 반력 31.43 N (3번 연속), Z -7.06 (시작에서 19.05 mm 내려감)
+2026-12-17T10:26:26.914+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (640.00, 134.84, 12.00, RZ 131.7)
+2026-12-17T10:26:28.650+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (618.00, 134.84, 12.00, RZ 131.7)
+2026-12-17T10:26:33.499+09:00 INFO [node] [dsr01.block_place_stock]   4줄 3번 가운데 누르기 닿음: 반력 30.80 N (3번 연속), Z -9.52 (시작에서 21.52 mm 내려감)
+2026-12-17T10:26:33.701+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (618.00, 134.84, 12.00, RZ 131.7)
+2026-12-17T10:26:35.552+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (618.14, 134.87, 180.99, RZ 81.8)
+2026-12-17T10:26:36.953+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T10:26:38.350+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (618.14, 134.87, 180.99, RZ 131.7)
+2026-12-17T10:26:38.453+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T10:26:38.661+09:00 WARN [command] [작업자 admin] stop
+2026-12-17T10:26:38.662+09:00 INFO [hmi] [admin] [사용자] 정지
+2026-12-17T10:26:38.662+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: stop 
+2026-12-17T10:26:38.704+09:00 INFO [state] 상태: 정지됨
+2026-12-17T10:26:38.704+09:00 INFO [action] HMI [정지] -> 작업을 끝냅니다
+2026-12-17T10:26:38.753+09:00 INFO [hmi] [admin] 힘 측정 끔 (작업 중 아님, 0 N 표시)
+2026-12-17T10:26:38.804+09:00 INFO [hmi] [admin] 상태: 정지됨
+2026-12-17T10:26:38.823+09:00 INFO [hmi] [admin] HMI [정지] -> 작업을 끝냅니다
+2026-12-17T10:26:39.545+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 단차 검사 요청 위쪽 인도 (±1.5 mm)
+2026-12-17T10:26:39.546+09:00 INFO [inspect] 검사 measuring: 측정 중
+2026-12-17T10:26:39.547+09:00 INFO [node] [dsr01.paving_inspect] 검사 시작: upper 인도 (Y +0.0, origin [362.08, 114.32]), 칸 전체, tolerance ±1.5, 설치 결과 12칸: {1: 'PLACED', 2: 'PLACED', 3: 'PLACED', 4: 'PLACED', 5: 'PLACED', 6: 'PLACED', 7: 'PLACED', 8: 'PLACED', 9: 'PLACED', 10: 'PLACED', 11: 'PLACED', 12: 'PLACED'}
+2026-12-17T10:26:39.547+09:00 INFO [node] [dsr01.paving_inspect] movej → 0.0, 0.0, 90.0, 0.0, 90.0, 0.0
+2026-12-17T10:26:39.604+09:00 INFO [stage] 단계 시작: 단차 검사
+2026-12-17T10:26:39.604+09:00 INFO [action] ④ 단차 검사
+2026-12-17T10:26:39.604+09:00 INFO [hmi] [admin] 단차 검사 시작
+2026-12-17T10:26:39.703+09:00 INFO [hmi] [admin] ④ 단차 검사
+2026-12-17T10:26:39.722+09:00 INFO [hmi] [admin] 단계 시작: 단차 검사
+2026-12-17T10:26:40.207+09:00 WARN [command] [작업자 admin] estop
+2026-12-17T10:26:40.207+09:00 WARN [hmi] [admin] [사용자] 비상정지
+2026-12-17T10:26:40.208+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: estop 
+2026-12-17T10:26:40.208+09:00 WARN [node] [dsr01.block_place_stock] [HMI] 비상정지 -> move_stop 보냄
+2026-12-17T10:26:40.303+09:00 ERROR [state] 상태: 비상정지
+2026-12-17T10:26:40.304+09:00 INFO [action] HMI 비상정지 -> 작업을 끝냅니다
+2026-12-17T10:26:40.304+09:00 ERROR [alarm] [E-STOP] 비상정지 버튼이 눌렸습니다. 주변을 확인하고 TP 비상정지를 푼 뒤 작업 노드를 다시 실행
+2026-12-17T10:26:40.403+09:00 ERROR [hmi] [admin] 상태: 비상정지
+2026-12-17T10:26:40.422+09:00 INFO [hmi] [admin] HMI 비상정지 -> 작업을 끝냅니다
+2026-12-17T10:26:40.448+09:00 ERROR [hmi] [admin] 알람 [E07 E-STOP] 비상정지 버튼이 눌렸습니다. 주변을 확인하고 TP 비상정지를 푼 뒤 작업 노드를 다시 실행
+2026-12-17T10:26:40.847+09:00 INFO [node] [dsr01.paving_inspect] 준비 자세 도착 x=592.2 y=107.8 z=191.9 rx=65.3 ry=180.0 rz=65.9
+2026-12-17T10:26:40.847+09:00 INFO [node] [dsr01.paving_inspect] 그리퍼 닫기 (DO1=1, DO3=0)
+2026-12-17T10:26:41.573+09:00 INFO [command] [작업자 admin] reset
+2026-12-17T10:26:41.573+09:00 WARN [hmi] [admin] [사용자] 비상정지 해제
+2026-12-17T10:26:41.574+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: reset 
+2026-12-17T10:26:41.604+09:00 INFO [state] 상태: 정지됨
+2026-12-17T10:26:41.703+09:00 INFO [hmi] [admin] 상태: 정지됨
+2026-12-17T10:26:41.852+09:00 INFO [node] [dsr01.paving_inspect] movel → x=592.4 y=108.0 z=191.9 rx=171.8 ry=179.0 rz=82.3
+2026-12-17T10:26:41.904+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T10:26:43.751+09:00 INFO [node] [dsr01.paving_inspect] movel → x=592.5 y=108.0 z=165.3 rx=171.8 ry=179.0 rz=82.3
+2026-12-17T10:26:43.852+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T10:26:44.649+09:00 INFO [node] [dsr01.paving_inspect] movel → x=508.8 y=-201.1 z=165.3 rx=171.8 ry=179.0 rz=82.3
+2026-12-17T10:26:44.753+09:00 INFO [hmi] [admin] [E08 두산 INFO] 모션 코드 3205: Change singularity region status(Outside -> Inside), Singularity handling mode(1)
+2026-12-17T10:26:45.385+09:00 INFO [hmi] [admin] HMI 종료 (admin)
+2026-12-17T10:26:45.407+09:00 INFO [command] [작업자 admin] HMI 종료
+2026-12-17T10:26:45.408+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: hmi_exit 
+2026-12-17T10:26:46.123+09:00 INFO [system] DB 기록 노드 종료

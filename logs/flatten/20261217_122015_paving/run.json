@@ -1,0 +1,82 @@
+{
+  "run_id": "20261217_122015_paving",
+  "db_run_id": 98,
+  "source": "~/ws_cobot_pjt/paving_logs/paving.db",
+  "start": "2026-12-17T12:20:15.936+09:00",
+  "end": null,
+  "result": null,
+  "ok": null,
+  "fail": null,
+  "skip": null,
+  "duration_s": null,
+  "plan": {
+    "area": "upper",
+    "rows": 4,
+    "cols": 3,
+    "pattern": "grid",
+    "passes": 4,
+    "flat_force": 20.0,
+    "tol": 1.5,
+    "flat_mode": "fast"
+  },
+  "calib": "{\"floor_z\": -45.42, \"block_t\": 15.0}",
+  "alarms": [],
+  "block_results": [
+    {
+      "run_id": 98,
+      "cell": 1,
+      "install_no": 2,
+      "state": "작업 중",
+      "dz_mm": null,
+      "judge": "",
+      "updated_at": "2026-12-17T12:22:31.136"
+    },
+    {
+      "run_id": 98,
+      "cell": 2,
+      "install_no": 1,
+      "state": "완료",
+      "dz_mm": null,
+      "judge": "",
+      "updated_at": "2026-12-17T12:22:31.136"
+    }
+  ],
+  "cycle_times": [
+    {
+      "id": 442,
+      "run_id": 98,
+      "kind": "stage",
+      "name": "적재대 확인",
+      "started_at": "2026-12-17T12:20:15.943",
+      "ended_at": "2026-12-17T12:21:12.736",
+      "duration_s": 56.79
+    },
+    {
+      "id": 443,
+      "run_id": 98,
+      "kind": "stage",
+      "name": "블록 설치",
+      "started_at": "2026-12-17T12:21:12.736",
+      "ended_at": null,
+      "duration_s": null
+    },
+    {
+      "id": 444,
+      "run_id": 98,
+      "kind": "cell",
+      "name": "1번 칸",
+      "started_at": "2026-12-17T12:21:12.736",
+      "ended_at": "2026-12-17T12:22:31.136",
+      "duration_s": 78.4
+    },
+    {
+      "id": 445,
+      "run_id": 98,
+      "kind": "cell",
+      "name": "2번 칸",
+      "started_at": "2026-12-17T12:22:31.136",
+      "ended_at": null,
+      "duration_s": null
+    }
+  ]
+}

@@ -1,0 +1,637 @@
+2026-12-17T09:51:21.944+09:00 INFO [system] DB 기록 노드 시작
+2026-12-17T09:51:22.727+09:00 INFO [flat] 평탄화 idle · 0/4회 · 스크래퍼 보관 · 요청 대기
+2026-12-17T09:51:22.765+09:00 INFO [state] 상태: 준비 완료
+2026-12-17T09:51:22.765+09:00 INFO [action] HMI [시작]을 기다리는 중
+2026-12-17T09:51:22.935+09:00 INFO [link] 작업 노드 연결됨
+2026-12-17T09:51:24.153+09:00 WARN [hmi] [감시] state 답 없음 1번째 → 다시 요청
+2026-12-17T09:51:24.304+09:00 INFO [hmi] 상태: 준비 완료
+2026-12-17T09:51:24.304+09:00 INFO [hmi] HMI [시작]을 기다리는 중
+2026-12-17T09:51:25.728+09:00 WARN [node] [dsr01.block_place_stock] 컨트롤러 응답 없음 (1번째) -> 다시 물어봄
+2026-12-17T09:51:28.729+09:00 WARN [node] [dsr01.block_place_stock] 컨트롤러 응답 없음 (2번째) -> 다시 물어봄
+2026-12-17T09:51:30.134+09:00 INFO [node] [dsr01.controller_manager] Shutdown request received....
+2026-12-17T09:51:30.135+09:00 INFO [node] [dsr01.controller_manager] Shutting down all controllers in the controller manager.
+2026-12-17T09:51:30.135+09:00 INFO [node] [dsr01.controller_manager] Deactivating controller 'dsr_controller2'
+2026-12-17T09:51:30.135+09:00 INFO [node] [dsr01.controller_manager] Shutting down controller 'dsr_controller2'
+2026-12-17T09:51:30.135+09:00 INFO [node] [dsr01.controller_manager] Deactivating controller 'joint_state_broadcaster'
+2026-12-17T09:51:30.136+09:00 INFO [node] [dsr01.controller_manager] Shutting down controller 'joint_state_broadcaster'
+2026-12-17T09:51:30.136+09:00 INFO [node] [dsr01.controller_manager] Shutting down the controller manager.
+2026-12-17T09:51:31.730+09:00 WARN [node] [dsr01.block_place_stock] 컨트롤러 응답 없음 (3번째) -> 다시 물어봄
+2026-12-17T09:51:33.404+09:00 WARN [hmi] [감시] state 답 없음 10번째 → 다시 요청
+2026-12-17T09:51:34.357+09:00 INFO [hmi] HMI 종료 (로그인 안 함)
+2026-12-17T09:51:34.358+09:00 INFO [command] [작업자] HMI 종료
+2026-12-17T09:51:34.359+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: hmi_exit 
+2026-12-17T09:51:34.731+09:00 WARN [node] [dsr01.block_place_stock] 컨트롤러 응답 없음 (4번째) -> 다시 물어봄
+2026-12-17T09:51:34.912+09:00 INFO [node] [dsr01.paving_inspect] tool_name 비어 있음 → set_tool 건너뜀
+2026-12-17T09:51:34.912+09:00 INFO [node] [dsr01.paving_inspect] set_tcp(GripperDA_v1)
+2026-12-17T09:51:35.097+09:00 INFO [system] DB 기록 노드 종료
+2026-12-17T09:51:50.913+09:00 INFO [system] DB 기록 노드 시작
+2026-12-17T09:51:53.495+09:00 INFO [flat] 평탄화 idle · 0/4회 · 스크래퍼 보관 · 요청 대기
+2026-12-17T09:51:53.518+09:00 INFO [state] 상태: 준비 완료
+2026-12-17T09:51:53.518+09:00 INFO [action] HMI [시작]을 기다리는 중
+2026-12-17T09:51:53.520+09:00 INFO [node] [dsr01.block_place_stock] 컨트롤러 응답 확인 (1번째, 0.3 s, 모드 1)
+2026-12-17T09:51:53.528+09:00 INFO [node] [dsr01.tamp_flat] Set Robot Mode Service is not available, waiting for service to becom available...
+2026-12-17T09:51:53.529+09:00 INFO [node] [dsr01.paving_inspect] Set Robot Mode Service is not available, waiting for service to becom available...
+2026-12-17T09:51:53.529+09:00 INFO [node] [dsr01.paving_flat] 평탄화 요청 대기: /paving/flat_request → 상태 /paving/flat_status (빠른 기본 4회 10.0 mm/s, 날 z 12.19 / 정밀, TCP GripperDA_v1)
+2026-12-17T09:51:53.529+09:00 INFO [node] [dsr01.tamp_flat] set_tool(Tool Weight)
+2026-12-17T09:51:53.529+09:00 INFO [node] [dsr01.tamp_flat] set_tcp(GripperDA_v1)
+2026-12-17T09:51:53.529+09:00 INFO [node] [dsr01.tamp_flat] 현재 위치 x=572.4 y=-220.0 z=73.6 rx=171.5 ry=179.1 rz=82.1
+2026-12-17T09:51:53.530+09:00 INFO [node] [dsr01.tamp_flat] 다지기 요청 대기: /paving/tamp_request → 상태 /paving/tamp_status, 명령 /paving/tamp_cmd
+2026-12-17T09:51:53.530+09:00 INFO [node] [dsr01.paving_inspect] tool_name 비어 있음 → set_tool 건너뜀
+2026-12-17T09:51:53.530+09:00 INFO [node] [dsr01.paving_inspect] set_tcp(GripperDA_v1)
+2026-12-17T09:51:53.531+09:00 INFO [node] [dsr01.paving_inspect] 현재 위치 x=572.4 y=-220.0 z=73.6 rx=171.5 ry=179.1 rz=82.1
+2026-12-17T09:51:53.531+09:00 INFO [node] [dsr01.paving_inspect] judge.calibration_file 비어 있음 → 설정의 target_z 사용
+2026-12-17T09:51:53.531+09:00 INFO [node] [dsr01.paving_inspect] 판정: 높이 contact, target_z -11.55, tolerance ±1.5, 기울기 허용 2.0, 이웃 허용 2.0, 기준 mean, 경계 포함 True
+2026-12-17T09:51:53.531+09:00 INFO [node] [dsr01.paving_inspect] 작업자 선택: hmi (응답 제한 0 s, 초과 시 stop)
+2026-12-17T09:51:53.531+09:00 INFO [node] [dsr01.paving_inspect] 단차 검사 요청 대기: /paving/inspect_request → 결과 /paving/inspect_result, 작업자 답 /paving/inspect_decision
+2026-12-17T09:51:53.804+09:00 INFO [hmi] 상태: 준비 완료
+2026-12-17T09:51:53.805+09:00 INFO [hmi] HMI [시작]을 기다리는 중
+2026-12-17T09:51:53.904+09:00 INFO [link] 작업 노드 연결됨
+2026-12-17T09:51:54.201+09:00 INFO [node] [dsr01.block_place_stock] Robot mode -> AUTONOMOUS
+2026-12-17T09:51:54.204+09:00 INFO [node] [dsr01.block_place_stock] 현재 위치: [572.43, -219.96, 73.64, 171.52, 179.11, 82.06] / 놓는 자세 고정 (131.15, 179.97, 131.66) / 잡는 자세 RZ=-138.34
+2026-12-17T09:51:54.208+09:00 INFO [node] [dsr01.block_place_stock] HMI [시작]을 기다리는 중 ...
+2026-12-17T09:51:57.065+09:00 INFO [hmi] [admin] 로그인: admin (관리자)
+2026-12-17T09:51:57.065+09:00 INFO [command] [작업자 admin] 로그인 (관리자)
+2026-12-17T09:51:57.066+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: login 
+2026-12-17T09:52:00.414+09:00 INFO [command] [작업자 admin] 계획 적용: {"area": "upper", "rows": 4, "cols": 3, "pattern": "grid", "passes": 4, "flat_force": 20.0, "tol": 1.5, "flat_mode": "fast", "user": "admin"}
+2026-12-17T09:52:00.414+09:00 INFO [hmi] [admin] [사용자] 계획 적용: 위쪽 인도 4x3 (12칸) 일자 (격자), 평탄화 고속 4회 + 다지기, 단차 ±1.5mm
+2026-12-17T09:52:00.415+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: plan 
+2026-12-17T09:52:00.603+09:00 INFO [hmi] [admin] 계획 적용: 위쪽 인도 12개, 평탄화 4회 + 다지기, 단차 ±1.5 mm
+2026-12-17T09:52:02.628+09:00 INFO [command] [작업자 admin] 계획 적용: {"area": "upper", "rows": 4, "cols": 3, "pattern": "grid", "passes": 4, "flat_force": 20.0, "tol": 1.5, "flat_mode": "precise", "user": "admin"}
+2026-12-17T09:52:02.629+09:00 INFO [hmi] [admin] [사용자] 계획 적용: 위쪽 인도 4x3 (12칸) 일자 (격자), 평탄화 정밀 + 다지기, 단차 ±1.5mm
+2026-12-17T09:52:02.630+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: plan 
+2026-12-17T09:52:02.803+09:00 INFO [hmi] [admin] 계획 적용: 위쪽 인도 12개, 평탄화 정밀 모드 + 다지기, 단차 ±1.5 mm
+2026-12-17T09:52:04.987+09:00 INFO [hmi] [admin] [사용자] 자동 시공 시작
+2026-12-17T09:52:04.987+09:00 INFO [command] [작업자 admin] start
+2026-12-17T09:52:04.987+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: start 
+2026-12-17T09:52:04.989+09:00 INFO [node] [dsr01.block_place_stock] 설치 구역: 위쪽 인도 (12개)
+2026-12-17T09:52:04.990+09:00 INFO [node] [dsr01.block_place_stock] 적재대 예상 [6, 6, 6, 6], 남은 블록 12개 / 이동 높이 Z=180.99, 측정 하한 Z=-44.39
+2026-12-17T09:52:04.991+09:00 INFO [node] [dsr01.block_place_stock] --- 적재대 1번 칸 (280.01, 152.38) 윗면 측정, 예상 6개 ---
+2026-12-17T09:52:04.996+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (572.43, -219.96, 180.99, RZ 82.1)
+2026-12-17T10:27:51.810+09:00 INFO [system] DB 기록 노드 시작
+2026-12-17T10:27:52.588+09:00 INFO [node] [dsr01.paving_flat] 평탄화 요청 대기: /paving/flat_request → 상태 /paving/flat_status (빠른 기본 4회 10.0 mm/s, 날 z 12.19 / 정밀, TCP GripperDA_v1)
+2026-12-17T10:27:52.588+09:00 INFO [flat] 평탄화 idle · 0/4회 · 스크래퍼 보관 · 요청 대기
+2026-12-17T10:27:52.645+09:00 INFO [state] 상태: 준비 완료
+2026-12-17T10:27:52.645+09:00 INFO [action] HMI [시작]을 기다리는 중
+2026-12-17T10:27:52.801+09:00 INFO [link] 작업 노드 연결됨
+2026-12-17T10:27:52.843+09:00 INFO [node] [dsr01.tamp_flat] set_tool(Tool Weight)
+2026-12-17T10:27:52.844+09:00 INFO [node] [dsr01.block_place_stock] 컨트롤러 응답 확인 (1번째, 0.5 s, 모드 1)
+2026-12-17T10:27:52.943+09:00 WARN [node] [dsr01.dsr_controller2.rclcpp] failed to send response to /dsr01/dsr_controller2/tool/set_current_tool (timeout): client will not receive response, at ./src/rmw_response.cpp:153, at ./src/rcl/service.c:400
+2026-12-17T10:27:53.119+09:00 INFO [node] [dsr01.paving_inspect] tool_name 비어 있음 → set_tool 건너뜀
+2026-12-17T10:27:53.120+09:00 INFO [node] [dsr01.paving_inspect] set_tcp(GripperDA_v1)
+2026-12-17T10:27:53.135+09:00 INFO [node] [dsr01.paving_inspect] 현재 위치 x=508.8 y=-201.1 z=165.3 rx=171.8 ry=179.0 rz=82.3
+2026-12-17T10:27:53.135+09:00 INFO [node] [dsr01.paving_inspect] judge.calibration_file 비어 있음 → 설정의 target_z 사용
+2026-12-17T10:27:53.135+09:00 INFO [node] [dsr01.paving_inspect] 판정: 높이 contact, target_z -11.55, tolerance ±1.5, 기울기 허용 2.0, 이웃 허용 2.0, 기준 mean, 경계 포함 True
+2026-12-17T10:27:53.138+09:00 INFO [node] [dsr01.paving_inspect] 작업자 선택: hmi (응답 제한 0 s, 초과 시 stop)
+2026-12-17T10:27:53.139+09:00 INFO [node] [dsr01.paving_inspect] 단차 검사 요청 대기: /paving/inspect_request → 결과 /paving/inspect_result, 작업자 답 /paving/inspect_decision
+2026-12-17T10:27:53.576+09:00 INFO [node] [dsr01.block_place_stock] Robot mode -> AUTONOMOUS
+2026-12-17T10:27:53.579+09:00 INFO [node] [dsr01.block_place_stock] 현재 위치: [508.8, -201.09, 165.3, 171.8, 179.02, 82.32] / 놓는 자세 고정 (131.15, 179.97, 131.66) / 잡는 자세 RZ=-138.34
+2026-12-17T10:27:53.581+09:00 INFO [node] [dsr01.block_place_stock] HMI [시작]을 기다리는 중 ...
+2026-12-17T10:27:53.806+09:00 INFO [hmi] 상태: 준비 완료
+2026-12-17T10:27:53.806+09:00 INFO [hmi] HMI [시작]을 기다리는 중
+2026-12-17T10:27:59.617+09:00 INFO [hmi] [admin] 로그인: admin (관리자)
+2026-12-17T10:27:59.617+09:00 INFO [command] [작업자 admin] 로그인 (관리자)
+2026-12-17T10:27:59.618+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: login 
+2026-12-17T10:28:09.406+09:00 INFO [hmi] [admin] [사용자] 계획 적용: 아래쪽 인도 4x3 (12칸) 일자 (격자), 평탄화 정밀 + 다지기, 단차 ±1.5mm
+2026-12-17T10:28:09.406+09:00 INFO [command] [작업자 admin] 계획 적용: {"area": "lower", "rows": 4, "cols": 3, "pattern": "grid", "passes": 4, "flat_force": 20.0, "tol": 1.5, "flat_mode": "precise", "user": "admin"}
+2026-12-17T10:28:09.406+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: plan 
+2026-12-17T10:28:09.407+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 설치 구역: 아래쪽 인도 (12칸)
+2026-12-17T10:28:09.503+09:00 INFO [hmi] [admin] 계획 적용: 아래쪽 인도 12개, 평탄화 정밀 모드 + 다지기, 단차 ±1.5 mm
+2026-12-17T10:28:10.748+09:00 INFO [command] [작업자 admin] 계획 적용: {"area": "lower", "rows": 4, "cols": 3, "pattern": "grid", "passes": 4, "flat_force": 20.0, "tol": 1.5, "flat_mode": "precise", "user": "admin"}
+2026-12-17T10:28:10.749+09:00 INFO [hmi] [admin] [사용자] 계획 적용: 아래쪽 인도 4x3 (12칸) 일자 (격자), 평탄화 정밀 + 다지기, 단차 ±1.5mm
+2026-12-17T10:28:10.749+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: plan 
+2026-12-17T10:28:11.924+09:00 INFO [command] [작업자 admin] start
+2026-12-17T10:28:11.925+09:00 INFO [hmi] [admin] [사용자] 자동 시공 시작
+2026-12-17T10:28:11.925+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: start 
+2026-12-17T10:28:11.927+09:00 INFO [node] [dsr01.block_place_stock] 설치 구역: 아래쪽 인도 (12개)
+2026-12-17T10:28:11.928+09:00 INFO [node] [dsr01.block_place_stock] 적재대 예상 [6, 6, 6, 6], 남은 블록 12개 / 이동 높이 Z=180.99, 측정 하한 Z=-44.39
+2026-12-17T10:28:11.929+09:00 INFO [node] [dsr01.block_place_stock] --- 적재대 1번 칸 (280.01, 152.38) 윗면 측정, 예상 6개 ---
+2026-12-17T10:28:11.933+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (508.80, -201.09, 180.99, RZ 82.3)
+2026-12-17T10:41:06.746+09:00 INFO [system] DB 기록 노드 시작
+2026-12-17T10:41:08.427+09:00 INFO [node] [dsr01.tamp_flat] 다지기 요청 대기: /paving/tamp_request → 상태 /paving/tamp_status, 명령 /paving/tamp_cmd
+2026-12-17T10:41:08.434+09:00 INFO [flat] 평탄화 idle · 0/4회 · 스크래퍼 보관 · 요청 대기
+2026-12-17T10:41:08.457+09:00 INFO [state] 상태: 준비 완료
+2026-12-17T10:41:08.457+09:00 INFO [action] HMI [시작]을 기다리는 중
+2026-12-17T10:41:08.737+09:00 INFO [link] 작업 노드 연결됨
+2026-12-17T10:41:08.870+09:00 INFO [node] [dsr01.block_place_stock] Robot mode -> AUTONOMOUS
+2026-12-17T10:41:08.873+09:00 INFO [node] [dsr01.block_place_stock] 현재 위치: [573.87, -222.85, 73.92, 171.8, 179.02, 82.32] / 놓는 자세 고정 (131.15, 179.97, 131.66) / 잡는 자세 RZ=-138.34
+2026-12-17T10:41:08.875+09:00 INFO [node] [dsr01.block_place_stock] HMI [시작]을 기다리는 중 ...
+2026-12-17T10:41:15.821+09:00 INFO [hmi] [admin] 로그인: admin (관리자)
+2026-12-17T10:41:15.821+09:00 INFO [command] [작업자 admin] 로그인 (관리자)
+2026-12-17T10:41:15.822+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: login 
+2026-12-17T10:41:42.409+09:00 INFO [hmi] [admin] [사용자] 계획 적용: 위쪽 인도 4x3 (12칸) 일자 (격자), 평탄화 정밀 + 다지기, 단차 ±1.5mm
+2026-12-17T10:41:42.409+09:00 INFO [command] [작업자 admin] 계획 적용: {"area": "upper", "rows": 4, "cols": 3, "pattern": "grid", "passes": 4, "flat_force": 20.0, "tol": 1.5, "flat_mode": "precise", "user": "admin"}
+2026-12-17T10:41:42.409+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: plan 
+2026-12-17T10:41:42.504+09:00 INFO [hmi] [admin] 계획 적용: 위쪽 인도 12개, 평탄화 정밀 모드 + 다지기, 단차 ±1.5 mm
+2026-12-17T10:41:48.245+09:00 INFO [hmi] [admin] [사용자] 자동 시공 시작
+2026-12-17T10:41:48.246+09:00 INFO [command] [작업자 admin] start
+2026-12-17T10:41:48.246+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: start 
+2026-12-17T10:41:48.247+09:00 INFO [node] [dsr01.block_place_stock] 설치 구역: 위쪽 인도 (12개)
+2026-12-17T10:41:48.249+09:00 INFO [node] [dsr01.block_place_stock] 적재대 예상 [6, 6, 6, 6], 남은 블록 12개 / 이동 높이 Z=180.99, 측정 하한 Z=-44.39
+2026-12-17T10:41:48.249+09:00 INFO [node] [dsr01.block_place_stock] --- 적재대 1번 칸 (280.01, 152.38) 윗면 측정, 예상 6개 ---
+2026-12-17T10:41:48.254+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (573.87, -222.85, 180.99, RZ 82.3)
+2026-12-17T10:41:54.564+09:00 INFO [state] 상태: 준비 완료
+2026-12-17T10:41:54.564+09:00 INFO [action] 계획 적용 (처음부터 다시: 진행 상황 초기화)
+2026-12-17T10:41:54.603+09:00 INFO [hmi] [admin] 상태: 준비 완료
+2026-12-17T10:41:54.605+09:00 INFO [hmi] [admin] 계획 적용 (처음부터 다시: 진행 상황 초기화)
+2026-12-17T10:42:01.778+09:00 INFO [hmi] [admin] [사용자] 계획 적용: 아래쪽 인도 4x3 (12칸) 일자 (격자), 평탄화 정밀 + 다지기, 단차 ±1.5mm
+2026-12-17T10:42:01.778+09:00 INFO [command] [작업자 admin] 계획 적용: {"area": "lower", "rows": 4, "cols": 3, "pattern": "grid", "passes": 4, "flat_force": 20.0, "tol": 1.5, "flat_mode": "precise", "user": "admin"}
+2026-12-17T10:42:01.778+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: plan 
+2026-12-17T10:42:01.779+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 설치 구역: 아래쪽 인도 (12칸)
+2026-12-17T10:42:01.903+09:00 INFO [hmi] [admin] 계획 적용: 아래쪽 인도 12개, 평탄화 정밀 모드 + 다지기, 단차 ±1.5 mm
+2026-12-17T10:42:02.527+09:00 INFO [hmi] [admin] [사용자] 자동 시공 시작
+2026-12-17T10:42:02.527+09:00 INFO [command] [작업자 admin] start
+2026-12-17T10:42:02.528+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: start 
+2026-12-17T10:42:02.529+09:00 INFO [node] [dsr01.block_place_stock] 설치 구역: 아래쪽 인도 (12개)
+2026-12-17T10:42:02.531+09:00 INFO [node] [dsr01.block_place_stock] 적재대 예상 [6, 6, 6, 6], 남은 블록 12개 / 이동 높이 Z=180.99, 측정 하한 Z=-44.39
+2026-12-17T10:42:02.532+09:00 INFO [node] [dsr01.block_place_stock] --- 적재대 1번 칸 (280.01, 152.38) 윗면 측정, 예상 6개 ---
+2026-12-17T10:42:02.536+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (280.01, 152.38, 180.99, RZ -138.3)
+2026-12-17T11:03:36.071+09:00 INFO [system] DB 기록 노드 시작
+2026-12-17T11:03:36.774+09:00 INFO [state] 상태: 준비 완료
+2026-12-17T11:03:36.774+09:00 INFO [action] HMI [시작]을 기다리는 중
+2026-12-17T11:03:36.777+09:00 INFO [flat] 평탄화 idle · 0/4회 · 스크래퍼 보관 · 요청 대기
+2026-12-17T11:03:36.780+09:00 INFO [node] [dsr01.block_place_stock] 두산 서비스 122개 찾음 (0.5 s)
+2026-12-17T11:03:37.060+09:00 WARN [node] [dsr01.dsr_controller2.rclcpp] failed to send response to /dsr01/dsr_controller2/system/set_robot_mode (timeout): client will not receive response, at ./src/rmw_response.cpp:153, at ./src/rcl/service.c:400
+2026-12-17T11:03:37.062+09:00 INFO [link] 작업 노드 연결됨
+2026-12-17T11:03:37.229+09:00 WARN [node] [dsr01.dsr_controller2.rclcpp] failed to send response to /dsr01/dsr_controller2/system/get_robot_mode (timeout): client will not receive response, at ./src/rmw_response.cpp:153, at ./src/rcl/service.c:400
+2026-12-17T11:03:37.271+09:00 INFO [node] [dsr01.tamp_flat] set_tool(Tool Weight)
+2026-12-17T11:03:37.272+09:00 INFO [node] [dsr01.tamp_flat] set_tcp(GripperDA_v1)
+2026-12-17T11:03:37.275+09:00 INFO [node] [dsr01.tamp_flat] 현재 위치 x=280.0 y=40.0 z=181.0 rx=131.1 ry=180.0 rz=-138.4
+2026-12-17T11:03:37.288+09:00 INFO [node] [dsr01.tamp_flat] 다지기 요청 대기: /paving/tamp_request → 상태 /paving/tamp_status, 명령 /paving/tamp_cmd
+2026-12-17T11:03:37.404+09:00 INFO [hmi] 상태: 준비 완료
+2026-12-17T11:03:37.404+09:00 INFO [hmi] HMI [시작]을 기다리는 중
+2026-12-17T11:03:39.783+09:00 WARN [node] [dsr01.block_place_stock] 컨트롤러 응답 없음 (1번째) -> 다시 물어봄
+2026-12-17T11:03:39.784+09:00 INFO [node] [dsr01.block_place_stock] 컨트롤러 응답 확인 (2번째, 3.0 s, 모드 1)
+2026-12-17T11:03:40.415+09:00 INFO [node] [dsr01.block_place_stock] Robot mode -> AUTONOMOUS
+2026-12-17T11:03:40.420+09:00 INFO [node] [dsr01.block_place_stock] 현재 위치: [280.01, 40.01, 180.99, 131.12, 179.97, -138.37] / 놓는 자세 고정 (131.15, 179.97, 131.66) / 잡는 자세 RZ=-138.34
+2026-12-17T11:03:40.422+09:00 INFO [node] [dsr01.block_place_stock] HMI [시작]을 기다리는 중 ...
+2026-12-17T11:03:46.691+09:00 INFO [hmi] [admin] 로그인: admin (관리자)
+2026-12-17T11:03:46.692+09:00 INFO [command] [작업자 admin] 로그인 (관리자)
+2026-12-17T11:03:46.692+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: login 
+2026-12-17T11:03:53.939+09:00 INFO [hmi] [admin] [사용자] 계획 적용: 아래쪽 인도 4x3 (12칸) 일자 (격자), 평탄화 정밀 + 다지기, 단차 ±1.5mm
+2026-12-17T11:03:53.940+09:00 INFO [command] [작업자 admin] 계획 적용: {"area": "lower", "rows": 4, "cols": 3, "pattern": "grid", "passes": 4, "flat_force": 20.0, "tol": 1.5, "flat_mode": "precise", "user": "admin"}
+2026-12-17T11:03:53.940+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: plan 
+2026-12-17T11:03:53.940+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 설치 구역: 아래쪽 인도 (12칸)
+2026-12-17T11:03:54.003+09:00 INFO [hmi] [admin] 계획 적용: 아래쪽 인도 12개, 평탄화 정밀 모드 + 다지기, 단차 ±1.5 mm
+2026-12-17T11:04:03.190+09:00 INFO [hmi] [admin] [사용자] 자동 시공 시작
+2026-12-17T11:04:03.190+09:00 INFO [command] [작업자 admin] start
+2026-12-17T11:04:03.190+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: start 
+2026-12-17T11:04:03.192+09:00 INFO [node] [dsr01.block_place_stock] 설치 구역: 아래쪽 인도 (12개)
+2026-12-17T11:04:03.193+09:00 INFO [node] [dsr01.block_place_stock] 적재대 예상 [6, 6, 6, 6], 남은 블록 12개 / 이동 높이 Z=180.99, 측정 하한 Z=-44.39
+2026-12-17T11:04:03.194+09:00 INFO [node] [dsr01.block_place_stock] --- 적재대 1번 칸 (280.01, 152.38) 윗면 측정, 예상 6개 ---
+2026-12-17T11:04:03.198+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (280.01, 152.38, 180.99, RZ -138.3)
+2026-12-17T11:32:24.423+09:00 INFO [system] DB 기록 노드 시작
+2026-12-17T11:32:26.850+09:00 WARN [node] [dsr01.dsr_controller2.rclcpp] failed to send response to /dsr01/dsr_controller2/system/get_robot_mode (timeout): client will not receive response, at ./src/rmw_response.cpp:153, at ./src/rcl/service.c:400
+2026-12-17T11:32:27.386+09:00 INFO [state] 상태: 준비 완료
+2026-12-17T11:32:27.386+09:00 INFO [action] HMI [시작]을 기다리는 중
+2026-12-17T11:32:27.414+09:00 INFO [link] 작업 노드 연결됨
+2026-12-17T11:32:27.421+09:00 INFO [flat] 평탄화 idle · 0/4회 · 스크래퍼 보관 · 요청 대기
+2026-12-17T11:32:27.504+09:00 INFO [hmi] 상태: 준비 완료
+2026-12-17T11:32:27.505+09:00 INFO [hmi] HMI [시작]을 기다리는 중
+2026-12-17T11:32:29.350+09:00 WARN [node] [dsr01.block_place_stock] 컨트롤러 응답 없음 (1번째) -> 다시 물어봄
+2026-12-17T11:32:29.352+09:00 INFO [node] [dsr01.block_place_stock] 컨트롤러 응답 확인 (2번째, 3.0 s, 모드 1)
+2026-12-17T11:32:29.984+09:00 INFO [node] [dsr01.block_place_stock] Robot mode -> AUTONOMOUS
+2026-12-17T11:32:29.988+09:00 INFO [node] [dsr01.block_place_stock] 현재 위치: [541.14, -142.07, 180.99, 130.86, 179.97, 123.27] / 놓는 자세 고정 (131.15, 179.97, 131.66) / 잡는 자세 RZ=-138.34
+2026-12-17T11:32:29.990+09:00 INFO [node] [dsr01.block_place_stock] HMI [시작]을 기다리는 중 ...
+2026-12-17T11:32:31.954+09:00 INFO [system] DB 기록 노드 종료
+2026-12-17T11:32:50.133+09:00 INFO [system] DB 기록 노드 시작
+2026-12-17T11:32:51.026+09:00 INFO [node] [dsr01.paving_inspect] 현재 위치 x=541.1 y=-142.1 z=181.0 rx=131.0 ry=180.0 rz=123.4
+2026-12-17T11:32:51.027+09:00 INFO [node] [dsr01.paving_inspect] judge.calibration_file 비어 있음 → 설정의 target_z 사용
+2026-12-17T11:32:51.027+09:00 INFO [node] [dsr01.paving_inspect] 판정: 높이 contact, target_z -11.55, tolerance ±1.5, 기울기 허용 2.0, 이웃 허용 2.0, 기준 mean, 경계 포함 True
+2026-12-17T11:32:51.029+09:00 INFO [node] [dsr01.paving_inspect] 작업자 선택: hmi (응답 제한 0 s, 초과 시 stop)
+2026-12-17T11:32:51.031+09:00 INFO [node] [dsr01.paving_inspect] 단차 검사 요청 대기: /paving/inspect_request → 결과 /paving/inspect_result, 작업자 답 /paving/inspect_decision
+2026-12-17T11:32:51.559+09:00 INFO [state] 상태: 준비 완료
+2026-12-17T11:32:51.559+09:00 INFO [action] HMI [시작]을 기다리는 중
+2026-12-17T11:32:51.643+09:00 INFO [node] [dsr01.block_place_stock] Robot mode -> AUTONOMOUS
+2026-12-17T11:32:51.646+09:00 INFO [node] [dsr01.block_place_stock] 현재 위치: [541.14, -142.07, 180.99, 130.97, 179.97, 123.38] / 놓는 자세 고정 (131.15, 179.97, 131.66) / 잡는 자세 RZ=-138.34
+2026-12-17T11:32:51.648+09:00 INFO [node] [dsr01.block_place_stock] HMI [시작]을 기다리는 중 ...
+2026-12-17T11:32:51.703+09:00 INFO [hmi] 상태: 준비 완료
+2026-12-17T11:32:51.704+09:00 INFO [hmi] HMI [시작]을 기다리는 중
+2026-12-17T11:32:52.124+09:00 INFO [link] 작업 노드 연결됨
+2026-12-17T11:32:56.685+09:00 INFO [hmi] [admin] 로그인: admin (관리자)
+2026-12-17T11:32:56.685+09:00 INFO [command] [작업자 admin] 로그인 (관리자)
+2026-12-17T11:32:56.686+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: login 
+2026-12-17T11:33:03.654+09:00 INFO [hmi] [admin] [사용자] 계획 적용: 위쪽 인도 4x3 (12칸) 일자 (격자), 평탄화 정밀 + 다지기, 단차 ±1.5mm
+2026-12-17T11:33:03.654+09:00 INFO [command] [작업자 admin] 계획 적용: {"area": "upper", "rows": 4, "cols": 3, "pattern": "grid", "passes": 4, "flat_force": 20.0, "tol": 1.5, "flat_mode": "precise", "user": "admin"}
+2026-12-17T11:33:03.655+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: plan 
+2026-12-17T11:33:03.703+09:00 INFO [hmi] [admin] 계획 적용: 위쪽 인도 12개, 평탄화 정밀 모드 + 다지기, 단차 ±1.5 mm
+2026-12-17T11:33:09.212+09:00 INFO [hmi] [admin] [사용자] 자동 시공 시작
+2026-12-17T11:33:09.212+09:00 INFO [command] [작업자 admin] start
+2026-12-17T11:33:09.213+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: start 
+2026-12-17T11:33:09.215+09:00 INFO [node] [dsr01.block_place_stock] 설치 구역: 위쪽 인도 (12개)
+2026-12-17T11:33:09.216+09:00 INFO [node] [dsr01.block_place_stock] 적재대 예상 [6, 6, 6, 6], 남은 블록 12개 / 이동 높이 Z=180.99, 측정 하한 Z=-44.39
+2026-12-17T11:33:09.217+09:00 INFO [node] [dsr01.block_place_stock] --- 적재대 1번 칸 (280.01, 152.38) 윗면 측정, 예상 6개 ---
+2026-12-17T11:33:09.222+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (280.01, 152.38, 180.99, RZ -138.3)
+2026-12-17T11:41:10.765+09:00 INFO [system] DB 기록 노드 시작
+2026-12-17T11:41:11.484+09:00 INFO [node] [dsr01.paving_inspect] tool_name 비어 있음 → set_tool 건너뜀
+2026-12-17T11:41:11.485+09:00 INFO [node] [dsr01.paving_inspect] set_tcp(GripperDA_v1)
+2026-12-17T11:41:11.487+09:00 INFO [node] [dsr01.paving_inspect] 현재 위치 x=367.5 y=3.1 z=143.4 rx=89.6 ry=180.0 rz=90.1
+2026-12-17T11:41:11.487+09:00 INFO [node] [dsr01.paving_inspect] judge.calibration_file 비어 있음 → 설정의 target_z 사용
+2026-12-17T11:41:11.488+09:00 INFO [node] [dsr01.paving_inspect] 판정: 높이 contact, target_z -11.55, tolerance ±1.5, 기울기 허용 2.0, 이웃 허용 2.0, 기준 mean, 경계 포함 True
+2026-12-17T11:41:11.489+09:00 INFO [node] [dsr01.paving_inspect] 작업자 선택: hmi (응답 제한 0 s, 초과 시 stop)
+2026-12-17T11:41:11.490+09:00 INFO [node] [dsr01.paving_inspect] 단차 검사 요청 대기: /paving/inspect_request → 결과 /paving/inspect_result, 작업자 답 /paving/inspect_decision
+2026-12-17T11:41:11.566+09:00 INFO [node] [dsr01.block_place_stock] 두산 서비스 122개 찾음 (0.8 s)
+2026-12-17T11:41:11.608+09:00 INFO [state] 상태: 준비 완료
+2026-12-17T11:41:11.608+09:00 INFO [action] HMI [시작]을 기다리는 중
+2026-12-17T11:41:11.653+09:00 INFO [node] [dsr01.block_place_stock] 컨트롤러 응답 확인 (1번째, 0.1 s, 모드 1)
+2026-12-17T11:41:11.704+09:00 INFO [hmi] 상태: 준비 완료
+2026-12-17T11:41:11.705+09:00 INFO [hmi] HMI [시작]을 기다리는 중
+2026-12-17T11:41:11.745+09:00 INFO [link] 작업 노드 연결됨
+2026-12-17T11:41:12.289+09:00 INFO [node] [dsr01.block_place_stock] Robot mode -> AUTONOMOUS
+2026-12-17T11:41:12.293+09:00 INFO [node] [dsr01.block_place_stock] 현재 위치: [367.48, 3.1, 143.43, 89.62, 179.98, 90.13] / 놓는 자세 고정 (131.15, 179.97, 131.66) / 잡는 자세 RZ=-138.34
+2026-12-17T11:41:12.294+09:00 INFO [node] [dsr01.block_place_stock] HMI [시작]을 기다리는 중 ...
+2026-12-17T11:41:15.724+09:00 INFO [hmi] [admin] 로그인: admin (관리자)
+2026-12-17T11:41:15.725+09:00 INFO [command] [작업자 admin] 로그인 (관리자)
+2026-12-17T11:41:15.726+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: login 
+2026-12-17T11:41:21.401+09:00 INFO [hmi] [admin] [사용자] 계획 적용: 위쪽 인도 4x3 (12칸) 일자 (격자), 평탄화 고속 4회 + 다지기, 단차 ±1.5mm
+2026-12-17T11:41:21.402+09:00 INFO [command] [작업자 admin] 계획 적용: {"area": "upper", "rows": 4, "cols": 3, "pattern": "grid", "passes": 4, "flat_force": 20.0, "tol": 1.5, "flat_mode": "fast", "user": "admin"}
+2026-12-17T11:41:21.402+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: plan 
+2026-12-17T11:41:21.503+09:00 INFO [hmi] [admin] 계획 적용: 위쪽 인도 12개, 평탄화 4회 + 다지기, 단차 ±1.5 mm
+2026-12-17T11:41:23.324+09:00 INFO [command] [작업자 admin] start
+2026-12-17T11:41:23.325+09:00 INFO [hmi] [admin] [사용자] 자동 시공 시작
+2026-12-17T11:41:23.325+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: start 
+2026-12-17T11:41:23.326+09:00 INFO [node] [dsr01.block_place_stock] 설치 구역: 위쪽 인도 (12개)
+2026-12-17T11:41:23.328+09:00 INFO [node] [dsr01.block_place_stock] 적재대 예상 [6, 6, 6, 6], 남은 블록 12개 / 이동 높이 Z=180.99, 측정 하한 Z=-44.39
+2026-12-17T11:41:23.328+09:00 INFO [node] [dsr01.block_place_stock] --- 적재대 1번 칸 (280.01, 152.38) 윗면 측정, 예상 6개 ---
+2026-12-17T11:41:23.333+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (367.48, 3.10, 180.99, RZ 90.1)
+2026-12-17T11:49:31.842+09:00 INFO [system] DB 기록 노드 시작
+2026-12-17T11:49:34.021+09:00 INFO [flat] 평탄화 idle · 0/4회 · 스크래퍼 보관 · 요청 대기
+2026-12-17T11:49:34.199+09:00 INFO [state] 상태: 준비 완료
+2026-12-17T11:49:34.199+09:00 INFO [action] HMI [시작]을 기다리는 중
+2026-12-17T11:49:34.728+09:00 INFO [node] [dsr01.block_place_stock] Robot mode -> AUTONOMOUS
+2026-12-17T11:49:34.732+09:00 INFO [node] [dsr01.block_place_stock] 현재 위치: [367.48, 3.1, 143.43, 89.29, 179.98, 89.8] / 놓는 자세 고정 (131.15, 179.97, 131.66) / 잡는 자세 RZ=-138.34
+2026-12-17T11:49:34.734+09:00 INFO [node] [dsr01.block_place_stock] HMI [시작]을 기다리는 중 ...
+2026-12-17T11:49:34.834+09:00 INFO [link] 작업 노드 연결됨
+2026-12-17T11:49:36.877+09:00 INFO [hmi] [admin] 로그인: admin (관리자)
+2026-12-17T11:49:36.878+09:00 INFO [command] [작업자 admin] 로그인 (관리자)
+2026-12-17T11:49:36.879+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: login 
+2026-12-17T11:49:42.710+09:00 INFO [hmi] [admin] [사용자] 자동 시공 시작
+2026-12-17T11:49:42.711+09:00 INFO [command] [작업자 admin] start
+2026-12-17T11:49:42.711+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: start 
+2026-12-17T11:49:42.713+09:00 INFO [node] [dsr01.block_place_stock] 설치 구역: 위쪽 인도 (12개)
+2026-12-17T11:49:42.714+09:00 INFO [node] [dsr01.block_place_stock] 적재대 예상 [6, 6, 6, 6], 남은 블록 12개 / 이동 높이 Z=180.99, 측정 하한 Z=-44.39
+2026-12-17T11:49:42.714+09:00 INFO [node] [dsr01.block_place_stock] --- 적재대 1번 칸 (280.01, 152.38) 윗면 측정, 예상 6개 ---
+2026-12-17T11:49:42.718+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (367.48, 3.10, 180.99, RZ 89.8)
+2026-12-17T11:51:14.277+09:00 INFO [system] DB 기록 노드 시작
+2026-12-17T11:51:15.327+09:00 INFO [state] 상태: 준비 완료
+2026-12-17T11:51:15.327+09:00 INFO [action] HMI [시작]을 기다리는 중
+2026-12-17T11:51:15.332+09:00 INFO [node] [dsr01.block_place_stock] 두산 서비스 122개 찾음 (1.0 s)
+2026-12-17T11:51:15.498+09:00 INFO [node] [dsr01.block_place_stock] 컨트롤러 응답 확인 (1번째, 0.2 s, 모드 1)
+2026-12-17T11:51:16.124+09:00 INFO [node] [dsr01.block_place_stock] Robot mode -> AUTONOMOUS
+2026-12-17T11:51:16.129+09:00 INFO [node] [dsr01.block_place_stock] 현재 위치: [573.87, -222.85, 33.92, 171.8, 179.02, 82.32] / 놓는 자세 고정 (131.15, 179.97, 131.66) / 잡는 자세 RZ=-138.34
+2026-12-17T11:51:16.131+09:00 INFO [node] [dsr01.block_place_stock] HMI [시작]을 기다리는 중 ...
+2026-12-17T11:51:16.257+09:00 INFO [link] 작업 노드 연결됨
+2026-12-17T11:51:16.303+09:00 INFO [hmi] 상태: 준비 완료
+2026-12-17T11:51:16.304+09:00 INFO [hmi] HMI [시작]을 기다리는 중
+2026-12-17T11:51:21.555+09:00 INFO [hmi] [admin] 로그인: admin (관리자)
+2026-12-17T11:51:21.556+09:00 INFO [command] [작업자 admin] 로그인 (관리자)
+2026-12-17T11:51:21.556+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: login 
+2026-12-17T11:51:52.442+09:00 INFO [hmi] [admin] [사용자] 자동 시공 시작
+2026-12-17T11:51:52.443+09:00 INFO [command] [작업자 admin] start
+2026-12-17T11:51:52.443+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: start 
+2026-12-17T11:51:52.444+09:00 INFO [node] [dsr01.block_place_stock] 설치 구역: 위쪽 인도 (12개)
+2026-12-17T11:51:52.445+09:00 INFO [node] [dsr01.block_place_stock] 적재대 예상 [6, 6, 6, 6], 남은 블록 12개 / 이동 높이 Z=180.99, 측정 하한 Z=-44.39
+2026-12-17T11:51:52.446+09:00 INFO [node] [dsr01.block_place_stock] --- 적재대 1번 칸 (280.01, 152.38) 윗면 측정, 예상 6개 ---
+2026-12-17T11:51:52.449+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (573.87, -222.85, 180.99, RZ 82.3)
+2026-12-17T11:55:58.396+09:00 INFO [system] DB 기록 노드 시작
+2026-12-17T11:55:59.175+09:00 INFO [state] 상태: 준비 완료
+2026-12-17T11:55:59.175+09:00 INFO [action] HMI [시작]을 기다리는 중
+2026-12-17T11:55:59.230+09:00 INFO [node] [dsr01.block_place_stock] 두산 서비스 122개 찾음 (0.8 s)
+2026-12-17T11:55:59.377+09:00 INFO [link] 작업 노드 연결됨
+2026-12-17T11:55:59.450+09:00 WARN [node] [dsr01.dsr_controller2.rclcpp] failed to send response to /dsr01/dsr_controller2/system/set_robot_mode (timeout): client will not receive response, at ./src/rmw_response.cpp:153, at ./src/rcl/service.c:400
+2026-12-17T11:55:59.452+09:00 INFO [node] [dsr01.block_place_stock] 컨트롤러 응답 확인 (1번째, 0.2 s, 모드 1)
+2026-12-17T11:56:00.079+09:00 INFO [node] [dsr01.block_place_stock] Robot mode -> AUTONOMOUS
+2026-12-17T11:56:00.082+09:00 INFO [node] [dsr01.block_place_stock] 현재 위치: [474.94, 179.31, -8.78, 175.74, 179.96, 176.28] / 놓는 자세 고정 (131.15, 179.97, 131.66) / 잡는 자세 RZ=-138.34
+2026-12-17T11:56:00.084+09:00 INFO [node] [dsr01.block_place_stock] HMI [시작]을 기다리는 중 ...
+2026-12-17T11:56:04.391+09:00 INFO [hmi] [admin] 로그인: admin (관리자)
+2026-12-17T11:56:04.393+09:00 INFO [command] [작업자 admin] 로그인 (관리자)
+2026-12-17T11:56:04.393+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: login 
+2026-12-17T11:56:08.566+09:00 INFO [hmi] [admin] [사용자] 자동 시공 시작
+2026-12-17T11:56:08.566+09:00 INFO [command] [작업자 admin] start
+2026-12-17T11:56:08.567+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: start 
+2026-12-17T11:56:08.568+09:00 INFO [node] [dsr01.block_place_stock] 설치 구역: 위쪽 인도 (12개)
+2026-12-17T11:56:08.570+09:00 INFO [node] [dsr01.block_place_stock] 적재대 예상 [6, 6, 6, 6], 남은 블록 12개 / 이동 높이 Z=180.99, 측정 하한 Z=-44.39
+2026-12-17T11:56:08.570+09:00 INFO [node] [dsr01.block_place_stock] --- 적재대 1번 칸 (280.01, 152.38) 윗면 측정, 예상 6개 ---
+2026-12-17T12:00:06.674+09:00 INFO [system] DB 기록 노드 시작
+2026-12-17T12:00:07.637+09:00 INFO [state] 상태: 준비 완료
+2026-12-17T12:00:07.637+09:00 INFO [action] HMI [시작]을 기다리는 중
+2026-12-17T12:00:07.666+09:00 INFO [link] 작업 노드 연결됨
+2026-12-17T12:00:08.094+09:00 INFO [node] [dsr01.block_place_stock] 컨트롤러 응답 확인 (1번째, 0.6 s, 모드 1)
+2026-12-17T12:00:08.104+09:00 INFO [hmi] 상태: 준비 완료
+2026-12-17T12:00:08.104+09:00 INFO [hmi] HMI [시작]을 기다리는 중
+2026-12-17T12:00:08.721+09:00 INFO [node] [dsr01.block_place_stock] Robot mode -> AUTONOMOUS
+2026-12-17T12:00:08.725+09:00 INFO [node] [dsr01.block_place_stock] 현재 위치: [475.0, 152.76, -8.06, 131.03, 179.97, 131.54] / 놓는 자세 고정 (131.15, 179.97, 131.66) / 잡는 자세 RZ=-138.34
+2026-12-17T12:00:08.726+09:00 INFO [node] [dsr01.block_place_stock] HMI [시작]을 기다리는 중 ...
+2026-12-17T12:00:12.638+09:00 INFO [hmi] [admin] 로그인: admin (관리자)
+2026-12-17T12:00:12.639+09:00 INFO [command] [작업자 admin] 로그인 (관리자)
+2026-12-17T12:00:12.640+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: login 
+2026-12-17T12:00:15.919+09:00 INFO [command] [작업자 admin] start
+2026-12-17T12:00:15.920+09:00 INFO [hmi] [admin] [사용자] 자동 시공 시작
+2026-12-17T12:00:15.920+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: start 
+2026-12-17T12:00:15.922+09:00 INFO [node] [dsr01.block_place_stock] 설치 구역: 위쪽 인도 (12개)
+2026-12-17T12:00:15.924+09:00 INFO [node] [dsr01.block_place_stock] 적재대 예상 [6, 6, 6, 6], 남은 블록 12개 / 이동 높이 Z=180.99, 측정 하한 Z=-44.39
+2026-12-17T12:00:15.924+09:00 INFO [node] [dsr01.block_place_stock] --- 적재대 1번 칸 (280.01, 152.38) 윗면 측정, 예상 6개 ---
+2026-12-17T12:00:15.929+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (475.00, 152.76, 180.99, RZ 131.5)
+2026-12-17T12:09:40.381+09:00 INFO [system] DB 기록 노드 시작
+2026-12-17T12:09:41.521+09:00 WARN [node] [dsr01.dsr_controller2.rclcpp] failed to send response to /dsr01/dsr_controller2/system/set_robot_mode (timeout): client will not receive response, at ./src/rmw_response.cpp:153, at ./src/rcl/service.c:400
+2026-12-17T12:09:41.715+09:00 INFO [state] 상태: 준비 완료
+2026-12-17T12:09:41.715+09:00 INFO [action] HMI [시작]을 기다리는 중
+2026-12-17T12:09:41.804+09:00 INFO [hmi] 상태: 준비 완료
+2026-12-17T12:09:41.804+09:00 INFO [hmi] HMI [시작]을 기다리는 중
+2026-12-17T12:09:41.813+09:00 INFO [node] [dsr01.block_place_stock] 컨트롤러 응답 확인 (1번째, 0.1 s, 모드 1)
+2026-12-17T12:09:42.372+09:00 INFO [link] 작업 노드 연결됨
+2026-12-17T12:09:42.422+09:00 INFO [node] [dsr01.block_place_stock] Robot mode -> AUTONOMOUS
+2026-12-17T12:09:42.426+09:00 INFO [node] [dsr01.block_place_stock] 현재 위치: [229.01, 152.38, 180.99, 130.72, 179.97, -138.77] / 놓는 자세 고정 (131.15, 179.97, 131.66) / 잡는 자세 RZ=-138.34
+2026-12-17T12:09:42.427+09:00 INFO [node] [dsr01.block_place_stock] HMI [시작]을 기다리는 중 ...
+2026-12-17T12:09:46.175+09:00 INFO [hmi] [admin] 로그인: admin (관리자)
+2026-12-17T12:09:46.176+09:00 INFO [command] [작업자 admin] 로그인 (관리자)
+2026-12-17T12:09:46.177+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: login 
+2026-12-17T12:09:48.748+09:00 INFO [command] [작업자 admin] start
+2026-12-17T12:09:48.749+09:00 INFO [hmi] [admin] [사용자] 자동 시공 시작
+2026-12-17T12:09:48.749+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: start 
+2026-12-17T12:09:48.751+09:00 INFO [node] [dsr01.block_place_stock] 설치 구역: 위쪽 인도 (12개)
+2026-12-17T12:09:48.752+09:00 INFO [node] [dsr01.block_place_stock] 적재대 예상 [6, 6, 6, 6], 남은 블록 12개 / 이동 높이 Z=180.99, 측정 하한 Z=-44.39
+2026-12-17T12:09:48.752+09:00 INFO [node] [dsr01.block_place_stock] --- 적재대 1번 칸 (280.01, 152.38) 윗면 측정, 예상 6개 ---
+2026-12-17T12:09:48.758+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (280.01, 152.38, 180.99, RZ -138.3)
+2026-12-17T12:13:38.879+09:00 INFO [system] DB 기록 노드 시작
+2026-12-17T12:13:40.980+09:00 INFO [hmi] 상태: 준비 완료
+2026-12-17T12:13:40.980+09:00 INFO [hmi] HMI [시작]을 기다리는 중
+2026-12-17T12:13:40.980+09:00 INFO [state] 상태: 준비 완료
+2026-12-17T12:13:40.980+09:00 INFO [action] HMI [시작]을 기다리는 중
+2026-12-17T12:13:40.981+09:00 INFO [node] [dsr01.block_place_stock] 두산 서비스 122개 찾음 (1.3 s)
+2026-12-17T12:13:40.981+09:00 INFO [node] [dsr01.block_place_stock] 컨트롤러 응답 확인 (1번째, 0.1 s, 모드 1)
+2026-12-17T12:13:40.981+09:00 INFO [node] [dsr01.block_place_stock] Robot mode -> AUTONOMOUS
+2026-12-17T12:13:40.981+09:00 INFO [node] [dsr01.block_place_stock] 현재 위치: [470.32, 156.49, -19.94, 15.84, -179.89, 16.39] / 놓는 자세 고정 (131.15, 179.97, 131.66) / 잡는 자세 RZ=-138.34
+2026-12-17T12:13:40.982+09:00 INFO [node] [dsr01.block_place_stock] HMI [시작]을 기다리는 중 ...
+2026-12-17T12:13:41.870+09:00 INFO [link] 작업 노드 연결됨
+2026-12-17T12:13:45.345+09:00 INFO [hmi] [admin] 로그인: admin (관리자)
+2026-12-17T12:13:45.346+09:00 INFO [command] [작업자 admin] 로그인 (관리자)
+2026-12-17T12:13:45.346+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: login 
+2026-12-17T12:13:48.961+09:00 INFO [hmi] [admin] [사용자] 자동 시공 시작
+2026-12-17T12:13:48.961+09:00 INFO [command] [작업자 admin] start
+2026-12-17T12:13:48.962+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: start 
+2026-12-17T12:13:48.963+09:00 INFO [node] [dsr01.block_place_stock] 설치 구역: 위쪽 인도 (12개)
+2026-12-17T12:13:48.965+09:00 INFO [node] [dsr01.block_place_stock] 적재대 예상 [6, 6, 6, 6], 남은 블록 12개 / 이동 높이 Z=180.99, 측정 하한 Z=-44.39
+2026-12-17T12:13:48.965+09:00 INFO [node] [dsr01.block_place_stock] --- 적재대 1번 칸 (280.01, 152.38) 윗면 측정, 예상 6개 ---
+2026-12-17T12:13:48.968+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (470.32, 156.49, 180.99, RZ 16.4)
+2026-12-17T12:19:53.372+09:00 INFO [system] DB 기록 노드 시작
+2026-12-17T12:19:54.236+09:00 INFO [state] 상태: 준비 완료
+2026-12-17T12:19:54.236+09:00 INFO [action] HMI [시작]을 기다리는 중
+2026-12-17T12:19:54.288+09:00 INFO [node] [dsr01.paving_inspect] tool_name 비어 있음 → set_tool 건너뜀
+2026-12-17T12:19:54.288+09:00 INFO [node] [dsr01.paving_inspect] set_tcp(GripperDA_v1)
+2026-12-17T12:19:54.291+09:00 INFO [node] [dsr01.block_place_stock] 두산 서비스 122개 찾음 (0.8 s)
+2026-12-17T12:19:54.293+09:00 INFO [node] [dsr01.paving_inspect] 현재 위치 x=415.0 y=150.4 z=-18.0 rx=176.3 ry=180.0 rz=176.9
+2026-12-17T12:19:54.293+09:00 INFO [node] [dsr01.paving_inspect] judge.calibration_file 비어 있음 → 설정의 target_z 사용
+2026-12-17T12:19:54.293+09:00 INFO [node] [dsr01.paving_inspect] 판정: 높이 contact, target_z -11.55, tolerance ±1.5, 기울기 허용 2.0, 이웃 허용 2.0, 기준 mean, 경계 포함 True
+2026-12-17T12:19:54.295+09:00 INFO [node] [dsr01.paving_inspect] 작업자 선택: hmi (응답 제한 0 s, 초과 시 stop)
+2026-12-17T12:19:54.297+09:00 INFO [node] [dsr01.paving_inspect] 단차 검사 요청 대기: /paving/inspect_request → 결과 /paving/inspect_result, 작업자 답 /paving/inspect_decision
+2026-12-17T12:19:54.360+09:00 INFO [link] 작업 노드 연결됨
+2026-12-17T12:19:54.382+09:00 INFO [node] [dsr01.block_place_stock] 컨트롤러 응답 확인 (1번째, 0.1 s, 모드 1)
+2026-12-17T12:19:55.009+09:00 INFO [node] [dsr01.block_place_stock] Robot mode -> AUTONOMOUS
+2026-12-17T12:19:55.012+09:00 INFO [node] [dsr01.block_place_stock] 현재 위치: [414.98, 150.43, -18.01, 176.34, 179.96, 176.88] / 놓는 자세 고정 (131.15, 179.97, 131.66) / 잡는 자세 RZ=-138.34
+2026-12-17T12:19:55.014+09:00 INFO [node] [dsr01.block_place_stock] HMI [시작]을 기다리는 중 ...
+2026-12-17T12:19:59.552+09:00 INFO [hmi] [admin] 로그인: admin (관리자)
+2026-12-17T12:19:59.552+09:00 INFO [command] [작업자 admin] 로그인 (관리자)
+2026-12-17T12:19:59.553+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: login 
+2026-12-17T12:20:04.099+09:00 INFO [hmi] [admin] [사용자] 수동: 그리퍼 열기
+2026-12-17T12:20:04.099+09:00 INFO [command] [작업자 admin] control
+2026-12-17T12:20:04.100+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: control gripper_open
+2026-12-17T12:20:04.218+09:00 INFO [node] [dsr01.block_place_stock] 벌리기 (DO3), 1.0s 대기
+2026-12-17T12:20:04.236+09:00 INFO [action] 수동: 그리퍼 열기
+2026-12-17T12:20:04.304+09:00 INFO [hmi] [admin] 수동: 그리퍼 열기
+2026-12-17T12:20:05.147+09:00 INFO [hmi] [admin] [사용자] 수동: 홈 복귀
+2026-12-17T12:20:05.147+09:00 INFO [command] [작업자 admin] control
+2026-12-17T12:20:05.147+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: control home
+2026-12-17T12:20:05.227+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (414.98, 150.43, 180.99, RZ 176.9)
+2026-12-17T12:20:05.236+09:00 INFO [action] 수동: 홈 이동
+2026-12-17T12:20:05.303+09:00 INFO [hmi] [admin] 수동: 홈 이동
+2026-12-17T12:20:06.304+09:00 WARN [hmi] [admin] [감시] state 답 없음 1번째 → 다시 요청
+2026-12-17T12:20:07.077+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (414.98, 150.43, 180.99, RZ 131.7)
+2026-12-17T12:20:15.036+09:00 INFO [action] 수동: 홈 이동 완료
+2026-12-17T12:20:15.103+09:00 INFO [hmi] [admin] 수동: 홈 이동 완료
+2026-12-17T12:20:15.890+09:00 INFO [hmi] [admin] [사용자] 자동 시공 시작
+2026-12-17T12:20:15.890+09:00 INFO [command] [작업자 admin] start
+2026-12-17T12:20:15.890+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: start 
+2026-12-17T12:20:15.891+09:00 INFO [node] [dsr01.block_place_stock] 설치 구역: 위쪽 인도 (12개)
+2026-12-17T12:20:15.893+09:00 INFO [node] [dsr01.block_place_stock] 적재대 예상 [6, 6, 6, 6], 남은 블록 12개 / 이동 높이 Z=180.99, 측정 하한 Z=-44.39
+2026-12-17T12:20:15.893+09:00 INFO [node] [dsr01.block_place_stock] --- 적재대 1번 칸 (280.01, 152.38) 윗면 측정, 예상 6개 ---
+2026-12-17T12:20:15.898+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (367.42, 3.06, 180.99, RZ 99.5)
+2026-12-17T12:26:20.123+09:00 INFO [system] DB 기록 노드 시작
+2026-12-17T12:26:21.923+09:00 INFO [state] 상태: 준비 완료
+2026-12-17T12:26:21.923+09:00 INFO [action] HMI [시작]을 기다리는 중
+2026-12-17T12:26:22.004+09:00 INFO [hmi] 상태: 준비 완료
+2026-12-17T12:26:22.004+09:00 INFO [hmi] HMI [시작]을 기다리는 중
+2026-12-17T12:26:22.114+09:00 INFO [link] 작업 노드 연결됨
+2026-12-17T12:26:22.486+09:00 INFO [node] [dsr01.block_place_stock] Robot mode -> AUTONOMOUS
+2026-12-17T12:26:22.488+09:00 INFO [node] [dsr01.block_place_stock] 현재 위치: [391.18, 152.93, -19.9, 21.85, -179.93, 22.4] / 놓는 자세 고정 (131.15, 179.97, 131.66) / 잡는 자세 RZ=-138.34
+2026-12-17T12:26:22.490+09:00 INFO [node] [dsr01.block_place_stock] HMI [시작]을 기다리는 중 ...
+2026-12-17T12:26:26.051+09:00 INFO [hmi] [admin] 로그인: admin (관리자)
+2026-12-17T12:26:26.052+09:00 INFO [command] [작업자 admin] 로그인 (관리자)
+2026-12-17T12:26:26.053+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: login 
+2026-12-17T12:26:27.638+09:00 INFO [command] [작업자 admin] start
+2026-12-17T12:26:27.638+09:00 INFO [hmi] [admin] [사용자] 자동 시공 시작
+2026-12-17T12:26:27.638+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: start 
+2026-12-17T12:26:27.640+09:00 INFO [node] [dsr01.block_place_stock] 설치 구역: 위쪽 인도 (12개)
+2026-12-17T12:26:27.642+09:00 INFO [node] [dsr01.block_place_stock] 적재대 예상 [6, 6, 6, 6], 남은 블록 12개 / 이동 높이 Z=180.99, 측정 하한 Z=-44.39
+2026-12-17T12:26:27.642+09:00 INFO [node] [dsr01.block_place_stock] --- 적재대 1번 칸 (280.01, 152.38) 윗면 측정, 예상 6개 ---
+2026-12-17T12:26:27.646+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (391.18, 152.93, 180.99, RZ 22.4)
+2026-12-17T12:33:20.949+09:00 INFO [system] DB 기록 노드 시작
+2026-12-17T12:33:21.735+09:00 INFO [node] [dsr01.paving_inspect] tool_name 비어 있음 → set_tool 건너뜀
+2026-12-17T12:33:21.735+09:00 INFO [node] [dsr01.paving_inspect] set_tcp(GripperDA_v1)
+2026-12-17T12:33:21.741+09:00 INFO [node] [dsr01.paving_inspect] 현재 위치 x=406.4 y=129.6 z=19.8 rx=131.3 ry=180.0 rz=131.8
+2026-12-17T12:33:21.741+09:00 INFO [node] [dsr01.paving_inspect] judge.calibration_file 비어 있음 → 설정의 target_z 사용
+2026-12-17T12:33:21.742+09:00 INFO [node] [dsr01.paving_inspect] 판정: 높이 contact, target_z -11.55, tolerance ±1.5, 기울기 허용 2.0, 이웃 허용 2.0, 기준 mean, 경계 포함 True
+2026-12-17T12:33:21.743+09:00 INFO [node] [dsr01.paving_inspect] 작업자 선택: hmi (응답 제한 0 s, 초과 시 stop)
+2026-12-17T12:33:21.745+09:00 INFO [node] [dsr01.paving_inspect] 단차 검사 요청 대기: /paving/inspect_request → 결과 /paving/inspect_result, 작업자 답 /paving/inspect_decision
+2026-12-17T12:33:21.778+09:00 INFO [node] [dsr01.block_place_stock] 두산 서비스 122개 찾음 (0.8 s)
+2026-12-17T12:33:21.822+09:00 INFO [state] 상태: 준비 완료
+2026-12-17T12:33:21.822+09:00 INFO [action] HMI [시작]을 기다리는 중
+2026-12-17T12:33:21.864+09:00 INFO [node] [dsr01.block_place_stock] 컨트롤러 응답 확인 (1번째, 0.1 s, 모드 1)
+2026-12-17T12:33:21.891+09:00 INFO [hmi] 상태: 준비 완료
+2026-12-17T12:33:21.891+09:00 INFO [hmi] HMI [시작]을 기다리는 중
+2026-12-17T12:33:21.940+09:00 INFO [link] 작업 노드 연결됨
+2026-12-17T12:33:22.504+09:00 INFO [node] [dsr01.block_place_stock] Robot mode -> AUTONOMOUS
+2026-12-17T12:33:22.508+09:00 INFO [node] [dsr01.block_place_stock] 현재 위치: [406.39, 129.59, 19.84, 131.27, 179.97, 131.78] / 놓는 자세 고정 (131.15, 179.97, 131.66) / 잡는 자세 RZ=-138.34
+2026-12-17T12:33:22.511+09:00 INFO [node] [dsr01.block_place_stock] HMI [시작]을 기다리는 중 ...
+2026-12-17T12:33:27.780+09:00 INFO [hmi] [admin] 로그인: admin (관리자)
+2026-12-17T12:33:27.781+09:00 INFO [command] [작업자 admin] 로그인 (관리자)
+2026-12-17T12:33:27.781+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: login 
+2026-12-17T12:33:28.868+09:00 INFO [hmi] [admin] [사용자] 자동 시공 시작
+2026-12-17T12:33:28.868+09:00 INFO [command] [작업자 admin] start
+2026-12-17T12:33:28.869+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: start 
+2026-12-17T12:33:28.870+09:00 INFO [node] [dsr01.block_place_stock] 설치 구역: 위쪽 인도 (12개)
+2026-12-17T12:33:28.871+09:00 INFO [node] [dsr01.block_place_stock] 적재대 예상 [6, 6, 6, 6], 남은 블록 12개 / 이동 높이 Z=180.99, 측정 하한 Z=-44.39
+2026-12-17T12:33:28.872+09:00 INFO [node] [dsr01.block_place_stock] --- 적재대 1번 칸 (280.01, 152.38) 윗면 측정, 예상 6개 ---
+2026-12-17T12:33:28.878+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (406.39, 129.59, 180.99, RZ 131.8)
+2026-12-17T12:42:57.573+09:00 INFO [system] DB 기록 노드 시작
+2026-12-17T12:42:58.550+09:00 INFO [node] [dsr01.paving_inspect] tool_name 비어 있음 → set_tool 건너뜀
+2026-12-17T12:42:58.551+09:00 INFO [node] [dsr01.paving_inspect] set_tcp(GripperDA_v1)
+2026-12-17T12:42:58.557+09:00 INFO [node] [dsr01.paving_inspect] 현재 위치 x=575.3 y=176.2 z=-29.8 rx=59.0 ry=180.0 rz=59.5
+2026-12-17T12:42:58.557+09:00 INFO [node] [dsr01.paving_inspect] judge.calibration_file 비어 있음 → 설정의 target_z 사용
+2026-12-17T12:42:58.558+09:00 INFO [node] [dsr01.paving_inspect] 판정: 높이 contact, target_z -11.55, tolerance ±1.5, 기울기 허용 2.0, 이웃 허용 2.0, 기준 mean, 경계 포함 True
+2026-12-17T12:42:58.563+09:00 INFO [node] [dsr01.paving_inspect] 작업자 선택: hmi (응답 제한 0 s, 초과 시 stop)
+2026-12-17T12:42:58.565+09:00 INFO [node] [dsr01.paving_inspect] 단차 검사 요청 대기: /paving/inspect_request → 결과 /paving/inspect_result, 작업자 답 /paving/inspect_decision
+2026-12-17T12:42:58.715+09:00 INFO [state] 상태: 준비 완료
+2026-12-17T12:42:58.715+09:00 INFO [action] HMI [시작]을 기다리는 중
+2026-12-17T12:42:59.264+09:00 INFO [node] [dsr01.block_place_stock] Robot mode -> AUTONOMOUS
+2026-12-17T12:42:59.267+09:00 INFO [node] [dsr01.block_place_stock] 현재 위치: [575.33, 176.21, -29.8, 58.95, 179.98, 59.5] / 놓는 자세 고정 (131.15, 179.97, 131.66) / 잡는 자세 RZ=-138.34
+2026-12-17T12:42:59.269+09:00 INFO [node] [dsr01.block_place_stock] HMI [시작]을 기다리는 중 ...
+2026-12-17T12:42:59.559+09:00 INFO [link] 작업 노드 연결됨
+2026-12-17T12:43:00.004+09:00 INFO [hmi] 상태: 준비 완료
+2026-12-17T12:43:00.004+09:00 INFO [hmi] HMI [시작]을 기다리는 중
+2026-12-17T12:43:02.151+09:00 INFO [hmi] [admin] 로그인: admin (관리자)
+2026-12-17T12:43:02.152+09:00 INFO [command] [작업자 admin] 로그인 (관리자)
+2026-12-17T12:43:02.153+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: login 
+2026-12-17T12:43:05.150+09:00 INFO [hmi] [admin] [사용자] 수동: 그리퍼 열기
+2026-12-17T12:43:05.150+09:00 INFO [command] [작업자 admin] control
+2026-12-17T12:43:05.150+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: control gripper_open
+2026-12-17T12:43:05.281+09:00 INFO [node] [dsr01.block_place_stock] 벌리기 (DO3), 1.0s 대기
+2026-12-17T12:43:05.315+09:00 INFO [action] 수동: 그리퍼 열기
+2026-12-17T12:43:05.404+09:00 INFO [hmi] [admin] 수동: 그리퍼 열기
+2026-12-17T12:43:06.315+09:00 INFO [action] 수동: 그리퍼 열기 완료
+2026-12-17T12:43:06.404+09:00 INFO [hmi] [admin] 수동: 그리퍼 열기 완료
+2026-12-17T12:43:11.486+09:00 INFO [command] [작업자 admin] start
+2026-12-17T12:43:11.486+09:00 INFO [hmi] [admin] [사용자] 자동 시공 시작
+2026-12-17T12:43:11.487+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: start 
+2026-12-17T12:43:11.488+09:00 INFO [node] [dsr01.block_place_stock] 설치 구역: 위쪽 인도 (12개)
+2026-12-17T12:43:11.489+09:00 INFO [node] [dsr01.block_place_stock] 적재대 예상 [6, 6, 6, 6], 남은 블록 12개 / 이동 높이 Z=180.99, 측정 하한 Z=-44.39
+2026-12-17T12:43:11.489+09:00 INFO [node] [dsr01.block_place_stock] --- 적재대 1번 칸 (280.01, 152.38) 윗면 측정, 예상 6개 ---
+2026-12-17T12:43:11.494+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (575.33, 176.21, 180.99, RZ 57.8)
+2026-12-17T13:01:35.566+09:00 INFO [system] DB 기록 노드 시작
+2026-12-17T13:01:36.424+09:00 INFO [state] 상태: 준비 완료
+2026-12-17T13:01:36.424+09:00 INFO [action] HMI [시작]을 기다리는 중
+2026-12-17T13:01:36.558+09:00 INFO [link] 작업 노드 연결됨
+2026-12-17T13:01:36.630+09:00 INFO [node] [dsr01.block_place_stock] 두산 서비스 122개 찾음 (1.0 s)
+2026-12-17T13:01:36.904+09:00 WARN [node] [dsr01.dsr_controller2.rclcpp] failed to send response to /dsr01/dsr_controller2/system/set_robot_mode (timeout): client will not receive response, at ./src/rmw_response.cpp:153, at ./src/rcl/service.c:400
+2026-12-17T13:01:36.905+09:00 INFO [node] [dsr01.block_place_stock] 컨트롤러 응답 확인 (1번째, 0.3 s, 모드 1)
+2026-12-17T13:01:37.303+09:00 INFO [hmi] 상태: 준비 완료
+2026-12-17T13:01:37.304+09:00 INFO [hmi] HMI [시작]을 기다리는 중
+2026-12-17T13:01:37.535+09:00 INFO [node] [dsr01.block_place_stock] Robot mode -> AUTONOMOUS
+2026-12-17T13:01:37.538+09:00 INFO [node] [dsr01.block_place_stock] 현재 위치: [508.77, -201.04, 80.29, 171.79, 179.02, 82.31] / 놓는 자세 고정 (131.15, 179.97, 131.66) / 잡는 자세 RZ=-138.34
+2026-12-17T13:01:37.539+09:00 INFO [node] [dsr01.block_place_stock] HMI [시작]을 기다리는 중 ...
+2026-12-17T13:03:45.235+09:00 INFO [hmi] [admin] 로그인: admin (관리자)
+2026-12-17T13:03:45.236+09:00 INFO [command] [작업자 admin] 로그인 (관리자)
+2026-12-17T13:03:45.236+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: login 
+2026-12-17T13:03:51.416+09:00 INFO [hmi] [admin] [사용자] 수동: 그리퍼 열기
+2026-12-17T13:03:51.416+09:00 INFO [command] [작업자 admin] control
+2026-12-17T13:03:51.417+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: control gripper_open
+2026-12-17T13:03:51.419+09:00 INFO [node] [dsr01.block_place_stock] 벌리기 (DO3), 1.0s 대기
+2026-12-17T13:03:51.425+09:00 INFO [action] 수동: 그리퍼 열기
+2026-12-17T13:03:51.504+09:00 INFO [hmi] [admin] 수동: 그리퍼 열기
+2026-12-17T13:03:52.424+09:00 INFO [action] 수동: 그리퍼 열기 완료
+2026-12-17T13:03:52.503+09:00 INFO [hmi] [admin] 수동: 그리퍼 열기 완료
+2026-12-17T13:04:08.520+09:00 INFO [hmi] [admin] [사용자] 계획 적용: 양쪽 인도 4x3 (24칸) 일자 (격자), 평탄화 정밀 + 다지기, 단차 ±1.5mm
+2026-12-17T13:04:08.520+09:00 INFO [command] [작업자 admin] 계획 적용: {"area": "both", "rows": 4, "cols": 3, "pattern": "grid", "passes": 4, "flat_force": 20.0, "tol": 1.5, "flat_mode": "precise", "user": "admin"}
+2026-12-17T13:04:08.521+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: plan 
+2026-12-17T13:04:08.521+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 설치 구역: 양쪽 인도 (24칸)
+2026-12-17T13:04:08.521+09:00 INFO [hmi] [admin] [사용자] 자동 시공 시작
+2026-12-17T13:04:08.521+09:00 INFO [command] [작업자 admin] start
+2026-12-17T13:04:08.522+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: start 
+2026-12-17T13:04:08.524+09:00 INFO [node] [dsr01.block_place_stock] 설치 구역: 양쪽 인도 (24개)
+2026-12-17T13:57:38.578+09:00 INFO [system] DB 기록 노드 시작
+2026-12-17T13:57:39.332+09:00 WARN [node] [dsr01.controller_manager] Overrun detected! The controller manager missed its desired rate of 100 Hz. The loop took 12.522339 ms (missed cycles : 2).
+2026-12-17T13:57:40.055+09:00 INFO [node] [dsr01.paving_inspect] 현재 위치 x=640.4 y=-139.2 z=-7.6 rx=42.3 ry=179.9 rz=42.8
+2026-12-17T13:57:40.058+09:00 INFO [node] [dsr01.paving_inspect] judge.calibration_file 비어 있음 → 설정의 target_z 사용
+2026-12-17T13:57:40.059+09:00 INFO [node] [dsr01.paving_inspect] 판정: 높이 contact, target_z -11.55, tolerance ±1.5, 기울기 허용 2.0, 이웃 허용 2.0, 기준 mean, 경계 포함 True
+2026-12-17T13:57:40.062+09:00 INFO [node] [dsr01.paving_inspect] 작업자 선택: hmi (응답 제한 0 s, 초과 시 stop)
+2026-12-17T13:57:40.064+09:00 INFO [node] [dsr01.paving_inspect] 단차 검사 요청 대기: /paving/inspect_request → 결과 /paving/inspect_result, 작업자 답 /paving/inspect_decision
+2026-12-17T13:57:40.141+09:00 INFO [flat] 평탄화 idle · 0/4회 · 스크래퍼 보관 · 요청 대기
+2026-12-17T13:57:40.145+09:00 INFO [state] 상태: 준비 완료
+2026-12-17T13:57:40.145+09:00 INFO [action] HMI [시작]을 기다리는 중
+2026-12-17T13:57:40.175+09:00 WARN [node] [dsr01.dsr_controller2.rclcpp] failed to send response to /dsr01/dsr_controller2/system/get_robot_mode (timeout): client will not receive response, at ./src/rmw_response.cpp:153, at ./src/rcl/service.c:400
+2026-12-17T13:57:40.211+09:00 INFO [hmi] 상태: 준비 완료
+2026-12-17T13:57:40.214+09:00 INFO [hmi] HMI [시작]을 기다리는 중
+2026-12-17T13:57:40.527+09:00 INFO [link] 작업 노드 연결됨
+2026-12-17T13:57:42.844+09:00 WARN [node] [dsr01.block_place_stock] 컨트롤러 응답 없음 (1번째) -> 다시 물어봄
+2026-12-17T13:57:42.846+09:00 INFO [node] [dsr01.block_place_stock] 컨트롤러 응답 확인 (2번째, 3.0 s, 모드 1)
+2026-12-17T13:57:43.485+09:00 INFO [node] [dsr01.block_place_stock] Robot mode -> AUTONOMOUS
+2026-12-17T13:57:43.489+09:00 INFO [node] [dsr01.block_place_stock] 현재 위치: [640.39, -139.23, -7.65, 42.25, 179.95, 42.83] / 놓는 자세 고정 (131.15, 179.97, 131.66) / 잡는 자세 RZ=-138.34
+2026-12-17T13:57:43.491+09:00 INFO [node] [dsr01.block_place_stock] HMI [시작]을 기다리는 중 ...
+2026-12-17T13:57:58.154+09:00 INFO [hmi] [admin] 로그인: admin (관리자)
+2026-12-17T13:57:58.155+09:00 INFO [command] [작업자 admin] 로그인 (관리자)
+2026-12-17T13:57:58.156+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: login 
+2026-12-17T13:58:06.128+09:00 INFO [hmi] [admin] [사용자] 계획 적용: 양쪽 인도 4x3 (24칸) 일자 (격자), 평탄화 정밀 + 다지기, 단차 ±1.5mm
+2026-12-17T13:58:06.128+09:00 INFO [command] [작업자 admin] 계획 적용: {"area": "both", "rows": 4, "cols": 3, "pattern": "grid", "passes": 4, "flat_force": 20.0, "tol": 1.5, "flat_mode": "precise", "user": "admin"}
+2026-12-17T13:58:06.133+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: plan 
+2026-12-17T13:58:06.133+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 설치 구역: 양쪽 인도 (24칸)
+2026-12-17T13:58:06.305+09:00 INFO [hmi] [admin] 계획 적용: 양쪽 인도 24개, 평탄화 정밀 모드 + 다지기, 단차 ±1.5 mm
+2026-12-17T13:58:08.459+09:00 INFO [hmi] [admin] [사용자] 자동 시공 시작
+2026-12-17T13:58:08.460+09:00 INFO [command] [작업자 admin] start
+2026-12-17T13:58:08.460+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: start 
+2026-12-17T13:58:08.461+09:00 INFO [node] [dsr01.block_place_stock] 설치 구역: 양쪽 인도 (24개)
+2026-12-17T13:58:08.463+09:00 INFO [node] [dsr01.block_place_stock] 적재대 예상 [6, 6, 6, 6], 남은 블록 24개 / 이동 높이 Z=180.99, 측정 하한 Z=-44.39
+2026-12-17T13:58:08.463+09:00 INFO [node] [dsr01.block_place_stock] --- 적재대 1번 칸 (280.01, 152.38) 윗면 측정, 예상 6개 ---
+2026-12-17T13:58:08.468+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (640.39, -139.23, 180.99, RZ 42.8)
+2026-12-17T15:15:50.335+09:00 INFO [state] 상태: 시공 완료
+2026-12-17T15:15:50.335+09:00 INFO [action] 완료: 24 / 24개 놓음
+2026-12-17T15:15:50.406+09:00 INFO [hmi] [admin] 상태: 시공 완료
+2026-12-17T15:15:50.447+09:00 INFO [hmi] [admin] 완료: 24 / 24개 놓음
+2026-12-17T15:15:50.482+09:00 INFO [hmi] [admin] 힘 측정 끔 (작업 중 아님, 0 N 표시)
+2026-12-17T15:16:26.394+09:00 INFO [system] DB 기록 노드 종료
+2026-12-17T15:17:52.388+09:00 INFO [system] DB 기록 노드 시작
+2026-12-17T15:17:53.161+09:00 INFO [flat] 평탄화 idle · 0/4회 · 스크래퍼 보관 · 요청 대기
+2026-12-17T15:17:53.194+09:00 INFO [state] 상태: 준비 완료
+2026-12-17T15:17:53.194+09:00 INFO [action] HMI [시작]을 기다리는 중
+2026-12-17T15:17:53.380+09:00 INFO [link] 작업 노드 연결됨
+2026-12-17T15:17:53.406+09:00 WARN [node] [dsr01.dsr_controller2.rclcpp] failed to send response to /dsr01/dsr_controller2/system/set_robot_mode (timeout): client will not receive response, at ./src/rmw_response.cpp:153, at ./src/rcl/service.c:400
+2026-12-17T15:17:53.407+09:00 INFO [node] [dsr01.block_place_stock] 컨트롤러 응답 확인 (1번째, 0.3 s, 모드 1)
+2026-12-17T15:17:54.055+09:00 INFO [node] [dsr01.block_place_stock] Robot mode -> AUTONOMOUS
+2026-12-17T15:17:54.058+09:00 INFO [node] [dsr01.block_place_stock] 현재 위치: [367.45, 3.09, 180.99, 131.24, 179.97, 131.75] / 놓는 자세 고정 (131.15, 179.97, 131.66) / 잡는 자세 RZ=-138.34
+2026-12-17T15:17:54.061+09:00 INFO [node] [dsr01.block_place_stock] HMI [시작]을 기다리는 중 ...
+2026-12-17T15:17:54.205+09:00 INFO [hmi] 상태: 준비 완료
+2026-12-17T15:17:54.205+09:00 INFO [hmi] HMI [시작]을 기다리는 중
+2026-12-17T15:21:01.353+09:00 INFO [hmi] [admin] 로그인: admin (관리자)
+2026-12-17T15:21:01.354+09:00 INFO [command] [작업자 admin] 로그인 (관리자)
+2026-12-17T15:21:01.355+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: login 
+2026-12-17T15:21:05.766+09:00 WARN [hmi] [admin] 안전 감시 끔
+2026-12-17T15:21:09.019+09:00 INFO [hmi] [admin] [사용자] 계획 적용: 양쪽 인도 4x3 (24칸) 일자 (격자), 평탄화 정밀 + 다지기, 단차 ±1.5mm
+2026-12-17T15:21:09.019+09:00 INFO [command] [작업자 admin] 계획 적용: {"area": "both", "rows": 4, "cols": 3, "pattern": "grid", "passes": 4, "flat_force": 20.0, "tol": 1.5, "flat_mode": "precise", "user": "admin"}
+2026-12-17T15:21:09.020+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: plan 
+2026-12-17T15:21:09.020+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 설치 구역: 양쪽 인도 (24칸)
+2026-12-17T15:21:09.106+09:00 INFO [hmi] [admin] 계획 적용: 양쪽 인도 24개, 평탄화 정밀 모드 + 다지기, 단차 ±1.5 mm
+2026-12-17T15:21:12.070+09:00 INFO [command] [작업자 admin] start
+2026-12-17T15:21:12.070+09:00 INFO [hmi] [admin] [사용자] 자동 시공 시작
+2026-12-17T15:21:12.071+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: start 
+2026-12-17T15:21:12.072+09:00 INFO [node] [dsr01.block_place_stock] 설치 구역: 양쪽 인도 (24개)
+2026-12-17T15:21:12.073+09:00 INFO [node] [dsr01.block_place_stock] 적재대 예상 [6, 6, 6, 6], 남은 블록 24개 / 이동 높이 Z=180.99, 측정 하한 Z=-44.39
+2026-12-17T15:21:12.073+09:00 INFO [node] [dsr01.block_place_stock] --- 적재대 1번 칸 (280.01, 152.38) 윗면 측정, 예상 6개 ---
+2026-12-17T15:21:12.079+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (280.01, 152.38, 180.99, RZ -138.3)
+2026-12-17T15:56:32.451+09:00 INFO [system] DB 기록 노드 시작
+2026-12-17T15:56:33.219+09:00 INFO [state] 상태: 준비 완료
+2026-12-17T15:56:33.219+09:00 INFO [action] HMI [시작]을 기다리는 중
+2026-12-17T15:56:33.265+09:00 INFO [node] [dsr01.paving_flat] 평탄화 요청 대기: /paving/flat_request → 상태 /paving/flat_status (빠른 기본 4회 30.0 mm/s, 날 z 12.19 / 정밀, TCP GripperDA_v1)
+2026-12-17T15:56:33.266+09:00 INFO [flat] 평탄화 idle · 0/4회 · 스크래퍼 보관 · 요청 대기
+2026-12-17T15:56:33.443+09:00 INFO [link] 작업 노드 연결됨
+2026-12-17T15:56:33.586+09:00 INFO [node] [dsr01.block_place_stock] 컨트롤러 응답 확인 (1번째, 0.6 s, 모드 1)
+2026-12-17T15:56:34.196+09:00 INFO [node] [dsr01.paving_inspect] tool_name 비어 있음 → set_tool 건너뜀
+2026-12-17T15:56:34.197+09:00 INFO [node] [dsr01.paving_inspect] set_tcp(GripperDA_v1)
+2026-12-17T15:56:34.213+09:00 INFO [node] [dsr01.block_place_stock] Robot mode -> AUTONOMOUS
+2026-12-17T15:56:34.216+09:00 INFO [node] [dsr01.tamp_flat] set_tool(Tool Weight)
+2026-12-17T15:56:34.220+09:00 INFO [node] [dsr01.block_place_stock] 현재 위치: [367.48, 3.1, 143.43, 89.62, 179.98, 90.13] / 놓는 자세 고정 (131.15, 179.97, 131.66) / 잡는 자세 RZ=-138.34
+2026-12-17T15:56:34.221+09:00 INFO [node] [dsr01.tamp_flat] set_tcp(GripperDA_v1)
+2026-12-17T15:56:34.222+09:00 INFO [node] [dsr01.block_place_stock] HMI [시작]을 기다리는 중 ...
+2026-12-17T15:56:34.222+09:00 INFO [node] [dsr01.paving_inspect] 현재 위치 x=367.5 y=3.1 z=143.4 rx=89.6 ry=180.0 rz=90.1
+2026-12-17T15:56:34.223+09:00 INFO [node] [dsr01.paving_inspect] judge.calibration_file 비어 있음 → 설정의 target_z 사용
+2026-12-17T15:56:34.223+09:00 INFO [node] [dsr01.paving_inspect] 판정: 높이 contact, target_z -11.55, tolerance ±1.5, 기울기 허용 2.0, 이웃 허용 2.0, 기준 mean, 경계 포함 True
+2026-12-17T15:56:34.225+09:00 INFO [node] [dsr01.tamp_flat] 현재 위치 x=367.5 y=3.1 z=143.4 rx=89.6 ry=180.0 rz=90.1
+2026-12-17T15:56:34.226+09:00 INFO [node] [dsr01.paving_inspect] 작업자 선택: hmi (응답 제한 0 s, 초과 시 stop)
+2026-12-17T15:56:34.227+09:00 INFO [node] [dsr01.paving_inspect] 단차 검사 요청 대기: /paving/inspect_request → 결과 /paving/inspect_result, 작업자 답 /paving/inspect_decision
+2026-12-17T15:56:34.239+09:00 INFO [node] [dsr01.tamp_flat] 다지기 요청 대기: /paving/tamp_request → 상태 /paving/tamp_status, 명령 /paving/tamp_cmd
+2026-12-17T15:56:34.404+09:00 INFO [hmi] 상태: 준비 완료
+2026-12-17T15:56:34.404+09:00 INFO [hmi] HMI [시작]을 기다리는 중
+2026-12-17T15:56:34.653+09:00 WARN [hmi] [감시] state 답 없음 1번째 → 다시 요청
+2026-12-17T15:56:41.801+09:00 INFO [hmi] [admin] 로그인: admin (관리자)
+2026-12-17T15:56:41.802+09:00 INFO [command] [작업자 admin] 로그인 (관리자)
+2026-12-17T15:56:41.803+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: login 
+2026-12-17T15:57:28.489+09:00 WARN [hmi] [admin] 안전 감시 끔
+2026-12-17T15:57:30.874+09:00 INFO [hmi] [admin] [사용자] 계획 적용: 양쪽 인도 4x3 (24칸) 일자 (격자), 평탄화 정밀 + 다지기, 단차 ±1.5mm
+2026-12-17T15:57:30.874+09:00 INFO [command] [작업자 admin] 계획 적용: {"area": "both", "rows": 4, "cols": 3, "pattern": "grid", "passes": 4, "flat_force": 20.0, "tol": 1.5, "flat_mode": "precise", "user": "admin"}
+2026-12-17T15:57:30.874+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: plan 
+2026-12-17T15:57:30.875+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 설치 구역: 양쪽 인도 (24칸)
+2026-12-17T15:57:31.004+09:00 INFO [hmi] [admin] 계획 적용: 양쪽 인도 24개, 평탄화 정밀 모드 + 다지기, 단차 ±1.5 mm
+2026-12-17T15:57:31.950+09:00 INFO [hmi] [admin] [사용자] 자동 시공 시작
+2026-12-17T15:57:31.950+09:00 INFO [node] [dsr01.block_place_stock] [HMI] 명령: start 
+2026-12-17T15:57:31.950+09:00 INFO [command] [작업자 admin] start
+2026-12-17T15:57:31.951+09:00 INFO [node] [dsr01.block_place_stock] 설치 구역: 양쪽 인도 (24개)
+2026-12-17T15:57:31.956+09:00 INFO [node] [dsr01.block_place_stock] 적재대 예상 [6, 6, 6, 6], 남은 블록 24개 / 이동 높이 Z=180.99, 측정 하한 Z=-44.39
+2026-12-17T15:57:31.958+09:00 INFO [node] [dsr01.block_place_stock] --- 적재대 1번 칸 (280.01, 152.38) 윗면 측정, 예상 6개 ---
+2026-12-17T15:57:31.967+09:00 INFO [node] [dsr01.block_place_stock] 이동 -> (367.48, 3.10, 180.99, RZ 90.1)
