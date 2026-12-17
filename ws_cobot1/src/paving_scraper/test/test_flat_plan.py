@@ -102,3 +102,12 @@ def test_load_cap_never_zero():
     """날이 벽 윗면 근처여도 0(= 상한 없음)이 되지 않는다."""
     c = fp.flat_config(5.79)
     assert c["flat_wall_top_z"] == 20.79 and fp.load_cap(c["start_z"], c) == 1.0
+
+
+@pytest.mark.parametrize("search", ["anneal", "local"])
+def test_flat_surface_plans_no_sweep(search):
+    """평평하면 쓸기 0번 (12-17: 담금질로 바꾼 뒤 평평해도 늘 한 번 이상 쓸던 것)."""
+    xs = [float(x) for x in range(362, 653, 10)] + [652.0]
+    c = fp.flat_config(5.79, flat_robust_search=search, flat_anneal_iters=20000, flat_robust_iters=300)
+    sw, info = fp.plan_robust(xs, [10.0] * len(xs), c)
+    assert sw == [] and info["robust"]["start"] == "쓸기 없음"
