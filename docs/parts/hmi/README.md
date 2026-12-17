@@ -511,6 +511,14 @@ sudo apt install python3-pyqtgraph python3-opengl python3-pyqt5.qtopengl
 - 코드: `sand_view.py` `ProbeRecorder.update()`·`_make_plan()`(계획에 `n`), `SandLogic.n_sweeps()`, 2D·3D 제목 두 곳. 웹은 쓸기 번호를 안 써서 그대로입니다.
 - 확인: 오프스크린 단위 확인 "쓸기 1/5, 2/5, 3/5", 새 재기 때 초기화. 실물 확인은 아직.
 
+## 높이 재기에서 바닥까지 간 점도 표시 (2026-12-17, chan)
+
+- 사용자 "높이 재기 보면 바닥 찍으면 계측 표시를 안 하던데": 모래에 안 닿고 하한(바닥 + 1)까지 내려간 점은 노드 로그에 "닿은 z 없음 (멈춘 이유 floor …)"으로 나옵니다.
+- 노드 계획(`flat_plan.point_z`)은 이 점을 빈 곳 = 바닥 + 1 mm 로 씁니다. 그런데 HMI·웹(`ProbeRecorder.on_log`)은 "없음"을 측정 실패로 보고 점을 지워서, 단면·3D 에서 그 자리가 빠졌습니다.
+- 고침: 로그의 멈춘 이유를 같이 읽어 `floor` 이면 노드와 같은 바닥 + 1 mm 로 그림. timeout 등 진짜 실패만 지금처럼 뺌. 평탄화 노드는 안 바꿈.
+- 코드: `sand_view.py` `ProbeRecorder.WHY_RE`·`FLOOR_DZ`·`on_log()`. 웹도 같은 `ProbeRecorder` 를 써서 같이 고쳐짐.
+- 확인: 로그 세 줄(floor → 6.79, timeout → 뺌, 닿음 13.47 → 그대로). 실물 확인은 아직.
+
 ## 반영 항목
 
 | 항목 | 반영 내용 |

@@ -57,6 +57,11 @@ class ProbeRecorder:
     #   URDF 순기구학 −0.6) 쓸기 날 z(노드 좌표)보다 모래가 전부 아래 → 모델이 하나도 안 깎음. 노드 로그(/rosout)의
     #   "재기 x 480: 닿은 z 13.47" 을 받으면 그 점은 노드 값 그대로 씀 (on_log). 평탄화 노드 코드는 안 바꿈
     LOG_RE = re.compile(r"재기 x (\d+(?:\.\d+)?): 닿은 z ([-\d.]+|없음)")
+    # 12-16 사용자 "바닥 찍으면 계측 표시를 안 하던데": 모래에 안 닿고 하한까지 내려간 점(멈춘 이유 floor)은 노드 로그에 "닿은 z 없음"으로
+    #   나오지만, 노드 계획(flat_plan.point_z)은 버리지 않고 빈 곳 = 바닥 + 1 mm 로 씀. 그런데 HMI 는 "없음"을 측정 실패로 보고 지웠음 →
+    #   멈춘 이유를 같이 읽어서 floor 면 노드와 같은 바닥 + 1 mm 로 그림. 그 밖(timeout 등)만 지금처럼 뺌
+    WHY_RE = re.compile(r"멈춘 이유 (\w+)")
+    FLOOR_DZ = 1.0        # flat_plan.point_z 의 floor_z + 1.0 과 같게
 
     def __init__(self):
         self.runs, self.run, self.k, self.best, self.n = [], None, None, None, 0
@@ -80,6 +85,10 @@ class ProbeRecorder:
             return False
         x = float(m.group(1))
         z = None if m.group(2) == "없음" else float(m.group(2))
+        if z is None:
+            w = self.WHY_RE.search(text)
+            if w and w.group(1) == "floor":
+                z = PARAMS["floor_z"] + self.FLOOR_DZ      # 빈 곳 (12-16, 노드 계획과 같은 값)
         ex = self.run.setdefault("exact", {})
         ex[x] = z
         self.run["pts"] = [q for q in self.run["pts"] if q["x"] != x] + ([{"x": x, "z": z}] if z is not None else [])
