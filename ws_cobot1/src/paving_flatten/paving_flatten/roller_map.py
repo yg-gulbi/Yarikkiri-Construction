@@ -488,7 +488,7 @@ def main(args=None):
         return 1
     if mode in ('rt', 'rt_air'):
         c.update(rt_air=mode == 'rt_air', vel=float(p('rt_vel', 1.5)), press_n=c['press_n'] or 2.0,
-                 b_ns=float(p('b_ns', 4.0)), seg_mm=float(p('seg_mm', 30.0)))   # b_ns: 힘이 1 N 어긋날 때 위아래 1/b_ns mm/s
+                 b_ns=float(p('b_ns', 12.0)), seg_mm=float(p('seg_mm', 30.0)))   # b_ns: 힘이 1 N 어긋날 때 위아래 1/b_ns mm/s
     log = RunLog(log_root, 's05', 'roll', tid, ' '.join(sys.argv), dict(c, mode=mode))
     log.open_samples(COLS + (rt.EXTRA if mode in ('rt', 'rt_air') else []))
     print(f'[roll] 로그 폴더: {log.dir}  mode {mode}')

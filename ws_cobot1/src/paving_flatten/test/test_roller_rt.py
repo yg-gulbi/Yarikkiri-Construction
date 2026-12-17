@@ -15,10 +15,10 @@ CLOCK = [0.0]
 class Sand:
     """read() 한 번 = 2 ms. 속도 명령은 delay s 늦게, tau 로 따라감. 힘 = k × 파고든 깊이 + 가짜 힘(움직일 때, 시간에 따라 변함) + 잡음."""
 
-    def __init__(self, surface, k=3.0, delay=0.08, fake=1.4, drift=0.0, noise=0.1, watchdog=True, tilt=0.0, shake_frame=False, cut=None, mu=0.15, fx_err=0.0):
+    def __init__(self, surface, k=3.0, delay=0.08, fake=1.4, drift=0.0, noise=0.1, tilt=0.0, shake_frame=False, cut=None, mu=0.15, fx_err=0.0):
         self.p = [570.0, -118.5, 40.0, 0.0, 180.0, 0.0]
         self.surface, self.k, self.delay, self.fake, self.drift, self.noise = surface, k, delay, fake, drift, noise
-        self.watchdog, self.swap, self.cut = watchdog, shake_frame, cut
+        self.swap, self.cut, self.gap_end, self.fault = shake_frame, cut, 0.0, False
         self.mu, self.fx_err = mu, fx_err                # 평지에서도 앞에서 미는 비율, 닿았을 때만 생기는 Fx 오차 N
         self.q, self.cmd, self.v, self.t_cmd = [], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], 0.0
         self.target, self.rnd, self.calls, self.depth = None, random.Random(0), [], 0.0
@@ -57,13 +57,16 @@ class Sand:
         dt = 0.002
         CLOCK[0] += dt
         if self.cut and self.cut[0] < self.p[0] < self.cut[1] and not self.target and self.v[0] < -0.1 and self.depth > 0:
-            self.cut = None
-            CLOCK[0] += 0.15
-            return None, None
+            self.cut, self.gap_end = None, CLOCK[0] + 0.15
         while self.q and self.q[0][0] <= CLOCK[0]:
             self.t_cmd, self.cmd = self.q.pop(0)
-        if self.watchdog and CLOCK[0] - self.t_cmd > 0.2:
+        if CLOCK[0] - self.t_cmd > 0.1 and any(self.cmd):    # 두산 규칙: 움직이는 중 0.1 s 안에 명령이 없으면 오류 + 정지
+            self.fault = True
+        if self.fault:
             self.cmd = [0.0] * 3
+        if CLOCK[0] < self.gap_end:
+            CLOCK[0] += timeout
+            return None, None
         if self.target:
             d = self.target[2] - self.p[2]
             self.p[2] += max(-self.tv * dt, min(self.tv * dt, d))
@@ -96,7 +99,7 @@ def clock(monkeypatch):
 
 
 def rc(**kw):
-    c = cfg(x_end=440.0, vel=1.5, press_n=2.0, b_ns=4.0, seg_mm=30.0, rt_air=False, sink_mm=8.0, lift_mm=8.0, stop_n=1.5, n_stop=10)
+    c = cfg(x_end=440.0, vel=1.5, press_n=2.0, b_ns=12.0, seg_mm=30.0, rt_air=False, sink_mm=8.0, lift_mm=8.0, stop_n=1.5, n_stop=10)
     c.update(kw)
     return c
 
@@ -160,12 +163,29 @@ def test_wrong_frame_refused_in_air():
     assert '속도 명령 확인 실패' in res and r.p[2] > 30.0
 
 
-@pytest.mark.parametrize('watchdog', [True, False])
-def test_air_mode_reports_cut(watchdog):
-    r = Sand(wave, watchdog=watchdog)
+def test_air_mode_reports_delay_and_command_gap():
+    r = Sand(wave)
     res, rows = rm.run(r, FakeLog(), rc(rt_air=True), 'rt_air', say=lambda m: None)
-    assert res == 'ok' and rows[0]['cut_stops'] is watchdog and 0.05 < rows[0]['delay_s'] < 0.3
-    assert max(map(abs, r.v)) < 0.05
+    assert res == 'ok' and 0.05 < rows[0]['delay_s'] < 0.3 and rows[0]['send_gap_max_s'] < 0.05
+    assert max(map(abs, r.v)) < 0.05 and not r.fault
+
+
+def test_commands_keep_going_while_values_are_late():
+    r = Sand(wave, cut=(500, 520))                    # 굴리는 중 값이 0.15 s 안 옴
+    res, _ = rm.run(r, FakeLog(), rc(), 'rt', say=lambda m: None)
+    assert res == 'ok' and r.gap_end > 0 and not r.fault
+
+
+def test_robot_fault_is_noticed():
+    r = Sand(wave)
+    read = r.read
+
+    def read2(t=None):
+        r.fault = r.fault or r.p[0] < 540
+        return read(t)
+    r.read = read2
+    res, _ = rm.run(r, FakeLog(), rc(), 'rt', say=lambda m: None)
+    assert '움직이지 않음' in res and r.p[0] > 535
 
 
 def test_oscillation_is_caught():
@@ -203,6 +223,16 @@ def test_learns_flat_resistance_and_keeps_it_for_next_lane():
     assert res == 'ok', res
     assert rows[1]['checks'][0]['fx_flat'] > 0.25     # 둘째 줄은 첫 줄에서 배운 값으로 시작
     assert max(map(abs, (e + 0.4 for e in errs(r, rows[1])))) < 0.25
+
+
+@pytest.mark.parametrize('err', [-0.6, 0.6])
+def test_small_fx_error_does_not_lift_but_bump_uses_force(err):
+    r = Sand(wave, k=5.0, fx_err=err)                 # 닿았을 때 Fx 가 0.6 N 틀림
+    res, rows = rm.run(r, FakeLog(), rc(), 'rt', say=lambda m: None)
+    assert res == 'ok' and max(abs(e + 0.4) for e in errs(r, rows[0])) < 0.5
+    th = rt.force_angle(4.0, 2.0, 0.0)                # 턱: 힘에 수직 = 많이 위로
+    up = rt.roll_speed(4.0, 2.0, th, 0.0, rc(), bump=True)
+    assert up[1] > up[0] > 0
 
 
 def test_contact_lost_goes_slow_and_down():

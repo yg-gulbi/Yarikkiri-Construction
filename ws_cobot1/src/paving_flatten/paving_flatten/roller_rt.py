@@ -1,19 +1,21 @@
 """실시간 롤러: 힘을 읽으며 앞으로·위아래 속도를 함께 계속 보낸다 (2026-12-17 사용자 아이디어, 실기 미확인).
 
 두산 힘제어를 켜지 않는다. speedl_stream 으로 [vx, vz] 를 DT 마다 보내고 힘제어는 여기서 계산한다.
-roller_map 의 mode: rt (한 줄 재기) / rt_air (공중 시험: 방향, 반응 지연, 명령이 끊기면 멈추는지).
+roller_map 의 mode: rt (한 줄 재기) / rt_air (공중 시험: 방향, 반응 지연, 명령 사이의 가장 긴 간격).
 
 한 줄: 닿음 → [들기 → 공중(가며 Fx·Fz 0점) → 내리기(닿은 뒤 앞으로 가며 힘이 맞을 때까지) → 굴리기 seg_mm] 되풀이
-굴리기 (사용자 방식): 받는 힘 (Fx, Fz) 의 방향 = 모래 면이 미는 방향. 거기에 수직으로 앞으로 가고,
-        힘이 기준보다 세면 힘 방향으로 물러나고 약하면 누른다. 오르막이면 기준을 press_n × cos(경사) 로 약하게.
-        평지에서도 앞에서 조금 밀리므로, 높이 변화(slope_z)가 거의 없는 곳의 Fx / Fz 를 재서 뺀다 (fx_flat).
+굴리기: 평소에는 지나온 높이의 경사(slope_z)를 따라 앞으로 가고, 누르는 힘이 기준보다 세면 물러나고 약하면 누른다.
+        Fx 가 그 경사로 본 값보다 BUMP_N 넘게 크면 턱 → 받는 힘에 수직으로 앞으로 가고 힘 방향으로 물러난다 (사용자 방식).
+        기준은 오르막이면 press_n × cos(경사) 로 약하게. 평지에서 앞으로 밀리는 비율은 재서 뺀다 (fx_flat).
+        로봇이 주는 힘은 넓게 닿은 면 전체의 합이고 가짜 Fx 가 변해, 힘만으로 방향을 정하면 흔들린다 (logs/flatten/20261217_roller_rt_three).
 다시 닿은 높이가 들기 전보다 FLOAT_MM 넘게 낮으면 그 앞 구간은 떠 있던 것 (checks 의 float).
 앞 = −x (로봇 쪽). 오르막이면 모래가 롤러를 +x 로 민다 → Fx > 0.
 """
 import math
 import time
 
-DT = 0.02            # 속도 명령 간격 s
+DT = 0.02            # 속도 명령 간격 s. 움직이는 중 0.1 s 안에 다음 명령이 없으면 로봇이 오류를 내고 멈춤 (두산 speedl 문서)
+STALL_S = 1.0        # 0.3 mm/s 넘게 보냈는데 이 시간 동안 안 움직이면 로봇 오류로 보고 정지
 TAU_F = 0.05         # 힘 평균 시간 s
 ACC = 15.0           # 속도를 바꾸는 빠르기 mm/s² (부드럽게)
 V_UP, V_DOWN = 3.0, 1.0   # 위·아래 속도 한계 mm/s
@@ -28,9 +30,10 @@ DIR_FZ_MIN = 1.0     # 방향을 낼 때 Fz 는 최소 이 값 (살짝 닿았을
 DIR_UP, DIR_DOWN = math.radians(80), math.radians(-30)
 FLAT_TAN, FLAT_MM, FLAT_MAX = 0.1, 10.0, 0.6   # |slope_z| 가 이보다 작으면 평지, 이만큼 굴러가며 평균, 최대 비율
 LOST_N, LOST_S, LOST_DOWN = 0.4, 0.3, 0.5   # 힘이 이보다 작은 채 이 시간이 지나면 떨어진 것 → 느리게 가며 적어도 이 속도로 내려감
+BUMP_N = 1.5         # Fx 가 지나온 경사로 본 값보다 이만큼 크면 턱 → 힘에 수직으로. 절반 아래로 줄면 끝
 V_BACK = 1.0         # 힘 방향으로 물러날 때 뒤로 가는 속도 한계 mm/s
 FLOAT_MM = 0.5
-SHAKE_N, SHAKE_MAX, B_MAX = 1.0, 4, 32.0   # 2 s 안에 힘이 목표 ±SHAKE_N 을 번갈아 이 횟수 지나면 떨림 → b_ns 2배(둔하게), B_MAX 를 넘으면 정지
+SHAKE_N, SHAKE_MAX, B_MAX = 1.0, 4, 64.0   # 2 s 안에 힘이 목표 ±SHAKE_N 을 번갈아 이 횟수 지나면 떨림 → b_ns 2배(둔하게), B_MAX 를 넘으면 정지
 EXTRA = ['vc_x', 'vc_z', 'fx_net', 'fz_net', 'slope_z', 'slope_f', 'fx_flat']
 
 
@@ -62,10 +65,10 @@ def force_angle(fx, fz, flat):
     return max(DIR_DOWN, min(DIR_UP, math.atan2(fx - flat * max(fz, 0.0), max(fz, DIR_FZ_MIN))))
 
 
-def roll_speed(fx, fz, th, flat, c, lost=False):
+def roll_speed(fx, fz, th, flat, c, lost=False, bump=True):
     """굴리기 속도 → (앞, 위). 힘에 수직으로 앞으로 + 힘 방향으로 (힘 − 기준) / b_ns. fx·fz 는 공중 0점을 뺀 값."""
     co, si = math.cos(th), math.sin(th)
-    force = (fx - flat * max(fz, 0.0)) * si + fz * co
+    force = (fx - flat * max(fz, 0.0)) * si + fz * co if bump else fz / co   # 턱이 아니면 Fx 를 쓰지 않음
     want = c['press_n'] * (co if th > 0 else 1.0)
     e = max(-V_DOWN, min(V_UP, (force - want) / c['b_ns']))
     v = c['vel'] * max(0.3, co)
@@ -87,9 +90,11 @@ class Stream:
         self.fd = None           # 방향용으로 더 길게 평균 낸 [fx, fz]
         self.th, self.flat, self.n_flat = 0.0, flat, 0
         self.lost, self.t_touch = False, time.monotonic()
+        self.bump = False        # 턱에 걸림 (Fx 가 예상보다 큼)
         self.t_send = self.t_ok = self.t_f = time.monotonic()
         self.pose = None
-        self.send_on = True
+        self.gap_max = 0.0       # 움직이는 중 명령 사이의 가장 긴 간격 s
+        self.moved = (time.monotonic(), None)
 
     def net(self):
         return self.f[0] - self.zero[0], self.f[1] - self.zero[1]
@@ -99,17 +104,22 @@ class Stream:
         for i in (0, 1):
             self.v[i] += max(-dv, min(dv, self.want[i] - self.v[i]))
         self.r.speed_line(-self.v[0], 0.0, self.v[1], ACC * 2)
+        if max(map(abs, self.v)) > 0.05:
+            self.gap_max = max(self.gap_max, now - self.t_send)
         self.t_send = now
 
     def tick(self, phase, guard=None):
         """반환 True = 새 값. 값이 gap_s 넘게 끊기면 멈추고, gap_abort_s 넘으면 예외."""
         c, s = self.c, self.s
-        pose, ext = self.r.read(c['gap_s'])
+        pose, ext = self.r.read(DT)          # 값이 늦어도 속도 명령은 계속 나가게 짧게 기다림
         now = time.monotonic()
         if pose is None:
-            if now - self.t_ok > c['gap_s']:
-                self.v = [0.0, 0.0]
-                self.r.speed_line(0.0, 0.0, 0.0, ACC * 4)
+            if now - self.t_send >= DT:
+                keep = self.want
+                if now - self.t_ok > c['gap_s']:
+                    self.want = [0.0, 0.0]   # 부드럽게 멈춤. 값이 다시 오면 이어서 감
+                self.send(now)
+                self.want = keep
             if now - self.t_ok > c['gap_abort_s']:
                 raise RuntimeError(f'값 {now - self.t_ok:.1f} s 끊김')
             return False
@@ -125,6 +135,10 @@ class Stream:
             self.t_touch = now
         self.lost = now - self.t_touch > LOST_S
         self.th = force_angle(self.fd[0] - self.zero[0], self.fd[1] - self.zero[1], self.flat)
+        extra = self.fd[0] - self.zero[0] - (self.flat + self.slope) * max(self.fd[1] - self.zero[1], 0.0)
+        self.bump = extra > (BUMP_N / 2 if self.bump else BUMP_N)
+        if not self.bump:
+            self.th = max(DIR_DOWN, min(DIR_UP, math.atan(self.slope)))
         s.log.add([round(now - s.t0, 4), s.lane, s.k, phase, *[round(v, 3) for v in pose], *[round(v, 4) for v in ext], round(d[1], 4), 0,
                    *s.joint_cols(), *[round(v, 4) for v in (*self.v, fx, fz, self.slope, math.tan(self.th), self.flat)]])
         mag = sum((e - b) ** 2 for e, b in zip(ext[:3], self.base[:3])) ** 0.5
@@ -132,7 +146,11 @@ class Stream:
             raise RuntimeError(f'힘 한계 {mag:.1f} N')
         if guard and not guard - c['sink_mm'] <= pose[2] <= guard + c['lift_mm']:
             raise RuntimeError(f'높이 한계: 처음 닿은 z 보다 {pose[2] - guard:+.1f} mm')
-        if self.send_on and now - self.t_send >= DT:
+        if self.moved[1] is None or max(map(abs, self.v)) < 0.3 or math.dist(pose[:3], self.moved[1]) > 0.05:
+            self.moved = (now, pose[:3])
+        elif now - self.moved[0] > STALL_S:
+            raise RuntimeError('속도 명령에 움직이지 않음 (로봇 오류 상태 확인)')
+        if now - self.t_send >= DT:
             self.send(now)
         return True
 
@@ -171,7 +189,7 @@ def check_direction(st):
 
 
 def air_test(s, st):
-    """공중 시험. 반환 dict: 반응 지연, 물결 이동의 어긋남, 명령을 끊었을 때 1 s 동안 간 거리."""
+    """공중 시험. 반환 dict: 반응 지연, 물결 이동의 어긋남, 움직이는 중 명령 사이의 가장 긴 간격."""
     z0 = st.r.get_pose()[2]
     if z0 < s.c['floor_z'] + 24.0:
         raise RuntimeError(f"시작 z {z0:.1f} 이 낮음: 공중 시험은 z ≥ {s.c['floor_z'] + 24.0:.1f}")
@@ -185,17 +203,8 @@ def air_test(s, st):
         got = st.run_for('wave', 0.2)
         if got:
             err.append((got[-1][1][2] - z1) / max(got[-1][0] - t1, 1e-3) - st.v[1])
-    st.want = [1.5, 0.0]
-    st.run_for('cut_before', 1.5)
-    st.send_on = False                       # 명령을 끊고 읽기만
-    x0 = st.pose[0]
-    out = st.run_for('cut', 1.0)
-    late = [p[0] for t, p, _ in out if t >= out[-1][0] - 0.3]
-    st.send_on = True
-    st.halt()
-    moved, still = abs(out[-1][1][0] - x0), abs(late[-1] - late[0]) < 0.05
     return dict(mode='rt_air', delay_s=None if delay is None else round(delay, 3), wave_v_err=round(max(abs(e) for e in err), 2),
-                cut_moved_mm=round(moved, 2), cut_stops=still)
+                send_gap_max_s=round(st.gap_max, 3))
 
 
 def lane(s, st, z_c, x_end, seg_mm):
@@ -229,7 +238,7 @@ def lane(s, st, z_c, x_end, seg_mm):
                 if t_touch is None and fz > TOUCH_N:
                     t_touch = st.t_touch = time.monotonic()
                     st.lost = False
-                st.want = [0.0, -V_DOWN] if t_touch is None else list(roll_speed(fx, fz, st.th, st.flat, c, st.lost))
+                st.want = [0.0, -V_DOWN] if t_touch is None else list(roll_speed(fx, fz, st.th, st.flat, c, st.lost, st.bump))
                 if t_touch and (abs(fz - c['press_n']) <= SETTLE_N or time.monotonic() - t_touch > SETTLE_MAX_S):
                     break
             if t_touch is None and time.monotonic() - t0 > 15.0:
@@ -258,7 +267,7 @@ def lane(s, st, z_c, x_end, seg_mm):
                         st.n_flat += 1
                         st.flat += max(0.2 / FLAT_MM, 1.0 / (st.n_flat + 5)) * (gx / gz - st.slope - st.flat)
                         st.flat = max(0.0, min(FLAT_MAX, st.flat))
-            st.want = list(roll_speed(fx, fz, st.th, st.flat, c, st.lost))
+            st.want = list(roll_speed(fx, fz, st.th, st.flat, c, st.lost, st.bump))
             out.append((x, z, fz))
             e = fz - c['press_n']
             sd = 1 if e > SHAKE_N else -1 if e < -SHAKE_N else side
