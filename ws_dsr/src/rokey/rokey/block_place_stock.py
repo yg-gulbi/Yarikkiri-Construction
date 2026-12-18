@@ -1480,7 +1480,7 @@ def main(args=None):
         up = max(pos[2], start_z)
         if pos[2] < start_z - 1.0:
             move(pos[0], pos[1], start_z, DOWN_VEL, DOWN_ACC)
-        for x, where in zip(xs, ("뒤쪽", "가운데")):
+        for x, where in zip(xs, ("뒤쪽", "가운데")[-len(xs):]):     # 자리가 하나면 가운데 (1~3줄, 12-18)
             link.checkpoint()
             move(x, y, up)
             if up - start_z > 1.0:
@@ -1641,7 +1641,8 @@ def main(args=None):
             if cy > usual_y + PRESS_HIT_Y_TOL:
                 log.warn(f"{tag}: 쥔 채 +Y 밀기가 평소보다 멀리(Y {cy:.2f}) 감 -> 평소 자리 Y {usual_y:.2f} 를 누름 (블록 확인 필요)")
                 cy = usual_y
-            press_block([cx + PRESS_BACK_DX, cx], cy, tag, prog["landed"],
+            # 12-18 사용자 "1~3번만 가운데만 누르게": 뒤쪽 누르기는 벽에 걸쳐 놓는 4줄만 (전: [cx + PRESS_BACK_DX, cx])
+            press_block([cx], cy, tag, prog["landed"],
                         risky=py > usual_y + PRESS_HIT_Y_TOL or prog["landed"] - PLACE_Z > PLACE_HIGH_DZ)
         push_y = side_y if row4 else shift_dy is not None
         results[n] = (tag, slot, hit_x, hit_y, push_y)
