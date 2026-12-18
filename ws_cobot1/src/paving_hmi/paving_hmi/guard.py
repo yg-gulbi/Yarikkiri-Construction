@@ -58,7 +58,7 @@ FORCE_FRESH = 1.0                         # [s]
 #   (동기 이동 중 두산이 늦게 답한 값 = 지난 힘). 화면은 force_stale 로 "값 지연" 0 N
 LATE_S = 0.3                              # [s]
 # 12-16 사용자 선택 "누르는 동안만 60 N": 다짐판 누르기(40 N, 12-15 실기 최대 42~46 N) 동안만 정지 기준. 그 밖은 force_stop
-TAMP_PRESS_FORCE_STOP = 60.0              # [N] 다짐판 노드 자체 중단 70 N, 두산 일반 한계 96 N 보다 낮음
+TAMP_PRESS_FORCE_STOP = 80.0              # [N] 12-18 60 → 80 (다지기 abort_force_n 80 과 같게). 두산 일반 한계 96 N 보다 낮음
 
 
 class Guard:
