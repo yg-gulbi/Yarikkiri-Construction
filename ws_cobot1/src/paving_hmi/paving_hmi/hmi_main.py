@@ -212,8 +212,10 @@ class HmiNode(Node):
         except json.JSONDecodeError:
             self.get_logger().error("잘못된 평탄화 계획 메시지")
 
-    def request_inspect(self, tol=None):
+    def request_inspect(self, tol=None, area=None, no_offset=0, keep_roller=False):
         req = {} if tol is None else {"tol": tol}            # cells 생략 = 전체 칸
+        if area:                                             # 12-18: 없으면 검사 노드가 위쪽 인도로 함
+            req.update(area=area, no_offset=no_offset, keep_roller=keep_roller)
         self.insp_req_pub.publish(String(data=json.dumps(req)))
 
     def send_inspect_decision(self, ask_id, cell, choice):
@@ -734,6 +736,7 @@ class MainWindow(QMainWindow):
         self.hb_timer = QTimer(self)             # 작업 노드에 HMI 연결 신호 (끊기면 일시정지 E14)
         self.hb_timer.timeout.connect(lambda: self.node.send("heartbeat"))
         self.hb_timer.start(int(P.HEARTBEAT_SEC * 1000))
+        self.insp_queue, self.insp_started, self.insp_tol = [], False, None   # [단차 검사] 남은 인도 (12-18)
         self.log("INFO", "HMI 시작")
 
     # ---------------------------------------------------------------- 화면 구성
@@ -1070,13 +1073,46 @@ class MainWindow(QMainWindow):
         self.log("INFO", "[사용자] 재고 측정 요청" + (f" (필요 {need}개)" if need else ""))
 
     def request_inspect(self):
+        """[단차 검사]. 12-18: 설치 구역 콤보의 인도를 검사 (예전엔 area 를 안 보내 항상 위쪽 인도).
+        양쪽이면 위쪽 → 아래쪽 순서로, 위쪽이 끝난 뒤 아래쪽 요청을 보냄 (검사 노드는 검사 중 요청을 무시)."""
         if not self.require("단차 검사"):
             return
+        m = self.node.insp_meas or {}
+        if m.get("state") in ("measuring", "deciding") or self.insp_queue:
+            self.log("WARN", "단차 검사 중이라 요청하지 않음 (끝난 뒤 다시 누르세요)")
+            return
         s = self.node.status
-        tol = s["plan"]["tol"] if s and s.get("plan") else None
-        self.node.request_inspect(tol)
+        plan = s["plan"] if s and s.get("plan") else {}
+        tol = plan.get("tol")
+        area = self.cb_area.currentData() or plan.get("area") or "upper"
+        areas = P.plan_areas({"area": area})
+        rc = plan["rows"] * plan["cols"] if plan.get("rows") and plan.get("cols") else 12
+        self.insp_queue = [(a, k * rc, k < len(areas) - 1) for k, a in enumerate(areas)]
+        self.insp_started = False
+        self.send_next_inspect(tol)
         self.tabs.setCurrentIndex(3)
-        self.log("INFO", "[사용자] 단차 검사 요청" + (f" (허용 ±{tol:.1f} mm)" if tol else ""))
+        self.log("INFO", f"[사용자] 단차 검사 요청: {P.AREAS.get(area, area)}" + (f" (허용 ±{tol:.1f} mm)" if tol else ""))
+
+    def send_next_inspect(self, tol=None):
+        if not self.insp_queue:
+            return
+        area, offset, keep = self.insp_queue.pop(0)
+        if tol is None:
+            plan = (self.node.status or {}).get("plan") or {}
+            tol = plan.get("tol")
+        self.insp_tol, self.insp_started = tol, False
+        self.node.request_inspect(tol, area, offset, keep)
+        self.log("INFO", f"단차 검사 시작 요청: {P.AREAS.get(area, area)}")
+
+    def inspect_queue_tick(self):
+        """양쪽 인도: 앞 인도 검사가 끝나면(done) 다음 인도 요청."""
+        if not self.insp_queue:
+            return
+        st = (self.node.insp_meas or {}).get("state")
+        if st in ("measuring", "deciding"):
+            self.insp_started = True
+        elif st == "done" and self.insp_started:
+            self.send_next_inspect(self.insp_tol)
 
     def inspect_alive(self):
         return time.time() - self.node.insp_time < P.INSPECT_LINK_TIMEOUT
@@ -1135,6 +1171,8 @@ class MainWindow(QMainWindow):
         self.joint_dlg.show(); self.joint_dlg.raise_()
 
     def cmd(self, cmd, level, text, **kw):
+        if cmd in ("estop", "stop") or (cmd == "action" and kw.get("name") == "stop"):
+            self.insp_queue = []                             # 12-18: 멈추면 남은 인도 검사 요청도 버림
         if not self.allowed(cmd, kw.get("name")):
             self.log("WARN", f"권한 없음: {text} ({'로그인 필요' if not self.role else '관리자만'})")
             return
@@ -1230,6 +1268,7 @@ class MainWindow(QMainWindow):
 
     # ---------------------------------------------------------------- 갱신
     def refresh(self):
+        self.inspect_queue_tick()
         now = time.time()
         task_ok = now - self.node.status_time < LINK_TIMEOUT
         robot_ok = now - self.node.joint_time < LINK_TIMEOUT
