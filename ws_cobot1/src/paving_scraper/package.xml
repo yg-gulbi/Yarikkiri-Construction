@@ -8,5 +8,8 @@
   <license>MIT</license>
   <exec_depend>rclpy</exec_depend>
   <exec_depend>dsr_common2</exec_depend>
+  <exec_depend>paving_common</exec_depend>
+  <exec_depend>paving_inspect</exec_depend>   <!-- 12-18: 다지기(tamp_serve) 를 평탄화 노드에서 받음 -->
+  <exec_depend>python3-yaml</exec_depend>
   <export><build_type>ament_python</build_type></export>
 </package>

@@ -90,6 +90,40 @@ class Cancelled(Exception):
     pass
 
 
+def make_tamp(node, log):
+    """다짐판 다지기를 이 노드에서 받는다 (12-18, 따로 있던 paving_inspect tamp_flat 노드를 합침).
+    토픽·상태·다지는 동작은 tamp_serve.TampServer 그대로 (/paving/tamp_request → /paving/tamp_status).
+    켜질 때는 컨트롤러를 부르지 않는다: 따로 있던 다지기 노드는 켜질 때 set_robot_mode·set_tool·set_tcp 를 불렀고,
+    런치 직후 컨트롤러가 그 응답을 놓치면(12-18 07:47·08:45·10:04) 거기서 멈춰 상태를 못 보내 평탄화 뒤 TAMP_LINK 로 멈췄다.
+    툴·TCP 는 작업 노드(block_place_stock)가 켜질 때 설정하고, 다지기 요청마다 TampServer.run 이 TCP 를 확인한다.
+    불러오지 못하면 None (평탄화는 그대로 하고, 다지기 요청은 작업 노드가 TAMP_LINK 로 알림)."""
+    try:
+        import yaml
+        from ament_index_python.packages import get_package_share_directory
+        from paving_common.geometry import Workspace
+        from paving_common.robot_io import RobotIO
+        from paving_inspect.tamp_serve import TampServer
+        path = os.path.join(get_package_share_directory("paving_inspect"), "config", "tamp_flat.yaml")
+        with open(path, encoding="utf-8") as f:
+            cfg = yaml.safe_load(f)
+        ws = Workspace(**{k: (tuple(v) if isinstance(v, list) else v) for k, v in cfg["workspace"].items()})
+        robot = RobotIO(node, ws, cfg["robot"]["id"], cfg["robot"]["model"])
+        r = cfg["robot"]
+        home = (r.get("home_j", [0, 0, 90, 0, 90, 0]), r.get("home_vel", 30), r.get("home_acc", 30))
+        tamp = TampServer(node, robot, cfg, log, home)
+    except Exception as e:
+        log.error(f"다지기를 불러오지 못함 (평탄화만 함): {e}")
+        return None
+
+    def keep_alive():                     # 기다리는 동안에도 0.5 초마다 상태 (TampServer.serve 와 같음)
+        if time.monotonic() - tamp.last > 0.5:
+            tamp.publish()
+    node.create_timer(0.5, keep_alive)
+    tamp.publish()
+    log.info(f"다지기 요청 대기: /paving/tamp_request → 상태 /paving/tamp_status (설정 {path})")
+    return tamp
+
+
 def main(args=None):
     rclpy.init(args=args)
     node = rclpy.create_node("paving_flat", namespace=ROBOT_ID)
@@ -435,6 +469,7 @@ def main(args=None):
         from paving_scraper import flat_plan as fp
         return fp.probe_xs(fp.PLAN_DEFAULTS)[0]
 
+    tamp = make_tamp(node, log)
     log.info(f"평탄화 요청 대기: {REQ_TOPIC} → 상태 {STATUS_TOPIC} (빠른 기본 {p['passes']}회 {p['fast_stroke_vel']} mm/s, 날 z {p['fast_work_z']} / 정밀, TCP {p['prec_tcp']})")
     publish()
     try:
@@ -445,6 +480,11 @@ def main(args=None):
                 pending.clear()
                 run(req)
                 log.info(f"평탄화 요청 대기: {REQ_TOPIC}")
+            if tamp is not None and tamp.pending:     # 다지기는 평탄화와 같은 노드에서 차례로 (12-18)
+                rid, areas = tamp.pending.pop(0)
+                tamp.pending.clear()
+                tamp.run(rid, areas)
+                log.info("다지기 요청 대기: /paving/tamp_request")
     except KeyboardInterrupt:
         pass
     finally:

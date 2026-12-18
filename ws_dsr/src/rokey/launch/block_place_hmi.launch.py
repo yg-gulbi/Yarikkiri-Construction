@@ -1,6 +1,6 @@
 # block_place_hmi.launch.py
 # 제어 HMI(paving_hmi) + 적재대 잡기/놓기 작업 노드(block_place_stock) + 관제 웹 대시보드
-# + ② 평탄화 노드(paving_scraper scraper_node) + ② 다짐판 노드(paving_inspect tamp_flat) + ④ 단차 검사 노드(paving_inspect inspect_node) + DB 기록을 한 번에 띄운다.
+# + ② 평탄화·다지기 노드(paving_scraper scraper_node, 12-18 다지기 합침) + ④ 단차 검사 노드(paving_inspect inspect_node) + DB 기록을 한 번에 띄운다.
 # 공정: ① 적재대 확인 → ② 평탄화(평탄화 노드에 요청) → ③ 블록 설치 → ④ 단차 검사(검사 노드에 요청)
 #   ② 끝 다지기는 다짐판 두드리기, ④ 는 롤러를 집어 3줄을 한 번씩 굴려 잼 (12-16). 스크래퍼·다짐판·롤러가 모두 받침에 꽂혀 있어야 함
 # 작업 노드는 wait_hmi:=true 로 떠서, HMI 에서 [시작]을 눌러야 로봇이 움직인다.
@@ -28,8 +28,8 @@
 #   web         : 관제 웹 대시보드(backend/app/main.py)도 띄울지 (기본 true)
 #   web_port    : 웹 포트 (기본 8000) -> 같은 Wi-Fi 에서 http://<노트북 IP>:8000
 #   repo        : 저장소(c-1) 경로. 비우면 이 패키지 설치 위치에서 찾음 (ws_dsr/install/rokey/share/rokey 에서 5단계 위)
-#   flat        : ② 평탄화를 할지 (기본 true, false 면 평탄화·다짐판 노드를 안 띄우고 ② 를 건너뜀)
-#   tamp_only   : true 면 [시작]을 눌렀을 때 다지기만 함 (긁기·검사 노드는 안 띄움. 기본 false)
+#   flat        : ② 평탄화를 할지 (기본 true, false 면 평탄화·다지기 노드를 안 띄우고 ② 를 건너뜀)
+#   tamp_only   : true 면 [시작]을 눌렀을 때 다지기만 함 (검사 노드는 안 띄움. 다지기는 평탄화 노드가 받으므로 그 노드는 띄움. 기본 false)
 #   row4_only   : true 면 1~3줄은 이미 놓인 것으로 보고 적재대 측정 뒤 4줄만 놓음 (평탄화·다지기·검사 안 함. 기본 false)
 #   inspect     : ④ 단차 검사를 할지 (기본 true, false 면 검사 노드를 안 띄우고 ④ 를 건너뜀)
 #   db          : DB 기록 노드(paving_db_logger)도 띄울지 (기본 true)
@@ -81,11 +81,9 @@ def setup(context):
     flat = arg("flat").lower() == "true" and not row4_only
     inspect = arg("inspect").lower() == "true" and not row4_only
     if flat or tamp_only:
-        if not tamp_only:
-            robot_nodes.append(Node(package="paving_scraper", executable="scraper_node", output="screen"))
-        # 2026-12-16: ② 쓸기 뒤 다지기. 요청 대기로 띄움 (없으면 ② 끝에서 TAMP_LINK 알람). 따로 또 켜면 요청을 둘이 받으니 금지
-        robot_nodes.append(Node(package="paving_inspect", executable="tamp_flat", output="screen",
-                                parameters=[{"wait_request": True}]))
+        # 2026-12-18: 다지기도 평탄화 노드(scraper_node)가 받는다 (/paving/tamp_request). 따로 있던 tamp_flat 노드는 켜질 때
+        #   컨트롤러 응답을 놓치면 멈춰서 ② 끝에서 TAMP_LINK 로 멈췄음. tamp_flat 을 따로 또 켜면 요청을 둘이 받으니 금지
+        robot_nodes.append(Node(package="paving_scraper", executable="scraper_node", output="screen"))
     if inspect and not tamp_only:
         # 2026-12-16: 재는 방법은 롤러 (paving_inspect config/inspect.yaml measure.method). 롤러가 받침에 꽂혀 있어야 함
         robot_nodes.append(Node(package="paving_inspect", executable="inspect_node", output="screen",
