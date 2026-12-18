@@ -107,7 +107,7 @@ PICK_STIFF_Z = 500.0        # 잡기 하강 중 Z 강성 [N/m]
 PICK_CONTACT_FORCE = 5.0    # 반력이 이만큼 늘면 걸림 [N] (윗면 측정 2 N 보다 크게: 기둥 가이드에 스치는 정도는 무시)
 PICK_TIMEOUT = 15.0         # [s]
 PICK_RETRIES = 2            # 걸렸을 때 옮겨서 다시 내려가는 최대 횟수
-PICK_RETRY_SHIFT = 3.0      # 한 번에 옮기는 거리 [mm]
+PICK_RETRY_SHIFT = 5.0      # 한 번에 옮기는 거리 [mm] (12-18 사용자 "5mm로", 전 3)
 PICK_SHIFT_SIGN = +1        # +1: 닿은 쪽으로 옮김, -1: 반대쪽 (실기 로그로 정할 것)
 PICK_MIN_DFZ = 1.0          # 이보다 작은 Fz 변화면 방향 계산 안 함 [N]
 
